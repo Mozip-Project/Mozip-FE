@@ -10,6 +10,9 @@
   --sticky-top: var(--page-padding-top);
   --sticky-top-revealed: calc(var(--gnb-height) + var(--page-padding-top));
   --bottom-bar-offset: 20px;
+  /* GNB가 숨고 나오는 시간·가속, GNB 아래 고정 요소도 같은 값으로 이동 */
+  --gnb-slide-duration: 300ms;
+  --gnb-slide-easing: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* focus 요소가 고정 바에 가려지지 않게 하는 html 위 여백, 바 안 focus면 0(입력 시 튐 방지) */
@@ -29,7 +32,7 @@
 @utility sticky-below-gnb {
   position: sticky;
   top: calc(var(--sticky-top) + var(--sticky-offset, 0px));
-  transition: top 200ms ease-out;
+  transition: top var(--gnb-slide-duration) var(--gnb-slide-easing);
 
   @variant gnb-revealed {
     top: calc(var(--sticky-top-revealed) + var(--sticky-offset, 0px));

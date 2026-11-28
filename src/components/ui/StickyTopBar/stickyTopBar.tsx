@@ -43,7 +43,8 @@ function StickyTopBar({ children, className }: StickyTopBarProps) {
       data-stuck-revealed={isStuckBelowRevealedGnb ? '' : undefined}
       className={cn(
         'sticky-below-gnb z-10 bg-layer-default',
-        'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-full after:h-(--sticky-top) after:bg-layer-default after:opacity-0 after:transition-opacity after:duration-100 motion-reduce:after:transition-none',
+        // GNB 높이만큼 더 가림, GNB와 바가 어긋나게 움직여도 사이로 내용 비침 방지
+        'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-full after:h-(--sticky-top-revealed) after:bg-layer-default after:opacity-0 after:transition-opacity after:duration-100 motion-reduce:after:transition-none',
         // 켜질 때만 전환 없이 표시, 위 내용 비침 방지
         'data-stuck:after:pointer-events-auto data-stuck:after:opacity-100 data-stuck:after:transition-none',
         'gnb-revealed:data-stuck-revealed:after:pointer-events-auto gnb-revealed:data-stuck-revealed:after:opacity-100 gnb-revealed:data-stuck-revealed:after:transition-none',
