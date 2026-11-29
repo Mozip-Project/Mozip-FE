@@ -1,10 +1,12 @@
 import type { ResultNoticeTarget } from '@/features/recruitment/types'
 import {
+  AddInterviewTrackDocument,
   ConfirmDocResultDocument,
   DocEvaluationApplicationChipsDocument,
   DocEvaluationApplicationDetailDocument,
   DocEvaluationApplicationsDocument,
   DocEvaluationSummaryDocument,
+  GenerateInterviewTimetableDocument,
   InterviewTimetableDocument,
   InterviewTimetablePostingDocument,
   MyDocEvaluationDocument,
@@ -18,12 +20,14 @@ import {
   SaveDocEvaluationDocument,
   SetDocResultDocument,
   TimetableInterviewersDocument,
+  UpdateInterviewDocument,
   type DocEvaluationApplicationsQueryVariables,
   type MessageTarget,
   type DocEvaluationSummaryQueryVariables,
   type PostingApplicationsQueryVariables,
   type SaveDocEvaluationMutationVariables,
   type SetDocResultMutationVariables,
+  type UpdateInterviewMutationVariables,
 } from '@/gql/graphql'
 import { requestGraphQL } from '@/lib/graphqlClient'
 
@@ -144,11 +148,30 @@ async function getTimetableInterviewers(organizationId: string) {
   return data.members
 }
 
+// 확정 전이면 배정·면접관·장소를 지우고 다시 자동 배정, 늘린 열은 유지
+async function generateInterviewTimetable(postingId: string) {
+  const data = await requestGraphQL(GenerateInterviewTimetableDocument, { postingId })
+  return data.generateInterviewTimetable
+}
+
+async function addInterviewTrack(postingId: string, date: string) {
+  const data = await requestGraphQL(AddInterviewTrackDocument, { postingId, date })
+  return data.addInterviewTrack
+}
+
+// interviewId 없으면 input의 startAt·track 칸에 새로 생성
+async function updateInterview(variables: UpdateInterviewMutationVariables) {
+  const data = await requestGraphQL(UpdateInterviewDocument, variables)
+  return data.updateInterview
+}
+
 export {
+  addInterviewTrack,
   confirmDocResult,
   getDocEvaluationApplicationChips,
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
+  generateInterviewTimetable,
   getDocEvaluationSummary,
   getInterviewTimetable,
   getInterviewTimetablePosting,
@@ -163,4 +186,5 @@ export {
   saveResultMessage,
   sendResultMessages,
   setDocResult,
+  updateInterview,
 }

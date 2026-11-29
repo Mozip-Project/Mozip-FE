@@ -1,0 +1,135 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { HttpResponse } from 'msw'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toInterviewTimetable } from '@/features/recruitment/utils/interviewTimetableResponse'
+import {
+  GenerateInterviewTimetableDocument,
+  InterviewTimetableDocument,
+  type UpdateInterviewMutation,
+  type UpdateInterviewMutationVariables,
+} from '@/gql/graphql'
+import { requestGraphQL } from '@/lib/graphqlClient'
+import { graphqlApi } from '@/mocks/graphqlApi'
+import { server } from '@/mocks/server'
+import { useInterviewTimetable } from './useInterviewTimetable'
+import type { PropsWithChildren } from 'react'
+
+const showToast = vi.fn()
+vi.mock('@/providers/toastProvider', () => ({ useToast: () => ({ showToast }) }))
+
+const DATE = '2026-10-21'
+// 샘플 자동 배정에서 비어 있는 칸
+const EMPTY_SLOT = { date: DATE, time: '15:05', track: 1 }
+const OTHER_EMPTY_SLOT = { date: DATE, time: '15:30', track: 1 }
+
+let postingCount = 0
+
+beforeAll(() => {
+  vi.stubEnv('NEXT_PUBLIC_GRAPHQL_ENDPOINT', 'https://api.test/graphql')
+})
+
+afterAll(() => {
+  vi.unstubAllEnvs()
+})
+
+beforeEach(() => {
+  showToast.mockClear()
+})
+
+async function getServerTimetable(postingId: string) {
+  const data = await requestGraphQL(InterviewTimetableDocument, { postingId })
+  return toInterviewTimetable(data.interviewTimetable).timetable
+}
+
+// MSW는 공고마다 타임테이블을 따로 두어 테스트마다 새 공고 사용
+async function renderTimetable() {
+  postingCount += 1
+  const postingId = `sync-test-${postingCount}`
+  const data = await requestGraphQL(GenerateInterviewTimetableDocument, { postingId })
+  const { timetable, applicants } = toInterviewTimetable(data.generateInterviewTimetable)
+
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  function Wrapper({ children }: PropsWithChildren) {
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  }
+
+  const view = renderHook(
+    () => useInterviewTimetable({ postingId, initialTimetable: timetable, applicants }),
+    { wrapper: Wrapper },
+  )
+  const unassignedId = timetable.unassignedApplicantIds[0] ?? ''
+  return { ...view, postingId, unassignedId }
+}
+
+function findInterviewOf(
+  timetable: Awaited<ReturnType<typeof getServerTimetable>>,
+  applicantId: string,
+) {
+  return timetable.interviews.find(({ applicantIds }) => applicantIds.includes(applicantId))
+}
+
+describe('useInterviewTimetable 서버 반영', () => {
+  it('빈 칸에 놓으면 서버에 칸을 만들고 화면의 임시 id를 서버 id로 교체', async () => {
+    const { result, postingId, unassignedId } = await renderTimetable()
+
+    act(() => result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: null }))
+    act(() => result.current.moveTo({ type: 'slot', slot: EMPTY_SLOT }))
+
+    const serverTimetable = await waitFor(async () => {
+      const timetable = await getServerTimetable(postingId)
+      expect(findInterviewOf(timetable, unassignedId)).toMatchObject(EMPTY_SLOT)
+      return timetable
+    })
+    await waitFor(() =>
+      expect(findInterviewOf(result.current.timetable, unassignedId)?.id).toBe(
+        findInterviewOf(serverTimetable, unassignedId)?.id,
+      ),
+    )
+  })
+
+  it('생성 응답 전에 같은 카드를 또 옮겨도 서버 id로 이어서 반영', async () => {
+    const { result, postingId, unassignedId } = await renderTimetable()
+
+    act(() => result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: null }))
+    act(() => result.current.moveTo({ type: 'slot', slot: EMPTY_SLOT }))
+    const localId = findInterviewOf(result.current.timetable, unassignedId)?.id ?? null
+    act(() =>
+      result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: localId }),
+    )
+    act(() => result.current.moveTo({ type: 'slot', slot: OTHER_EMPTY_SLOT }))
+
+    await waitFor(async () => {
+      const timetable = await getServerTimetable(postingId)
+      expect(findInterviewOf(timetable, unassignedId)).toMatchObject(OTHER_EMPTY_SLOT)
+      expect(timetable.interviews).not.toContainEqual(expect.objectContaining(EMPTY_SLOT))
+    })
+    expect(showToast).not.toHaveBeenCalled()
+  })
+
+  it('서버 반영에 실패하면 안내하고 서버 값으로 되돌림', async () => {
+    const { result, unassignedId } = await renderTimetable()
+    server.use(
+      graphqlApi.mutation<UpdateInterviewMutation, UpdateInterviewMutationVariables>(
+        'UpdateInterview',
+        () =>
+          HttpResponse.json({
+            errors: [{ message: '최대 인원 초과', extensions: { code: 'INTERVIEW_409' } }],
+            data: null,
+          }),
+        { once: true },
+      ),
+    )
+
+    act(() => result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: null }))
+    act(() => result.current.moveTo({ type: 'slot', slot: EMPTY_SLOT }))
+    expect(result.current.timetable.unassignedApplicantIds).not.toContain(unassignedId)
+
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ icon: 'alert' })),
+    )
+    await waitFor(() =>
+      expect(result.current.timetable.unassignedApplicantIds).toContain(unassignedId),
+    )
+  })
+})

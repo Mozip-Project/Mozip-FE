@@ -17,7 +17,6 @@ import {
   getInterviewsWithoutLocation,
   getTrackLocationLabel,
   getUsedLocations,
-  keepAddedTracks,
   moveApplicants,
   setInterviewLocation,
   setInterviewers,
@@ -331,12 +330,6 @@ describe('그 밖의 타임테이블 계산', () => {
       ['host'],
       ['host'],
     ])
-  })
-
-  it('다시 생성해도 추가한 면접 열 유지', () => {
-    const current = addTrack(createTimetable(), DAY_1)
-
-    expect(keepAddedTracks(createTimetable(), current).days[0]?.trackCount).toBe(3)
   })
 
   it('확정 요약은 첫날~마지막 날과 그룹 면접까지 센 인원', () => {

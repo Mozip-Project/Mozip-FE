@@ -13,12 +13,13 @@ import {
   getInterviewsWithoutInterviewers,
   getInterviewsWithoutLocation,
   getUsedLocations,
-  keepAddedTracks,
   moveApplicants,
   setInterviewLocation,
   setInterviewers,
   setTrackLocation,
 } from '@/features/recruitment/utils/interviewTimetable'
+import { replaceInterviewId } from '@/features/recruitment/utils/interviewTimetableSync'
+import { useInterviewTimetableSync } from './useInterviewTimetableSync'
 
 // drag: 끄는 중, select: 칩·핸들을 눌러 고른 뒤 칸을 눌러 배정
 type TimetableMoveMode = 'drag' | 'select'
@@ -47,12 +48,17 @@ function getTimetableMode(isConfirmed: boolean, isEditing: boolean): TimetableMo
 }
 
 type UseInterviewTimetableOptions = {
+  postingId: string
   initialTimetable: InterviewTimetable
   applicants: TimetableApplicant[]
 }
 
-// TODO: 타임테이블 조회·배정·다시 생성 API 확정 후 서버 상태로 교체
-function useInterviewTimetable({ initialTimetable, applicants }: UseInterviewTimetableOptions) {
+// 화면을 먼저 바꾸고 서버 반영은 뒤에서 순서대로, 실패하면 서버 값으로 되돌림
+function useInterviewTimetable({
+  postingId,
+  initialTimetable,
+  applicants,
+}: UseInterviewTimetableOptions) {
   const [timetable, setTimetable] = useState(initialTimetable)
   const [selectedDate, setSelectedDate] = useState(initialTimetable.days[0]?.date ?? '')
   const [activeMove, setActiveMove] = useState<ActiveMove | null>(null)
@@ -60,6 +66,24 @@ function useInterviewTimetable({ initialTimetable, applicants }: UseInterviewTim
   // 수정 시작 시점의 타임테이블, 수정 취소 시 되돌림
   const [editSnapshot, setEditSnapshot] = useState<InterviewTimetable | null>(null)
   const isSelecting = activeMove?.mode === 'select'
+  const sync = useInterviewTimetableSync({
+    postingId,
+    onInterviewCreated: (localId, serverId) =>
+      setTimetable((current) => replaceInterviewId(current, localId, serverId)),
+    onReset: (serverTimetable) => {
+      setActiveMove(null)
+      setTimetable(serverTimetable)
+    },
+  })
+
+  function changeTimetable(getNext: (current: InterviewTimetable) => InterviewTimetable) {
+    const next = getNext(timetable)
+    if (next === timetable) {
+      return
+    }
+    setTimetable(next)
+    sync.syncChange(timetable, next)
+  }
 
   const applicantsById = new Map(applicants.map((applicant) => [applicant.id, applicant]))
   const movingApplicants = (activeMove?.item.applicantIds ?? []).flatMap((id) => {
@@ -111,7 +135,7 @@ function useInterviewTimetable({ initialTimetable, applicants }: UseInterviewTim
     }
 
     const { item } = activeMove
-    setTimetable((current) => moveApplicants(current, item, target, crypto.randomUUID()))
+    changeTimetable((current) => moveApplicants(current, item, target, crypto.randomUUID()))
     setActiveMove(null)
   }
 
@@ -134,22 +158,20 @@ function useInterviewTimetable({ initialTimetable, applicants }: UseInterviewTim
     cancelMove,
     moveTo,
     isMoving,
-    addTrack: (date: string) => setTimetable((current) => addTrack(current, date)),
+    addTrack: (date: string) => changeTimetable((current) => addTrack(current, date)),
     changeInterviewers: (interviewId: string, interviewerIds: string[]) =>
-      setTimetable((current) => setInterviewers(current, interviewId, interviewerIds)),
-    // TODO: 다시 생성 API 연결, 지금은 처음 생성한 배정으로 되돌림
+      changeTimetable((current) => setInterviewers(current, interviewId, interviewerIds)),
     regenerate: () => {
       // 옛 배정 기준으로 고른 이동이 새 배정에 적용되지 않도록 취소
       setActiveMove(null)
-      setTimetable((current) => keepAddedTracks(initialTimetable, current))
+      sync.regenerate()
     },
     missingLocationCount: getInterviewsWithoutLocation(timetable).length,
     usedLocations: getUsedLocations(timetable),
-    // TODO: 면접 장소 저장 API 연결
     changeInterviewLocation: (interviewId: string, location: string) =>
-      setTimetable((current) => setInterviewLocation(current, interviewId, location)),
+      changeTimetable((current) => setInterviewLocation(current, interviewId, location)),
     changeTrackLocation: (track: number, location: string) =>
-      setTimetable((current) => setTrackLocation(current, track, location)),
+      changeTimetable((current) => setTrackLocation(current, track, location)),
     mode: getTimetableMode(isConfirmed, editSnapshot !== null),
     // TODO: 타임테이블 확정·다시 확정 API 연결
     confirm: () => {

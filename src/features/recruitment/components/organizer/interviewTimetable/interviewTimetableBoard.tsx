@@ -59,7 +59,7 @@ function InterviewTimetableBoard({
     confirm,
     startEdit,
     cancelEdit,
-  } = useInterviewTimetable({ initialTimetable, applicants })
+  } = useInterviewTimetable({ postingId, initialTimetable, applicants })
 
   const moveActions: TimetableMoveActions = {
     isMoving,

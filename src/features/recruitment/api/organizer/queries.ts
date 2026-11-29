@@ -10,13 +10,16 @@ import type {
   DocResult,
   MessageStatus,
   PostingApplicationsQueryVariables,
+  UpdateInterviewMutationVariables,
 } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
 import {
+  addInterviewTrack,
   confirmDocResult,
   getDocEvaluationApplicationChips,
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
+  generateInterviewTimetable,
   getDocEvaluationSummary,
   getInterviewTimetable,
   getInterviewTimetablePosting,
@@ -31,6 +34,7 @@ import {
   saveResultMessage,
   sendResultMessages,
   setDocResult,
+  updateInterview,
 } from './api'
 import { recruitmentKeys } from './keys'
 
@@ -305,10 +309,17 @@ function useSendResultMessagesMutation(postingId: string) {
   })
 }
 
+// 임시: 자동 배정 전(generatedAt null)이면 처음 한 번 생성, 서버가 서류 결과 확정 때 만드는지 백엔드 확인 중
+async function getOrGenerateInterviewTimetable(postingId: string) {
+  const timetable = await getInterviewTimetable(postingId)
+  const isNotGenerated = timetable.generatedAt === null && timetable.confirmedAt === null
+  return isNotGenerated ? generateInterviewTimetable(postingId) : timetable
+}
+
 function useInterviewTimetableQuery(postingId: string) {
   return useQuery({
     queryKey: recruitmentKeys.interviewTimetable(postingId),
-    queryFn: () => getInterviewTimetable(postingId),
+    queryFn: () => getOrGenerateInterviewTimetable(postingId),
   })
 }
 
@@ -328,12 +339,44 @@ function useTimetableInterviewersQuery(organizationId: string | undefined) {
   })
 }
 
+// 화면이 먼저 바뀌고 서버 반영은 순서대로, 타임테이블 캐시는 다음 진입 때 다시 받도록 stale 처리
+function useInterviewTimetableMutations(postingId: string) {
+  const queryClient = useQueryClient()
+  const queryKey = recruitmentKeys.interviewTimetable(postingId)
+  const markStale = () => queryClient.invalidateQueries({ queryKey, refetchType: 'none' })
+
+  const generate = useMutation({
+    mutationFn: () => generateInterviewTimetable(postingId),
+    onSuccess: (data) => queryClient.setQueryData(queryKey, data),
+  })
+  const addTrack = useMutation({
+    mutationFn: (date: string) => addInterviewTrack(postingId, date),
+    onSuccess: markStale,
+  })
+  const update = useMutation({
+    mutationFn: (variables: Omit<UpdateInterviewMutationVariables, 'postingId'>) =>
+      updateInterview({ ...variables, postingId }),
+    onSuccess: markStale,
+  })
+
+  // 실패 후 서버 값으로 되돌릴 때
+  const reload = () =>
+    queryClient.fetchQuery({
+      queryKey,
+      queryFn: () => getInterviewTimetable(postingId),
+      staleTime: 0,
+    })
+
+  return { generate, addTrack, update, reload }
+}
+
 export {
   useConfirmDocResultMutation,
   useDocEvaluationApplicationChipsQuery,
   useDocEvaluationApplicationDetailQuery,
   useDocEvaluationApplicationsQuery,
   useDocEvaluationSummaryQuery,
+  useInterviewTimetableMutations,
   useInterviewTimetablePostingQuery,
   useInterviewTimetableQuery,
   useMyDocEvaluationQuery,
