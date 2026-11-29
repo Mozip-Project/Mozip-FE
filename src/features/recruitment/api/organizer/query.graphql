@@ -395,3 +395,115 @@ fragment ResultMessageRecipientFields on Recipient {
     failReason
   }
 }
+
+# 면접 타임테이블 머리글 면접 규칙, 면접관 후보 조회용 단체
+query InterviewTimetablePosting($id: ID!) {
+  posting(id: $id) {
+    id
+    interviewMinutes
+    breakMinutes
+    organization {
+      id
+    }
+  }
+}
+
+# 면접관 선택 후보
+query TimetableInterviewers($organizationId: ID!) {
+  members(organizationId: $organizationId) {
+    id
+    role
+    user {
+      name
+    }
+    team {
+      name
+    }
+  }
+}
+
+query InterviewTimetable($postingId: ID!) {
+  interviewTimetable(postingId: $postingId) {
+    ...InterviewTimetableFields
+  }
+}
+
+mutation GenerateInterviewTimetable($postingId: ID!) {
+  generateInterviewTimetable(postingId: $postingId) {
+    ...InterviewTimetableFields
+  }
+}
+
+mutation AddInterviewTrack($postingId: ID!, $date: Date!) {
+  addInterviewTrack(postingId: $postingId, date: $date) {
+    ...InterviewTimetableFields
+  }
+}
+
+mutation UpdateInterview($postingId: ID!, $interviewId: ID, $input: InterviewInput!) {
+  updateInterview(postingId: $postingId, interviewId: $interviewId, input: $input) {
+    ...TimetableInterviewFields
+  }
+}
+
+mutation StartInterviewTimetableEdit($postingId: ID!) {
+  startInterviewTimetableEdit(postingId: $postingId) {
+    ...InterviewTimetableFields
+  }
+}
+
+mutation CancelInterviewTimetableEdit($postingId: ID!) {
+  cancelInterviewTimetableEdit(postingId: $postingId) {
+    ...InterviewTimetableFields
+  }
+}
+
+mutation ConfirmInterviewTimetable($postingId: ID!) {
+  confirmInterviewTimetable(postingId: $postingId) {
+    id
+    timetableConfirmedAt
+  }
+}
+
+fragment InterviewTimetableFields on InterviewTimetable {
+  confirmedAt
+  isEditing
+  generatedAt
+  days {
+    date
+    trackCount
+    slots {
+      startAt
+      interviews {
+        ...TimetableInterviewFields
+      }
+    }
+  }
+  unassigned {
+    ...TimetableApplicationFields
+  }
+}
+
+fragment TimetableInterviewFields on Interview {
+  id
+  startAt
+  track
+  location
+  applicants {
+    ...TimetableApplicationFields
+  }
+  interviewers {
+    id
+  }
+}
+
+fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}
