@@ -5,6 +5,8 @@ import {
   DocEvaluationApplicationDetailDocument,
   DocEvaluationApplicationsDocument,
   DocEvaluationSummaryDocument,
+  InterviewTimetableDocument,
+  InterviewTimetablePostingDocument,
   MyDocEvaluationDocument,
   PostingApplicationsDocument,
   PostingQuestionsDocument,
@@ -15,6 +17,7 @@ import {
   SendMessagesDocument,
   SaveDocEvaluationDocument,
   SetDocResultDocument,
+  TimetableInterviewersDocument,
   type DocEvaluationApplicationsQueryVariables,
   type MessageTarget,
   type DocEvaluationSummaryQueryVariables,
@@ -125,18 +128,37 @@ async function sendResultMessages(postingId: string, targets: readonly ResultNot
   return data.sendMessages
 }
 
+async function getInterviewTimetable(postingId: string) {
+  const data = await requestGraphQL(InterviewTimetableDocument, { postingId })
+  return data.interviewTimetable
+}
+
+// 머리글 면접 규칙과 면접관 후보 조회용 단체
+async function getInterviewTimetablePosting(postingId: string) {
+  const data = await requestGraphQL(InterviewTimetablePostingDocument, { id: postingId })
+  return data.posting
+}
+
+async function getTimetableInterviewers(organizationId: string) {
+  const data = await requestGraphQL(TimetableInterviewersDocument, { organizationId })
+  return data.members
+}
+
 export {
   confirmDocResult,
   getDocEvaluationApplicationChips,
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
   getDocEvaluationSummary,
+  getInterviewTimetable,
+  getInterviewTimetablePosting,
   getMyDocEvaluation,
   getPostingApplications,
   getPostingQuestions,
   getRecruitmentPosting,
   getResultMessageProgress,
   getResultMessages,
+  getTimetableInterviewers,
   saveDocEvaluation,
   saveResultMessage,
   sendResultMessages,

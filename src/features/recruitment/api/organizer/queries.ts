@@ -18,12 +18,15 @@ import {
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
   getDocEvaluationSummary,
+  getInterviewTimetable,
+  getInterviewTimetablePosting,
   getMyDocEvaluation,
   getPostingApplications,
   getPostingQuestions,
   getRecruitmentPosting,
   getResultMessageProgress,
   getResultMessages,
+  getTimetableInterviewers,
   saveDocEvaluation,
   saveResultMessage,
   sendResultMessages,
@@ -302,12 +305,37 @@ function useSendResultMessagesMutation(postingId: string) {
   })
 }
 
+function useInterviewTimetableQuery(postingId: string) {
+  return useQuery({
+    queryKey: recruitmentKeys.interviewTimetable(postingId),
+    queryFn: () => getInterviewTimetable(postingId),
+  })
+}
+
+function useInterviewTimetablePostingQuery(postingId: string) {
+  return useQuery({
+    queryKey: recruitmentKeys.interviewTimetablePosting(postingId),
+    queryFn: () => getInterviewTimetablePosting(postingId),
+  })
+}
+
+// 공고의 단체를 받은 뒤 조회
+function useTimetableInterviewersQuery(organizationId: string | undefined) {
+  return useQuery({
+    queryKey: recruitmentKeys.timetableInterviewers(organizationId ?? ''),
+    queryFn: () => getTimetableInterviewers(organizationId ?? ''),
+    enabled: organizationId !== undefined,
+  })
+}
+
 export {
   useConfirmDocResultMutation,
   useDocEvaluationApplicationChipsQuery,
   useDocEvaluationApplicationDetailQuery,
   useDocEvaluationApplicationsQuery,
   useDocEvaluationSummaryQuery,
+  useInterviewTimetablePostingQuery,
+  useInterviewTimetableQuery,
   useMyDocEvaluationQuery,
   usePostingApplicationsQuery,
   usePostingQuestionsQuery,
@@ -318,4 +346,5 @@ export {
   useSaveResultMessageMutation,
   useSendResultMessagesMutation,
   useSetDocResultsMutation,
+  useTimetableInterviewersQuery,
 }
