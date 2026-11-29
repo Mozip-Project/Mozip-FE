@@ -10,6 +10,7 @@ import { applicantManagementHandlers } from '@/features/recruitment/mocks/applic
 import { applicationFormHandlers } from '@/features/recruitment/mocks/applicationFormHandlers'
 import { documentResultHandlers } from '@/features/recruitment/mocks/documentResultHandlers'
 import { documentReviewHandlers } from '@/features/recruitment/mocks/documentReviewHandlers'
+import { interviewTimetableHandlers } from '@/features/recruitment/mocks/interviewTimetableHandlers'
 import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruitmentPostingHandlers'
 import { resultNoticeHandlers } from '@/features/recruitment/mocks/resultNoticeHandlers'
 import { submittedApplicationHandlers } from '@/features/recruitment/mocks/submittedApplicationHandlers'
@@ -38,6 +39,7 @@ const handlers: AnyHandler[] = [
   ...documentReviewHandlers,
   ...documentResultHandlers,
   ...resultNoticeHandlers,
+  ...interviewTimetableHandlers,
   ...submittedApplicationHandlers,
   // 시연 모드는 공고 작성이 실제 서버로 가서 업로드도 실제 presigned-url 사용, 서버에 없는 프로필 사진만 MSW
   ...(isPostingDemoMode ? profileImageUploadHandlers : fileUploadHandlers),
