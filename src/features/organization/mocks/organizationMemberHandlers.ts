@@ -56,6 +56,11 @@ const MEMBERS_BY_ORGANIZATION: Record<string, ServerMembers> = {
   ],
 }
 
+// 다른 기능 MSW가 같은 운영진 이름·팀을 쓰도록 공유, 없는 단체면 null
+function getOrganizationMembers(organizationId: string) {
+  return MEMBERS_BY_ORGANIZATION[organizationId] ?? null
+}
+
 const organizationMemberHandlers = [
   graphqlApi.query<OrganizationMembersQuery, OrganizationMembersQueryVariables>(
     'OrganizationMembers',
@@ -76,4 +81,4 @@ const organizationMemberHandlers = [
   ),
 ]
 
-export { organizationMemberHandlers }
+export { getOrganizationMembers, organizationMemberHandlers }

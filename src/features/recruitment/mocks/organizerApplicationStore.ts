@@ -330,8 +330,102 @@ function getDocResult(
   return CONFIRMED_DOC_RESULT[application.sample.result]
 }
 
+// 운영진 의견 페이지용, 나(member-1)와 다른 운영진 두 명. 단체 운영진 목록 순서와 무관하게 취합 계산과 같은 세 명
+const MY_MEMBER_ID = 'member-1'
+const OTHER_MEMBER_IDS = ['member-2', 'member-3'] as const
+const EVALUATOR_MEMBER_IDS = [MY_MEMBER_ID, ...OTHER_MEMBER_IDS]
+
+const OTHER_MEMO = {
+  pass: '지원 동기가 분명하고 경험 설명이 구체적이에요.',
+  hold: '협업 경험을 면접에서 더 확인하면 좋겠어요.',
+  fail: null,
+} satisfies Record<SampleOpinion, string | null>
+
+type ApplicationEvaluation = {
+  memberId: string
+  status: Exclude<MyDocEvaluationStatus, 'NONE'>
+  opinion: Opinion | null
+  memo: string | null
+  submittedAt: string | null
+  scores: { questionId: string; score: number }[]
+}
+
+// 문항 수만큼 정수 점수를 나눠 평균이 샘플 평균에 가깝게
+function spreadScores(average: number, questionCount: number) {
+  const total = Math.round(average * questionCount)
+  const base = Math.floor(total / questionCount)
+  return Array.from({ length: questionCount }, (_, index) =>
+    Math.min(Math.max(base + (index < total - base * questionCount ? 1 : 0), MIN_SCORE), MAX_SCORE),
+  )
+}
+
+// 다른 운영진 두 명의 의견은 샘플 의견 수에서 내 처음 의견을 뺀 것, 평균은 취합과 같은 샘플 평균
+function getOtherEvaluations(
+  application: PostingApplication,
+  status: PostingStatus,
+): ApplicationEvaluation[] {
+  if (!hasOtherEvaluations(status)) {
+    return []
+  }
+  const { sample } = application
+  const myInitialOpinion = getMyInitialOpinion(sample)
+  const opinions = SAMPLE_OPINIONS.flatMap((opinion) =>
+    Array.from<SampleOpinion>({
+      length: sample.opinionCounts[opinion] - (opinion === myInitialOpinion ? 1 : 0),
+    }).fill(opinion),
+  )
+  const questionIds = getSampleAnswers(application.sampleId).map(({ question }) => question.id)
+  const scores = spreadScores(sample.averageScore, questionIds.length)
+  const submittedAtMs = new Date(application.submittedAt).getTime()
+
+  return OTHER_MEMBER_IDS.flatMap((memberId, index): ApplicationEvaluation[] => {
+    const opinion = opinions[index]
+    if (!opinion) {
+      return []
+    }
+    return [
+      {
+        memberId,
+        status: 'SAVED',
+        opinion: OPINION[opinion],
+        memo: OTHER_MEMO[opinion],
+        submittedAt: new Date(
+          submittedAtMs + (index + 1) * SAMPLE_SUBMIT_INTERVAL_MS,
+        ).toISOString(),
+        scores: questionIds.map((questionId, questionIndex) => ({
+          questionId,
+          score: scores[questionIndex] ?? MIN_SCORE,
+        })),
+      },
+    ]
+  })
+}
+
+function getApplicationEvaluations(
+  application: PostingApplication,
+  status: PostingStatus,
+): ApplicationEvaluation[] {
+  const mine = getMyEvaluation(application, status)
+  const myEvaluation: ApplicationEvaluation[] =
+    mine && mine.status !== 'NONE'
+      ? [
+          {
+            memberId: MY_MEMBER_ID,
+            status: mine.status,
+            opinion: mine.opinion ?? null,
+            memo: mine.memo ?? null,
+            submittedAt: mine.status === 'SAVED' ? mine.updatedAt : null,
+            scores: mine.scores.map(({ question, score }) => ({ questionId: question.id, score })),
+          },
+        ]
+      : []
+  return [...myEvaluation, ...getOtherEvaluations(application, status)]
+}
+
 export {
+  EVALUATOR_MEMBER_IDS,
   findApplication,
+  getApplicationEvaluations,
   getEvaluationSummary,
   getMyEvaluation,
   getMyEvaluationStatus,
@@ -339,4 +433,4 @@ export {
   saveMyEvaluation,
   setDocResultOverride,
 }
-export type { PostingApplication }
+export type { ApplicationEvaluation, PostingApplication }
