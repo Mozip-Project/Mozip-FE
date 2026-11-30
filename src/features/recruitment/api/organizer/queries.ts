@@ -10,24 +10,34 @@ import type {
   DocResult,
   MessageStatus,
   PostingApplicationsQueryVariables,
+  UpdateInterviewMutationVariables,
 } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
 import {
+  addInterviewTrack,
+  cancelInterviewTimetableEdit,
   confirmDocResult,
+  confirmInterviewTimetable,
   getDocEvaluationApplicationChips,
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
+  generateInterviewTimetable,
   getDocEvaluationSummary,
+  getInterviewTimetable,
+  getInterviewTimetablePosting,
   getMyDocEvaluation,
   getPostingApplications,
   getPostingQuestions,
   getRecruitmentPosting,
   getResultMessageProgress,
   getResultMessages,
+  getTimetableInterviewers,
   saveDocEvaluation,
   saveResultMessage,
   sendResultMessages,
   setDocResult,
+  startInterviewTimetableEdit,
+  updateInterview,
 } from './api'
 import { recruitmentKeys } from './keys'
 
@@ -302,12 +312,93 @@ function useSendResultMessagesMutation(postingId: string) {
   })
 }
 
+// 서버는 자동 배정을 만들지 않아 칸이 하나도 없을 때만 한 번 생성, 다시 부르면 직접 옮긴 배정·면접관·장소가 지워짐
+async function getOrGenerateInterviewTimetable(postingId: string) {
+  const timetable = await getInterviewTimetable(postingId)
+  const hasNoInterview = timetable.days.every(({ slots }) =>
+    slots.every(({ interviews }) => interviews.length === 0),
+  )
+  const isNotGenerated = hasNoInterview && timetable.confirmedAt === null
+  return isNotGenerated ? generateInterviewTimetable(postingId) : timetable
+}
+
+function useInterviewTimetableQuery(postingId: string) {
+  return useQuery({
+    queryKey: recruitmentKeys.interviewTimetable(postingId),
+    queryFn: () => getOrGenerateInterviewTimetable(postingId),
+  })
+}
+
+function useInterviewTimetablePostingQuery(postingId: string) {
+  return useQuery({
+    queryKey: recruitmentKeys.interviewTimetablePosting(postingId),
+    queryFn: () => getInterviewTimetablePosting(postingId),
+  })
+}
+
+// 공고의 단체를 받은 뒤 조회
+function useTimetableInterviewersQuery(organizationId: string | undefined) {
+  return useQuery({
+    queryKey: recruitmentKeys.timetableInterviewers(organizationId ?? ''),
+    queryFn: () => getTimetableInterviewers(organizationId ?? ''),
+    enabled: organizationId !== undefined,
+  })
+}
+
+// 화면이 먼저 바뀌고 서버 반영은 순서대로, 타임테이블 캐시는 다음 진입 때 다시 받도록 stale 처리
+function useInterviewTimetableMutations(postingId: string) {
+  const queryClient = useQueryClient()
+  const queryKey = recruitmentKeys.interviewTimetable(postingId)
+  const markStale = () => queryClient.invalidateQueries({ queryKey, refetchType: 'none' })
+
+  const generate = useMutation({
+    mutationFn: () => generateInterviewTimetable(postingId),
+    onSuccess: (data) => queryClient.setQueryData(queryKey, data),
+  })
+  const addTrack = useMutation({
+    mutationFn: (date: string) => addInterviewTrack(postingId, date),
+    onSuccess: markStale,
+  })
+  const update = useMutation({
+    mutationFn: (variables: Omit<UpdateInterviewMutationVariables, 'postingId'>) =>
+      updateInterview({ ...variables, postingId }),
+    onSuccess: markStale,
+  })
+
+  // 결과 안내 등 확정 여부를 쓰는 다른 화면도 다시 받도록 공고 아래 전체 무효화
+  const confirm = useMutation({
+    mutationFn: () => confirmInterviewTimetable(postingId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recruitmentKeys.all(postingId) }),
+  })
+  const startEdit = useMutation({
+    mutationFn: () => startInterviewTimetableEdit(postingId),
+    onSuccess: markStale,
+  })
+  const cancelEdit = useMutation({
+    mutationFn: () => cancelInterviewTimetableEdit(postingId),
+    onSuccess: (data) => queryClient.setQueryData(queryKey, data),
+  })
+
+  // 실패 후 서버 값으로 되돌릴 때
+  const reload = () =>
+    queryClient.fetchQuery({
+      queryKey,
+      queryFn: () => getInterviewTimetable(postingId),
+      staleTime: 0,
+    })
+
+  return { generate, addTrack, update, confirm, startEdit, cancelEdit, reload }
+}
+
 export {
   useConfirmDocResultMutation,
   useDocEvaluationApplicationChipsQuery,
   useDocEvaluationApplicationDetailQuery,
   useDocEvaluationApplicationsQuery,
   useDocEvaluationSummaryQuery,
+  useInterviewTimetableMutations,
+  useInterviewTimetablePostingQuery,
+  useInterviewTimetableQuery,
   useMyDocEvaluationQuery,
   usePostingApplicationsQuery,
   usePostingQuestionsQuery,
@@ -318,4 +409,5 @@ export {
   useSaveResultMessageMutation,
   useSendResultMessagesMutation,
   useSetDocResultsMutation,
+  useTimetableInterviewersQuery,
 }

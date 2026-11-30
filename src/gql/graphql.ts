@@ -114,6 +114,16 @@ export type FinalResult =
   | 'PASS'
   | 'PENDING';
 
+export type InterviewInput = {
+  applicationIds?: Array<string | number> | null | undefined;
+  interviewerMemberIds?: Array<string | number> | null | undefined;
+  location?: string | null | undefined;
+  /** 임시 위치: interviewId 없이 빈 칸에 처음 넣을 때만 */
+  startAt?: string | null | undefined;
+  /** 임시 위치: interviewId 없이 빈 칸에 처음 넣을 때만 */
+  track?: number | null | undefined;
+};
+
 export type InterviewTimeRangeInput = {
   closedSlots?: Array<string> | null | undefined;
   date: string;
@@ -751,6 +761,78 @@ export type ResultMessageFieldsFragment = { id: string, status: MessageStatus, s
 
 export type ResultMessageRecipientFieldsFragment = { email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null };
 
+export type InterviewTimetablePostingQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type InterviewTimetablePostingQuery = { posting: { id: string, interviewMinutes: number | null, breakMinutes: number | null, organization: { id: string } } };
+
+export type TimetableInterviewersQueryVariables = Exact<{
+  organizationId: string | number;
+}>;
+
+
+export type TimetableInterviewersQuery = { members: Array<{ id: string, role: MemberRole, user: { name: string }, team: { name: string } | null }> };
+
+export type InterviewTimetableQueryVariables = Exact<{
+  postingId: string | number;
+}>;
+
+
+export type InterviewTimetableQuery = { interviewTimetable: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+
+export type GenerateInterviewTimetableMutationVariables = Exact<{
+  postingId: string | number;
+}>;
+
+
+export type GenerateInterviewTimetableMutation = { generateInterviewTimetable: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+
+export type AddInterviewTrackMutationVariables = Exact<{
+  postingId: string | number;
+  date: string;
+}>;
+
+
+export type AddInterviewTrackMutation = { addInterviewTrack: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+
+export type UpdateInterviewMutationVariables = Exact<{
+  postingId: string | number;
+  interviewId?: string | number | null | undefined;
+  input: InterviewInput;
+}>;
+
+
+export type UpdateInterviewMutation = { updateInterview: { id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> } };
+
+export type StartInterviewTimetableEditMutationVariables = Exact<{
+  postingId: string | number;
+}>;
+
+
+export type StartInterviewTimetableEditMutation = { startInterviewTimetableEdit: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+
+export type CancelInterviewTimetableEditMutationVariables = Exact<{
+  postingId: string | number;
+}>;
+
+
+export type CancelInterviewTimetableEditMutation = { cancelInterviewTimetableEdit: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+
+export type ConfirmInterviewTimetableMutationVariables = Exact<{
+  postingId: string | number;
+}>;
+
+
+export type ConfirmInterviewTimetableMutation = { confirmInterviewTimetable: { id: string, timetableConfirmedAt: string | null } };
+
+export type InterviewTimetableFieldsFragment = { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> };
+
+export type TimetableInterviewFieldsFragment = { id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> };
+
+export type TimetableApplicationFieldsFragment = { id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null };
+
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1129,6 +1211,81 @@ fragment ResultMessageRecipientFields on Recipient {
     failReason
   }
 }`, {"fragmentName":"ResultMessagesFields"}) as unknown as TypedDocumentString<ResultMessagesFieldsFragment, unknown>;
+export const TimetableApplicationFieldsFragmentDoc = new TypedDocumentString(`
+    fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}
+    `, {"fragmentName":"TimetableApplicationFields"}) as unknown as TypedDocumentString<TimetableApplicationFieldsFragment, unknown>;
+export const TimetableInterviewFieldsFragmentDoc = new TypedDocumentString(`
+    fragment TimetableInterviewFields on Interview {
+  id
+  startAt
+  track
+  location
+  applicants {
+    ...TimetableApplicationFields
+  }
+  interviewers {
+    id
+  }
+}
+    fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}`, {"fragmentName":"TimetableInterviewFields"}) as unknown as TypedDocumentString<TimetableInterviewFieldsFragment, unknown>;
+export const InterviewTimetableFieldsFragmentDoc = new TypedDocumentString(`
+    fragment InterviewTimetableFields on InterviewTimetable {
+  confirmedAt
+  isEditing
+  days {
+    date
+    trackCount
+    slots {
+      startAt
+      interviews {
+        ...TimetableInterviewFields
+      }
+    }
+  }
+  unassigned {
+    ...TimetableApplicationFields
+  }
+}
+    fragment TimetableInterviewFields on Interview {
+  id
+  startAt
+  track
+  location
+  applicants {
+    ...TimetableApplicationFields
+  }
+  interviewers {
+    id
+  }
+}
+fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}`, {"fragmentName":"InterviewTimetableFields"}) as unknown as TypedDocumentString<InterviewTimetableFieldsFragment, unknown>;
 export const MyAccountFieldsFragmentDoc = new TypedDocumentString(`
     fragment MyAccountFields on Me {
   id
@@ -2327,6 +2484,293 @@ fragment ResultMessageRecipientFields on Recipient {
     failReason
   }
 }`) as unknown as TypedDocumentString<SendMessagesMutation, SendMessagesMutationVariables>;
+export const InterviewTimetablePostingDocument = new TypedDocumentString(`
+    query InterviewTimetablePosting($id: ID!) {
+  posting(id: $id) {
+    id
+    interviewMinutes
+    breakMinutes
+    organization {
+      id
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<InterviewTimetablePostingQuery, InterviewTimetablePostingQueryVariables>;
+export const TimetableInterviewersDocument = new TypedDocumentString(`
+    query TimetableInterviewers($organizationId: ID!) {
+  members(organizationId: $organizationId) {
+    id
+    role
+    user {
+      name
+    }
+    team {
+      name
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TimetableInterviewersQuery, TimetableInterviewersQueryVariables>;
+export const InterviewTimetableDocument = new TypedDocumentString(`
+    query InterviewTimetable($postingId: ID!) {
+  interviewTimetable(postingId: $postingId) {
+    ...InterviewTimetableFields
+  }
+}
+    fragment InterviewTimetableFields on InterviewTimetable {
+  confirmedAt
+  isEditing
+  days {
+    date
+    trackCount
+    slots {
+      startAt
+      interviews {
+        ...TimetableInterviewFields
+      }
+    }
+  }
+  unassigned {
+    ...TimetableApplicationFields
+  }
+}
+fragment TimetableInterviewFields on Interview {
+  id
+  startAt
+  track
+  location
+  applicants {
+    ...TimetableApplicationFields
+  }
+  interviewers {
+    id
+  }
+}
+fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}`) as unknown as TypedDocumentString<InterviewTimetableQuery, InterviewTimetableQueryVariables>;
+export const GenerateInterviewTimetableDocument = new TypedDocumentString(`
+    mutation GenerateInterviewTimetable($postingId: ID!) {
+  generateInterviewTimetable(postingId: $postingId) {
+    ...InterviewTimetableFields
+  }
+}
+    fragment InterviewTimetableFields on InterviewTimetable {
+  confirmedAt
+  isEditing
+  days {
+    date
+    trackCount
+    slots {
+      startAt
+      interviews {
+        ...TimetableInterviewFields
+      }
+    }
+  }
+  unassigned {
+    ...TimetableApplicationFields
+  }
+}
+fragment TimetableInterviewFields on Interview {
+  id
+  startAt
+  track
+  location
+  applicants {
+    ...TimetableApplicationFields
+  }
+  interviewers {
+    id
+  }
+}
+fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}`) as unknown as TypedDocumentString<GenerateInterviewTimetableMutation, GenerateInterviewTimetableMutationVariables>;
+export const AddInterviewTrackDocument = new TypedDocumentString(`
+    mutation AddInterviewTrack($postingId: ID!, $date: Date!) {
+  addInterviewTrack(postingId: $postingId, date: $date) {
+    ...InterviewTimetableFields
+  }
+}
+    fragment InterviewTimetableFields on InterviewTimetable {
+  confirmedAt
+  isEditing
+  days {
+    date
+    trackCount
+    slots {
+      startAt
+      interviews {
+        ...TimetableInterviewFields
+      }
+    }
+  }
+  unassigned {
+    ...TimetableApplicationFields
+  }
+}
+fragment TimetableInterviewFields on Interview {
+  id
+  startAt
+  track
+  location
+  applicants {
+    ...TimetableApplicationFields
+  }
+  interviewers {
+    id
+  }
+}
+fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}`) as unknown as TypedDocumentString<AddInterviewTrackMutation, AddInterviewTrackMutationVariables>;
+export const UpdateInterviewDocument = new TypedDocumentString(`
+    mutation UpdateInterview($postingId: ID!, $interviewId: ID, $input: InterviewInput!) {
+  updateInterview(postingId: $postingId, interviewId: $interviewId, input: $input) {
+    ...TimetableInterviewFields
+  }
+}
+    fragment TimetableInterviewFields on Interview {
+  id
+  startAt
+  track
+  location
+  applicants {
+    ...TimetableApplicationFields
+  }
+  interviewers {
+    id
+  }
+}
+fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}`) as unknown as TypedDocumentString<UpdateInterviewMutation, UpdateInterviewMutationVariables>;
+export const StartInterviewTimetableEditDocument = new TypedDocumentString(`
+    mutation StartInterviewTimetableEdit($postingId: ID!) {
+  startInterviewTimetableEdit(postingId: $postingId) {
+    ...InterviewTimetableFields
+  }
+}
+    fragment InterviewTimetableFields on InterviewTimetable {
+  confirmedAt
+  isEditing
+  days {
+    date
+    trackCount
+    slots {
+      startAt
+      interviews {
+        ...TimetableInterviewFields
+      }
+    }
+  }
+  unassigned {
+    ...TimetableApplicationFields
+  }
+}
+fragment TimetableInterviewFields on Interview {
+  id
+  startAt
+  track
+  location
+  applicants {
+    ...TimetableApplicationFields
+  }
+  interviewers {
+    id
+  }
+}
+fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}`) as unknown as TypedDocumentString<StartInterviewTimetableEditMutation, StartInterviewTimetableEditMutationVariables>;
+export const CancelInterviewTimetableEditDocument = new TypedDocumentString(`
+    mutation CancelInterviewTimetableEdit($postingId: ID!) {
+  cancelInterviewTimetableEdit(postingId: $postingId) {
+    ...InterviewTimetableFields
+  }
+}
+    fragment InterviewTimetableFields on InterviewTimetable {
+  confirmedAt
+  isEditing
+  days {
+    date
+    trackCount
+    slots {
+      startAt
+      interviews {
+        ...TimetableInterviewFields
+      }
+    }
+  }
+  unassigned {
+    ...TimetableApplicationFields
+  }
+}
+fragment TimetableInterviewFields on Interview {
+  id
+  startAt
+  track
+  location
+  applicants {
+    ...TimetableApplicationFields
+  }
+  interviewers {
+    id
+  }
+}
+fragment TimetableApplicationFields on Application {
+  id
+  user {
+    name
+  }
+  position {
+    name
+  }
+  availableTimes
+}`) as unknown as TypedDocumentString<CancelInterviewTimetableEditMutation, CancelInterviewTimetableEditMutationVariables>;
+export const ConfirmInterviewTimetableDocument = new TypedDocumentString(`
+    mutation ConfirmInterviewTimetable($postingId: ID!) {
+  confirmInterviewTimetable(postingId: $postingId) {
+    id
+    timetableConfirmedAt
+  }
+}
+    `) as unknown as TypedDocumentString<ConfirmInterviewTimetableMutation, ConfirmInterviewTimetableMutationVariables>;
 export const MeDocument = new TypedDocumentString(`
     query Me {
   me {

@@ -96,7 +96,8 @@ type TimetableSummaryBarProps = {
   missingLocationCount: number
   // 확정 확인 모달의 면접 기간·인원 요약
   summary: string
-  onConfirm: () => void
+  // 서버 저장 성공 여부
+  onConfirm: () => Promise<boolean>
 }
 
 function TimetableSummaryBar({
@@ -113,9 +114,11 @@ function TimetableSummaryBar({
   const blocker = getConfirmBlocker(unassignedCount, missingInterviewerCount)
   const copy = mode === 'view' ? null : CONFIRM_COPY[mode]
 
-  function handleConfirm(title: string) {
-    onConfirm()
-    setToast({ title, isOpen: true })
+  // 실패 안내는 저장 쪽 토스트가 맡아 성공했을 때만 표시
+  async function handleConfirm(title: string) {
+    if (await onConfirm()) {
+      setToast({ title, isOpen: true })
+    }
   }
 
   return (
@@ -169,7 +172,7 @@ function TimetableSummaryBar({
                   title={copy.dialogTitle}
                   description={copy.dialogDescription}
                   summary={summary}
-                  onConfirm={() => handleConfirm(copy.toast)}
+                  onConfirm={() => void handleConfirm(copy.toast)}
                   trigger={
                     <Button size="m" data-track-target="timetable_confirm_open">
                       {copy.action}

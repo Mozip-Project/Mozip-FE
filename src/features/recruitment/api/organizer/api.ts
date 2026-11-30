@@ -1,10 +1,16 @@
 import type { ResultNoticeTarget } from '@/features/recruitment/types'
 import {
+  AddInterviewTrackDocument,
+  CancelInterviewTimetableEditDocument,
+  ConfirmInterviewTimetableDocument,
   ConfirmDocResultDocument,
   DocEvaluationApplicationChipsDocument,
   DocEvaluationApplicationDetailDocument,
   DocEvaluationApplicationsDocument,
   DocEvaluationSummaryDocument,
+  GenerateInterviewTimetableDocument,
+  InterviewTimetableDocument,
+  InterviewTimetablePostingDocument,
   MyDocEvaluationDocument,
   PostingApplicationsDocument,
   PostingQuestionsDocument,
@@ -15,12 +21,16 @@ import {
   SendMessagesDocument,
   SaveDocEvaluationDocument,
   SetDocResultDocument,
+  StartInterviewTimetableEditDocument,
+  TimetableInterviewersDocument,
+  UpdateInterviewDocument,
   type DocEvaluationApplicationsQueryVariables,
   type MessageTarget,
   type DocEvaluationSummaryQueryVariables,
   type PostingApplicationsQueryVariables,
   type SaveDocEvaluationMutationVariables,
   type SetDocResultMutationVariables,
+  type UpdateInterviewMutationVariables,
 } from '@/gql/graphql'
 import { requestGraphQL } from '@/lib/graphqlClient'
 
@@ -125,20 +135,79 @@ async function sendResultMessages(postingId: string, targets: readonly ResultNot
   return data.sendMessages
 }
 
+async function getInterviewTimetable(postingId: string) {
+  const data = await requestGraphQL(InterviewTimetableDocument, { postingId })
+  return data.interviewTimetable
+}
+
+// 머리글 면접 규칙과 면접관 후보 조회용 단체
+async function getInterviewTimetablePosting(postingId: string) {
+  const data = await requestGraphQL(InterviewTimetablePostingDocument, { id: postingId })
+  return data.posting
+}
+
+async function getTimetableInterviewers(organizationId: string) {
+  const data = await requestGraphQL(TimetableInterviewersDocument, { organizationId })
+  return data.members
+}
+
+// 확정 전이면 배정·면접관·장소를 지우고 다시 자동 배정, 늘린 열은 유지
+async function generateInterviewTimetable(postingId: string) {
+  const data = await requestGraphQL(GenerateInterviewTimetableDocument, { postingId })
+  return data.generateInterviewTimetable
+}
+
+async function addInterviewTrack(postingId: string, date: string) {
+  const data = await requestGraphQL(AddInterviewTrackDocument, { postingId, date })
+  return data.addInterviewTrack
+}
+
+// 수정 모드면 고친 내용으로 다시 확정
+async function confirmInterviewTimetable(postingId: string) {
+  const data = await requestGraphQL(ConfirmInterviewTimetableDocument, { postingId })
+  return data.confirmInterviewTimetable
+}
+
+async function startInterviewTimetableEdit(postingId: string) {
+  const data = await requestGraphQL(StartInterviewTimetableEditDocument, { postingId })
+  return data.startInterviewTimetableEdit
+}
+
+// 고친 내용을 버리고 확정 때 타임테이블로 되돌림
+async function cancelInterviewTimetableEdit(postingId: string) {
+  const data = await requestGraphQL(CancelInterviewTimetableEditDocument, { postingId })
+  return data.cancelInterviewTimetableEdit
+}
+
+// interviewId 없으면 input의 startAt·track 칸에 새로 생성
+async function updateInterview(variables: UpdateInterviewMutationVariables) {
+  const data = await requestGraphQL(UpdateInterviewDocument, variables)
+  return data.updateInterview
+}
+
 export {
+  addInterviewTrack,
+  cancelInterviewTimetableEdit,
   confirmDocResult,
+  confirmInterviewTimetable,
   getDocEvaluationApplicationChips,
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
+  generateInterviewTimetable,
   getDocEvaluationSummary,
+  getInterviewTimetable,
+  getInterviewTimetablePosting,
   getMyDocEvaluation,
   getPostingApplications,
   getPostingQuestions,
   getRecruitmentPosting,
   getResultMessageProgress,
   getResultMessages,
+  getTimetableInterviewers,
   saveDocEvaluation,
   saveResultMessage,
   sendResultMessages,
   setDocResult,
+  startInterviewTimetableEdit,
+  updateInterview,
 }
