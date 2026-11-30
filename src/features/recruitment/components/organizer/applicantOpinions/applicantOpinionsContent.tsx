@@ -48,6 +48,7 @@ function ApplicantOpinionsDetail({ postingId, opinions }: ApplicantOpinionsDetai
         totalCount={opinions.totalCount}
         averageScore={opinions.averageScore}
         result={result}
+        isResultConfirmed={opinions.isResultConfirmed}
         isResultLocked={!isEvaluationComplete}
         onResultChange={setResult}
       />

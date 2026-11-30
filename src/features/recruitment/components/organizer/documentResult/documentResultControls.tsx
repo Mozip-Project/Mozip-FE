@@ -64,11 +64,12 @@ type DocumentResultBadgeProps = {
   result: DocumentResult
   // 운영진 의견 표시용 '의견' 등
   suffix?: string
+  className?: string
 }
 
-function DocumentResultBadge({ result, suffix = '' }: DocumentResultBadgeProps) {
+function DocumentResultBadge({ result, suffix = '', className }: DocumentResultBadgeProps) {
   return (
-    <Badge tone={BADGE_TONE[result]} variant="weak">
+    <Badge tone={BADGE_TONE[result]} variant="weak" className={className}>
       {DOCUMENT_RESULT_STATUS_LABEL[result]}
       {suffix}
     </Badge>

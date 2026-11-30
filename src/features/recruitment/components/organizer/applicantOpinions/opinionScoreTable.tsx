@@ -6,6 +6,7 @@ import {
   type EvaluatorOpinion,
 } from '@/features/recruitment/types'
 import {
+  countEvaluated,
   countOpinions,
   getQuestionAverages,
   getScoreTone,
@@ -62,7 +63,7 @@ function getFixedCellClass(section: RowSection) {
 type OpinionScoreTableProps = {
   questions: readonly { id: string; title: string }[]
   evaluators: readonly EvaluatorOpinion[]
-  averageScore: number
+  averageScore: number | null
 }
 
 function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScoreTableProps) {
@@ -76,9 +77,12 @@ function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScore
 
   const questionAverages = getQuestionAverages(evaluators, questions.length)
   const opinionCounts = countOpinions(evaluators)
-  const opinionSummary = DOCUMENT_RESULTS.map(
-    (result) => `${OPINION_SHORT_LABEL[result]} ${opinionCounts[result]}`,
-  ).join(' · ')
+  const opinionSummary =
+    countEvaluated(evaluators) === 0
+      ? EMPTY_VALUE
+      : DOCUMENT_RESULTS.map(
+          (result) => `${OPINION_SHORT_LABEL[result]} ${opinionCounts[result]}`,
+        ).join(' · ')
   const head = getFixedCellClass('head')
   const body = getFixedCellClass('body')
   const foot = getFixedCellClass('foot')
@@ -177,7 +181,7 @@ function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScore
                       className={cn(
                         'bg-neutral-weak text-center',
                         VALUE_CLASS,
-                        average !== null && isLowAverage(average) ? 'text-warning' : 'text-neutral',
+                        getAverageColorClass(average),
                       )}
                     >
                       {average?.toFixed(1) ?? EMPTY_VALUE}
@@ -185,7 +189,7 @@ function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScore
                   )
                 })}
                 <td className={cn(foot.average, VALUE_CLASS, 'text-neutral')}>
-                  {averageScore.toFixed(1)}
+                  {averageScore?.toFixed(1) ?? EMPTY_VALUE}
                 </td>
                 <td className={cn(foot.opinion, CAPTION_CLASS, 'whitespace-nowrap')}>
                   {opinionSummary}
@@ -212,6 +216,13 @@ function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScore
       )}
     </div>
   )
+}
+
+function getAverageColorClass(average: number | null) {
+  if (average === null) {
+    return 'text-neutral-muted'
+  }
+  return isLowAverage(average) ? 'text-warning' : 'text-neutral'
 }
 
 // 평가 전이면 점수 대신 –

@@ -48,6 +48,7 @@ const APPLICANT_OPINIONS_SAMPLE: ApplicantOpinions = {
   totalCount: 48,
   averageScore: 3.2,
   result: 'hold',
+  isResultConfirmed: false,
   questions: [
     { id: 'q1', title: '지원 동기' },
     { id: 'q2', title: '협업 경험' },
@@ -109,7 +110,42 @@ const PENDING_EVALUATION_SAMPLE: ApplicantOpinions = {
   nextApplicantId: '13',
 }
 
-const SAMPLES = [MANY_QUESTIONS_SAMPLE, PENDING_EVALUATION_SAMPLE]
+// 평가한 운영진이 없어 점수·평균이 모두 –
+const NO_EVALUATION_SAMPLE: ApplicantOpinions = {
+  ...PENDING_EVALUATION_SAMPLE,
+  applicantId: '13',
+  averageScore: null,
+  evaluators: [KIM, PARK, LEE].map((evaluator) => ({ ...evaluator, evaluation: null })),
+  order: 7,
+  previousApplicantId: '12',
+  nextApplicantId: '14',
+}
+
+// 서류 결과 확정 후, 결과 선택 대신 결과 배지
+const CONFIRMED_PASS_SAMPLE: ApplicantOpinions = {
+  ...APPLICANT_OPINIONS_SAMPLE,
+  applicantId: '14',
+  result: 'pass',
+  isResultConfirmed: true,
+  previousApplicantId: '13',
+  nextApplicantId: '15',
+}
+
+const CONFIRMED_FAIL_SAMPLE: ApplicantOpinions = {
+  ...CONFIRMED_PASS_SAMPLE,
+  applicantId: '15',
+  result: 'fail',
+  previousApplicantId: '14',
+  nextApplicantId: null,
+}
+
+const SAMPLES = [
+  MANY_QUESTIONS_SAMPLE,
+  PENDING_EVALUATION_SAMPLE,
+  NO_EVALUATION_SAMPLE,
+  CONFIRMED_PASS_SAMPLE,
+  CONFIRMED_FAIL_SAMPLE,
+]
 
 function getApplicantOpinionsSample(applicantId: string) {
   return SAMPLES.find((sample) => sample.applicantId === applicantId) ?? APPLICANT_OPINIONS_SAMPLE
