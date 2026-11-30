@@ -3,6 +3,7 @@ import { accountEditSchema, type AccountEditValues } from './accountEditSchema'
 
 const EMPTY_VALUES: AccountEditValues = {
   profileImage: null,
+  isProfileImageRemoved: false,
   name: '김모집',
   newPhone: '',
   verificationCode: '',
@@ -57,7 +58,7 @@ describe('accountEditSchema', () => {
       expect(getIssues({ currentPassword: CURRENT_PASSWORD })).toEqual([
         expect.objectContaining({
           path: ['newPassword'],
-          message: '영문/숫자/특수문자 포함 8자 이상 입력해 주세요',
+          message: '영문/숫자 포함 8자 이상 입력해 주세요',
         }),
       ])
     })
@@ -87,22 +88,20 @@ describe('accountEditSchema', () => {
       ).toEqual([])
     })
 
-    it('영문·숫자·특수문자를 모두 포함한 8자는 통과', () => {
+    it('영문·숫자를 포함한 8자는 특수문자 없이도 통과', () => {
       expect(
         getIssues({
           currentPassword: CURRENT_PASSWORD,
-          newPassword: 'abcd12!@',
-          newPasswordConfirm: 'abcd12!@',
+          newPassword: 'abcd1234',
+          newPasswordConfirm: 'abcd1234',
         }),
       ).toEqual([])
     })
 
     it.each([
-      ['7자', 'abc12!@'],
-      ['특수문자 없음', 'abcd1234'],
+      ['7자', 'abc1234'],
       ['숫자 없음', 'abcdefg!'],
       ['영문 없음', '1234567!'],
-      ['공백을 특수문자로 사용', 'abcd 1234'],
       ['서버 상한 64자 초과', `abcd12!@${'a'.repeat(57)}`],
     ])('%s이면 조건 오류', (_, newPassword) => {
       expect(
@@ -114,7 +113,7 @@ describe('accountEditSchema', () => {
       ).toEqual([
         expect.objectContaining({
           path: ['newPassword'],
-          message: '영문/숫자/특수문자 포함 8자 이상 입력해 주세요',
+          message: '영문/숫자 포함 8자 이상 입력해 주세요',
         }),
       ])
     })

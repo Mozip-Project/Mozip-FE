@@ -1,4 +1,4 @@
-import type { AccountEditValues } from '@/features/mypage/schemas/accountEditSchema'
+import type { AccountEditValues } from '@/features/account/schemas/accountEditSchema'
 import type { ChangePasswordInput, UpdateProfileInput } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
 import { toPhoneDigits } from '@/utils/phone'
@@ -29,22 +29,31 @@ function toChangePasswordInput({
   return { currentPassword, newPassword }
 }
 
-// 바뀐 이름·인증한 번호·새 프로필 이미지만 보내고, 모두 그대로면 요청하지 않음
+// 새로 올린 이미지가 우선, 저장된 사진만 지웠으면 빈 문자열로 기본 아바타 요청
+function getProfileImageUrlInput(isProfileImageRemoved: boolean, uploadedImageUrl?: string) {
+  if (uploadedImageUrl) {
+    return uploadedImageUrl
+  }
+  return isProfileImageRemoved ? '' : undefined
+}
+
+// 바뀐 이름·인증한 번호·새 프로필 이미지(또는 지움)만 보내고, 모두 그대로면 요청하지 않음
 function toUpdateProfileInput(
-  { name, newPhone }: AccountEditValues,
+  { name, newPhone, isProfileImageRemoved }: AccountEditValues,
   { savedName, verifiedPhone, uploadedImageUrl }: ProfileChangeContext,
 ): UpdateProfileInput | null {
   const trimmedName = name.trim()
   const isNameChanged = trimmedName !== savedName
   const isPhoneChanged = newPhone !== '' && newPhone === verifiedPhone
+  const profileImageUrl = getProfileImageUrlInput(isProfileImageRemoved, uploadedImageUrl)
 
-  if (!isNameChanged && !isPhoneChanged && !uploadedImageUrl) {
+  if (!isNameChanged && !isPhoneChanged && profileImageUrl === undefined) {
     return null
   }
   return {
     ...(isNameChanged ? { name: trimmedName } : {}),
     ...(isPhoneChanged ? { phone: toPhoneDigits(newPhone) } : {}),
-    ...(uploadedImageUrl ? { profileImageUrl: uploadedImageUrl } : {}),
+    ...(profileImageUrl === undefined ? {} : { profileImageUrl }),
   }
 }
 

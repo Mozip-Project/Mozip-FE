@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { AccountEditValues } from '@/features/mypage/schemas/accountEditSchema'
+import type { AccountEditValues } from '@/features/account/schemas/accountEditSchema'
 import { toChangePasswordInput, toUpdateProfileInput } from './accountEdit'
 
 const VALUES: AccountEditValues = {
   profileImage: null,
+  isProfileImageRemoved: false,
   name: '김모집',
   newPhone: '',
   verificationCode: '',
@@ -57,6 +58,21 @@ describe('toUpdateProfileInput', () => {
   it('새 프로필 이미지만 바꿔도 올린 주소를 보냄', () => {
     expect(
       toUpdateProfileInput(VALUES, { ...CONTEXT, uploadedImageUrl: 'https://cdn.test/me.png' }),
+    ).toEqual({ profileImageUrl: 'https://cdn.test/me.png' })
+  })
+
+  it('저장된 사진만 지우면 빈 주소로 기본 아바타 요청', () => {
+    expect(toUpdateProfileInput({ ...VALUES, isProfileImageRemoved: true }, CONTEXT)).toEqual({
+      profileImageUrl: '',
+    })
+  })
+
+  it('지운 뒤 새 이미지를 올리면 올린 주소를 보냄', () => {
+    expect(
+      toUpdateProfileInput(
+        { ...VALUES, isProfileImageRemoved: true },
+        { ...CONTEXT, uploadedImageUrl: 'https://cdn.test/me.png' },
+      ),
     ).toEqual({ profileImageUrl: 'https://cdn.test/me.png' })
   })
 

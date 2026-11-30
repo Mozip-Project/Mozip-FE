@@ -4,7 +4,7 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_RULE_MESSAGE,
   type AccountEditValues,
-} from '@/features/mypage/schemas/accountEditSchema'
+} from '@/features/account/schemas/accountEditSchema'
 import { useDebounce } from '@/hooks/useDebounce'
 import type { ChangeEvent } from 'react'
 
@@ -97,7 +97,6 @@ function PasswordSection({ control, trigger }: PasswordSectionProps) {
           현재 비밀번호 확인 후 새 비밀번호를 설정해 주세요
         </p>
       </div>
-      {/* TODO: 현재 비밀번호 확인 방식(저장 시 함께 전송 또는 확인 API) 백엔드와 결정 */}
       <TextField
         {...currentField}
         onChange={handleCurrentPasswordChange}
