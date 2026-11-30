@@ -1,18 +1,16 @@
+import Link from 'next/link'
 import ChevronRightIcon from '@/assets/icons/chevronRight.svg'
-import { Badge, type BADGE_TONES } from '@/components/ui/Badge/badge'
 import { InfoPopover } from '@/components/ui/InfoPopover/infoPopover'
-import { SegmentGroup } from '@/components/ui/SegmentGroup/segmentGroup'
-import { SegmentOption, type SEGMENT_TONES } from '@/components/ui/SegmentGroup/segmentOption'
 import { TableCell, TableHeadAction, TableHeadCell } from '@/components/ui/Table/table'
 import {
   DOCUMENT_RESULT_PAGE_SIZE,
-  DOCUMENT_RESULT_STATUS_LABEL,
   DOCUMENT_RESULTS,
   type DocumentResult,
   type DocumentResultApplicant,
 } from '@/features/recruitment/types'
+import { getApplicantOpinionsPath } from '@/features/recruitment/utils/recruitmentRoutes'
 import { cn } from '@/lib/utils'
-import { isOneOf } from '@/utils/isOneOf'
+import { DocumentResultBadge, DocumentResultSelector } from './documentResultControls'
 import { OpinionBar } from './opinionBar'
 import type { ReactNode } from 'react'
 
@@ -26,21 +24,12 @@ const COLUMN_CLASS = {
   score: 'min-w-24 flex-1',
   result: 'w-[309px] shrink-0',
 }
-const RESULT_TONE = {
-  pass: 'brand',
-  hold: 'warning',
-  fail: 'critical',
-} satisfies Record<DocumentResult, (typeof SEGMENT_TONES)[number]>
-const CONFIRMED_RESULT_TONE = {
-  pass: 'positive',
-  hold: 'warning',
-  fail: 'critical',
-} satisfies Record<DocumentResult, (typeof BADGE_TONES)[number]>
 // 순위·평균이 아직 없을 때 표시
 const EMPTY_VALUE = '–'
 const SKELETON_ROW_KEYS = Array.from({ length: DOCUMENT_RESULT_PAGE_SIZE }, (_, index) => index)
 
 type DocumentResultTableProps = {
+  postingId: string
   isConfirmed: boolean
   hasPositions: boolean
   applicants: readonly DocumentResultApplicant[]
@@ -49,9 +38,9 @@ type DocumentResultTableProps = {
   emptyState: ReactNode
 }
 
-// 확정 전에는 결과 선택, 확정 후에는 확정 배지
-// TODO: 운영진 의견 페이지 경로 확정 후 행 클릭 이동 연결
+// 확정 전에는 결과 선택, 확정 후에는 확정 배지, 행을 누르면 운영진 의견 페이지
 function DocumentResultTable({
+  postingId,
   isConfirmed,
   hasPositions,
   applicants,
@@ -75,7 +64,8 @@ function DocumentResultTable({
                 data-slot="result-table-row"
                 className={cn(
                   ROW_CLASS,
-                  'min-h-16 border-t border-neutral-subtle bg-layer-default',
+                  'relative min-h-16 border-t border-neutral-subtle bg-layer-default',
+                  'transition-colors duration-100 ease-out hover:bg-layer-default-pressed motion-reduce:transition-none',
                 )}
               >
                 <span
@@ -97,7 +87,11 @@ function DocumentResultTable({
                   <span aria-hidden className={COLUMN_CLASS.position} />
                 )}
 
-                <span role="cell" className={cn(COLUMN_CLASS.opinion, 'flex items-center')}>
+                {/* 행 링크 위에서 툴팁·결과 선택을 쓰도록 위로 올림 */}
+                <span
+                  role="cell"
+                  className={cn(COLUMN_CLASS.opinion, 'relative z-1 flex items-center')}
+                >
                   <OpinionBar opinionCounts={opinionCounts} />
                 </span>
 
@@ -114,18 +108,26 @@ function DocumentResultTable({
                   className={cn(COLUMN_CLASS.result, 'flex items-center justify-between')}
                 >
                   {isConfirmed ? (
-                    result && <ConfirmedResultBadge result={result} />
+                    result && <DocumentResultBadge result={result} />
                   ) : (
-                    // TODO: 평가 진행 중이라 선택할 수 없는 이유 안내 디자인 확인 필요
-                    <ResultSelector
-                      data-track-target="doc_result_change"
-                      aria-label={`${name} 최종 결과`}
-                      value={result}
-                      disabled={!applicant.isEvaluationComplete}
-                      onValueChange={(nextResult) => onResultChange(id, nextResult)}
-                    />
+                    <span className="relative z-1">
+                      {/* TODO: 평가 진행 중이라 선택할 수 없는 이유 안내 디자인 확인 필요 */}
+                      <DocumentResultSelector
+                        data-track-target="doc_result_change"
+                        aria-label={`${name} 최종 결과`}
+                        value={result}
+                        disabled={!applicant.isEvaluationComplete}
+                        onValueChange={(nextResult) => onResultChange(id, nextResult)}
+                      />
+                    </span>
                   )}
-                  <ChevronRightIcon aria-hidden className="size-5 text-neutral-faint" />
+                  <Link
+                    href={getApplicantOpinionsPath(postingId, id)}
+                    aria-label={`${name} 운영진 의견 보기`}
+                    className="rounded-xs outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:outline-solid"
+                  >
+                    <ChevronRightIcon aria-hidden className="size-5 text-neutral-faint" />
+                  </Link>
                 </span>
               </div>
             )
@@ -167,40 +169,6 @@ function TableHead({ hasPositions }: { hasPositions: boolean }) {
       <TableHeadCell className={COLUMN_CLASS.score}>평균 (5점 만점)</TableHeadCell>
       <TableHeadCell className={COLUMN_CLASS.result}>최종 결과</TableHeadCell>
     </div>
-  )
-}
-
-type ResultSelectorProps = {
-  // 아직 고르지 않았으면 null
-  value: DocumentResult | null
-  onValueChange: (value: DocumentResult) => void
-  disabled: boolean
-  'aria-label': string
-}
-
-function ResultSelector({ value, onValueChange, ...props }: ResultSelectorProps) {
-  function handleValueChange(value: string) {
-    if (isOneOf(DOCUMENT_RESULTS, value)) {
-      onValueChange(value)
-    }
-  }
-
-  return (
-    <SegmentGroup value={value ?? ''} onValueChange={handleValueChange} className="w-59" {...props}>
-      {DOCUMENT_RESULTS.map((result) => (
-        <SegmentOption key={result} value={result} tone={RESULT_TONE[result]}>
-          {DOCUMENT_RESULT_STATUS_LABEL[result]}
-        </SegmentOption>
-      ))}
-    </SegmentGroup>
-  )
-}
-
-function ConfirmedResultBadge({ result }: { result: DocumentResult }) {
-  return (
-    <Badge tone={CONFIRMED_RESULT_TONE[result]} variant="weak">
-      {DOCUMENT_RESULT_STATUS_LABEL[result]}
-    </Badge>
   )
 }
 
