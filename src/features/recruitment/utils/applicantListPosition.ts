@@ -1,8 +1,4 @@
-// 이전·다음 지원자가 앞뒤 페이지에 있으면 그 페이지로 이동
-type AdjacentApplicant = {
-  applicantId: string
-  page: number
-}
+import type { AdjacentApplicant } from '@/features/recruitment/types'
 
 type ApplicantListPage = {
   applicantIds: readonly string[]
@@ -63,4 +59,4 @@ function getApplicantListPosition(
 }
 
 export { getAdjacentPagesToLoad, getApplicantListPosition }
-export type { AdjacentApplicant, ApplicantListPage }
+export type { ApplicantListPage }

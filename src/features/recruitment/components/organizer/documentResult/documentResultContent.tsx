@@ -20,6 +20,7 @@ import {
 import { getBoardSortOptions, getBoardStatusTabs } from '@/features/recruitment/utils/boardQuery'
 import {
   getDocumentResultHref,
+  getApplicantOpinionsHref,
   parseDocumentResultQuery,
 } from '@/features/recruitment/utils/documentResultQuery'
 import { formatDateTimeWithWeekday } from '@/utils/date'
@@ -119,7 +120,9 @@ function DocumentResultContent() {
         onPageNavigate={handlePageNavigate}
       >
         <DocumentResultTable
-          postingId={postingId}
+          getApplicantHref={(applicantId) =>
+            getApplicantOpinionsHref(postingId, applicantId, query)
+          }
           isConfirmed={isConfirmed}
           hasPositions={data.hasPositions}
           applicants={data.applicants}

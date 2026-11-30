@@ -57,8 +57,8 @@ const APPLICANT_OPINIONS_SAMPLE: ApplicantOpinions = {
   ],
   evaluators: [KIM, PARK, LEE],
   order: 4,
-  previousApplicantId: '9',
-  nextApplicantId: '11',
+  previousApplicant: { applicantId: '9', page: 1 },
+  nextApplicant: { applicantId: '11', page: 1 },
 }
 
 const MANY_QUESTION_TITLES = [
@@ -97,8 +97,8 @@ const MANY_QUESTIONS_SAMPLE: ApplicantOpinions = {
     },
   })),
   order: 5,
-  previousApplicantId: '10',
-  nextApplicantId: '12',
+  previousApplicant: { applicantId: '10', page: 1 },
+  nextApplicant: { applicantId: '12', page: 1 },
 }
 
 // 평가하지 않은 운영진이 있어 순위가 없고 결과는 보류로 고정
@@ -109,8 +109,8 @@ const PENDING_EVALUATION_SAMPLE: ApplicantOpinions = {
   averageScore: 3.3,
   evaluators: [KIM, { ...PARK, evaluation: null }, LEE],
   order: 6,
-  previousApplicantId: '11',
-  nextApplicantId: '13',
+  previousApplicant: { applicantId: '11', page: 1 },
+  nextApplicant: { applicantId: '13', page: 1 },
 }
 
 // 평가한 운영진이 없어 점수·평균이 모두 –
@@ -120,8 +120,8 @@ const NO_EVALUATION_SAMPLE: ApplicantOpinions = {
   averageScore: null,
   evaluators: [KIM, PARK, LEE].map((evaluator) => ({ ...evaluator, evaluation: null })),
   order: 7,
-  previousApplicantId: '12',
-  nextApplicantId: '14',
+  previousApplicant: { applicantId: '12', page: 1 },
+  nextApplicant: { applicantId: '14', page: 1 },
 }
 
 // 결과 확정 후 배지는 결과를 확정한 공고에서 확인
@@ -129,16 +129,16 @@ const CONFIRMED_PASS_SAMPLE: ApplicantOpinions = {
   ...APPLICANT_OPINIONS_SAMPLE,
   applicantId: '14',
   result: 'pass',
-  previousApplicantId: '13',
-  nextApplicantId: '15',
+  previousApplicant: { applicantId: '13', page: 1 },
+  nextApplicant: { applicantId: '15', page: 1 },
 }
 
 const CONFIRMED_FAIL_SAMPLE: ApplicantOpinions = {
   ...CONFIRMED_PASS_SAMPLE,
   applicantId: '15',
   result: 'fail',
-  previousApplicantId: '14',
-  nextApplicantId: null,
+  previousApplicant: { applicantId: '14', page: 1 },
+  nextApplicant: null,
 }
 
 const SAMPLES = [

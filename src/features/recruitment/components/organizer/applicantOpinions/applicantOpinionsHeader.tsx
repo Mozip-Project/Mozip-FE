@@ -2,14 +2,15 @@ import { Avatar } from '@/components/ui/Avatar/avatar'
 import { BackLink } from '@/components/ui/BackLink/backLink'
 import { Badge } from '@/components/ui/Badge/badge'
 import type { DocumentResult } from '@/features/recruitment/types'
-import { getDocumentResultPath } from '@/features/recruitment/utils/recruitmentRoutes'
 import {
   DocumentResultBadge,
   DocumentResultSelector,
 } from '../documentResult/documentResultControls'
+import type { Route } from 'next'
 
 type ApplicantOpinionsHeaderProps = {
-  postingId: string
+  // 취합에서 보던 조건 그대로 돌아감
+  backHref: Route
   name: string
   positionName: string | null
   rank: number | null
@@ -23,7 +24,7 @@ type ApplicantOpinionsHeaderProps = {
 }
 
 function ApplicantOpinionsHeader({
-  postingId,
+  backHref,
   name,
   positionName,
   rank,
@@ -39,11 +40,7 @@ function ApplicantOpinionsHeader({
 
   return (
     <header className="flex flex-col gap-gap-l">
-      <BackLink
-        href={getDocumentResultPath(postingId)}
-        label="서류 평가 취합"
-        className="self-start"
-      />
+      <BackLink href={backHref} label="서류 평가 취합" className="self-start" />
       <div className="flex items-center justify-between gap-gap-xl">
         <div className="flex min-w-0 items-center gap-gap-l">
           <Avatar size={48} />

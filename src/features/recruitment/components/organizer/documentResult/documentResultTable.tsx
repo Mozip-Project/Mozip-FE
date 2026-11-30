@@ -8,10 +8,10 @@ import {
   type DocumentResult,
   type DocumentResultApplicant,
 } from '@/features/recruitment/types'
-import { getApplicantOpinionsPath } from '@/features/recruitment/utils/recruitmentRoutes'
 import { cn } from '@/lib/utils'
 import { DocumentResultBadge, DocumentResultSelector } from './documentResultControls'
 import { OpinionBar } from './opinionBar'
+import type { Route } from 'next'
 import type { ReactNode } from 'react'
 
 const TABLE_LABEL = '서류 평가 취합 결과'
@@ -29,7 +29,7 @@ const EMPTY_VALUE = '–'
 const SKELETON_ROW_KEYS = Array.from({ length: DOCUMENT_RESULT_PAGE_SIZE }, (_, index) => index)
 
 type DocumentResultTableProps = {
-  postingId: string
+  getApplicantHref: (applicantId: string) => Route
   isConfirmed: boolean
   hasPositions: boolean
   applicants: readonly DocumentResultApplicant[]
@@ -40,7 +40,7 @@ type DocumentResultTableProps = {
 
 // 확정 전에는 결과 선택, 확정 후에는 확정 배지, 행을 누르면 운영진 의견 페이지
 function DocumentResultTable({
-  postingId,
+  getApplicantHref,
   isConfirmed,
   hasPositions,
   applicants,
@@ -122,7 +122,7 @@ function DocumentResultTable({
                     </span>
                   )}
                   <Link
-                    href={getApplicantOpinionsPath(postingId, id)}
+                    href={getApplicantHref(id)}
                     aria-label={`${name} 운영진 의견 보기`}
                     className="rounded-xs outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:outline-solid"
                   >

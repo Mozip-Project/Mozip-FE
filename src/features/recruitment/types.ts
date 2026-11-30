@@ -158,6 +158,9 @@ type EvaluatorEvaluation = {
   evaluatedAt: string | null
 }
 
+// 이전·다음 지원자, 취합 목록 앞뒤 페이지에 있으면 그 페이지
+type AdjacentApplicant = { applicantId: string; page: number }
+
 // number는 지원서 탭과 같은 문항 번호
 type OpinionQuestion = { id: string; number: number; title: string }
 
@@ -184,8 +187,8 @@ type ApplicantOpinions = {
   evaluators: EvaluatorOpinion[]
   // 서류 평가 취합 순서상 위치, 1부터
   order: number
-  previousApplicantId: string | null
-  nextApplicantId: string | null
+  previousApplicant: AdjacentApplicant | null
+  nextApplicant: AdjacentApplicant | null
 }
 
 // 결과 안내 메시지는 합격·불합격 두 종류만 발송
@@ -464,6 +467,7 @@ export {
   RESULT_NOTICE_VARIABLES,
 }
 export type {
+  AdjacentApplicant,
   ApplicantOpinions,
   ApplicantProfile,
   ApplicantManagementPage,
