@@ -1,16 +1,22 @@
 'use client'
 
 import { useParams } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { scrollToStickyBarTop, StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
 import { DocumentEvaluationApplication } from '@/features/recruitment/components/organizer/documentEvaluationApplication/documentEvaluationApplication'
 import { getApplicantOpinionsSample } from '@/features/recruitment/mocks/applicantOpinionsSample'
 import type { ApplicantOpinions } from '@/features/recruitment/types'
 import { countEvaluated, isAllEvaluated } from '@/features/recruitment/utils/applicantOpinions'
+import { isOneOf } from '@/utils/isOneOf'
 import { ApplicantNavigation } from './applicantNavigation'
 import { ApplicantOpinionsHeader } from './applicantOpinionsHeader'
 import { EvaluatorMemoSection } from './evaluatorMemoSection'
 import { OpinionScoreTable } from './opinionScoreTable'
+
+const OPINION_TABS = ['evaluations', 'application'] as const
+
+type OpinionTab = (typeof OPINION_TABS)[number]
 
 // TODO: 운영진 의견 조회·최종 결과 저장 API 연결
 function ApplicantOpinionsContent() {
@@ -39,6 +45,8 @@ function ApplicantOpinionsDetail({
   opinions,
 }: ApplicantOpinionsDetailProps) {
   const [result, setResult] = useState(opinions.result)
+  const [tab, setTab] = useState<OpinionTab>('evaluations')
+  const tabsRef = useRef<HTMLDivElement>(null)
   const { evaluators } = opinions
   const isEvaluationComplete = isAllEvaluated(evaluators)
   const evaluatorCountLabel = isEvaluationComplete
@@ -54,21 +62,37 @@ function ApplicantOpinionsDetail({
     />
   )
 
+  // 고정된 채 탭을 바꾸면 새 탭 내용 맨 위가 고정 영역 바로 아래 오도록 스크롤
+  function handleTabChange(value: string) {
+    if (!isOneOf(OPINION_TABS, value)) {
+      return
+    }
+    if (tabsRef.current) {
+      scrollToStickyBarTop(tabsRef.current)
+    }
+    setTab(value)
+  }
+
   return (
-    <>
-      <ApplicantOpinionsHeader
-        postingId={postingId}
-        name={opinions.name}
-        positionName={opinions.positionName}
-        rank={opinions.rank}
-        totalCount={opinions.totalCount}
-        averageScore={opinions.averageScore}
-        result={result}
-        isResultConfirmed={opinions.isResultConfirmed}
-        isResultLocked={!isEvaluationComplete}
-        onResultChange={setResult}
-      />
-      <Tabs defaultValue="evaluations" className="flex flex-col gap-gap-xl">
+    <Tabs
+      ref={tabsRef}
+      value={tab}
+      onValueChange={handleTabChange}
+      className="flex flex-col gap-gap-xl"
+    >
+      <StickyTopBar className="-mb-gap-xl flex flex-col gap-gap-xl pb-gap-xl">
+        <ApplicantOpinionsHeader
+          postingId={postingId}
+          name={opinions.name}
+          positionName={opinions.positionName}
+          rank={opinions.rank}
+          totalCount={opinions.totalCount}
+          averageScore={opinions.averageScore}
+          result={result}
+          isResultConfirmed={opinions.isResultConfirmed}
+          isResultLocked={!isEvaluationComplete}
+          onResultChange={setResult}
+        />
         <TabsList
           aria-label="운영진 의견"
           className="relative before:absolute before:inset-x-0 before:bottom-0 before:border-b before:border-neutral-subtle"
@@ -76,6 +100,8 @@ function ApplicantOpinionsDetail({
           <TabsTrigger value="evaluations">운영진 평가 {evaluatorCountLabel}</TabsTrigger>
           <TabsTrigger value="application">지원서</TabsTrigger>
         </TabsList>
+      </StickyTopBar>
+      <div data-sticky-bar-content="">
         <TabsContent value="evaluations" className="flex flex-col gap-gap-xl">
           <section aria-labelledby="opinion-score-title" className="flex flex-col gap-gap-m">
             <h2 id="opinion-score-title" className="text-body1 font-semibold text-neutral">
@@ -94,8 +120,8 @@ function ApplicantOpinionsDetail({
           <DocumentEvaluationApplication postingId={postingId} applicationId={applicantId} />
           {navigation}
         </TabsContent>
-      </Tabs>
-    </>
+      </div>
+    </Tabs>
   )
 }
 
