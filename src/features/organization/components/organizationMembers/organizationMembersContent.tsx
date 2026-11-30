@@ -2,12 +2,9 @@
 
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { useOrganizationMembersQuery } from '@/features/organization/api/organizer/queries'
-import {
-  MemberTable,
-  MemberTableSkeleton,
-} from '@/features/organization/components/memberTable/memberTable'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { toOrganizationMembers } from '@/features/organization/utils/organizationMember'
+import { MemberTable, MemberTableSkeleton } from './memberTable'
 import { OrganizationMembersHeader } from './organizationMembersHeader'
 
 type OrganizationMembersContentProps = {
