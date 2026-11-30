@@ -115,7 +115,7 @@ function usePostingDraftSave({
       showToast({
         title: '저장하지 못했어요',
         description: getSaveErrorMessage(error),
-        icon: 'alert',
+        icon: 'error',
       })
       return false
     }

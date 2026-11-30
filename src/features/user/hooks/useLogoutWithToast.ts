@@ -15,7 +15,7 @@ function useLogoutWithToast() {
         showToast({
           title: '로그아웃하지 못했어요',
           description: error instanceof ApiError ? error.message : LOGOUT_FAILED_DESCRIPTION,
-          icon: 'alert',
+          icon: 'error',
         })
       },
     })

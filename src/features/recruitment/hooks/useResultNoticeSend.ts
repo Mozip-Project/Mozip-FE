@@ -153,7 +153,7 @@ function useResultNoticeSend({
     } catch (error) {
       setDialogState(null)
       if (!(error instanceof ApiError && error.code === MESSAGE_ALREADY_SENT_CODE)) {
-        showToast({ title: getSendErrorTitle(error), icon: 'alert' })
+        showToast({ title: getSendErrorTitle(error), icon: 'error' })
       }
     } finally {
       setIsStarting(false)

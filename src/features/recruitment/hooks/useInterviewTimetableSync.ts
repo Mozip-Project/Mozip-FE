@@ -62,7 +62,7 @@ function useInterviewTimetableSync({
         return true
       } catch {
         generationRef.current += 1
-        showToast({ title: SAVE_FAILED_MESSAGE, icon: 'alert' })
+        showToast({ title: SAVE_FAILED_MESSAGE, icon: 'error' })
         await reload()
           .then(resetTo)
           .catch(() => undefined)

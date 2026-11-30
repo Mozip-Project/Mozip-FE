@@ -23,7 +23,7 @@ function usePostingReportForm({ postingId, onClose }: UsePostingReportFormOption
   // 입력을 유지한 채 다시 시도할 수 있도록 다이얼로그는 열어 둠
   function showReportFailedToast() {
     // TODO: 실패 안내 문구 디자이너 확인
-    showToast({ title: '신고하지 못했어요. 잠시 후 다시 시도해 주세요.', icon: 'alert' })
+    showToast({ title: '신고하지 못했어요. 잠시 후 다시 시도해 주세요.', icon: 'error' })
   }
 
   function submit() {

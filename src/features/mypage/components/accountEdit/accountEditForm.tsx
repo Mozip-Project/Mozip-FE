@@ -94,7 +94,7 @@ function AccountEditForm({ name, maskedPhone, profileImageUrl, backLink }: Accou
   const canSave = isDirty && !hasVisibleError && !isPhoneVerificationPending && !isSubmitting
 
   function showSaveFailed(title: string, error: Error) {
-    showToast({ title, description: getServerErrorMessage(error), icon: 'alert' })
+    showToast({ title, description: getServerErrorMessage(error), icon: 'error' })
   }
 
   // 새 프로필 이미지는 먼저 올려 실패하면 아무것도 저장하지 않음, 올렸으면 받은 주소 반환

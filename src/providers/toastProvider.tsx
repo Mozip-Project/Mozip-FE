@@ -13,6 +13,8 @@ import {
 const TOAST_ICON = {
   check: <CheckIcon aria-hidden className="shrink-0 text-brand" />,
   alert: <AlertCircleIcon aria-hidden className="shrink-0 text-brand" />,
+  // 요청 실패 안내용, 입력 확인·준비 중 같은 안내는 alert
+  error: <AlertCircleIcon aria-hidden className="shrink-0 text-critical" />,
   info: <InfoIcon aria-hidden className="shrink-0 text-brand" />,
 } satisfies Record<string, ReactNode>
 
@@ -27,6 +29,20 @@ type ToastItem = ToastMessage & {
   id: number
   isOpen: boolean
 }
+
+// Figma 공용 오류 토스트, 화면별 문구가 없는 실패에 사용
+const ERROR_TOAST = {
+  notFound: {
+    title: '정보를 불러올 수 없습니다',
+    description: '잠시 후 다시 시도해 주세요',
+    icon: 'error',
+  },
+  temporary: {
+    title: '일시적인 오류가 발생했습니다',
+    description: '잠시 후 다시 시도해 주세요',
+    icon: 'error',
+  },
+} satisfies Record<'notFound' | 'temporary', ToastMessage>
 
 const ShowToastContext = createContext<((message: ToastMessage) => void) | null>(null)
 
@@ -83,5 +99,5 @@ function useToast() {
   return { showToast }
 }
 
-export { ToastProvider, useToast }
+export { ERROR_TOAST, ToastProvider, useToast }
 export type { ToastMessage }

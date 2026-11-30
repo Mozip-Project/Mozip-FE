@@ -105,7 +105,7 @@ function OrganizationProfileForm({ organization }: OrganizationProfileFormProps)
         title: '로고를 업로드하지 못했어요',
         description:
           error.cause instanceof ApiError ? error.cause.message : '잠시 후 다시 시도해 주세요',
-        icon: 'alert',
+        icon: 'error',
       })
       return
     }
@@ -125,7 +125,7 @@ function OrganizationProfileForm({ organization }: OrganizationProfileFormProps)
     showToast({
       title: '단체 프로필을 저장하지 못했어요',
       description: otherError?.message ?? '잠시 후 다시 시도해 주세요',
-      icon: 'alert',
+      icon: 'error',
     })
   }
 
