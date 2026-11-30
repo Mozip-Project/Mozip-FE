@@ -1,10 +1,5 @@
 type MemberRole = 'owner' | 'member'
 
-type OrganizationProfile = {
-  name: string
-  isStudentCouncil: boolean
-}
-
 type OrganizationMember = {
   id: string
   name: string
@@ -20,4 +15,4 @@ type OrganizationPlan =
   | { status: 'trialEnded' }
   | { status: 'package'; name: string }
 
-export type { MemberRole, OrganizationMember, OrganizationPlan, OrganizationProfile }
+export type { MemberRole, OrganizationMember, OrganizationPlan }
