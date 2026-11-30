@@ -2,7 +2,6 @@ type NotificationSettingsSkeletonProps = {
   optionCount: number
 }
 
-// TODO: 로딩 화면 디자인 확인 필요
 function NotificationSettingsSkeleton({ optionCount }: NotificationSettingsSkeletonProps) {
   return (
     <div

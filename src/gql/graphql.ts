@@ -173,14 +173,6 @@ export type MyDocEvaluationStatus =
   | 'NONE'
   | 'SAVED';
 
-/** 보내지 않은 필드는 그대로 유지 */
-export type NotificationSettingsInput = {
-  marketingAgreed?: boolean | null | undefined;
-  notifyOperator?: boolean | null | undefined;
-  notifyResult?: boolean | null | undefined;
-  notifyScrap?: boolean | null | undefined;
-};
-
 /** 알림 탭(지원자/운영진), 알림 설정 토글, 출처 라벨, 이동 화면을 type으로 정함 */
 export type NotificationType =
   | 'DOC_RESULT'
@@ -368,6 +360,15 @@ export type SaveDocEvaluationInput = {
   scores?: Array<DocScoreInput> | null | undefined;
 };
 
+/** 모두 필수, 보낸 값으로 전체를 덮어씀 */
+export type UpdateNotificationSettingsInput = {
+  /** 이벤트 및 마케팅 */
+  notifyMarketing: boolean;
+  notifyOperator: boolean;
+  notifyResult: boolean;
+  notifyScrap: boolean;
+};
+
 export type UpdateOrganizationInput = {
   /** 학생회는 빈 배열 */
   fields: Array<OrganizationField>;
@@ -393,6 +394,59 @@ export type UpdateProfileInput = {
   /** 업로드한 파일 URL, 빈 문자열이면 기본 아바타 */
   profileImageUrl?: string | null | undefined;
 };
+
+export type MeQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MeQuery = { me: { id: string, name: string, lastOrganization: { id: string } | null, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null } }> } };
+
+export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyAccountQuery = { me: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, notifyMarketing: boolean } } };
+
+export type UpdateNotificationSettingsMutationVariables = Exact<{
+  input: UpdateNotificationSettingsInput;
+}>;
+
+
+export type UpdateNotificationSettingsMutation = { updateNotificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, notifyMarketing: boolean } };
+
+export type UpdateProfileMutationVariables = Exact<{
+  input: UpdateProfileInput;
+}>;
+
+
+export type UpdateProfileMutation = { updateProfile: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, notifyMarketing: boolean } } };
+
+export type RequestPhoneChangeMutationVariables = Exact<{
+  phone: string;
+}>;
+
+
+export type RequestPhoneChangeMutation = { requestPhoneChange: boolean };
+
+export type VerifyPhoneChangeMutationVariables = Exact<{
+  phone: string;
+  code: string;
+}>;
+
+
+export type VerifyPhoneChangeMutation = { verifyPhoneChange: boolean };
+
+export type ChangePasswordMutationVariables = Exact<{
+  input: ChangePasswordInput;
+}>;
+
+
+export type ChangePasswordMutation = { changePassword: boolean };
+
+export type MyAccountFieldsFragment = { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, notifyMarketing: boolean } };
+
+export type WithdrawMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type WithdrawMutation = { withdraw: boolean };
 
 export type NotificationsQueryVariables = Exact<{
   role?: Role | null | undefined;
@@ -840,59 +894,6 @@ export type TimetableInterviewFieldsFragment = { id: string, startAt: string, tr
 
 export type TimetableApplicationFieldsFragment = { id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null };
 
-export type MeQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type MeQuery = { me: { id: string, name: string, lastOrganization: { id: string } | null, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null } }> } };
-
-export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type MyAccountQuery = { me: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } } };
-
-export type UpdateNotificationSettingsMutationVariables = Exact<{
-  input: NotificationSettingsInput;
-}>;
-
-
-export type UpdateNotificationSettingsMutation = { updateNotificationSettings: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } } };
-
-export type UpdateProfileMutationVariables = Exact<{
-  input: UpdateProfileInput;
-}>;
-
-
-export type UpdateProfileMutation = { updateProfile: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } } };
-
-export type RequestPhoneChangeMutationVariables = Exact<{
-  phone: string;
-}>;
-
-
-export type RequestPhoneChangeMutation = { requestPhoneChange: boolean };
-
-export type VerifyPhoneChangeMutationVariables = Exact<{
-  phone: string;
-  code: string;
-}>;
-
-
-export type VerifyPhoneChangeMutation = { verifyPhoneChange: boolean };
-
-export type ChangePasswordMutationVariables = Exact<{
-  input: ChangePasswordInput;
-}>;
-
-
-export type ChangePasswordMutation = { changePassword: boolean };
-
-export type MyAccountFieldsFragment = { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } };
-
-export type WithdrawMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type WithdrawMutation = { withdraw: boolean };
-
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -911,6 +912,42 @@ export class TypedDocumentString<TResult, TVariables>
     return this.value;
   }
 }
+export const MyAccountFieldsFragmentDoc = new TypedDocumentString(`
+    fragment MyAccountFields on Me {
+  id
+  phone
+  name
+  profileImageUrl
+  school {
+    name
+  }
+  schoolVerification {
+    schoolName
+    email
+    school {
+      name
+    }
+  }
+  memberships {
+    id
+    role
+    organization {
+      id
+      name
+      logoUrl
+    }
+    team {
+      name
+    }
+  }
+  notificationSettings {
+    notifyResult
+    notifyScrap
+    notifyOperator
+    notifyMarketing
+  }
+}
+    `, {"fragmentName":"MyAccountFields"}) as unknown as TypedDocumentString<MyAccountFieldsFragment, unknown>;
 export const OrganizationProfileFieldsFragmentDoc = new TypedDocumentString(`
     fragment OrganizationProfileFields on Organization {
   id
@@ -1293,7 +1330,31 @@ fragment TimetableApplicationFields on Application {
   }
   availableTimes
 }`, {"fragmentName":"InterviewTimetableFields"}) as unknown as TypedDocumentString<InterviewTimetableFieldsFragment, unknown>;
-export const MyAccountFieldsFragmentDoc = new TypedDocumentString(`
+export const MeDocument = new TypedDocumentString(`
+    query Me {
+  me {
+    id
+    name
+    lastOrganization {
+      id
+    }
+    memberships {
+      role
+      organization {
+        id
+        name
+        logoUrl
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<MeQuery, MeQueryVariables>;
+export const MyAccountDocument = new TypedDocumentString(`
+    query MyAccount {
+  me {
+    ...MyAccountFields
+  }
+}
     fragment MyAccountFields on Me {
   id
   phone
@@ -1315,6 +1376,7 @@ export const MyAccountFieldsFragmentDoc = new TypedDocumentString(`
     organization {
       id
       name
+      logoUrl
     }
     team {
       name
@@ -1324,10 +1386,79 @@ export const MyAccountFieldsFragmentDoc = new TypedDocumentString(`
     notifyResult
     notifyScrap
     notifyOperator
-    marketingAgreed
+    notifyMarketing
+  }
+}`) as unknown as TypedDocumentString<MyAccountQuery, MyAccountQueryVariables>;
+export const UpdateNotificationSettingsDocument = new TypedDocumentString(`
+    mutation UpdateNotificationSettings($input: UpdateNotificationSettingsInput!) {
+  updateNotificationSettings(input: $input) {
+    notifyResult
+    notifyScrap
+    notifyOperator
+    notifyMarketing
   }
 }
-    `, {"fragmentName":"MyAccountFields"}) as unknown as TypedDocumentString<MyAccountFieldsFragment, unknown>;
+    `) as unknown as TypedDocumentString<UpdateNotificationSettingsMutation, UpdateNotificationSettingsMutationVariables>;
+export const UpdateProfileDocument = new TypedDocumentString(`
+    mutation UpdateProfile($input: UpdateProfileInput!) {
+  updateProfile(input: $input) {
+    ...MyAccountFields
+  }
+}
+    fragment MyAccountFields on Me {
+  id
+  phone
+  name
+  profileImageUrl
+  school {
+    name
+  }
+  schoolVerification {
+    schoolName
+    email
+    school {
+      name
+    }
+  }
+  memberships {
+    id
+    role
+    organization {
+      id
+      name
+      logoUrl
+    }
+    team {
+      name
+    }
+  }
+  notificationSettings {
+    notifyResult
+    notifyScrap
+    notifyOperator
+    notifyMarketing
+  }
+}`) as unknown as TypedDocumentString<UpdateProfileMutation, UpdateProfileMutationVariables>;
+export const RequestPhoneChangeDocument = new TypedDocumentString(`
+    mutation RequestPhoneChange($phone: String!) {
+  requestPhoneChange(phone: $phone)
+}
+    `) as unknown as TypedDocumentString<RequestPhoneChangeMutation, RequestPhoneChangeMutationVariables>;
+export const VerifyPhoneChangeDocument = new TypedDocumentString(`
+    mutation VerifyPhoneChange($phone: String!, $code: String!) {
+  verifyPhoneChange(phone: $phone, code: $code)
+}
+    `) as unknown as TypedDocumentString<VerifyPhoneChangeMutation, VerifyPhoneChangeMutationVariables>;
+export const ChangePasswordDocument = new TypedDocumentString(`
+    mutation ChangePassword($input: ChangePasswordInput!) {
+  changePassword(input: $input)
+}
+    `) as unknown as TypedDocumentString<ChangePasswordMutation, ChangePasswordMutationVariables>;
+export const WithdrawDocument = new TypedDocumentString(`
+    mutation Withdraw {
+  withdraw
+}
+    `) as unknown as TypedDocumentString<WithdrawMutation, WithdrawMutationVariables>;
 export const NotificationsDocument = new TypedDocumentString(`
     query Notifications($role: Role, $page: Int, $size: Int) {
   notifications(role: $role, page: $page, size: $size) {
@@ -2785,159 +2916,3 @@ export const ConfirmInterviewTimetableDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ConfirmInterviewTimetableMutation, ConfirmInterviewTimetableMutationVariables>;
-export const MeDocument = new TypedDocumentString(`
-    query Me {
-  me {
-    id
-    name
-    lastOrganization {
-      id
-    }
-    memberships {
-      role
-      organization {
-        id
-        name
-        logoUrl
-      }
-    }
-  }
-}
-    `) as unknown as TypedDocumentString<MeQuery, MeQueryVariables>;
-export const MyAccountDocument = new TypedDocumentString(`
-    query MyAccount {
-  me {
-    ...MyAccountFields
-  }
-}
-    fragment MyAccountFields on Me {
-  id
-  phone
-  name
-  profileImageUrl
-  school {
-    name
-  }
-  schoolVerification {
-    schoolName
-    email
-    school {
-      name
-    }
-  }
-  memberships {
-    id
-    role
-    organization {
-      id
-      name
-    }
-    team {
-      name
-    }
-  }
-  notificationSettings {
-    notifyResult
-    notifyScrap
-    notifyOperator
-    marketingAgreed
-  }
-}`) as unknown as TypedDocumentString<MyAccountQuery, MyAccountQueryVariables>;
-export const UpdateNotificationSettingsDocument = new TypedDocumentString(`
-    mutation UpdateNotificationSettings($input: NotificationSettingsInput!) {
-  updateNotificationSettings(input: $input) {
-    ...MyAccountFields
-  }
-}
-    fragment MyAccountFields on Me {
-  id
-  phone
-  name
-  profileImageUrl
-  school {
-    name
-  }
-  schoolVerification {
-    schoolName
-    email
-    school {
-      name
-    }
-  }
-  memberships {
-    id
-    role
-    organization {
-      id
-      name
-    }
-    team {
-      name
-    }
-  }
-  notificationSettings {
-    notifyResult
-    notifyScrap
-    notifyOperator
-    marketingAgreed
-  }
-}`) as unknown as TypedDocumentString<UpdateNotificationSettingsMutation, UpdateNotificationSettingsMutationVariables>;
-export const UpdateProfileDocument = new TypedDocumentString(`
-    mutation UpdateProfile($input: UpdateProfileInput!) {
-  updateProfile(input: $input) {
-    ...MyAccountFields
-  }
-}
-    fragment MyAccountFields on Me {
-  id
-  phone
-  name
-  profileImageUrl
-  school {
-    name
-  }
-  schoolVerification {
-    schoolName
-    email
-    school {
-      name
-    }
-  }
-  memberships {
-    id
-    role
-    organization {
-      id
-      name
-    }
-    team {
-      name
-    }
-  }
-  notificationSettings {
-    notifyResult
-    notifyScrap
-    notifyOperator
-    marketingAgreed
-  }
-}`) as unknown as TypedDocumentString<UpdateProfileMutation, UpdateProfileMutationVariables>;
-export const RequestPhoneChangeDocument = new TypedDocumentString(`
-    mutation RequestPhoneChange($phone: String!) {
-  requestPhoneChange(phone: $phone)
-}
-    `) as unknown as TypedDocumentString<RequestPhoneChangeMutation, RequestPhoneChangeMutationVariables>;
-export const VerifyPhoneChangeDocument = new TypedDocumentString(`
-    mutation VerifyPhoneChange($phone: String!, $code: String!) {
-  verifyPhoneChange(phone: $phone, code: $code)
-}
-    `) as unknown as TypedDocumentString<VerifyPhoneChangeMutation, VerifyPhoneChangeMutationVariables>;
-export const ChangePasswordDocument = new TypedDocumentString(`
-    mutation ChangePassword($input: ChangePasswordInput!) {
-  changePassword(input: $input)
-}
-    `) as unknown as TypedDocumentString<ChangePasswordMutation, ChangePasswordMutationVariables>;
-export const WithdrawDocument = new TypedDocumentString(`
-    mutation Withdraw {
-  withdraw
-}
-    `) as unknown as TypedDocumentString<WithdrawMutation, WithdrawMutationVariables>;

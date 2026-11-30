@@ -4,9 +4,9 @@ import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { Toggle } from '@/components/ui/Toggle/toggle'
 import {
   useMyAccountQuery,
-  useUpdateNotificationSettingMutation,
+  useUpdateNotificationSettingsMutation,
   type NotificationSettingKey,
-} from '@/features/user/api/queries'
+} from '@/features/account/api/queries'
 import { useToast } from '@/providers/toastProvider'
 import { NotificationSettingsSkeleton } from './notificationSettingsSkeleton'
 import type { Route } from 'next'
@@ -20,7 +20,7 @@ const NOTIFICATION_SETTING_OPTIONS = [
   { key: 'notifyResult', label: '지원 결과 및 면접 일정' },
   { key: 'notifyScrap', label: '스크랩 공고 모집 시작' },
   { key: 'notifyOperator', label: '운영진 활동 알림' },
-  { key: 'marketingAgreed', label: '이벤트 및 마케팅' },
+  { key: 'notifyMarketing', label: '이벤트 및 마케팅' },
 ] as const satisfies readonly NotificationSettingOption[]
 
 function getEnabledToastTitle(label: string) {
@@ -35,7 +35,7 @@ type NotificationSettingsProps = {
 function NotificationSettings({ homeHref }: NotificationSettingsProps) {
   const { showToast } = useToast()
   const accountQuery = useMyAccountQuery()
-  const updateSetting = useUpdateNotificationSettingMutation()
+  const updateSetting = useUpdateNotificationSettingsMutation()
 
   // 연달아 바꿔도 요청마다 결과 토스트를 띄우도록 mutate 대신 mutateAsync 사용
   async function handleCheckedChange(

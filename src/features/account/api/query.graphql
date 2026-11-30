@@ -22,9 +22,12 @@ query MyAccount {
   }
 }
 
-mutation UpdateNotificationSettings($input: NotificationSettingsInput!) {
+mutation UpdateNotificationSettings($input: UpdateNotificationSettingsInput!) {
   updateNotificationSettings(input: $input) {
-    ...MyAccountFields
+    notifyResult
+    notifyScrap
+    notifyOperator
+    notifyMarketing
   }
 }
 
@@ -67,6 +70,7 @@ fragment MyAccountFields on Me {
     organization {
       id
       name
+      logoUrl
     }
     team {
       name
@@ -76,7 +80,7 @@ fragment MyAccountFields on Me {
     notifyResult
     notifyScrap
     notifyOperator
-    marketingAgreed
+    notifyMarketing
   }
 }
 
