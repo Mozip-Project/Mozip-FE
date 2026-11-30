@@ -4,15 +4,10 @@ import PlusIcon from '@/assets/icons/plus.svg'
 import RefreshIcon from '@/assets/icons/refresh.svg'
 import { Badge } from '@/components/ui/Badge/badge'
 import { Button } from '@/components/ui/Button/button'
+import { OrganizationLogo } from '@/components/ui/OrganizationLogo/organizationLogo'
+import type { AffiliatedOrganization } from '@/features/account/types'
 import { COMING_SOON_TOAST } from '@/features/organization/constants'
 import { useToast } from '@/providers/toastProvider'
-
-type AffiliatedOrganization = {
-  id: string
-  name: string
-  roleLabel: string
-  teamName: string
-}
 
 type OrganizationSectionProps = {
   organizations: AffiliatedOrganization[]
@@ -27,13 +22,7 @@ function OrganizationSection({ organizations }: OrganizationSectionProps) {
       <ul className="flex flex-col gap-gap-l">
         {organizations.map((organization) => (
           <li key={organization.id} className="flex items-center gap-gap-m">
-            {/* TODO: 단체 이미지 경로, 호스트 확정 후 이름 첫 글자 대신 next/image로 교체 */}
-            <span
-              aria-hidden
-              className="flex size-11.5 shrink-0 items-center justify-center rounded-full bg-gray-100 text-body2 font-semibold text-neutral-subtle"
-            >
-              {organization.name.slice(0, 1)}
-            </span>
+            <OrganizationLogo name={organization.name} logoUrl={organization.logoUrl} size={46} />
             <div className="flex min-w-0 flex-1 flex-col gap-gap-xs">
               <div className="flex min-w-0 items-center gap-gap-s">
                 <p className="min-w-0 truncate text-body2 font-semibold text-neutral">
@@ -64,4 +53,3 @@ function OrganizationSection({ organizations }: OrganizationSectionProps) {
 }
 
 export { OrganizationSection }
-export type { AffiliatedOrganization }

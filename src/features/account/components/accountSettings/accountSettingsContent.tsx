@@ -1,11 +1,12 @@
 'use client'
 
+import { Button } from '@/components/ui/Button/button'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
-import { AccountSettingsSkeleton } from '@/features/mypage/components/accountSettings/accountSettingsSkeleton'
-import { toAccountSettings } from '@/features/mypage/utils/accountSettings'
-import { MY_PAGE_PATHS, type MyPageMode } from '@/features/mypage/utils/myPageRoutes'
-import { useMyAccountQuery } from '@/features/user/api/queries'
-import { LogoutButton } from './logoutButton'
+import { useMyAccountQuery } from '@/features/account/api/queries'
+import { AccountSettingsSkeleton } from '@/features/account/components/accountSettings/accountSettingsSkeleton'
+import { useLogout } from '@/features/account/hooks/useLogout'
+import { MY_PAGE_PATHS, type MyPageMode } from '@/features/account/routes'
+import { toAccountSettings } from '@/features/account/utils/accountSettings'
 import { OrganizationSection } from './organizationSection'
 import { ProfileSection } from './profileSection'
 import { SchoolVerificationSection } from './schoolVerificationSection'
@@ -35,7 +36,7 @@ function AccountSettingsSections({ mode }: AccountSettingsContentProps) {
           email={schoolVerification.email}
         />
 
-        {mode === 'organizer' && (
+        {organizations.length > 0 && (
           <>
             <hr className="border-neutral-subtle" />
             <OrganizationSection organizations={organizations} />
@@ -52,11 +53,15 @@ function AccountSettingsSections({ mode }: AccountSettingsContentProps) {
 
 // 조회에 실패해도 로그아웃·탈퇴는 쓸 수 있도록 버튼은 항상 표시
 function AccountSettingsContent({ mode }: AccountSettingsContentProps) {
+  const { logout, isLoggingOut } = useLogout()
+
   return (
     <div className="flex flex-col gap-gap-l">
       <AccountSettingsSections mode={mode} />
       <div className="flex justify-end gap-gap-s">
-        <LogoutButton />
+        <Button variant="secondary" size="m" disabled={isLoggingOut} onClick={logout}>
+          로그아웃
+        </Button>
         <WithdrawalDialog />
       </div>
     </div>

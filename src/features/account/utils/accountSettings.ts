@@ -1,8 +1,8 @@
-import type { AffiliatedOrganization } from '@/features/mypage/components/accountSettings/organizationSection'
+import type { AffiliatedOrganization } from '@/features/account/types'
 import {
   type SchoolVerificationView,
   toSchoolVerification,
-} from '@/features/user/utils/schoolVerification'
+} from '@/features/account/utils/schoolVerification'
 import type { MemberRole, MyAccountFieldsFragment } from '@/gql/graphql'
 import { maskPhoneNumber } from '@/utils/phone'
 
@@ -29,6 +29,7 @@ function toAccountSettings(account: MyAccountFieldsFragment): AccountSettings {
     organizations: account.memberships.map(({ organization, role, team }) => ({
       id: organization.id,
       name: organization.name,
+      logoUrl: organization.logoUrl,
       roleLabel: getMemberRoleLabel(role),
       teamName: team?.name ?? '',
     })),
@@ -36,4 +37,3 @@ function toAccountSettings(account: MyAccountFieldsFragment): AccountSettings {
 }
 
 export { toAccountSettings }
-export type { AccountSettings }

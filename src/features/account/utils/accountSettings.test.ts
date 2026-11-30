@@ -17,13 +17,13 @@ const ACCOUNT: MyAccountFieldsFragment = {
     {
       id: 'member-1',
       role: 'REPRESENTATIVE',
-      organization: { id: 'org-1', name: '모집 동아리' },
+      organization: { id: 'org-1', name: '모집 동아리', logoUrl: 'https://example.com/logo.png' },
       team: { name: '기획팀' },
     },
     {
       id: 'member-2',
       role: 'OPERATOR',
-      organization: { id: 'org-2', name: '모집 학회' },
+      organization: { id: 'org-2', name: '모집 학회', logoUrl: null },
       team: null,
     },
   ],
@@ -31,7 +31,7 @@ const ACCOUNT: MyAccountFieldsFragment = {
     notifyResult: true,
     notifyScrap: false,
     notifyOperator: true,
-    marketingAgreed: false,
+    notifyMarketing: false,
   },
 }
 
@@ -45,8 +45,14 @@ describe('toAccountSettings', () => {
 
   it('소속 단체는 역할 라벨로 바꾸고 팀이 없으면 빈칸', () => {
     expect(toAccountSettings(ACCOUNT).organizations).toEqual([
-      { id: 'org-1', name: '모집 동아리', roleLabel: '대표자', teamName: '기획팀' },
-      { id: 'org-2', name: '모집 학회', roleLabel: '운영진', teamName: '' },
+      {
+        id: 'org-1',
+        name: '모집 동아리',
+        logoUrl: 'https://example.com/logo.png',
+        roleLabel: '대표자',
+        teamName: '기획팀',
+      },
+      { id: 'org-2', name: '모집 학회', logoUrl: null, roleLabel: '운영진', teamName: '' },
     ])
   })
 
