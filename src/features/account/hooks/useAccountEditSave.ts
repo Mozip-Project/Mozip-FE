@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useChangePasswordMutation, useUpdateProfileMutation } from '@/features/account/api/queries'
 import {
   createAccountEditValues,
@@ -24,24 +24,29 @@ type UseAccountEditSaveOptions = {
   name: string
 }
 
-// 입력 칸이 있는 서버 오류는 칸 옆에 표시하고 첫 칸으로 이동, 표시했으면 true
-function applyServerFieldErrors(error: Error, setError: UseFormSetError<AccountEditValues>) {
+type ServerErrorField = (typeof SERVER_FIELD_NAMES)[number]
+
+// 입력 칸이 있는 서버 오류는 칸 옆에 표시하고, 포커스할 첫 칸을 반환(없으면 null)
+function applyServerFieldErrors(
+  error: Error,
+  setError: UseFormSetError<AccountEditValues>,
+): ServerErrorField | null {
   if (!(error instanceof ApiError)) {
-    return false
+    return null
   }
   if (error.code === WRONG_CURRENT_PASSWORD_CODE) {
-    setError('currentPassword', { type: 'server', message: error.message }, { shouldFocus: true })
-    return true
+    setError('currentPassword', { type: 'server', message: error.message })
+    return 'currentPassword'
   }
 
   const fieldErrors = error.fieldErrors.flatMap(({ field, message }) => {
     const fieldName = SERVER_FIELD_NAMES.find((name) => name === field)
     return fieldName ? [{ fieldName, message }] : []
   })
-  fieldErrors.forEach(({ fieldName, message }, index) => {
-    setError(fieldName, { type: 'server', message }, { shouldFocus: index === 0 })
+  fieldErrors.forEach(({ fieldName, message }) => {
+    setError(fieldName, { type: 'server', message })
   })
-  return fieldErrors.length > 0
+  return fieldErrors[0]?.fieldName ?? null
 }
 
 // 이미지 업로드 → 비밀번호 변경 → 프로필 저장 순서로 저장하고, 단계별 실패를 칸 또는 토스트로 안내
@@ -51,7 +56,31 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
   const updateProfile = useUpdateProfileMutation()
   // 인증을 마친 새 번호(화면 형식), 저장에 보낼 번호 판단에 사용
   const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null)
-  const { reset, resetField, setError } = form
+  const {
+    reset,
+    resetField,
+    setError,
+    setFocus,
+    formState: { isSubmitting },
+  } = form
+  // 저장 중에는 입력이 잠겨 포커스할 수 없어, 잠금이 풀린 뒤 옮길 첫 오류 칸
+  const fieldToFocusRef = useRef<ServerErrorField | null>(null)
+
+  useEffect(() => {
+    const fieldToFocus = fieldToFocusRef.current
+    if (isSubmitting || !fieldToFocus) {
+      return
+    }
+    fieldToFocusRef.current = null
+    setFocus(fieldToFocus)
+  }, [isSubmitting, setFocus])
+
+  // 오류를 칸에 표시했으면 잠금 해제 뒤 포커스를 예약하고 true
+  function showServerFieldErrors(error: Error) {
+    const firstErrorField = applyServerFieldErrors(error, setError)
+    fieldToFocusRef.current = firstErrorField
+    return firstErrorField !== null
+  }
 
   function showSaveFailed(title: string, error: Error) {
     showToast({ title, description: getServerErrorMessage(error), icon: 'error' })
@@ -89,7 +118,7 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
       try {
         await changePassword.mutateAsync(passwordInput)
       } catch (error) {
-        if (error instanceof Error && !applyServerFieldErrors(error, setError)) {
+        if (error instanceof Error && !showServerFieldErrors(error)) {
           showSaveFailed('비밀번호를 변경하지 못했어요', error)
         }
         return
@@ -108,7 +137,7 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
         if (error instanceof ApiError && error.code === UNVERIFIED_PHONE_CODE) {
           setVerifiedPhone(null)
         }
-        const hasFieldError = applyServerFieldErrors(error, setError)
+        const hasFieldError = showServerFieldErrors(error)
 
         // 비밀번호는 이미 바뀌어 칸 오류가 있어도 항상 알림
         if (passwordInput) {

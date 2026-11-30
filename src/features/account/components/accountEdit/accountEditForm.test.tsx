@@ -107,7 +107,7 @@ describe('AccountEditForm 저장', () => {
     await user.type(screen.getByLabelText(/새 비밀번호 확인/), 'newpass123!')
   }
 
-  it('현재 비밀번호가 틀리면 그 칸에 표시하고 이름도 저장하지 않음', async () => {
+  it('현재 비밀번호가 틀리면 그 칸에 표시·포커스하고 이름도 저장하지 않음', async () => {
     const user = userEvent.setup()
     renderAccountEditForm()
     const name = screen.getByLabelText(/이름/)
@@ -121,6 +121,8 @@ describe('AccountEditForm 저장', () => {
       expect(screen.getByLabelText(/현재 비밀번호/)).toHaveAttribute('aria-invalid', 'true'),
     )
     expect(screen.getByText('휴대폰 번호 또는 비밀번호가 일치하지 않습니다.')).toBeInTheDocument()
+    // 저장 중 잠금이 풀린 뒤 오류 칸으로 포커스 이동
+    await waitFor(() => expect(screen.getByLabelText(/현재 비밀번호/)).toHaveFocus())
     expect(getMockAccount().name).toBe('김모집')
   })
 
