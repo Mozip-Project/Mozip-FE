@@ -36,7 +36,7 @@ function useApplicationSubmit(postingId: string) {
           // TODO: 실패 안내 문구·오류 코드별 안내 디자이너 확인
           showToast({
             title: '지원서를 제출하지 못했어요. 잠시 후 다시 시도해 주세요.',
-            icon: 'alert',
+            icon: 'error',
           })
         },
       },

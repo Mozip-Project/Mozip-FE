@@ -2,8 +2,8 @@
 
 import FileTextIcon from '@/assets/icons/fileText.svg'
 import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import { OrganizationLoadError } from '@/features/organization/components/organizationLoadError/organizationLoadError'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { usePostingDraftQuery } from '@/features/posting/api/organizer/queries'
 import {
@@ -27,12 +27,7 @@ function PostingDraftEditContent({ postingId, savedOrganizationId }: PostingDraf
 
   // 재조회 실패는 이전 단체 정보로 폼 유지
   if (meQuery.isError && !meQuery.data) {
-    return (
-      <OrganizationLoadError
-        message="단체 정보를 불러오지 못했어요"
-        onRetry={() => void meQuery.refetch()}
-      />
-    )
+    return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
   // 소속 단체가 없으면 헤더(OrganizationSwitcher)가 다른 화면으로 이동
   if (meQuery.isSuccess && !currentOrganizationId) {
@@ -42,14 +37,9 @@ function PostingDraftEditContent({ postingId, savedOrganizationId }: PostingDraf
     const isNotFound =
       draftQuery.error instanceof ApiError && draftQuery.error.code === POSTING_NOT_FOUND_CODE
     if (isNotFound) {
-      return <PostingDraftUnavailable title="공고를 찾을 수 없어요" />
+      return <PostingDraftNotFound />
     }
-    return (
-      <OrganizationLoadError
-        message="공고를 불러오지 못했어요"
-        onRetry={() => void draftQuery.refetch()}
-      />
-    )
+    return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
   if (!currentOrganizationId || !draftQuery.data) {
     return <PageHeader title="공고 작성" />
@@ -57,7 +47,7 @@ function PostingDraftEditContent({ postingId, savedOrganizationId }: PostingDraf
 
   const posting = draftQuery.data
   if (posting.organization.id !== currentOrganizationId) {
-    return <PostingDraftUnavailable title="공고를 찾을 수 없어요" />
+    return <PostingDraftNotFound />
   }
   // 서버는 작성 중 공고만 저장 가능
   if (posting.status !== 'DRAFT') {
@@ -78,7 +68,16 @@ function PostingDraftEditContent({ postingId, savedOrganizationId }: PostingDraf
   )
 }
 
-// TODO: 없는 공고·게시된 공고 안내 디자인 확인 필요
+function PostingDraftNotFound() {
+  return (
+    <>
+      <h1 className="sr-only">공고 작성</h1>
+      <ErrorState kind="notFound" homeHref="/manage" className="page-min-height" />
+    </>
+  )
+}
+
+// TODO: 게시된 공고 안내 디자인 확인 필요
 function PostingDraftUnavailable({ title }: { title: string }) {
   return (
     <div className="flex flex-col gap-gap-xl">

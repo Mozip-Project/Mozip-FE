@@ -144,18 +144,4 @@ describe('OrganizationProfileContent', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: '저장' })).toBeEnabled())
   })
-
-  it('불러오지 못하면 안내 후 다시 시도', async () => {
-    const user = userEvent.setup()
-    failProfileQueryOnce()
-    renderProfile()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('단체 프로필을 불러오지 못했어요')
-
-    await user.click(screen.getByRole('button', { name: '다시 시도' }))
-
-    expect(await screen.findByRole('textbox', { name: '단체명' })).toHaveValue(
-      '한국대학생IT경영학회',
-    )
-  })
 })

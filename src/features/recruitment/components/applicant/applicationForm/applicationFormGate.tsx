@@ -54,7 +54,7 @@ function ApplicationFormGate({ positions, ...formProps }: ApplicationFormGatePro
   // 첫 조회 실패만 실패 화면, 다시 조회가 실패해도 작성 중인 지원서는 유지
   // 임시 저장을 모른 채 빈 지원서로 시작하면 자동 저장이 기존 임시 저장을 덮어써 실패 화면
   if ((!myApplications && isMyApplicationsError) || (!me && isProfileError)) {
-    return <ApplicationFormError postingId={postingId} />
+    return <ApplicationFormError />
   }
   if (!myApplications || !me || hasNothingToApply) {
     return <ApplicationFormSkeleton />

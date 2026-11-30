@@ -28,6 +28,7 @@ function ToastViewport({
       label={label}
       className={cn(
         'pointer-events-none fixed inset-x-0 bottom-5 z-50 flex flex-col items-center gap-gap-s px-page-padding outline-none',
+        'max-tablet:has-bottom-cta:bottom-[calc(92px+env(safe-area-inset-bottom))]',
         className,
       )}
       {...props}

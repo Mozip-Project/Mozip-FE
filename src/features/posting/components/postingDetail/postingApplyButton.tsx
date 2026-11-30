@@ -15,23 +15,24 @@ import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
 import { getPostingApplyPath } from '@/features/posting/utils/postingRoutes'
 import { useMeQuery } from '@/features/user/api/queries'
 import { useMockLogin } from '@/features/user/hooks/useMockLogin'
+import type { ComponentProps } from 'react'
 
-type PostingApplyButtonProps = {
+type PostingApplyButtonProps = Pick<ComponentProps<typeof Button>, 'size' | 'className'> & {
   postingId: string
 }
 
-function PostingApplyButton({ postingId }: PostingApplyButtonProps) {
+function PostingApplyButton({ postingId, size = 'm', className }: PostingApplyButtonProps) {
   const { isSuccess: isLoggedIn } = useMeQuery()
   const loginAsMockUser = useMockLogin()
 
   if (isLoggedIn) {
     // 시연 모드의 실서버 공고는 지원서 작성이 서버에 없어 안내만 (전시회 후 삭제)
     if (isServerPosting(postingId)) {
-      return <ServerPostingUnsupportedButton size="m">지원하기</ServerPostingUnsupportedButton>
+      return <ServerPostingUnsupportedButton size={size}>지원하기</ServerPostingUnsupportedButton>
     }
 
     return (
-      <Button asChild size="m">
+      <Button asChild size={size} className={className}>
         <Link href={getPostingApplyPath(postingId)}>지원하기</Link>
       </Button>
     )
@@ -40,7 +41,9 @@ function PostingApplyButton({ postingId }: PostingApplyButtonProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button size="m">지원하기</Button>
+        <Button size={size} className={className}>
+          지원하기
+        </Button>
       </DialogTrigger>
 
       <DialogContent>

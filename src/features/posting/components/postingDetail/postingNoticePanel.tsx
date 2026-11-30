@@ -30,7 +30,10 @@ function renderBlock(block: PostingContentBlock, index: number) {
     case 'heading':
       return (
         // 단락 사이 24px = 줄 간격 8px + 16px
-        <h2 key={index} className="text-headline1 font-semibold text-neutral not-first:mt-gap-l">
+        <h2
+          key={index}
+          className="text-headline1 font-semibold text-neutral not-first:mt-gap-l max-tablet:text-headline2"
+        >
           {block.text}
         </h2>
       )

@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { Controller } from 'react-hook-form'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { SegmentGroup } from '@/components/ui/SegmentGroup/segmentGroup'
 import { SegmentOption } from '@/components/ui/SegmentGroup/segmentOption'
 import { TextArea } from '@/components/ui/TextArea/textArea'
@@ -51,12 +52,19 @@ function DocumentEvaluationPanel({ postingId, applicantId }: DocumentEvaluationP
     return null
   }
 
+  function handleRetry() {
+    if (postingQuery.isError) {
+      void postingQuery.refetch()
+    }
+    if (evaluationQuery.isError) {
+      void evaluationQuery.refetch()
+    }
+  }
+
   if (postingQuery.isError || evaluationQuery.isError) {
     return (
       <section className={EVALUATION_PANEL_CLASS}>
-        <p role="alert" className="p-padding-xl text-body2 font-semibold text-neutral-muted">
-          내 평가를 불러오지 못했어요
-        </p>
+        <ErrorState kind="temporary" size="compact" onRetry={handleRetry} />
       </section>
     )
   }

@@ -19,6 +19,9 @@ type PostingDetailTabsProps = {
 const PANEL_CLASS_NAME =
   'col-start-1 row-start-1 flex flex-col gap-gap-xl data-[state=inactive]:invisible data-[state=inactive]:sticky-content-max-height data-[state=inactive]:overflow-hidden'
 
+// 모바일 375px 한 줄에 탭 3개가 들어가는 Figma 글자 크기
+const TRIGGER_CLASS_NAME = 'max-tablet:text-body2'
+
 function PostingDetailTabs({ detail, now, footer }: PostingDetailTabsProps) {
   const organizationTypeLabel = ORGANIZATION_TYPE_LABEL[detail.organization.type]
 
@@ -26,9 +29,15 @@ function PostingDetailTabs({ detail, now, footer }: PostingDetailTabsProps) {
     <PostingDetailTabsRoot defaultValue="notice">
       <StickyTopBar className="before:pointer-events-none before:absolute before:inset-x-0 before:top-full before:h-gap-xl before:bg-linear-to-b before:from-(--background-color-layer-default) before:to-transparent max-tablet:before:hidden">
         <TabsList aria-label="공고 내용" className="border-b border-neutral-subtle">
-          <TabsTrigger value="notice">모집 안내</TabsTrigger>
-          <TabsTrigger value="organization">{organizationTypeLabel} 소개</TabsTrigger>
-          <TabsTrigger value="questions">지원 문항 미리보기</TabsTrigger>
+          <TabsTrigger value="notice" className={TRIGGER_CLASS_NAME}>
+            모집 안내
+          </TabsTrigger>
+          <TabsTrigger value="organization" className={TRIGGER_CLASS_NAME}>
+            {organizationTypeLabel} 소개
+          </TabsTrigger>
+          <TabsTrigger value="questions" className={TRIGGER_CLASS_NAME}>
+            지원 문항 미리보기
+          </TabsTrigger>
         </TabsList>
       </StickyTopBar>
 

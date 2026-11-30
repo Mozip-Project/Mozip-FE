@@ -22,7 +22,7 @@ function usePostingPublish({ stepIds, onInvalidStep }: UsePostingPublishParams) 
 
   function showPublishError(error: unknown) {
     if (!(error instanceof ApiError)) {
-      showToast({ title: '게시하지 못했어요', description: PUBLISH_FAILED_MESSAGE, icon: 'alert' })
+      showToast({ title: '게시하지 못했어요', description: PUBLISH_FAILED_MESSAGE, icon: 'error' })
       return
     }
 
@@ -47,7 +47,7 @@ function usePostingPublish({ stepIds, onInvalidStep }: UsePostingPublishParams) 
         showToast({ title: '이용권이 있어야 공고를 게시할 수 있어요', icon: 'alert' })
         return
       default:
-        showToast({ title: '게시하지 못했어요', description: error.message, icon: 'alert' })
+        showToast({ title: '게시하지 못했어요', description: error.message, icon: 'error' })
     }
   }
 

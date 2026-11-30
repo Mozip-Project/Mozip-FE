@@ -6,7 +6,7 @@ import MegaphoneIcon from '@/assets/icons/megaphone.svg'
 import PlusIcon from '@/assets/icons/plus.svg'
 import { Button } from '@/components/ui/Button/button'
 import { EmptyState } from '@/components/ui/EmptyState/emptyState'
-import { OrganizationLoadError } from '@/features/organization/components/organizationLoadError/organizationLoadError'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
 import { PostingStartDialog } from '@/features/posting/components/postingCreate/postingStartDialog'
@@ -36,20 +36,10 @@ function PostingManageEntryContent({ savedOrganizationId }: PostingManageEntryCo
   }, [firstPostingId, router])
 
   if (meQuery.isError) {
-    return (
-      <OrganizationLoadError
-        message="단체 정보를 불러오지 못했어요"
-        onRetry={() => void meQuery.refetch()}
-      />
-    )
+    return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
   if (publishedQuery.isError) {
-    return (
-      <OrganizationLoadError
-        message="모집 목록을 불러오지 못했어요"
-        onRetry={() => void publishedQuery.refetch()}
-      />
-    )
+    return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
   if (!publishedQuery.data || firstPostingId) {
     return <PostingManageDetailSkeleton />

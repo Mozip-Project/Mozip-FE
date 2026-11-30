@@ -1,5 +1,5 @@
 import UsersIcon from '@/assets/icons/users.svg'
-import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { RecruitmentBoardEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardEmptyState'
 import { RecruitmentBoardSearchEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardSearchEmptyState'
 
@@ -36,17 +36,8 @@ function ApplicantManagementEmptyState({
   )
 }
 
-// TODO: 조회 실패 디자인 확정 후 교체, 지금은 빈 화면과 같은 모양
 function ApplicantManagementLoadError() {
-  return (
-    <div role="alert">
-      <EmptyState
-        icon={<UsersIcon className="size-7" />}
-        title="조회에 실패했어요"
-        className="rounded-none border-0"
-      />
-    </div>
-  )
+  return <ErrorState kind="temporary" homeHref="/manage" />
 }
 
 export { ApplicantManagementEmptyState, ApplicantManagementLoadError }

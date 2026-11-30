@@ -1,8 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import FileTextIcon from '@/assets/icons/fileText.svg'
-import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import type { PostingDetail, PostingRecruitmentPhase } from '@/features/posting/types'
 import type { PreviewApplicationForm } from '@/features/posting/utils/postingPreview'
 import { usePostingApplicationFormQuery } from '@/features/recruitment/api/applicant/queries'
@@ -60,17 +59,11 @@ function ManagedPostingPreview({ detail, phase }: ManagedPostingPreviewProps) {
 function ManagedApplicationFormPreview({ postingId }: { postingId: string }) {
   const formQuery = usePostingApplicationFormQuery(postingId)
 
-  // TODO: 지원서 탭 조회 실패·로딩 디자인 확인 필요
+  // TODO: 지원서 탭 로딩 디자인 확인 필요
   if (formQuery.isError) {
     return (
       <PreviewStage>
-        <div role="alert">
-          <EmptyState
-            icon={<FileTextIcon className="size-7" />}
-            title="지원서 양식을 불러오지 못했어요"
-            className="border-0"
-          />
-        </div>
+        <ErrorState kind="temporary" size="compact" onRetry={() => void formQuery.refetch()} />
       </PreviewStage>
     )
   }

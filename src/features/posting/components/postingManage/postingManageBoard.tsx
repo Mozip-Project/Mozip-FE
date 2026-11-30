@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { InlineNotice, InlineNoticeAction } from '@/components/ui/InlineNotice/inlineNotice'
 import { ListToolBar } from '@/components/ui/ListToolBar/listToolBar'
-import { OrganizationLoadError } from '@/features/organization/components/organizationLoadError/organizationLoadError'
 import {
   useManagedPostingSummaryQuery,
   useOrganizationPostingsQuery,
@@ -59,12 +59,7 @@ function PostingManageBoard({ organizationId }: PostingManageBoardProps) {
       )
     }
     if (postingsQuery.isError) {
-      return (
-        <OrganizationLoadError
-          message="공고 목록을 불러오지 못했어요"
-          onRetry={() => void postingsQuery.refetch()}
-        />
-      )
+      return <ErrorState kind="temporary" homeHref="/manage" />
     }
     return <ManagedPostingListSkeleton />
   }
@@ -78,7 +73,7 @@ function PostingManageBoard({ organizationId }: PostingManageBoardProps) {
       hasBottomGap
     >
       <div className="flex flex-col gap-gap-m pt-gap-xl">
-        {/* TODO: 오류 상태 디자인 확인 필요, 받은 목록은 유지하고 요약만 다시 조회 */}
+        {/* 받은 목록은 유지하고 탭 숫자·UP 잔여 횟수만 다시 조회 */}
         {summaryQuery.isError && (
           <InlineNotice
             tone="critical"
@@ -89,7 +84,7 @@ function PostingManageBoard({ organizationId }: PostingManageBoardProps) {
               </InlineNoticeAction>
             }
           >
-            탭 숫자와 UP 잔여 횟수를 불러오지 못했어요
+            일시적인 오류가 발생했습니다
           </InlineNotice>
         )}
         {renderPanel()}

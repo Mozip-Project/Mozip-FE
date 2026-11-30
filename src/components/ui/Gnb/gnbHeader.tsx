@@ -26,7 +26,7 @@ function GnbHeader({ children }: GnbHeaderProps) {
       data-hidden={isHidden ? '' : undefined}
       data-revealed={isRevealed ? '' : undefined}
       onFocus={reveal}
-      className="sticky top-0 z-20 border-b border-neutral-subtle bg-layer-default px-page-padding transition-transform duration-(--gnb-slide-duration) ease-(--gnb-slide-easing) data-hidden:-translate-y-full motion-reduce:transition-none"
+      className="sticky top-0 z-20 border-b border-neutral-subtle bg-layer-default px-page-padding pt-[env(safe-area-inset-top)] transition-transform duration-(--gnb-slide-duration) ease-(--gnb-slide-easing) data-hidden:-translate-y-full motion-reduce:transition-none"
     >
       {children}
     </header>

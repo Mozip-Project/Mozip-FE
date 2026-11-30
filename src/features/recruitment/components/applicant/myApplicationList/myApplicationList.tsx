@@ -4,6 +4,7 @@ import Link from 'next/link'
 import UsersIcon from '@/assets/icons/users.svg'
 import { Button } from '@/components/ui/Button/button'
 import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { ListToolBar } from '@/components/ui/ListToolBar/listToolBar'
 import { COMING_SOON_TOAST } from '@/features/organization/constants'
 import { useMyApplicationsQuery } from '@/features/recruitment/api/applicant/queries'
@@ -16,7 +17,7 @@ const IN_PROGRESS_TAB = 'inProgress'
 
 function MyApplicationList() {
   const { showToast } = useToast()
-  const { data, isError, refetch } = useMyApplicationsQuery()
+  const { data, isError } = useMyApplicationsQuery()
   // undefined는 조회 중, 탭 숫자를 '-'로 표시
   const myApplications = data && toMyApplications(data)
   const tabs = [
@@ -70,21 +71,8 @@ function MyApplicationList() {
         </ul>
       )
     }
-    // TODO: 조회 실패 화면
     if (isError) {
-      return (
-        <div role="alert">
-          <EmptyState
-            icon={<UsersIcon className="size-7" />}
-            title="지원 내역을 불러오지 못했어요"
-            actions={
-              <Button variant="secondary" size="m" onClick={() => void refetch()}>
-                다시 시도
-              </Button>
-            }
-          />
-        </div>
-      )
+      return <ErrorState kind="temporary" homeHref="/" />
     }
     return <MyApplicationListSkeleton />
   }

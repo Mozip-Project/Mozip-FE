@@ -1,7 +1,5 @@
 import { unstable_rethrow } from 'next/navigation'
 import { Suspense } from 'react'
-import FileTextIcon from '@/assets/icons/fileText.svg'
-import { EmptyState } from '@/components/ui/EmptyState/emptyState'
 import { getPostings } from '@/features/posting/api/applicant/api'
 import { PostingFilterChips } from '@/features/posting/components/postingFilter/postingFilterChips'
 import { PostingFilterPanel } from '@/features/posting/components/postingFilter/postingFilterPanel'
@@ -15,6 +13,7 @@ import { parsePostingListQuery } from '@/features/posting/utils/postingListQuery
 import type { PostingsQueryVariables } from '@/gql/graphql'
 import type { SearchParamsSource } from '@/utils/searchParams'
 import { PostingListContent } from './postingListContent'
+import { PostingListLoadError } from './postingListLoadError'
 import { PostingListPagination } from './postingListPagination'
 import { PostingListSkeleton } from './postingListSkeleton'
 import { PostingSortSelect } from './postingSortSelect'
@@ -99,15 +98,7 @@ async function PostingListResults({ postingPagePromise }: PostingResultProps) {
   const postingPage = await postingPagePromise
 
   if (!postingPage) {
-    return (
-      <div role="alert">
-        <EmptyState
-          icon={<FileTextIcon className="size-7" />}
-          title="조회에 실패했어요"
-          className="min-h-162.5 justify-center border-0"
-        />
-      </div>
-    )
+    return <PostingListLoadError />
   }
 
   const { totalCount, items } = postingPage

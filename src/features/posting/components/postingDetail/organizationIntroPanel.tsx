@@ -31,7 +31,7 @@ function OrganizationIntroPanel({
     <div className="flex flex-col gap-gap-xl">
       <div className="flex items-center gap-gap-s">
         <Avatar size={32} src={logoUrl} />
-        <p className="min-w-0 text-label1 font-semibold break-words break-keep text-neutral">
+        <p className="min-w-0 text-label1 font-semibold break-words break-keep text-neutral max-tablet:text-body1">
           {name}
         </p>
       </div>

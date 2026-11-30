@@ -15,6 +15,7 @@ function useNotificationPanel(role: Role | undefined) {
     isFetchingNextPage,
     isFetchNextPageError,
     fetchNextPage,
+    refetch,
   } = useNotificationsInfiniteQuery(role)
   const { data: unreadCount } = useNotificationUnreadCountQuery()
   const { mutate: markNotificationsRead } = useMarkNotificationsReadMutation()
@@ -32,6 +33,10 @@ function useNotificationPanel(role: Role | undefined) {
     }
   }
 
+  function retryLoad() {
+    void refetch()
+  }
+
   function markAsRead({ id, isRead }: NotificationEntry) {
     if (!isRead) {
       markNotificationsRead([id])
@@ -46,6 +51,7 @@ function useNotificationPanel(role: Role | undefined) {
     canLoadMore,
     isLoadingMore: isFetchingNextPage,
     loadMore,
+    retryLoad,
     markAsRead,
   }
 }

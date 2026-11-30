@@ -25,6 +25,9 @@ import { RecruitSwitcher } from './recruitSwitcher'
 
 // 공고 작성에서 제목을 처음 저장하기 전
 const UNSELECTED_RECRUIT_NAME = '진행 중인 모집이 없어요'
+// 없는 공고·조회 실패, 스켈레톤에 멈추지 않고 다른 모집 선택 가능
+// TODO: 문구 디자이너 확인
+const LOAD_FAILED_RECRUIT_NAME = '모집을 불러올 수 없어요'
 
 function RecruitmentNavPlaceholder() {
   return (
@@ -128,7 +131,8 @@ function RecruitmentNavWithPosting({
   organizationId,
   pathname,
 }: RecruitmentNavWithPostingProps) {
-  const { data: posting } = useRecruitmentPostingQuery(postingId)
+  const { data: posting, isError } = useRecruitmentPostingQuery(postingId)
+  const failedName = isError ? LOAD_FAILED_RECRUIT_NAME : null
 
   return (
     <RecruitmentNavView
@@ -139,7 +143,7 @@ function RecruitmentNavWithPosting({
       switcher={
         <RecruitPickerDialog organizationId={organizationId} currentPostingId={postingId}>
           <RecruitSwitcher
-            name={posting?.title ?? null}
+            name={posting?.title ?? failedName}
             ddayLabel={posting ? getRecruitmentDday(posting, new Date()) : null}
           />
         </RecruitPickerDialog>

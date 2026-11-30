@@ -153,7 +153,7 @@ describe('useInterviewTimetable 서버 반영', () => {
     expect(result.current.timetable.unassignedApplicantIds).not.toContain(unassignedId)
 
     await waitFor(() =>
-      expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ icon: 'alert' })),
+      expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ icon: 'error' })),
     )
     await waitFor(() =>
       expect(result.current.timetable.unassignedApplicantIds).toContain(unassignedId),
