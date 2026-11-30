@@ -3,6 +3,7 @@ import {
   POSTING_ACTIVITY_TYPES,
   POSTING_SCOPES,
   POSTING_SORTS,
+  type PostingFilterValues,
   type PostingListQuery,
   type PostingSort,
 } from '@/features/posting/types'
@@ -30,6 +31,21 @@ function isAllFilterSelected<TValue extends string>(
   allValues: readonly TValue[],
 ) {
   return allValues.every((value) => values.includes(value))
+}
+
+// 칩, 적용 개수가 쓰는 실제 적용 필터, 모두 고른 그룹은 빈 배열로 처리
+function getAppliedFilterValues({
+  scopes,
+  activityTypes,
+  activityFields,
+}: PostingFilterValues): PostingFilterValues {
+  return {
+    scopes: isAllFilterSelected(scopes, POSTING_SCOPES) ? [] : scopes,
+    activityTypes: isAllFilterSelected(activityTypes, POSTING_ACTIVITY_TYPES) ? [] : activityTypes,
+    activityFields: isAllFilterSelected(activityFields, POSTING_ACTIVITY_FIELDS)
+      ? []
+      : activityFields,
+  }
 }
 
 function parsePostingListQuery(searchParams: SearchParamsSource): PostingListQuery {
@@ -69,4 +85,4 @@ function getPostingListHref(pathname: string, query: PostingListQuery): Route {
   return getHrefWithSearchParams(pathname, searchParams)
 }
 
-export { getPostingListHref, isAllFilterSelected, parsePostingListQuery }
+export { getAppliedFilterValues, getPostingListHref, isAllFilterSelected, parsePostingListQuery }

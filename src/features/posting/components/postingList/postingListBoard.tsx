@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState/emptyState'
 import { getPostings } from '@/features/posting/api/applicant/api'
 import { PostingFilterChips } from '@/features/posting/components/postingFilter/postingFilterChips'
 import { PostingFilterPanel } from '@/features/posting/components/postingFilter/postingFilterPanel'
+import { PostingFilterSheet } from '@/features/posting/components/postingFilter/postingFilterSheet'
 import {
   getPostingListTotalPages,
   toPostingListItem,
@@ -34,7 +35,7 @@ async function PostingListBoard({ searchParams }: PostingListBoardProps) {
 
   return (
     <div className="flex items-start gap-12">
-      <div className="w-55 shrink-0">
+      <div className="hidden w-55 shrink-0 tablet:block">
         <PostingFilterPanel />
       </div>
       <section className="flex min-w-0 flex-1 flex-col gap-gap-l">
@@ -53,7 +54,10 @@ async function PostingListBoard({ searchParams }: PostingListBoardProps) {
               <PostingTotalCount postingPagePromise={postingPagePromise} />
             </Suspense>
           </p>
-          <PostingSortSelect />
+          <div className="flex shrink-0 items-center gap-gap-s">
+            <PostingFilterSheet />
+            <PostingSortSelect />
+          </div>
         </div>
         <PostingFilterChips />
         <Suspense

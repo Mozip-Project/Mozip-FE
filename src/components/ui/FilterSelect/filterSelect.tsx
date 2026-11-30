@@ -44,7 +44,12 @@ function FilterSelect<TValue extends string>({
           <ChevronDownIcon aria-hidden />
         </button>
       </DropdownMenuTrigger>
-      <SelectMenuContent options={options} value={value} onValueChange={onValueChange} />
+      <SelectMenuContent
+        options={options}
+        value={value}
+        onValueChange={onValueChange}
+        className="max-tablet:data-[side=bottom]:-translate-y-2 max-tablet:data-[side=top]:translate-y-2"
+      />
     </DropdownMenu>
   )
 }

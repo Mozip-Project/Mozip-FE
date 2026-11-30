@@ -24,7 +24,7 @@ function PostingDetailTabs({ detail, now, footer }: PostingDetailTabsProps) {
 
   return (
     <PostingDetailTabsRoot defaultValue="notice">
-      <StickyTopBar className="before:pointer-events-none before:absolute before:inset-x-0 before:top-full before:h-gap-xl before:bg-linear-to-b before:from-(--background-color-layer-default) before:to-transparent">
+      <StickyTopBar className="before:pointer-events-none before:absolute before:inset-x-0 before:top-full before:h-gap-xl before:bg-linear-to-b before:from-(--background-color-layer-default) before:to-transparent max-tablet:before:hidden">
         <TabsList aria-label="공고 내용" className="border-b border-neutral-subtle">
           <TabsTrigger value="notice">모집 안내</TabsTrigger>
           <TabsTrigger value="organization">{organizationTypeLabel} 소개</TabsTrigger>

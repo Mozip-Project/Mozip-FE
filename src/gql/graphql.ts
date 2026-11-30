@@ -465,6 +465,13 @@ export type PostingsQueryVariables = Exact<{
 
 export type PostingsQuery = { postings: { totalCount: number, items: Array<{ id: string, title: string, thumbnailUrl: string | null, recruitEndAt: string, organization: { name: string, type: OrganizationType }, positions: Array<{ id: string, name: string, sortOrder: number } | null> }> } };
 
+export type PostingCountQueryVariables = Exact<{
+  filter?: PostingFilter | null | undefined;
+}>;
+
+
+export type PostingCountQuery = { postings: { totalCount: number } };
+
 export type PostingQueryVariables = Exact<{
   id: string | number;
 }>;
@@ -1443,6 +1450,13 @@ export const PostingsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<PostingsQuery, PostingsQueryVariables>;
+export const PostingCountDocument = new TypedDocumentString(`
+    query PostingCount($filter: PostingFilter) {
+  postings(filter: $filter, size: 1) {
+    totalCount
+  }
+}
+    `) as unknown as TypedDocumentString<PostingCountQuery, PostingCountQueryVariables>;
 export const PostingDocument = new TypedDocumentString(`
     query Posting($id: ID!) {
   posting(id: $id) {

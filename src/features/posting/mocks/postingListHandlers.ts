@@ -2,6 +2,8 @@ import { delay, HttpResponse } from 'msw'
 import { isPostingDemoMode } from '@/features/posting/utils/demoServerPosting'
 import type {
   OrganizationField,
+  PostingCountQuery,
+  PostingCountQueryVariables,
   PostingFilter,
   PostingsQuery,
   PostingsQueryVariables,
@@ -102,6 +104,24 @@ const postingListHandlers = [
       data: { postings: mergeServerPostingPage(cards, serverPages, page, size) },
     })
   }),
+  graphqlApi.query<PostingCountQuery, PostingCountQueryVariables>(
+    'PostingCount',
+    async ({ variables }) => {
+      await delay(MOCK_RESPONSE_DELAY_MS)
+
+      const sampleCount = POSTING_CARD_SAMPLES.filter((sample) =>
+        matchesFilter(sample, variables.filter),
+      ).length
+      // 시연 모드는 목록과 같은 기준으로 실서버 공고 수를 더함 (전시회 후 삭제)
+      const serverCount = isPostingDemoMode()
+        ? (await fetchServerPostingPage({ filter: variables.filter, page: 0, size: 1 })).totalCount
+        : 0
+
+      return HttpResponse.json({
+        data: { postings: { totalCount: sampleCount + serverCount } },
+      })
+    },
+  ),
 ]
 
 export { postingListHandlers }

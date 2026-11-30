@@ -4,32 +4,45 @@
 /* 고정 요소 기준값, 바꾸면 gnbHeader·stickyTopBar·postingApplyBarReveal의 px 상수도 같이 수정 */
 :root {
   --gnb-height: 64px;
-  --page-padding-top: 48px;
+  --page-padding-top: var(--spacing-padding-xl);
   --page-padding-bottom: 80px;
   --sticky-top-bar-height: 48px;
   --sticky-top: var(--page-padding-top);
   --sticky-top-revealed: calc(var(--gnb-height) + var(--page-padding-top));
   --bottom-bar-offset: 20px;
+  /* GNB가 숨고 나오는 시간·가속, GNB 아래 고정 요소도 같은 값으로 이동 */
+  --gnb-slide-duration: 300ms;
+  --gnb-slide-easing: cubic-bezier(0.4, 0, 0.2, 1);
+
+  @variant tablet {
+    --page-padding-top: 48px;
+  }
 }
 
 /* focus 요소가 고정 바에 가려지지 않게 하는 html 위 여백, 바 안 focus면 0(입력 시 튐 방지) */
 @utility page-scroll-padding {
   scroll-padding-top: var(--gnb-height);
 
-  &:has([data-sticky-top-bar]) {
-    scroll-padding-top: calc(var(--sticky-top-revealed) + var(--sticky-top-bar-height));
-  }
+  /* 모바일은 고정 바가 없어 GNB 높이만 */
+  @variant tablet {
+    &:has([data-sticky-top-bar]) {
+      scroll-padding-top: calc(var(--sticky-top-revealed) + var(--sticky-top-bar-height));
+    }
 
-  &:has([data-sticky-top-bar]:focus-within) {
-    scroll-padding-top: 0;
+    &:has([data-sticky-top-bar]:focus-within) {
+      scroll-padding-top: 0;
+    }
   }
 }
 
-/* 위 여백에서 고정, GNB가 나오면 GNB 아래로 이동, --sticky-offset으로 추가 간격 */
+/* 위 여백에서 고정, GNB가 나오면 GNB 아래로 이동, --sticky-offset으로 추가 간격, 모바일은 고정 안 함 */
 @utility sticky-below-gnb {
-  position: sticky;
   top: calc(var(--sticky-top) + var(--sticky-offset, 0px));
-  transition: top 200ms ease-out;
+  transition: top var(--gnb-slide-duration) var(--gnb-slide-easing);
+
+  @variant tablet {
+    position: sticky;
+  }
 
   @variant gnb-revealed {
     top: calc(var(--sticky-top-revealed) + var(--sticky-offset, 0px));
