@@ -1,8 +1,18 @@
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { scrollWithoutRevealing, useHideOnScrollDown } from './useHideOnScrollDown'
 
 const ALWAYS_VISIBLE_UNTIL_PX = 64
+const VIEWPORT_HEIGHT_PX = 800
+const PAGE_HEIGHT_PX = 3000
+
+// jsdom은 문서 높이가 0이라 스크롤할 수 있는 페이지 높이를 지정
+function setPageHeight(heightPx: number) {
+  Object.defineProperty(document.documentElement, 'scrollHeight', {
+    value: heightPx,
+    configurable: true,
+  })
+}
 
 function scrollTo(scrollY: number) {
   act(() => {
@@ -12,6 +22,11 @@ function scrollTo(scrollY: number) {
 }
 
 describe('useHideOnScrollDown', () => {
+  beforeEach(() => {
+    Object.defineProperty(window, 'innerHeight', { value: VIEWPORT_HEIGHT_PX, configurable: true })
+    setPageHeight(PAGE_HEIGHT_PX)
+  })
+
   afterEach(() => {
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
     vi.restoreAllMocks()
@@ -44,6 +59,27 @@ describe('useHideOnScrollDown', () => {
 
     scrollTo(500)
     scrollTo(499)
+
+    expect(result.current.isHidden).toBe(false)
+  })
+
+  it('맨 아래에서 내용이 줄어 스크롤이 당겨지면 숨긴 상태 유지', () => {
+    const { result } = renderHook(() => useHideOnScrollDown(ALWAYS_VISIBLE_UNTIL_PX))
+    const shrunkPageHeightPx = PAGE_HEIGHT_PX - 200
+
+    scrollTo(PAGE_HEIGHT_PX - VIEWPORT_HEIGHT_PX)
+    setPageHeight(shrunkPageHeightPx)
+    scrollTo(shrunkPageHeightPx - VIEWPORT_HEIGHT_PX)
+
+    expect(result.current.isHidden).toBe(true)
+  })
+
+  it('맨 아래에서 직접 위로 스크롤하면 표시', () => {
+    const { result } = renderHook(() => useHideOnScrollDown(ALWAYS_VISIBLE_UNTIL_PX))
+    const bottomScrollY = PAGE_HEIGHT_PX - VIEWPORT_HEIGHT_PX
+
+    scrollTo(bottomScrollY)
+    scrollTo(bottomScrollY - 50)
 
     expect(result.current.isHidden).toBe(false)
   })
