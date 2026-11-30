@@ -41,10 +41,10 @@ function ApplicantOpinionsContent() {
   const backHref = getDocumentResultHref(postingId, summaryQuery)
 
   if (isNotFound) {
-    return <ApplicantOpinionsLoadError backHref={backHref} description="지원자를 찾을 수 없어요" />
+    return <ApplicantOpinionsLoadError backHref={backHref} kind="notFound" />
   }
   if (isError) {
-    return <ApplicantOpinionsLoadError backHref={backHref} />
+    return <ApplicantOpinionsLoadError backHref={backHref} kind="temporary" />
   }
   if (!data) {
     return <ApplicantOpinionsSkeleton />

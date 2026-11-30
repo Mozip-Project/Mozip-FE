@@ -1,6 +1,5 @@
-import FileTextIcon from '@/assets/icons/fileText.svg'
 import { BackLink } from '@/components/ui/BackLink/backLink'
-import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState, type ErrorStateKind } from '@/components/ui/ErrorState/errorState'
 import type { Route } from 'next'
 
 const SKELETON_ROW_KEYS = ['first', 'second', 'third', 'fourth']
@@ -32,22 +31,16 @@ function ApplicantOpinionsSkeleton() {
 
 type ApplicantOpinionsLoadErrorProps = {
   backHref: Route
-  description?: string
+  kind: ErrorStateKind
 }
 
-// TODO: 조회 실패 화면 디자이너 확인, 지금은 서류 평가하기 지원서 조회 실패와 같은 모양
-function ApplicantOpinionsLoadError({ backHref, description }: ApplicantOpinionsLoadErrorProps) {
+// 보던 취합 조건으로 돌아가도록 뒤로 가기 유지
+function ApplicantOpinionsLoadError({ backHref, kind }: ApplicantOpinionsLoadErrorProps) {
   return (
-    <div className="flex flex-col gap-gap-l">
+    <div className="flex page-min-height flex-col gap-gap-l">
+      <h1 className="sr-only">운영진 의견</h1>
       <BackLink href={backHref} label="서류 평가 취합" className="self-start" />
-      <div role="alert">
-        <EmptyState
-          icon={<FileTextIcon className="size-7" />}
-          title="조회에 실패했어요"
-          description={description}
-          className="rounded-none border-0"
-        />
-      </div>
+      <ErrorState kind={kind} homeHref="/manage" className="flex-1" />
     </div>
   )
 }
