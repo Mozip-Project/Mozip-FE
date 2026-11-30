@@ -36,8 +36,10 @@ function usePostingFilterSheet() {
     : null
   const { data: resultCount, isFetching, isPlaceholderData } = usePostingCountQuery(countVariables)
 
-  // 대기 중인 선택과 새 조건의 첫 조회만 조회 중, 같은 조건 재조회는 제외
-  const isCountPending = (isFetching && isPlaceholderData) || countedValues !== draftValues
+  // 대기 중인 선택, 새 조건·최초 조회만 조회 중, 같은 조건 재조회는 제외
+  const isCountPending =
+    (isFetching && (isPlaceholderData || resultCount === undefined)) ||
+    countedValues !== draftValues
 
   if (!isCountPending && isSpinnerDelayPassed) {
     setIsSpinnerDelayPassed(false)
