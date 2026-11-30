@@ -21,6 +21,7 @@ const OPINION_SUFFIX = ' 의견'
 function EvaluatorMemoSection({ evaluators }: { evaluators: readonly EvaluatorOpinion[] }) {
   const [filter, setFilter] = useState<OpinionFilter>('all')
   const opinionCounts = countOpinions(evaluators)
+  const visibleEvaluators = filterEvaluatorsByOpinion(evaluators, filter)
   const filterOptions = [
     { value: 'all', label: `전체 ${countEvaluated(evaluators)}` },
     ...DOCUMENT_RESULTS.map((result) => ({
@@ -41,14 +42,20 @@ function EvaluatorMemoSection({ evaluators }: { evaluators: readonly EvaluatorOp
           </Chip>
         ))}
       </div>
-      {/* TODO: 고른 의견의 메모가 없을 때 화면 디자이너 확인 */}
-      <ul className="grid grid-cols-2 items-start gap-gap-l">
-        {filterEvaluatorsByOpinion(evaluators, filter).map((evaluator) => (
-          <li key={evaluator.id}>
-            <EvaluatorMemoCard evaluator={evaluator} />
-          </li>
-        ))}
-      </ul>
+      {visibleEvaluators.length === 0 && filter !== 'all' ? (
+        <p className="flex h-30 items-center justify-center rounded-l bg-neutral-weak text-body2 text-neutral-subtle">
+          {DOCUMENT_RESULT_STATUS_LABEL[filter]}
+          {OPINION_SUFFIX}이 없어요.
+        </p>
+      ) : (
+        <ul className="grid grid-cols-2 items-start gap-gap-l">
+          {visibleEvaluators.map((evaluator) => (
+            <li key={evaluator.id}>
+              <EvaluatorMemoCard evaluator={evaluator} />
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
