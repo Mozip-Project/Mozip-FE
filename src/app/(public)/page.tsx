@@ -8,7 +8,7 @@ const PAGE_TITLE = '전체 공고'
 
 export default function HomePage({ searchParams }: PageProps<'/'>) {
   return (
-    <main className="flex flex-col gap-12">
+    <main className="flex flex-col gap-gap-l tablet:gap-12">
       <Suspense fallback={<PageHeader title={PAGE_TITLE} />}>
         <PostingListQueryProvider>
           <PostingListHeader title={PAGE_TITLE} />

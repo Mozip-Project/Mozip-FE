@@ -16,7 +16,7 @@ function PostingListContent({ totalCount, postings, pagination }: PostingListCon
   return (
     <div className="flex flex-col gap-gap-xl">
       {postings.length > 0 ? (
-        <ul className="grid grid-cols-3 gap-gap-xl">
+        <ul className="grid grid-cols-1 gap-gap-xl tablet:grid-cols-3">
           {postings.map(({ id, phase, ...posting }) => (
             <li key={id}>
               <JobCard {...posting} badge={<Badge {...getRecruitmentStatusBadgeProps(phase)} />} />

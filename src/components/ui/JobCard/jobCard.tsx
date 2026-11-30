@@ -29,10 +29,9 @@ function JobCard({
   return (
     <article
       data-slot="job-card"
-      // 태그가 없어도 같은 높이 유지
-      className="group/job-card relative flex min-h-68 flex-col rounded-xl bg-layer-default"
+      className="group/job-card relative flex flex-col rounded-xl bg-layer-default"
     >
-      <div className="relative h-40 overflow-hidden rounded-l bg-neutral-weak">
+      <div className="relative aspect-2/1 overflow-hidden rounded-l bg-neutral-weak tablet:aspect-auto tablet:h-40">
         {thumbnailSrc && (
           <Image
             src={thumbnailSrc}
@@ -47,7 +46,8 @@ function JobCard({
         {badge && <div className="relative p-padding-s">{badge}</div>}
       </div>
 
-      <div className="flex flex-col gap-gap-s px-0.5 py-padding-m">
+      {/* 태그가 없어도 같은 높이 유지 */}
+      <div className="flex min-h-28 flex-col gap-gap-s px-0.5 py-padding-m">
         <div className="flex flex-col gap-gap-xs">
           <p className="flex min-w-0 items-center gap-gap-xs text-label2 text-neutral-subtle">
             <span className="shrink-0">{organizationType}</span>
