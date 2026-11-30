@@ -16,9 +16,10 @@ function isSameSlot(a: TimetableInterview, b: TimetableInterview) {
   return a.date === b.date && a.time === b.time && a.track === b.track
 }
 
+// 지원자는 들어온 칸에만 보냄, 빠져나간 칸은 서버가 알아서 제외
 function getChangedInput(prev: TimetableInterview, next: TimetableInterview) {
   const input: InterviewInput = {}
-  if (!hasSameIds(prev.applicantIds, next.applicantIds)) {
+  if (next.applicantIds.some((id) => !prev.applicantIds.includes(id))) {
     input.applicationIds = next.applicantIds
   }
   if (!hasSameIds(prev.interviewerIds, next.interviewerIds)) {
@@ -40,8 +41,9 @@ function toCreateInput(interview: TimetableInterview): InterviewInput {
   }
 }
 
-// 이미 다른 칸에 있는 지원자는 서버가 거절해 지원자를 빼는 호출 먼저, 넣는 호출은 그 뒤
-// 칸 자리가 바뀐 면접(카드째 이동)은 서버가 자리를 못 옮겨 원래 칸을 비우고 새 칸으로 생성
+// 다른 칸으로 옮기면 도착 칸에만 보내고 원래 칸은 서버가 빼고 비면 삭제
+// 미배정 바로 빼면 서버가 알 수 없어 원래 칸을 남은 지원자로 수정, 다 빠지면 빈 배열로 삭제
+// 칸 자리가 바뀐 면접(카드째 이동)은 서버가 자리를 못 옮겨 새 칸으로 생성
 function getTimetableOperations(
   prev: InterviewTimetable,
   next: InterviewTimetable,
@@ -56,37 +58,30 @@ function getTimetableOperations(
 
   const nextById = new Map(next.interviews.map((interview) => [interview.id, interview]))
   const prevById = new Map(prev.interviews.map((interview) => [interview.id, interview]))
-  const removedIds = new Set<string>()
+  const unassignedIds = new Set(next.unassignedApplicantIds)
 
-  const removals = prev.interviews.flatMap((prevInterview): TimetableOperation[] => {
+  const unassigns = prev.interviews.flatMap((prevInterview): TimetableOperation[] => {
     const nextInterview = nextById.get(prevInterview.id)
-    if (!nextInterview || !isSameSlot(prevInterview, nextInterview)) {
-      return [{ type: 'update', interviewId: prevInterview.id, input: { applicationIds: [] } }]
-    }
-    const hasLostApplicant = prevInterview.applicantIds.some(
-      (id) => !nextInterview.applicantIds.includes(id),
+    const remainingIds =
+      nextInterview && isSameSlot(prevInterview, nextInterview) ? nextInterview.applicantIds : []
+    const hasUnassigned = prevInterview.applicantIds.some(
+      (id) => !remainingIds.includes(id) && unassignedIds.has(id),
     )
-    const input = hasLostApplicant ? getChangedInput(prevInterview, nextInterview) : null
-    if (!input) {
-      return []
-    }
-    removedIds.add(prevInterview.id)
-    return [{ type: 'update', interviewId: prevInterview.id, input }]
+    return hasUnassigned
+      ? [{ type: 'update', interviewId: prevInterview.id, input: { applicationIds: remainingIds } }]
+      : []
   })
 
-  const additions = next.interviews.flatMap((nextInterview): TimetableOperation[] => {
+  const arrivals = next.interviews.flatMap((nextInterview): TimetableOperation[] => {
     const prevInterview = prevById.get(nextInterview.id)
     if (!prevInterview || !isSameSlot(prevInterview, nextInterview)) {
       return [{ type: 'create', localId: nextInterview.id, input: toCreateInput(nextInterview) }]
-    }
-    if (removedIds.has(nextInterview.id)) {
-      return []
     }
     const input = getChangedInput(prevInterview, nextInterview)
     return input ? [{ type: 'update', interviewId: nextInterview.id, input }] : []
   })
 
-  return [...addTracks, ...removals, ...additions]
+  return [...addTracks, ...unassigns, ...arrivals]
 }
 
 // 생성 응답으로 받은 id로 화면의 임시 id 교체

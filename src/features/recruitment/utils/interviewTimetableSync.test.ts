@@ -71,7 +71,7 @@ describe('getTimetableOperations', () => {
     ])
   })
 
-  it('그룹 면접의 한 명을 다른 칸으로 옮기면 빼는 호출을 먼저', () => {
+  it('그룹 면접의 한 명을 다른 칸으로 옮기면 도착 칸에만 보냄', () => {
     const next = moveApplicants(
       TIMETABLE,
       { applicantIds: ['applicant-3'], fromInterviewId: 'interview-b' },
@@ -80,7 +80,6 @@ describe('getTimetableOperations', () => {
     )
 
     expect(getTimetableOperations(TIMETABLE, next)).toEqual([
-      { type: 'update', interviewId: 'interview-b', input: { applicationIds: ['applicant-2'] } },
       {
         type: 'update',
         interviewId: 'interview-a',
@@ -89,7 +88,37 @@ describe('getTimetableOperations', () => {
     ])
   })
 
-  it('1명짜리 칸에서 미배정으로 빼면 칸을 비움', () => {
+  it('1명짜리 칸에서 지원자가 있는 칸으로 옮겨도 도착 칸에만 보냄', () => {
+    const next = moveApplicants(
+      TIMETABLE,
+      { applicantIds: ['applicant-1'], fromInterviewId: 'interview-a' },
+      { type: 'slot', slot: { date: DATE, time: '13:25', track: 1 } },
+      'local-1',
+    )
+
+    expect(getTimetableOperations(TIMETABLE, next)).toEqual([
+      {
+        type: 'update',
+        interviewId: 'interview-b',
+        input: { applicationIds: ['applicant-2', 'applicant-3', 'applicant-1'] },
+      },
+    ])
+  })
+
+  it('그룹 면접에서 한 명을 미배정으로 빼면 남은 지원자로 수정', () => {
+    const next = moveApplicants(
+      TIMETABLE,
+      { applicantIds: ['applicant-3'], fromInterviewId: 'interview-b' },
+      { type: 'unassigned' },
+      'local-1',
+    )
+
+    expect(getTimetableOperations(TIMETABLE, next)).toEqual([
+      { type: 'update', interviewId: 'interview-b', input: { applicationIds: ['applicant-2'] } },
+    ])
+  })
+
+  it('1명짜리 칸에서 미배정으로 빼면 빈 배열로 칸 삭제', () => {
     const next = moveApplicants(
       TIMETABLE,
       { applicantIds: ['applicant-1'], fromInterviewId: 'interview-a' },
@@ -102,7 +131,7 @@ describe('getTimetableOperations', () => {
     ])
   })
 
-  it('카드째 빈 칸으로 옮기면 원래 칸을 비우고 면접관과 함께 새로 생성', () => {
+  it('카드째 빈 칸으로 옮기면 면접관과 함께 새 칸 생성만', () => {
     const next = moveApplicants(
       TIMETABLE,
       { applicantIds: ['applicant-1'], fromInterviewId: 'interview-a' },
@@ -111,7 +140,6 @@ describe('getTimetableOperations', () => {
     )
 
     expect(getTimetableOperations(TIMETABLE, next)).toEqual([
-      { type: 'update', interviewId: 'interview-a', input: { applicationIds: [] } },
       {
         type: 'create',
         localId: 'interview-a',

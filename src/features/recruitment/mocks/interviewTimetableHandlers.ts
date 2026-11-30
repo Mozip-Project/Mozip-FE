@@ -49,7 +49,6 @@ type MockLayout = {
 
 type MockTimetable = MockLayout & {
   confirmedAt: string | null
-  generatedAt: string | null
   // 수정 시작 시점 배정, 수정 취소 시 되돌림
   editSnapshot: MockLayout | null
 }
@@ -100,7 +99,6 @@ function getTimetable(postingId: string) {
   }
   const created: MockTimetable = {
     confirmedAt: null,
-    generatedAt: null,
     editSnapshot: null,
     trackCounts: getInitialTrackCounts(),
     interviews: [],
@@ -142,7 +140,6 @@ function toTimetableFields(timetable: MockTimetable): InterviewTimetableFieldsFr
   return {
     confirmedAt: timetable.confirmedAt,
     isEditing: timetable.editSnapshot !== null,
-    generatedAt: timetable.generatedAt,
     days: SAMPLE_INTERVIEW_TIMETABLE.days.map(({ date, times }) => ({
       date,
       trackCount: timetable.trackCounts[date] ?? 1,
@@ -164,17 +161,22 @@ function errorBody(code: string, message: string) {
   return { errors: [{ message, extensions: { code } }], data: null }
 }
 
-// 칸 이동은 출발 칸 → 도착 칸 순서로 두 번 호출, 이미 다른 칸에 있는 지원자는 거절
-function findAssignedElsewhere(
+// 도착 칸에만 보내면 원래 칸에서 빼고, 비게 된 칸은 면접관과 함께 삭제
+function takeFromOtherInterviews(
   timetable: MockTimetable,
   applicationIds: string[],
   interviewId: string | null,
 ) {
-  return timetable.interviews.some(
-    ({ id, applicantIds }) =>
-      id !== interviewId &&
-      applicantIds.some((applicantId) => applicationIds.includes(applicantId)),
-  )
+  timetable.interviews = timetable.interviews
+    .map((interview) =>
+      interview.id === interviewId
+        ? interview
+        : {
+            ...interview,
+            applicantIds: interview.applicantIds.filter((id) => !applicationIds.includes(id)),
+          },
+    )
+    .filter((interview) => interview.id === interviewId || interview.applicantIds.length > 0)
 }
 
 const interviewTimetableHandlers = [
@@ -235,7 +237,6 @@ const interviewTimetableHandlers = [
     }
     // 배정·면접관·장소는 새로 만들고 늘린 열은 유지
     timetable.interviews = cloneInterviews(GENERATED_INTERVIEWS)
-    timetable.generatedAt = new Date().toISOString()
     return HttpResponse.json({
       data: { generateInterviewTimetable: toTimetableFields(timetable) },
     })
@@ -279,18 +280,13 @@ const interviewTimetableHandlers = [
           ),
         )
       }
-      if (applicationIds && findAssignedElsewhere(timetable, applicationIds, interviewId)) {
-        return HttpResponse.json(
-          errorBody('INTERVIEW_409', '이미 다른 면접에 배정된 지원자입니다.'),
-        )
-      }
-
       if (interviewId === null) {
         if (!applicationIds?.length || !input.startAt || input.track == null) {
           return HttpResponse.json(
             errorBody('APPLICANTS_REQUIRED', '빈 칸에는 지원자를 함께 보내야 합니다.'),
           )
         }
+        takeFromOtherInterviews(timetable, applicationIds, null)
         const created: MockInterview = {
           id: `interview-${crypto.randomUUID()}`,
           startAt: input.startAt,
@@ -308,6 +304,7 @@ const interviewTimetableHandlers = [
         return HttpResponse.json(errorBody('INTERVIEW_404', '면접을 찾을 수 없습니다.'))
       }
       if (applicationIds) {
+        takeFromOtherInterviews(timetable, applicationIds, interview.id)
         interview.applicantIds = applicationIds
       }
       if (interviewerIds) {
@@ -316,7 +313,7 @@ const interviewTimetableHandlers = [
       if (input.location !== undefined) {
         interview.location = input.location
       }
-      // 임시: 마지막 지원자를 빼면 칸 삭제로 가정, 백엔드 확인 중
+      // 빈 배열이면 칸 삭제, 지원자는 미배정
       if (interview.applicantIds.length === 0) {
         timetable.interviews = timetable.interviews.filter(({ id }) => id !== interviewId)
       }

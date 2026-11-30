@@ -468,7 +468,6 @@ mutation ConfirmInterviewTimetable($postingId: ID!) {
 fragment InterviewTimetableFields on InterviewTimetable {
   confirmedAt
   isEditing
-  generatedAt
   days {
     date
     trackCount

@@ -25,7 +25,6 @@ const APPLICANT_3 = createApplication('3', null, ['2026-10-22T13:25:00+09:00'])
 const FIELDS: InterviewTimetableFieldsFragment = {
   confirmedAt: null,
   isEditing: false,
-  generatedAt: '2026-10-20T10:00:00+09:00',
   days: [
     {
       date: '2026-10-21',
@@ -81,6 +80,14 @@ describe('toInterviewTimetable', () => {
       },
     ])
     expect(timetable.unassignedApplicantIds).toEqual(['3'])
+  })
+
+  it('확정 시각이 있으면 확정, 수정 모드는 서버 값 그대로', () => {
+    expect(toInterviewTimetable(FIELDS).status).toEqual({ isConfirmed: false, isEditing: false })
+    expect(
+      toInterviewTimetable({ ...FIELDS, confirmedAt: '2026-10-20T12:00:00+09:00', isEditing: true })
+        .status,
+    ).toEqual({ isConfirmed: true, isEditing: true })
   })
 
   it('배정된 지원자와 미배정 지원자를 합쳐 지원자 목록을 만듦', () => {

@@ -69,14 +69,12 @@ extend type Query {
   interviewTimetable(postingId: ID!): InterviewTimetable!
 }
 
-# 면접 타임테이블: Notion 명세(11-21) + 11-29 백엔드 답변 기준, "임시"는 명세에 없어 프론트가 정한 형태
+# 면접 타임테이블: Notion 명세(11-21) + 11-29·11-30 백엔드 답변 기준, "임시"는 명세에 없어 프론트가 정한 형태
 type InterviewTimetable {
   "null이면 미확정"
   confirmedAt: DateTime
   "임시: 확정 후 수정 모드 여부"
   isEditing: Boolean!
-  "임시: 자동 배정을 실행한 시각, null이면 생성 전(서버가 서류 결과 확정 때 만드는지 확인 중)"
-  generatedAt: DateTime
   days: [InterviewDay!]!
   "서류 합격자 중 배정 안 된 사람"
   unassigned: [Application!]!
@@ -93,7 +91,7 @@ type InterviewSlot {
   startAt: DateTime!
   "운영진이 끈 블록"
   closed: Boolean!
-  "같은 시각의 열 중 지원자가 있는 칸만, 빈 칸은 id 없이 오지 않음"
+  "같은 시각의 열 중 지원자가 있는 칸만, 빈 칸은 오지 않음. 공고 전체에 칸이 없으면 자동 배정 전이라 프론트가 generateInterviewTimetable 한 번 요청"
   interviews: [Interview!]!
 }
 
@@ -394,7 +392,8 @@ type Mutation {
   addInterviewTrack(postingId: ID!, date: Date!): InterviewTimetable!
   """
   칸의 지원자·면접관·장소 변경, 칸 이동도 이 mutation. interviewId 없으면 input.startAt·track으로 새 칸 생성, 지원자 없으면 APPLICANTS_REQUIRED
-  이미 다른 칸에 배정·최대 인원 초과 INTERVIEW_409. 임시: postingId 인자와 interviewId nullable
+  이동은 도착 칸에만 보내면 서버가 원래 칸에서 빼고, 비게 된 칸은 면접관과 함께 삭제. 있는 칸에 applicationIds 빈 배열이면 칸 삭제·지원자 미배정
+  최대 인원 초과 INTERVIEW_409. 임시: postingId 인자와 interviewId nullable
   """
   updateInterview(postingId: ID!, interviewId: ID, input: InterviewInput!): Interview!
   "임시 인자·반환: 확정 후 수정 모드 시작, 다시 확정은 confirmInterviewTimetable"

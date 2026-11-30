@@ -780,14 +780,14 @@ export type InterviewTimetableQueryVariables = Exact<{
 }>;
 
 
-export type InterviewTimetableQuery = { interviewTimetable: { confirmedAt: string | null, isEditing: boolean, generatedAt: string | null, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+export type InterviewTimetableQuery = { interviewTimetable: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
 
 export type GenerateInterviewTimetableMutationVariables = Exact<{
   postingId: string | number;
 }>;
 
 
-export type GenerateInterviewTimetableMutation = { generateInterviewTimetable: { confirmedAt: string | null, isEditing: boolean, generatedAt: string | null, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+export type GenerateInterviewTimetableMutation = { generateInterviewTimetable: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
 
 export type AddInterviewTrackMutationVariables = Exact<{
   postingId: string | number;
@@ -795,7 +795,7 @@ export type AddInterviewTrackMutationVariables = Exact<{
 }>;
 
 
-export type AddInterviewTrackMutation = { addInterviewTrack: { confirmedAt: string | null, isEditing: boolean, generatedAt: string | null, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+export type AddInterviewTrackMutation = { addInterviewTrack: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
 
 export type UpdateInterviewMutationVariables = Exact<{
   postingId: string | number;
@@ -811,14 +811,14 @@ export type StartInterviewTimetableEditMutationVariables = Exact<{
 }>;
 
 
-export type StartInterviewTimetableEditMutation = { startInterviewTimetableEdit: { confirmedAt: string | null, isEditing: boolean, generatedAt: string | null, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+export type StartInterviewTimetableEditMutation = { startInterviewTimetableEdit: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
 
 export type CancelInterviewTimetableEditMutationVariables = Exact<{
   postingId: string | number;
 }>;
 
 
-export type CancelInterviewTimetableEditMutation = { cancelInterviewTimetableEdit: { confirmedAt: string | null, isEditing: boolean, generatedAt: string | null, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
+export type CancelInterviewTimetableEditMutation = { cancelInterviewTimetableEdit: { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> } };
 
 export type ConfirmInterviewTimetableMutationVariables = Exact<{
   postingId: string | number;
@@ -827,7 +827,7 @@ export type ConfirmInterviewTimetableMutationVariables = Exact<{
 
 export type ConfirmInterviewTimetableMutation = { confirmInterviewTimetable: { id: string, timetableConfirmedAt: string | null } };
 
-export type InterviewTimetableFieldsFragment = { confirmedAt: string | null, isEditing: boolean, generatedAt: string | null, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> };
+export type InterviewTimetableFieldsFragment = { confirmedAt: string | null, isEditing: boolean, days: Array<{ date: string, trackCount: number, slots: Array<{ startAt: string, interviews: Array<{ id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> }> }> }>, unassigned: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }> };
 
 export type TimetableInterviewFieldsFragment = { id: string, startAt: string, track: number, location: string | null, applicants: Array<{ id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null }>, interviewers: Array<{ id: string }> };
 
@@ -1250,7 +1250,6 @@ export const InterviewTimetableFieldsFragmentDoc = new TypedDocumentString(`
     fragment InterviewTimetableFields on InterviewTimetable {
   confirmedAt
   isEditing
-  generatedAt
   days {
     date
     trackCount
@@ -2520,7 +2519,6 @@ export const InterviewTimetableDocument = new TypedDocumentString(`
     fragment InterviewTimetableFields on InterviewTimetable {
   confirmedAt
   isEditing
-  generatedAt
   days {
     date
     trackCount
@@ -2566,7 +2564,6 @@ export const GenerateInterviewTimetableDocument = new TypedDocumentString(`
     fragment InterviewTimetableFields on InterviewTimetable {
   confirmedAt
   isEditing
-  generatedAt
   days {
     date
     trackCount
@@ -2612,7 +2609,6 @@ export const AddInterviewTrackDocument = new TypedDocumentString(`
     fragment InterviewTimetableFields on InterviewTimetable {
   confirmedAt
   isEditing
-  generatedAt
   days {
     date
     trackCount
@@ -2686,7 +2682,6 @@ export const StartInterviewTimetableEditDocument = new TypedDocumentString(`
     fragment InterviewTimetableFields on InterviewTimetable {
   confirmedAt
   isEditing
-  generatedAt
   days {
     date
     trackCount
@@ -2732,7 +2727,6 @@ export const CancelInterviewTimetableEditDocument = new TypedDocumentString(`
     fragment InterviewTimetableFields on InterviewTimetable {
   confirmedAt
   isEditing
-  generatedAt
   days {
     date
     trackCount
