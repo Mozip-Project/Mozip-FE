@@ -1,6 +1,9 @@
 /* GNB가 숨었다가 다시 나온 상태 */
 @custom-variant gnb-revealed (body:has([data-slot='gnb'][data-revealed]) &);
 
+/* 모바일 하단 고정 버튼이 보이는 화면, 숨은 이전 화면(Activity)은 제외하려고 DOM 대신 body 표시로 판단 */
+@custom-variant has-bottom-cta (body[data-bottom-cta] &);
+
 /* 고정 요소 기준값, 바꾸면 gnbHeader·stickyTopBar·postingApplyBarReveal의 px 상수도 같이 수정 */
 :root {
   --gnb-height: 64px;

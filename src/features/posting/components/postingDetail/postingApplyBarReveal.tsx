@@ -43,7 +43,7 @@ function PostingApplyBarReveal({ targetId, children }: PostingApplyBarRevealProp
     <div
       // 페이드 + 8px 이동, 바뀐 뒤 상태의 duration 적용이라 나타날 때 0.3초 · 사라질 때 0.2초
       className={cn(
-        'page-bottom-bar [--bottom-bar-offset:var(--spacing-gap-xl)]',
+        'page-bottom-bar [--bottom-bar-offset:var(--spacing-gap-xl)] max-tablet:hidden',
         'transition-[opacity,translate,visibility] duration-300 ease-out motion-reduce:transition-none',
         !isTargetHidden && 'invisible translate-y-2 opacity-0 duration-200',
       )}

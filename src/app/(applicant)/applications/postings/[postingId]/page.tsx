@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { PostingAppBar } from '@/features/posting/components/postingDetail/postingAppBar'
 import { PostingDetailContent } from '@/features/posting/components/postingDetail/postingDetailContent'
 import { PostingDetailSkeleton } from '@/features/posting/components/postingDetail/postingDetailSkeleton'
 
@@ -9,10 +10,13 @@ export default function ApplicationPostingDetailPage({
   params,
 }: PageProps<'/applications/postings/[postingId]'>) {
   return (
-    <main>
-      <Suspense fallback={<PostingDetailSkeleton backLink={BACK_LINK} />}>
-        <PostingDetailContent params={params} backLink={BACK_LINK} />
-      </Suspense>
-    </main>
+    <>
+      <PostingAppBar {...BACK_LINK} />
+      <main>
+        <Suspense fallback={<PostingDetailSkeleton backLink={BACK_LINK} />}>
+          <PostingDetailContent params={params} backLink={BACK_LINK} />
+        </Suspense>
+      </main>
+    </>
   )
 }
