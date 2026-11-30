@@ -40,6 +40,15 @@ const recruitmentKeys = {
   // 발송 중 폴링용, 전체 조회와 분리
   resultMessageProgress: (postingId: string) =>
     [...recruitmentKeys.all(postingId), 'resultMessageProgress'] as const,
+
+  // 면접 타임테이블
+  interviewTimetable: (postingId: string) =>
+    [...recruitmentKeys.all(postingId), 'interviewTimetable'] as const,
+  // 모집 관리 공통 공고 정보(posting)와 필드가 달라 분리
+  interviewTimetablePosting: (postingId: string) =>
+    [...recruitmentKeys.all(postingId), 'interviewTimetablePosting'] as const,
+  timetableInterviewers: (organizationId: string) =>
+    ['recruitment', 'timetableInterviewers', organizationId] as const,
 }
 
 export { recruitmentKeys }

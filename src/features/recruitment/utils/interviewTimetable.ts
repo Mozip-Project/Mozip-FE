@@ -292,20 +292,6 @@ function getInterviewsWithoutLocation(timetable: InterviewTimetable) {
   return timetable.interviews.filter((interview) => !interview.location)
 }
 
-// 다시 생성해도 운영진이 추가한 면접 열은 유지
-function keepAddedTracks(
-  generated: InterviewTimetable,
-  current: InterviewTimetable,
-): InterviewTimetable {
-  return {
-    ...generated,
-    days: generated.days.map((day) => {
-      const currentDay = current.days.find(({ date }) => date === day.date)
-      return { ...day, trackCount: Math.max(day.trackCount, currentDay?.trackCount ?? 0) }
-    }),
-  }
-}
-
 // 확정 확인 요약, 예) 10/21 (수) ~ 10/23 (금) · 22명
 function formatTimetableSummary(timetable: InterviewTimetable) {
   const firstDate = timetable.days.at(0)?.date
@@ -343,7 +329,6 @@ export {
   getUsedLocations,
   getSlotKey,
   getTrackLabel,
-  keepAddedTracks,
   moveApplicants,
   setInterviewLocation,
   setInterviewers,

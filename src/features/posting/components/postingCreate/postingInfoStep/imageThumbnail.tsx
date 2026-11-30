@@ -1,7 +1,9 @@
 import Image from 'next/image'
 import CloseIcon from '@/assets/icons/close.svg'
 
-const THUMBNAIL_SIZE_PX = 106
+// 공고 대표 이미지(1600 × 800)와 같은 2:1 비율
+const THUMBNAIL_WIDTH_PX = 212
+const THUMBNAIL_HEIGHT_PX = 106
 
 type ImageThumbnailProps = {
   src: string
@@ -11,12 +13,12 @@ type ImageThumbnailProps = {
 
 function ImageThumbnail({ src, alt, onRemove }: ImageThumbnailProps) {
   return (
-    <div className="relative size-26.5 shrink-0 overflow-hidden rounded-m">
+    <div className="relative aspect-2/1 w-53 max-w-full shrink-0 overflow-hidden rounded-m">
       <Image
         src={src}
         alt={alt}
-        width={THUMBNAIL_SIZE_PX}
-        height={THUMBNAIL_SIZE_PX}
+        width={THUMBNAIL_WIDTH_PX}
+        height={THUMBNAIL_HEIGHT_PX}
         unoptimized
         className="size-full bg-neutral-weak-pressed object-cover"
       />
