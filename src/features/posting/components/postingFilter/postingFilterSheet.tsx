@@ -82,7 +82,7 @@ function PostingFilterSheet() {
           <PostingFilterGroup values={draftValues} onValuesChange={changeDraftValues} />
         </div>
 
-        <div className="flex shrink-0 gap-gap-s border-t border-neutral-subtle px-padding-l py-padding-s">
+        <div className="flex shrink-0 gap-gap-s border-t border-neutral-subtle px-padding-l pt-padding-s pb-[calc(var(--spacing-padding-s)+env(safe-area-inset-bottom))]">
           <Button variant="secondary" aria-label="필터 초기화" onClick={resetDraft}>
             초기화
           </Button>

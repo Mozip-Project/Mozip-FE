@@ -3,7 +3,7 @@ import { ScenarioTracker } from '@/features/analytics/components/scenarioTracker
 import { MockProvider } from '@/providers/mockProvider'
 import { QueryProvider } from '@/providers/queryProvider'
 import { pretendard } from '@/styles/fonts'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 const SITE_NAME = 'mozip.'
@@ -21,10 +21,15 @@ export const metadata: Metadata = {
   },
 }
 
+// 아이폰 노치·홈 표시줄 영역까지 그리고 고정 바에서 safe-area 여백 처리
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+}
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="ko" className={`${pretendard.variable} h-full page-scroll-padding antialiased`}>
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
         <MockProvider>
           <QueryProvider>{children}</QueryProvider>
         </MockProvider>
