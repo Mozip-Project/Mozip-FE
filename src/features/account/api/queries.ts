@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRef } from 'react'
 import type { MyAccountFieldsFragment } from '@/gql/graphql'
 import {
   changePassword,
@@ -34,35 +35,49 @@ function useMyAccountQuery() {
   })
 }
 
-// 응답 도착 순서가 서버 처리 순서와 다를 수 있어 응답 대신 마지막 요청이 끝날 때 다시 조회
+type NotificationSettings = MyAccountFieldsFragment['notificationSettings']
+
+function applyNotificationSettingChanges(
+  settings: NotificationSettings,
+  changes: readonly NotificationSettingChange[],
+) {
+  return changes.reduce<NotificationSettings>(
+    (applied, { key, isEnabled }) => ({ ...applied, [key]: isEnabled }),
+    settings,
+  )
+}
+
+// 명세상 보낸 값으로 전체를 덮어써 요청은 차례로 보내고, 서버가 확정한 값과 대기 중인 변경을 따로 관리
+// 요청에는 확정값에 자기 변경만 더해 뒤 변경이 섞이지 않게 하고, 화면은 확정값에 대기 중인 변경을 모두 적용
 function useUpdateNotificationSettingsMutation() {
   const queryClient = useQueryClient()
+  const confirmedSettingsRef = useRef<NotificationSettings | null>(null)
+  const pendingChangesRef = useRef<NotificationSettingChange[]>([])
 
-  function setNotificationSetting(key: NotificationSettingKey, isEnabled: boolean) {
+  function showSettings(settings: NotificationSettings) {
     queryClient.setQueryData<MyAccountFieldsFragment>(accountKeys.myAccount, (account) =>
-      account
-        ? {
-            ...account,
-            notificationSettings: { ...account.notificationSettings, [key]: isEnabled },
-          }
-        : account,
+      account ? { ...account, notificationSettings: settings } : account,
     )
+  }
+
+  function showConfirmedWithPendingChanges() {
+    const confirmedSettings = confirmedSettingsRef.current
+    if (confirmedSettings) {
+      showSettings(applyNotificationSettingChanges(confirmedSettings, pendingChangesRef.current))
+    }
   }
 
   return useMutation({
     mutationKey: accountMutationKeys.notificationSettings,
-    // 전체 값을 덮어써서 앞 요청 결과(실패로 되돌린 값 포함)를 반영하도록 요청을 차례로 실행, 화면 반영(onMutate)은 즉시
     scope: { id: 'account-notification-settings' },
-    // 모든 값을 보내야 해서 onMutate로 바꾼 값이 들어간 캐시를 읽어 전송
-    mutationFn: (_change: NotificationSettingChange) => {
-      const settings = queryClient.getQueryData<MyAccountFieldsFragment>(
-        accountKeys.myAccount,
-      )?.notificationSettings
-      if (!settings) {
+    mutationFn: ({ key, isEnabled }: NotificationSettingChange) => {
+      const confirmedSettings = confirmedSettingsRef.current
+      if (!confirmedSettings) {
         throw new Error('계정 설정 조회 전에는 알림 설정을 바꿀 수 없음')
       }
-
-      const { notifyResult, notifyScrap, notifyOperator, notifyMarketing } = settings
+      // 입력 타입에 없는 필드가 섞이지 않도록 네 값만 골라 전송
+      const { notifyResult, notifyScrap, notifyOperator, notifyMarketing } =
+        applyNotificationSettingChanges(confirmedSettings, [{ key, isEnabled }])
       return updateNotificationSettings({
         notifyResult,
         notifyScrap,
@@ -70,17 +85,28 @@ function useUpdateNotificationSettingsMutation() {
         notifyMarketing,
       })
     },
-    onMutate: async ({ key, isEnabled }) => {
+    onMutate: async (change) => {
+      // 대기 중인 변경이 없을 때의 캐시가 서버 값, 이후 확정값은 응답으로만 갱신
+      if (pendingChangesRef.current.length === 0) {
+        confirmedSettingsRef.current =
+          queryClient.getQueryData<MyAccountFieldsFragment>(accountKeys.myAccount)
+            ?.notificationSettings ?? null
+      }
+      pendingChangesRef.current = [...pendingChangesRef.current, change]
       await queryClient.cancelQueries({ queryKey: accountKeys.myAccount })
-      setNotificationSetting(key, isEnabled)
+      showConfirmedWithPendingChanges()
     },
-    onError: (_error, { key, isEnabled }) => {
-      setNotificationSetting(key, !isEnabled)
+    onSuccess: (settings) => {
+      confirmedSettingsRef.current = settings
     },
-    onSettled: async () => {
-      const isLastPendingChange =
-        queryClient.isMutating({ mutationKey: accountMutationKeys.notificationSettings }) === 1
-      if (isLastPendingChange) {
+    // 성공·실패 모두 자기 변경만 빼고 다시 그려, 실패해도 더 새로운 변경은 유지
+    onSettled: async (_settings, _error, change) => {
+      pendingChangesRef.current = pendingChangesRef.current.filter(
+        (pendingChange) => pendingChange !== change,
+      )
+      showConfirmedWithPendingChanges()
+      // 마지막 요청이 끝나면 서버 값으로 맞춤
+      if (pendingChangesRef.current.length === 0) {
         await queryClient.invalidateQueries({ queryKey: accountKeys.myAccount })
       }
     },

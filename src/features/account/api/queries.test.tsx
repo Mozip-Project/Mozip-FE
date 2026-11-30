@@ -146,6 +146,48 @@ describe('useUpdateNotificationSettingsMutation', () => {
       notifyOperator: false,
     })
   })
+  it('뒤에 바꾼 토글 값은 앞 요청에 실리지 않아, 뒤 요청이 실패하면 그 토글만 원래대로 남음', async () => {
+    const { result, queryClient, initialAccount } = await renderLoadedHooks()
+    const requests = holdNotificationSettingRequests(initialAccount)
+
+    act(() => result.current.mutation.mutate({ key: 'notifyScrap', isEnabled: false }))
+    act(() => result.current.mutation.mutate({ key: 'notifyOperator', isEnabled: false }))
+    await waitFor(() => expect(requests).toHaveLength(1))
+    expect(requests[0]?.input).toMatchObject({ notifyScrap: false, notifyOperator: true })
+
+    act(() => requests[0]?.respond(true))
+    await waitFor(() => expect(requests).toHaveLength(2))
+    act(() => requests[1]?.respond(false))
+    await waitFor(() => expect(queryClient.isMutating()).toBe(0))
+
+    expect(getSettings(result.current.account.data)).toMatchObject({
+      notifyScrap: false,
+      notifyOperator: true,
+    })
+  })
+
+  it('같은 토글을 여러 번 바꾸다 앞 요청이 실패해도 마지막 입력을 화면에 남기고 서버로 보냄', async () => {
+    const { result, queryClient, initialAccount } = await renderLoadedHooks()
+    const requests = holdNotificationSettingRequests(initialAccount)
+
+    act(() => result.current.mutation.mutate({ key: 'notifyScrap', isEnabled: false }))
+    act(() => result.current.mutation.mutate({ key: 'notifyScrap', isEnabled: true }))
+    act(() => result.current.mutation.mutate({ key: 'notifyScrap', isEnabled: false }))
+    await waitFor(() => expect(requests).toHaveLength(1))
+
+    act(() => requests[0]?.respond(false))
+    await waitFor(() => expect(requests).toHaveLength(2))
+    expect(getSettings(result.current.account.data)?.notifyScrap).toBe(false)
+    expect(requests[1]?.input.notifyScrap).toBe(true)
+
+    act(() => requests[1]?.respond(true))
+    await waitFor(() => expect(requests).toHaveLength(3))
+    expect(requests[2]?.input.notifyScrap).toBe(false)
+
+    act(() => requests[2]?.respond(true))
+    await waitFor(() => expect(queryClient.isMutating()).toBe(0))
+    expect(getSettings(result.current.account.data)?.notifyScrap).toBe(false)
+  })
 })
 
 describe('useUpdateProfileMutation', () => {
