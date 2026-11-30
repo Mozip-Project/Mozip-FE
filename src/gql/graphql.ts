@@ -840,6 +840,13 @@ export type TimetableInterviewFieldsFragment = { id: string, startAt: string, tr
 
 export type TimetableApplicationFieldsFragment = { id: string, availableTimes: Array<string>, user: { name: string }, position: { name: string } | null };
 
+export type ApplicantOpinionsQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type ApplicantOpinionsQuery = { application: { id: string, docResult: DocResult, user: { name: string }, position: { id: string, name: string } | null, posting: { id: string, organization: { id: string } }, docEvaluations: Array<{ id: string, status: MyDocEvaluationStatus, opinion: Opinion | null, memo: string | null, submittedAt: string | null, member: { id: string }, scores: Array<{ score: number, question: { id: string } }> }> } };
+
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -2785,6 +2792,43 @@ export const ConfirmInterviewTimetableDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ConfirmInterviewTimetableMutation, ConfirmInterviewTimetableMutationVariables>;
+export const ApplicantOpinionsDocument = new TypedDocumentString(`
+    query ApplicantOpinions($id: ID!) {
+  application(id: $id) {
+    id
+    user {
+      name
+    }
+    position {
+      id
+      name
+    }
+    docResult
+    posting {
+      id
+      organization {
+        id
+      }
+    }
+    docEvaluations {
+      id
+      status
+      opinion
+      memo
+      submittedAt
+      member {
+        id
+      }
+      scores {
+        question {
+          id
+        }
+        score
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ApplicantOpinionsQuery, ApplicantOpinionsQueryVariables>;
 export const MeDocument = new TypedDocumentString(`
     query Me {
   me {
