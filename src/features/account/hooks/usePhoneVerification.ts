@@ -49,7 +49,9 @@ function usePhoneVerification({ control, isVerified, onVerified }: UsePhoneVerif
     canEnterCode &&
     countdown.isRunning &&
     VERIFICATION_CODE_PATTERN.test(codeField.value) &&
-    !isVerifying
+    !isVerifying &&
+    // 재발송 성공 시 확인 결과를 reset하므로 재발송 중에는 확인 막음
+    !requestPhoneChange.isPending
 
   // 서버 오류는 요청 결과에서 읽고, 입력을 고치면 reset으로 지움
   const phoneErrorMessage = requestPhoneChange.error
