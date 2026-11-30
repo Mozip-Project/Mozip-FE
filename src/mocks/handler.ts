@@ -1,6 +1,5 @@
 import { accountEditHandlers } from '@/features/account/mocks/accountEditHandlers'
 import { accountHandlers } from '@/features/account/mocks/accountHandlers'
-import { notificationHandlers } from '@/features/notification/mocks/notificationHandlers'
 import { managedPostingHandlers } from '@/features/posting/mocks/managedPostingHandlers'
 import { postingDetailHandlers } from '@/features/posting/mocks/postingDetailHandlers'
 import { postingDraftHandlers } from '@/features/posting/mocks/postingDraftHandlers'
@@ -22,7 +21,6 @@ import type { AnyHandler } from 'msw'
 const isPostingDemoMode = process.env.NEXT_PUBLIC_POSTING_DEMO_MODE === 'enabled'
 
 const handlers: AnyHandler[] = [
-  ...notificationHandlers,
   ...postingListHandlers,
   ...postingDetailHandlers,
   ...postingReportHandlers,
