@@ -58,5 +58,20 @@ function getApplicantListPosition(
   }
 }
 
-export { getAdjacentPagesToLoad, getApplicantListPosition }
-export type { ApplicantListPage }
+type ApplicantListPosition = NonNullable<ReturnType<typeof getApplicantListPosition>>
+
+function isSameAdjacent(a: AdjacentApplicant | null, b: AdjacentApplicant | null) {
+  return a?.applicantId === b?.applicantId && a?.page === b?.page
+}
+
+function isSameListPosition(a: ApplicantListPosition, b: ApplicantListPosition) {
+  return (
+    a.order === b.order &&
+    a.totalCount === b.totalCount &&
+    isSameAdjacent(a.previous, b.previous) &&
+    isSameAdjacent(a.next, b.next)
+  )
+}
+
+export { getAdjacentPagesToLoad, getApplicantListPosition, isSameListPosition }
+export type { ApplicantListPage, ApplicantListPosition }

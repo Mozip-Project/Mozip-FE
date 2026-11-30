@@ -10,6 +10,7 @@ import { useApplicantOpinions } from '@/features/recruitment/hooks/useApplicantO
 import type {
   AdjacentApplicant,
   ApplicantOpinions,
+  DocumentResult,
   DocumentResultQuery,
 } from '@/features/recruitment/types'
 import { countEvaluated, isAllEvaluated } from '@/features/recruitment/utils/applicantOpinions'
@@ -29,11 +30,14 @@ const OPINION_TABS = ['evaluations', 'application'] as const
 
 type OpinionTab = (typeof OPINION_TABS)[number]
 
-// TODO: 최종 결과 선택 저장 연결
 function ApplicantOpinionsContent() {
   const { postingId, applicantId } = useParams<{ postingId: string; applicantId: string }>()
   const summaryQuery = parseDocumentResultQuery(useSearchParams())
-  const { data, isError, isNotFound } = useApplicantOpinions(postingId, applicantId, summaryQuery)
+  const { data, isError, isNotFound, changeResult } = useApplicantOpinions(
+    postingId,
+    applicantId,
+    summaryQuery,
+  )
   const backHref = getDocumentResultHref(postingId, summaryQuery)
 
   if (isNotFound) {
@@ -46,7 +50,7 @@ function ApplicantOpinionsContent() {
     return <ApplicantOpinionsSkeleton />
   }
 
-  // 이전·다음 지원자로 옮기면 결과 선택·메모 필터를 새로 시작
+  // 이전·다음 지원자로 옮기면 탭·메모 필터를 새로 시작
   return (
     <ApplicantOpinionsDetail
       key={applicantId}
@@ -54,6 +58,7 @@ function ApplicantOpinionsContent() {
       applicantId={applicantId}
       summaryQuery={summaryQuery}
       opinions={data}
+      onResultChange={changeResult}
     />
   )
 }
@@ -64,6 +69,7 @@ type ApplicantOpinionsDetailProps = {
   // 취합에서 보던 조건, 뒤로 가기·이전·다음이 같은 목록 기준
   summaryQuery: DocumentResultQuery
   opinions: ApplicantOpinions
+  onResultChange: (result: DocumentResult) => void
 }
 
 function ApplicantOpinionsDetail({
@@ -71,6 +77,7 @@ function ApplicantOpinionsDetail({
   applicantId,
   summaryQuery,
   opinions,
+  onResultChange,
 }: ApplicantOpinionsDetailProps) {
   function getAdjacentHref(adjacent: AdjacentApplicant | null) {
     return adjacent
@@ -81,7 +88,6 @@ function ApplicantOpinionsDetail({
       : null
   }
 
-  const [result, setResult] = useState(opinions.result)
   // 서류 평가하기 읽기 전용과 같은 기준, 결과를 확정한 공고는 결과 선택 대신 배지
   const { data: posting } = useRecruitmentPostingQuery(postingId)
   const isResultConfirmed = Boolean(posting?.docResultConfirmedAt)
@@ -127,10 +133,10 @@ function ApplicantOpinionsDetail({
           rank={opinions.rank}
           applicantCount={opinions.applicantCount}
           averageScore={opinions.averageScore}
-          result={result}
+          result={opinions.result}
           isResultConfirmed={isResultConfirmed}
           isResultLocked={!isEvaluationComplete}
-          onResultChange={setResult}
+          onResultChange={onResultChange}
         />
         <TabsList
           aria-label="운영진 의견"

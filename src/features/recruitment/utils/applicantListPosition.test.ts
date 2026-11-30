@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   getAdjacentPagesToLoad,
   getApplicantListPosition,
+  isSameListPosition,
   type ApplicantListPage,
 } from './applicantListPosition'
 
@@ -63,5 +64,18 @@ describe('getAdjacentPagesToLoad', () => {
     expect(getAdjacentPagesToLoad('a', firstPage).previousPage).toBeNull()
     expect(getAdjacentPagesToLoad('c', lastPage).nextPage).toBeNull()
     expect(getAdjacentPagesToLoad('x', PAGE_2)).toEqual({ previousPage: null, nextPage: null })
+  })
+})
+
+describe('isSameListPosition', () => {
+  it('순서·인원·앞뒤 지원자가 모두 같을 때만 같음', () => {
+    const position = getApplicantListPosition('b', PAGE_2)
+    const moved = getApplicantListPosition('b', { ...PAGE_2, applicantIds: ['b', 'c'] })
+    if (!position || !moved) {
+      throw new Error('목록에 있는 지원자')
+    }
+
+    expect(isSameListPosition(position, { ...position })).toBe(true)
+    expect(isSameListPosition(position, moved)).toBe(false)
   })
 })

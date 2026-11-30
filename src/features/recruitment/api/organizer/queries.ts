@@ -214,6 +214,9 @@ function useSetDocResultsMutation(postingId: string) {
       Promise.all([
         refreshDocResultLists(queryClient, postingId),
         queryClient.invalidateQueries({ queryKey: recruitmentKeys.applications(postingId) }),
+        queryClient.invalidateQueries({
+          queryKey: recruitmentKeys.applicantOpinionsAll(postingId),
+        }),
       ]),
   })
 }

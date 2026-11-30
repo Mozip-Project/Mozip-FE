@@ -42,8 +42,10 @@ const recruitmentKeys = {
     [...recruitmentKeys.all(postingId), 'resultMessageProgress'] as const,
 
   // 운영진 의견
+  applicantOpinionsAll: (postingId: string) =>
+    [...recruitmentKeys.all(postingId), 'applicantOpinions'] as const,
   applicantOpinions: (postingId: string, applicantId: string) =>
-    [...recruitmentKeys.all(postingId), 'applicantOpinions', applicantId] as const,
+    [...recruitmentKeys.applicantOpinionsAll(postingId), applicantId] as const,
   opinionEvaluators: (organizationId: string) =>
     ['recruitment', 'opinionEvaluators', organizationId] as const,
 

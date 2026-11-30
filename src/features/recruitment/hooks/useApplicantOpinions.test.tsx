@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
 import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types'
 import { parseDocumentResultQuery } from '@/features/recruitment/utils/documentResultQuery'
-import { DocEvaluationSummaryDocument } from '@/gql/graphql'
+import { DocEvaluationSummaryDocument, type DocResultTab } from '@/gql/graphql'
 import { requestGraphQL } from '@/lib/graphqlClient'
 import { useApplicantOpinions } from './useApplicantOpinions'
 import type { PropsWithChildren } from 'react'
@@ -12,6 +12,9 @@ import type { PropsWithChildren } from 'react'
 // 서류 평가 중인 공고, 기본 조건 첫 페이지
 const POSTING_ID = ORGANIZATION_POSTING_ID.docReview
 const DEFAULT_QUERY = parseDocumentResultQuery({})
+const HOLD_QUERY = parseDocumentResultQuery({ status: 'hold' })
+// 저장 대기(500ms) + 재조회
+const SAVE_TIMEOUT_MS = 3000
 
 beforeAll(() => {
   vi.stubEnv('NEXT_PUBLIC_GRAPHQL_ENDPOINT', 'https://api.test/graphql')
@@ -31,9 +34,10 @@ function renderOpinions(applicantId: string, query = DEFAULT_QUERY) {
   })
 }
 
-async function getFirstPageRows() {
+async function getFirstPageRows(tab: DocResultTab = 'ALL') {
   const { docEvaluationSummary } = await requestGraphQL(DocEvaluationSummaryDocument, {
     postingId: POSTING_ID,
+    tab,
     page: 1,
   })
   return docEvaluationSummary.rows
@@ -91,6 +95,32 @@ describe('useApplicantOpinions', () => {
       order: null,
       previousApplicant: null,
       nextApplicant: null,
+    })
+  })
+
+  it('고른 결과는 바로 보이고 저장, 보던 탭에서 빠져도 순서·이전·다음 유지', async () => {
+    const rows = await getFirstPageRows('HOLD')
+    const target = rows[1]?.application.id ?? ''
+    const { result } = renderOpinions(target, HOLD_QUERY)
+    await waitFor(() => expect(result.current.data?.order).toBe(2))
+    const { order, totalCount, previousApplicant, nextApplicant } = result.current.data ?? {}
+
+    act(() => result.current.changeResult('pass'))
+    expect(result.current.data?.result).toBe('pass')
+
+    await waitFor(
+      async () =>
+        expect(
+          (await getFirstPageRows('HOLD')).map(({ application }) => application.id),
+        ).not.toContain(target),
+      { timeout: SAVE_TIMEOUT_MS },
+    )
+    await waitFor(() => expect(result.current.data?.result).toBe('pass'))
+    expect(result.current.data).toMatchObject({
+      order,
+      totalCount,
+      previousApplicant,
+      nextApplicant,
     })
   })
 
