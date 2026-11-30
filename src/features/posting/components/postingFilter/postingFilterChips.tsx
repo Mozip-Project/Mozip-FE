@@ -7,26 +7,20 @@ import { RemovableChip } from '@/components/ui/Chip/removableChip'
 import { usePostingListQuery } from '@/features/posting/components/postingList/postingListQueryContext'
 import {
   POSTING_ACTIVITY_FIELD_LABEL,
-  POSTING_ACTIVITY_FIELDS,
   POSTING_ACTIVITY_TYPE_LABEL,
-  POSTING_ACTIVITY_TYPES,
   POSTING_SCOPE_LABEL,
-  POSTING_SCOPES,
 } from '@/features/posting/types'
-import { isAllFilterSelected } from '@/features/posting/utils/postingListQuery'
+import { getAppliedFilterValues } from '@/features/posting/utils/postingListQuery'
 
 function PostingFilterChips() {
   const { query, changeQuery } = usePostingListQuery()
   const { scopes, activityTypes, activityFields } = query
   const listRef = useRef<HTMLUListElement>(null)
-  // 모두 고른 항목은 필터 없음과 같아 칩 생략
-  const chipScopes = isAllFilterSelected(scopes, POSTING_SCOPES) ? [] : scopes
-  const chipActivityTypes = isAllFilterSelected(activityTypes, POSTING_ACTIVITY_TYPES)
-    ? []
-    : activityTypes
-  const chipActivityFields = isAllFilterSelected(activityFields, POSTING_ACTIVITY_FIELDS)
-    ? []
-    : activityFields
+  const {
+    scopes: chipScopes,
+    activityTypes: chipActivityTypes,
+    activityFields: chipActivityFields,
+  } = getAppliedFilterValues(query)
 
   const appliedFilters = [
     ...chipScopes.map((scope) => ({
@@ -94,9 +88,8 @@ function PostingFilterChips() {
           </li>
         ))}
       </ul>
-      <Button variant="tertiary" size="s" onClick={handleReset}>
+      <Button variant="tertiary" size="s" aria-label="필터 초기화" onClick={handleReset}>
         <RefreshIcon aria-hidden />
-        <span className="sr-only">필터 </span>
         초기화
       </Button>
     </div>

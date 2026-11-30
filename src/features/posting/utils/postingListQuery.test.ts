@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { PostingListQuery } from '@/features/posting/types'
-import { getPostingListHref, isAllFilterSelected, parsePostingListQuery } from './postingListQuery'
+import {
+  getAppliedFilterValues,
+  getPostingListHref,
+  isAllFilterSelected,
+  parsePostingListQuery,
+} from './postingListQuery'
 
 const DEFAULT_QUERY: PostingListQuery = {
   scopes: [],
@@ -69,5 +74,17 @@ describe('isAllFilterSelected', () => {
   it('하나라도 빠지거나 아무것도 안 고르면 false', () => {
     expect(isAllFilterSelected(['club', 'society'], ALL)).toBe(false)
     expect(isAllFilterSelected([], ALL)).toBe(false)
+  })
+})
+
+describe('getAppliedFilterValues', () => {
+  it('모두 고른 그룹만 빈 배열, 나머지는 그대로', () => {
+    expect(
+      getAppliedFilterValues({
+        scopes: ['campus', 'union'],
+        activityTypes: ['club'],
+        activityFields: [],
+      }),
+    ).toEqual({ scopes: [], activityTypes: ['club'], activityFields: [] })
   })
 })
