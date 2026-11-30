@@ -48,6 +48,7 @@ function StickyTopBar({ children, className }: StickyTopBarProps) {
         // 켜질 때만 전환 없이 표시, 위 내용 비침 방지
         'data-stuck:after:pointer-events-auto data-stuck:after:opacity-100 data-stuck:after:transition-none',
         'gnb-revealed:data-stuck-revealed:after:pointer-events-auto gnb-revealed:data-stuck-revealed:after:opacity-100 gnb-revealed:data-stuck-revealed:after:transition-none',
+        'max-tablet:after:hidden',
         className,
       )}
     >
@@ -134,11 +135,14 @@ function scrollToStickyBarTop(container: Element) {
   scrollWithoutRevealing(window.scrollY + containerTopPx - getFinalStickyTopPx())
 }
 
-// GNB 표시 전환 중에는 바의 현재 위치가 중간값이라 전환이 끝난 고정 위치 사용
+// GNB 표시 전환 중에는 바의 현재 위치가 중간값이라 전환이 끝난 고정 위치를 CSS 변수로 계산
 function getFinalStickyTopPx() {
   const isGnbRevealed = document.querySelector("[data-slot='gnb'][data-revealed]") !== null
+  const rootStyle = getComputedStyle(document.documentElement)
+  const pagePaddingTopPx = parseFloat(rootStyle.getPropertyValue('--page-padding-top'))
+  const gnbHeightPx = parseFloat(rootStyle.getPropertyValue('--gnb-height'))
 
-  return isGnbRevealed ? REVEALED_STICKY_TOP_PX : STICKY_TOP_PX
+  return isGnbRevealed ? gnbHeightPx + pagePaddingTopPx : pagePaddingTopPx
 }
 
 export { scrollToStickyBarTop, StickyTopBar }

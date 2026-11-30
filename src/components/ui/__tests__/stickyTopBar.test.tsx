@@ -17,6 +17,8 @@ function setUpStuckBar({ isGnbRevealed }: { isGnbRevealed: boolean }) {
   bar.dataset.stickyTopBar = ''
   container.append(bar)
   document.body.append(gnb, container)
+  document.documentElement.style.setProperty('--gnb-height', '64px')
+  document.documentElement.style.setProperty('--page-padding-top', '48px')
 
   vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
     top: CONTAINER_TOP_PX,
@@ -32,6 +34,7 @@ function setUpStuckBar({ isGnbRevealed }: { isGnbRevealed: boolean }) {
 describe('scrollToStickyBarTop', () => {
   afterEach(() => {
     document.body.innerHTML = ''
+    document.documentElement.removeAttribute('style')
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
     vi.restoreAllMocks()
   })
