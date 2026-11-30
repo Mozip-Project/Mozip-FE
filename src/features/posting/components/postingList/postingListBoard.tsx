@@ -1,7 +1,6 @@
 import { unstable_rethrow } from 'next/navigation'
 import { Suspense } from 'react'
-import FileTextIcon from '@/assets/icons/fileText.svg'
-import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { getPostings } from '@/features/posting/api/applicant/api'
 import { PostingFilterChips } from '@/features/posting/components/postingFilter/postingFilterChips'
 import { PostingFilterPanel } from '@/features/posting/components/postingFilter/postingFilterPanel'
@@ -99,15 +98,7 @@ async function PostingListResults({ postingPagePromise }: PostingResultProps) {
   const postingPage = await postingPagePromise
 
   if (!postingPage) {
-    return (
-      <div role="alert">
-        <EmptyState
-          icon={<FileTextIcon className="size-7" />}
-          title="조회에 실패했어요"
-          className="min-h-162.5 justify-center border-0"
-        />
-      </div>
-    )
+    return <ErrorState kind="temporary" homeHref="/" className="min-h-162.5" />
   }
 
   const { totalCount, items } = postingPage

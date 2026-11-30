@@ -1,7 +1,7 @@
 'use client'
 
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { Toggle } from '@/components/ui/Toggle/toggle'
-import { OrganizationLoadError } from '@/features/organization/components/organizationLoadError/organizationLoadError'
 import {
   useMyAccountQuery,
   useUpdateNotificationSettingMutation,
@@ -9,6 +9,7 @@ import {
 } from '@/features/user/api/queries'
 import { useToast } from '@/providers/toastProvider'
 import { NotificationSettingsSkeleton } from './notificationSettingsSkeleton'
+import type { Route } from 'next'
 
 type NotificationSettingOption = {
   key: NotificationSettingKey
@@ -26,7 +27,12 @@ function getEnabledToastTitle(label: string) {
   return `${label.replace(/ 알림$/, '')} 알림 수신에 동의했어요`
 }
 
-function NotificationSettings() {
+type NotificationSettingsProps = {
+  // 조회 실패 화면의 홈 경로, 지원자·운영진 마이페이지가 같이 사용
+  homeHref: Route
+}
+
+function NotificationSettings({ homeHref }: NotificationSettingsProps) {
   const { showToast } = useToast()
   const accountQuery = useMyAccountQuery()
   const updateSetting = useUpdateNotificationSettingMutation()
@@ -45,7 +51,7 @@ function NotificationSettings() {
       showToast({
         title: '알림 설정을 바꾸지 못했어요',
         description: '잠시 후 다시 시도해 주세요',
-        icon: 'alert',
+        icon: 'error',
       })
     }
   }
@@ -68,12 +74,7 @@ function NotificationSettings() {
     )
   }
   if (accountQuery.isError) {
-    return (
-      <OrganizationLoadError
-        message="알림 설정을 불러오지 못했어요"
-        onRetry={() => void accountQuery.refetch()}
-      />
-    )
+    return <ErrorState kind="temporary" homeHref={homeHref} />
   }
   return <NotificationSettingsSkeleton optionCount={NOTIFICATION_SETTING_OPTIONS.length} />
 }

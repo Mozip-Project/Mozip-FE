@@ -67,37 +67,15 @@ describe('PostingManageDetailContent', () => {
   it('다른 단체 공고는 찾을 수 없다고 표시', async () => {
     renderDetail(POSTING_SAMPLE_ID.direct)
 
-    expect(await screen.findByText('공고를 찾을 수 없어요')).toBeInTheDocument()
+    expect(await screen.findByText('정보를 불러올 수 없습니다')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: '공고 상세 내용' })).not.toBeInTheDocument()
   })
 
   it('없는 공고는 찾을 수 없다고 표시', async () => {
     renderDetail('999')
 
-    expect(await screen.findByText('공고를 찾을 수 없어요')).toBeInTheDocument()
+    expect(await screen.findByText('정보를 불러올 수 없습니다')).toBeInTheDocument()
   })
-
-  it('조회에 실패하면 오류 안내, 다시 시도로 복구', async () => {
-    server.use(
-      graphqlApi.query('ManagedPostingDetail', () =>
-        HttpResponse.json({
-          errors: [{ message: '서버 오류', extensions: { code: 'COMMON_500' } }],
-          data: null,
-        }),
-      ),
-    )
-    const user = userEvent.setup()
-    renderDetail(ORGANIZATION_POSTING_ID.docReview)
-
-    const retryButton = await screen.findByRole('button', { name: '다시 시도' })
-    server.resetHandlers()
-    await user.click(retryButton)
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'MOZIP. 함께 만들 팀원 모집' }),
-    ).toBeInTheDocument()
-  })
-
   it('공고 수정하기는 준비 중 안내', async () => {
     const user = userEvent.setup()
     renderDetail(ORGANIZATION_POSTING_ID.docReview)

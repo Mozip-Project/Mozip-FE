@@ -15,7 +15,7 @@ function renderNotificationSettings() {
   render(
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <NotificationSettings />
+        <NotificationSettings homeHref="/" />
       </ToastProvider>
     </QueryClientProvider>,
   )
@@ -86,26 +86,5 @@ describe('NotificationSettings', () => {
 
     expect(await screen.findByText('알림 설정을 바꾸지 못했어요')).toBeInTheDocument()
     await waitFor(() => expect(scrap).toBeChecked())
-  })
-
-  it('불러오기에 실패하면 다시 시도로 알림 설정을 다시 불러옴', async () => {
-    server.use(
-      graphqlApi.query(
-        'MyAccount',
-        () =>
-          HttpResponse.json({
-            errors: [{ message: '서버 오류', extensions: { code: 'COMMON_500' } }],
-            data: null,
-          }),
-        { once: true },
-      ),
-    )
-    renderNotificationSettings()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('알림 설정을 불러오지 못했어요')
-
-    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
-
-    expect(await screen.findByRole('switch', { name: '이벤트 및 마케팅' })).toBeInTheDocument()
   })
 })

@@ -1,9 +1,7 @@
 'use client'
 
 import { use } from 'react'
-import FileTextIcon from '@/assets/icons/fileText.svg'
-import { BackLink } from '@/components/ui/BackLink/backLink'
-import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { InlineNotice } from '@/components/ui/InlineNotice/inlineNotice'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useSubmittedApplicationQuery } from '@/features/recruitment/api/applicant/queries'
@@ -31,17 +29,14 @@ function SubmittedApplication({ params }: SubmittedApplicationProps) {
   // 재조회 실패는 이미 받은 지원서를 그대로 표시
   if (isNotFound || (isError && !application)) {
     return (
-      <div className="mx-auto flex max-w-195 flex-col gap-gap-xl">
-        <BackLink {...BACK_LINK} className="self-start" />
+      <>
         <h1 className="sr-only">제출한 지원서</h1>
-        <div role="alert">
-          <EmptyState
-            icon={<FileTextIcon className="size-7" />}
-            title={isNotFound ? '지원서를 찾을 수 없어요' : '지원서 조회에 실패했어요'}
-            className="min-h-162.5 justify-center border-0"
-          />
-        </div>
-      </div>
+        <ErrorState
+          kind={isNotFound ? 'notFound' : 'temporary'}
+          homeHref="/"
+          className="page-min-height"
+        />
+      </>
     )
   }
   if (!application) {

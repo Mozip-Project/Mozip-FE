@@ -1,12 +1,10 @@
 'use client'
 
 import ArrowRightIcon from '@/assets/icons/arrowRight.svg'
-import FileTextIcon from '@/assets/icons/fileText.svg'
 import { Button } from '@/components/ui/Button/button'
 import { Callout } from '@/components/ui/Callout/callout'
-import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import { OrganizationLoadError } from '@/features/organization/components/organizationLoadError/organizationLoadError'
 import { COMING_SOON_TOAST } from '@/features/organization/constants'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { useManagedPostingQuery } from '@/features/posting/api/organizer/queries'
@@ -36,12 +34,7 @@ function PostingManageDetailContent({
   const { showToast } = useToast()
 
   if (meQuery.isError) {
-    return (
-      <OrganizationLoadError
-        message="단체 정보를 불러오지 못했어요"
-        onRetry={() => void meQuery.refetch()}
-      />
-    )
+    return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
   // 소속 단체가 없으면 헤더(OrganizationSwitcher)가 다른 화면으로 이동
   if (meQuery.isSuccess && !currentOrganizationId) {
@@ -53,12 +46,7 @@ function PostingManageDetailContent({
     if (isNotFound) {
       return <PostingNotFound />
     }
-    return (
-      <OrganizationLoadError
-        message="공고를 불러오지 못했어요"
-        onRetry={() => void postingQuery.refetch()}
-      />
-    )
+    return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
   if (!currentOrganizationId || !postingQuery.data) {
     return <PostingManageDetailSkeleton />
@@ -119,13 +107,12 @@ function PostingManageDetailContent({
   )
 }
 
-// TODO: 없는 공고·다른 단체 공고 안내 디자인 확인 필요
 function PostingNotFound() {
   return (
-    <div className="flex flex-col gap-gap-xl">
+    <>
       <h1 className="sr-only">공고 관리</h1>
-      <EmptyState icon={<FileTextIcon className="size-7" />} title="공고를 찾을 수 없어요" />
-    </div>
+      <ErrorState kind="notFound" homeHref="/manage" className="page-min-height" />
+    </>
   )
 }
 

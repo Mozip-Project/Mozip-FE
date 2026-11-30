@@ -1,11 +1,11 @@
 'use client'
 
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { useOrganizationMembersQuery } from '@/features/organization/api/organizer/queries'
 import {
   MemberTable,
   MemberTableSkeleton,
 } from '@/features/organization/components/memberTable/memberTable'
-import { OrganizationLoadError } from '@/features/organization/components/organizationLoadError/organizationLoadError'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { toOrganizationMembers } from '@/features/organization/utils/organizationMember'
 import { OrganizationMembersHeader } from './organizationMembersHeader'
@@ -24,19 +24,9 @@ function OrganizationMembersContent({ savedOrganizationId }: OrganizationMembers
   // 소속 단체가 없으면 헤더(OrganizationSwitcher)가 다른 화면으로 이동
   const hasNoOrganization = meQuery.isSuccess && currentOrganizationId === null
 
-  function handleRetry() {
-    if (meQuery.isError) {
-      void meQuery.refetch()
-      return
-    }
-    void membersQuery.refetch()
-  }
-
   function renderList() {
     if (hasError) {
-      return (
-        <OrganizationLoadError message="운영진 목록을 불러오지 못했어요" onRetry={handleRetry} />
-      )
+      return <ErrorState kind="temporary" homeHref="/manage" />
     }
     if (members) {
       return <MemberTable members={members} />

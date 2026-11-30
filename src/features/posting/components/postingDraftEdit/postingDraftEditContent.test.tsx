@@ -128,6 +128,6 @@ describe('PostingDraftEditContent', () => {
   it('없는 공고는 찾을 수 없음 안내', async () => {
     renderContent('missing')
 
-    expect(await screen.findByText('공고를 찾을 수 없어요')).toBeInTheDocument()
+    expect(await screen.findByText('정보를 불러올 수 없습니다')).toBeInTheDocument()
   })
 })

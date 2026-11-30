@@ -1,8 +1,8 @@
 'use client'
 
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { MY_PAGE_PATHS, type MyPageMode } from '@/features/mypage/utils/myPageRoutes'
-import { OrganizationLoadError } from '@/features/organization/components/organizationLoadError/organizationLoadError'
 import { useMyAccountQuery } from '@/features/user/api/queries'
 import { maskPhoneNumber } from '@/utils/phone'
 import { AccountEditForm } from './accountEditForm'
@@ -34,10 +34,7 @@ function AccountEditContent({ mode }: AccountEditContentProps) {
     return (
       <div className="flex flex-col gap-gap-l">
         <PageHeader title="정보 수정" backLink={backLink} />
-        <OrganizationLoadError
-          message="계정 정보를 불러오지 못했어요"
-          onRetry={() => void accountQuery.refetch()}
-        />
+        <ErrorState kind="temporary" homeHref={MY_PAGE_PATHS[mode].home} />
       </div>
     )
   }

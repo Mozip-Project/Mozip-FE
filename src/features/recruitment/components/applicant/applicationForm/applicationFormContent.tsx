@@ -29,7 +29,7 @@ async function ApplicationFormContent({ params }: ApplicationFormContentProps) {
   const response = await getPostingOrNull(postingId)
 
   if (!response) {
-    return <ApplicationFormError postingId={postingId} />
+    return <ApplicationFormError />
   }
 
   const posting = toApplicationFormPosting(response)

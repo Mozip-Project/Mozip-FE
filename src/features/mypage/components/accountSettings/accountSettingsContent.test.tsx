@@ -217,15 +217,11 @@ describe('AccountSettingsContent', () => {
     releaseWithdraw()
   })
 
-  it('불러오기에 실패하면 다시 시도로 계정 정보를 다시 불러옴', async () => {
+  it('불러오기에 실패해도 회원 탈퇴는 표시', async () => {
     failMyAccountQueryOnce()
     renderAccountSettings()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('계정 정보를 불러오지 못했어요')
+    expect(await screen.findByRole('alert')).toHaveTextContent('일시적인 오류가 발생했습니다')
     expect(screen.getByRole('button', { name: '회원 탈퇴' })).toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
-
-    expect(await screen.findByText('김모집')).toBeInTheDocument()
   })
 })

@@ -52,7 +52,7 @@ describe('AccountEditContent', () => {
     expect(screen.getByDisplayValue('010-****-5678')).toBeInTheDocument()
   })
 
-  it('불러오기에 실패하면 다시 시도로 계정 정보를 다시 불러옴', async () => {
+  it('불러오기에 실패하면 오류 안내, 뒤로가기 링크 유지', async () => {
     server.use(
       graphqlApi.query(
         'MyAccount',
@@ -66,15 +66,11 @@ describe('AccountEditContent', () => {
     )
     renderAccountEdit()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('계정 정보를 불러오지 못했어요')
+    expect(await screen.findByRole('alert')).toHaveTextContent('일시적인 오류가 발생했습니다')
     expect(screen.getByRole('link', { name: '계정 설정' })).toHaveAttribute(
       'href',
       '/manage/mypage',
     )
-
-    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
-
-    expect(await screen.findByRole('textbox', { name: /이름/ })).toHaveValue('김모집')
   })
 
   it('프로필 이미지만 바꿔 저장하면 올린 이미지가 현재 프로필 이미지가 됨', async () => {

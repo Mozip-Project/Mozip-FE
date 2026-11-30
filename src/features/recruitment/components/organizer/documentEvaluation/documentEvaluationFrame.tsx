@@ -95,7 +95,7 @@ function ChipStrip() {
   if (isError) {
     return (
       <p role="alert" className="text-body2 font-semibold text-neutral-muted">
-        지원자 목록을 불러오지 못했어요
+        일시적인 오류가 발생했습니다
       </p>
     )
   }

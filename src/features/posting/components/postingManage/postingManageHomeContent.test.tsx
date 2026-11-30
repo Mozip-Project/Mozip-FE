@@ -231,7 +231,7 @@ describe('PostingManageHomeContent', () => {
     renderHome()
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('탭 숫자와 UP 잔여 횟수를 불러오지 못했어요')
+    expect(alert).toHaveTextContent('일시적인 오류가 발생했습니다')
     expect(screen.getByRole('heading', { name: 'UXUX 14기 운영진 모집' })).toBeInTheDocument()
 
     server.resetHandlers()
@@ -240,26 +240,5 @@ describe('PostingManageHomeContent', () => {
     expect(await screen.findByRole('tab', { name: '진행 중 3' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'UXUX 14기 운영진 모집' })).toBeInTheDocument()
-  })
-
-  it('목록 조회에 계속 실패하면 오류 안내, 서버가 회복되면 다시 시도로 복구', async () => {
-    server.use(
-      graphqlApi.query('OrganizationPostings', () =>
-        HttpResponse.json({
-          errors: [{ message: '서버 오류', extensions: { code: 'COMMON_500' } }],
-          data: null,
-        }),
-      ),
-    )
-    const user = userEvent.setup()
-    renderHome()
-
-    const retryButton = await screen.findByRole('button', { name: '다시 시도' })
-    server.resetHandlers()
-    await user.click(retryButton)
-
-    expect(
-      await screen.findByRole('heading', { name: 'UXUX 14기 운영진 모집' }),
-    ).toBeInTheDocument()
   })
 })

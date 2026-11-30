@@ -1,8 +1,7 @@
 'use client'
 
 import { useParams } from 'next/navigation'
-import AlertCircleIcon from '@/assets/icons/alertCircle.svg'
-import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useInterviewTimetableData } from '@/features/recruitment/hooks/useInterviewTimetableData'
 import { InterviewTimetableBoard } from './interviewTimetableBoard'
@@ -12,17 +11,11 @@ function InterviewTimetableContent() {
   const { postingId } = useParams<{ postingId: string }>()
   const { data, isError } = useInterviewTimetableData(postingId)
 
-  // TODO: 조회 실패 화면 디자이너 확인, 지금은 다른 운영진 목록 화면과 같은 안내
   if (isError) {
     return (
       <>
         <PageHeader title="면접 타임테이블" />
-        <div role="alert">
-          <EmptyState
-            icon={<AlertCircleIcon className="size-7" />}
-            title="타임테이블을 불러오지 못했어요"
-          />
-        </div>
+        <ErrorState kind="temporary" homeHref="/manage" />
       </>
     )
   }

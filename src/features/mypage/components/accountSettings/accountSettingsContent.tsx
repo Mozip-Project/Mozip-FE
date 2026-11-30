@@ -1,9 +1,9 @@
 'use client'
 
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { AccountSettingsSkeleton } from '@/features/mypage/components/accountSettings/accountSettingsSkeleton'
 import { toAccountSettings } from '@/features/mypage/utils/accountSettings'
 import { MY_PAGE_PATHS, type MyPageMode } from '@/features/mypage/utils/myPageRoutes'
-import { OrganizationLoadError } from '@/features/organization/components/organizationLoadError/organizationLoadError'
 import { useMyAccountQuery } from '@/features/user/api/queries'
 import { LogoutButton } from './logoutButton'
 import { OrganizationSection } from './organizationSection'
@@ -45,12 +45,7 @@ function AccountSettingsSections({ mode }: AccountSettingsContentProps) {
     )
   }
   if (accountQuery.isError) {
-    return (
-      <OrganizationLoadError
-        message="계정 정보를 불러오지 못했어요"
-        onRetry={() => void accountQuery.refetch()}
-      />
-    )
+    return <ErrorState kind="temporary" homeHref={MY_PAGE_PATHS[mode].home} />
   }
   return <AccountSettingsSkeleton />
 }

@@ -2,9 +2,9 @@
 
 import { useParams } from 'next/navigation'
 import { useRef, type Ref } from 'react'
-import FileTextIcon from '@/assets/icons/fileText.svg'
 import UsersIcon from '@/assets/icons/users.svg'
 import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { scrollToStickyBarTop, StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
 import { useResultMessagesQuery } from '@/features/recruitment/api/organizer/queries'
@@ -58,14 +58,10 @@ function ResultNoticeContent({ kind }: ResultNoticeContentProps) {
   )
 }
 
-// TODO: 로딩·실패·확정 전(MESSAGE_409) 화면 디자인 확인
+// TODO: 로딩·확정 전(MESSAGE_409) 화면 디자인 확인
 function ResultNoticeContentFallback({ isError = false }: { isError?: boolean }) {
   if (isError) {
-    return (
-      <div role="alert">
-        <EmptyState icon={<FileTextIcon className="size-7" />} title="조회에 실패했어요" />
-      </div>
-    )
+    return <ErrorState kind="temporary" homeHref="/manage" />
   }
 
   // 탭바·작성 카드·받는 사람 카드 자리

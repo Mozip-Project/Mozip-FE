@@ -14,8 +14,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/Dialog/dialog'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
-import { OrganizationLoadError } from '@/features/organization/components/organizationLoadError/organizationLoadError'
 import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
 import { PostingStartDialog } from '@/features/posting/components/postingCreate/postingStartDialog'
 import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/utils/managedPosting'
@@ -146,10 +146,7 @@ function RecruitPickerTabs({ organizationId, currentPostingId, onClose }: Recrui
         return (
           <TabsContent key={value} value={value} className="min-h-0 overflow-y-auto">
             {query.isError ? (
-              <OrganizationLoadError
-                message="모집 목록을 불러오지 못했어요"
-                onRetry={() => void query.refetch()}
-              />
+              <ErrorState kind="temporary" size="compact" onRetry={() => void query.refetch()} />
             ) : (
               <RecruitPickerList
                 tab={value}

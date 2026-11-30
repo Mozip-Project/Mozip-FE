@@ -1,7 +1,6 @@
 'use client'
 
-import FileTextIcon from '@/assets/icons/fileText.svg'
-import { EmptyState } from '@/components/ui/EmptyState/emptyState'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { ApplicationAnswerCards } from '@/features/recruitment/components/applicationAnswerCards/applicationAnswerCards'
 import { AvailabilityCard } from '@/features/recruitment/components/applicationAnswerCards/availabilityCard'
 import { DocumentEvaluationApplicationSkeleton } from '@/features/recruitment/components/organizer/documentEvaluation/documentEvaluationSkeleton'
@@ -11,20 +10,6 @@ import { ApplicantInfoCard } from './applicantInfoCard'
 type DocumentEvaluationApplicationProps = {
   postingId: string
   applicationId: string
-}
-
-// TODO: 조회 실패 디자인 확정 후 교체, 지금은 모집 관리 목록의 조회 실패와 같은 모양
-function ApplicationLoadError({ description }: { description?: string }) {
-  return (
-    <div role="alert">
-      <EmptyState
-        icon={<FileTextIcon className="size-7" />}
-        title="조회에 실패했어요"
-        description={description}
-        className="rounded-none border-0"
-      />
-    </div>
-  )
 }
 
 function DocumentEvaluationApplication({
@@ -37,11 +22,11 @@ function DocumentEvaluationApplication({
   )
 
   if (isNotFound) {
-    return <ApplicationLoadError description="지원서를 찾을 수 없어요" />
+    return <ErrorState kind="notFound" homeHref="/manage" />
   }
 
   if (isError) {
-    return <ApplicationLoadError />
+    return <ErrorState kind="temporary" homeHref="/manage" />
   }
 
   if (!application) {
