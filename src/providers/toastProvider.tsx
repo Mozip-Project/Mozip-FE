@@ -44,6 +44,9 @@ const ERROR_TOAST = {
   },
 } satisfies Record<'notFound' | 'temporary', ToastMessage>
 
+// 화면이 아직 없는 메뉴·버튼 공통 안내
+const COMING_SOON_TOAST = { title: '준비 중인 기능이에요', icon: 'alert' } satisfies ToastMessage
+
 const ShowToastContext = createContext<((message: ToastMessage) => void) | null>(null)
 
 function ToastProvider({ children }: { children: ReactNode }) {
@@ -99,5 +102,5 @@ function useToast() {
   return { showToast }
 }
 
-export { ERROR_TOAST, ToastProvider, useToast }
+export { COMING_SOON_TOAST, ERROR_TOAST, ToastProvider, useToast }
 export type { ToastMessage }
