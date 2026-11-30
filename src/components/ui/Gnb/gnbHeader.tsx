@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from 'react'
 import { useHideOnScrollDown } from '@/hooks/useHideOnScrollDown'
 
 const GNB_HEIGHT_PX = 64
+const HIDEABLE_MEDIA_QUERY = '(min-width: 768px)'
 
 type GnbHeaderProps = {
   children: ReactNode
@@ -12,8 +13,10 @@ type GnbHeaderProps = {
 function GnbHeader({ children }: GnbHeaderProps) {
   const headerRef = useRef<HTMLElement>(null)
   const { isHidden, isRevealed, reveal } = useHideOnScrollDown(GNB_HEIGHT_PX, {
-    // 연 패널이나 키보드 focus가 있으면 숨기지 않음
-    canHide: () => !headerRef.current?.querySelector('[data-state=open], :focus-visible'),
+    // 모바일, 연 패널, 키보드 focus가 있으면 숨기지 않음
+    canHide: () =>
+      window.matchMedia(HIDEABLE_MEDIA_QUERY).matches &&
+      !headerRef.current?.querySelector('[data-state=open], :focus-visible'),
   })
 
   return (

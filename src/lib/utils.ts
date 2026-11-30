@@ -23,6 +23,7 @@ const SPACING_TOKENS = [
 ]
 const FONT_SIZE_TOKENS = [
   'title3',
+  'heading1',
   'heading2',
   'headline1',
   'headline2',
