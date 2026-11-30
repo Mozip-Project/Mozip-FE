@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { scrollToStickyBarTop, StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
+import { useRecruitmentPostingQuery } from '@/features/recruitment/api/organizer/queries'
 import { DocumentEvaluationApplication } from '@/features/recruitment/components/organizer/documentEvaluationApplication/documentEvaluationApplication'
 import { getApplicantOpinionsSample } from '@/features/recruitment/mocks/applicantOpinionsSample'
 import type { ApplicantOpinions } from '@/features/recruitment/types'
@@ -45,6 +46,9 @@ function ApplicantOpinionsDetail({
   opinions,
 }: ApplicantOpinionsDetailProps) {
   const [result, setResult] = useState(opinions.result)
+  // 서류 평가하기 읽기 전용과 같은 기준, 결과를 확정한 공고는 결과 선택 대신 배지
+  const { data: posting } = useRecruitmentPostingQuery(postingId)
+  const isResultConfirmed = Boolean(posting?.docResultConfirmedAt)
   const [tab, setTab] = useState<OpinionTab>('evaluations')
   const tabsRef = useRef<HTMLDivElement>(null)
   const { evaluators } = opinions
@@ -89,7 +93,7 @@ function ApplicantOpinionsDetail({
           totalCount={opinions.totalCount}
           averageScore={opinions.averageScore}
           result={result}
-          isResultConfirmed={opinions.isResultConfirmed}
+          isResultConfirmed={isResultConfirmed}
           isResultLocked={!isEvaluationComplete}
           onResultChange={setResult}
         />

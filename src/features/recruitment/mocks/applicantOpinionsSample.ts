@@ -48,7 +48,6 @@ const APPLICANT_OPINIONS_SAMPLE: ApplicantOpinions = {
   totalCount: 48,
   averageScore: 3.2,
   result: 'hold',
-  isResultConfirmed: false,
   questions: [
     { id: 'q1', title: '지원 동기' },
     { id: 'q2', title: '협업 경험' },
@@ -121,12 +120,11 @@ const NO_EVALUATION_SAMPLE: ApplicantOpinions = {
   nextApplicantId: '14',
 }
 
-// 서류 결과 확정 후, 결과 선택 대신 결과 배지
+// 결과 확정 후 배지는 결과를 확정한 공고에서 확인
 const CONFIRMED_PASS_SAMPLE: ApplicantOpinions = {
   ...APPLICANT_OPINIONS_SAMPLE,
   applicantId: '14',
   result: 'pass',
-  isResultConfirmed: true,
   previousApplicantId: '13',
   nextApplicantId: '15',
 }

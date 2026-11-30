@@ -176,8 +176,6 @@ type ApplicantOpinions = {
   // 평가한 운영진이 없으면 null
   averageScore: number | null
   result: DocumentResult | null
-  // 서류 결과를 확정하면 결과는 바꿀 수 없음
-  isResultConfirmed: boolean
   questions: { id: string; title: string }[]
   evaluators: EvaluatorOpinion[]
   // 서류 평가 취합 순서상 위치, 1부터
