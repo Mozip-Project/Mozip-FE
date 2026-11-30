@@ -116,4 +116,21 @@ function toQuestionCard({ id, number, question, answer }: QuestionCardSource): Q
   }
 }
 
-export { toQuestionCard }
+type NumberingQuestion = {
+  type: QuestionType
+  sortOrder: number
+  position: { id: string } | null
+}
+
+// 지원서 작성 화면과 같은 번호, 공통·지원 포지션 문항 중 화면에 보이는 유형만 순서대로
+function getNumberedQuestions<TQuestion extends NumberingQuestion>(
+  postingQuestions: readonly TQuestion[],
+  positionId: string | null,
+) {
+  return postingQuestions
+    .filter(({ type }) => type === 'TEXT' || type === 'ACTIVITY' || type === 'FILE_LINK')
+    .filter(({ position }) => position === null || position.id === positionId)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+}
+
+export { getNumberedQuestions, toQuestionCard }

@@ -19,6 +19,10 @@ function getDocumentResultPath(postingId: string) {
   return `/manage/postings/${postingId}/documents/summary` as Route
 }
 
+function getApplicantOpinionsPath(postingId: string, applicantId: string) {
+  return `/manage/postings/${postingId}/documents/summary/${applicantId}` as Route
+}
+
 function getResultNoticePath(postingId: string) {
   return `/manage/postings/${postingId}/documents/summary/notice` as Route
 }
@@ -37,6 +41,7 @@ function getPostingManageDetailPath(postingId: string) {
 
 export {
   getApplicantManagementPath,
+  getApplicantOpinionsPath,
   getApplicantReviewPath,
   getDocumentResultPath,
   getDocumentReviewPath,

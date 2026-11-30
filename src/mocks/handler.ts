@@ -9,6 +9,7 @@ import { postingDraftHandlers } from '@/features/posting/mocks/postingDraftHandl
 import { postingListHandlers } from '@/features/posting/mocks/postingListHandlers'
 import { postingReportHandlers } from '@/features/posting/mocks/postingReportHandlers'
 import { applicantManagementHandlers } from '@/features/recruitment/mocks/applicantManagementHandlers'
+import { applicantOpinionsHandlers } from '@/features/recruitment/mocks/applicantOpinionsHandlers'
 import { applicationFormHandlers } from '@/features/recruitment/mocks/applicationFormHandlers'
 import { documentResultHandlers } from '@/features/recruitment/mocks/documentResultHandlers'
 import { documentReviewHandlers } from '@/features/recruitment/mocks/documentReviewHandlers'
@@ -38,6 +39,7 @@ const handlers: AnyHandler[] = [
   ...applicantManagementHandlers,
   ...documentReviewHandlers,
   ...documentResultHandlers,
+  ...applicantOpinionsHandlers,
   ...resultNoticeHandlers,
   ...interviewTimetableHandlers,
   ...submittedApplicationHandlers,

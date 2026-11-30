@@ -1,13 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { useRef } from 'react'
+import { ScrollBar } from '@/components/ui/ScrollBar/scrollBar'
 import type { InterviewDay } from '@/features/posting/utils/interviewPeriod'
+import { useScrollThumb } from '@/hooks/useScrollThumb'
 import { cn } from '@/lib/utils'
 import { formatCalendarDateLabel } from '@/utils/calendar'
 import { formatMonthDayWithWeekday } from '@/utils/date'
-import { getScrollThumb, type ScrollThumb } from '@/utils/scrollThumb'
-
-const NO_OVERFLOW = getScrollThumb({ scrollLeft: 0, scrollWidth: 0, clientWidth: 0 })
 
 type InterviewDateStripProps = {
   documentResultDate: string
@@ -100,86 +99,6 @@ function BoundaryDate({ label, date }: { label: string; date: string }) {
       </span>
     </p>
   )
-}
-
-type ScrollBarProps = {
-  scrollRef: RefObject<HTMLDivElement | null>
-  thumb: ScrollThumb
-}
-
-// 날짜 영역만 스크롤되지만 막대는 줄 전체 너비로 표시, 막대를 끌어 이동 가능
-function ScrollBar({ scrollRef, thumb }: ScrollBarProps) {
-  const dragStartRef = useRef<{ pointerX: number; scrollLeft: number } | null>(null)
-
-  function handlePointerDown(event: PointerEvent<HTMLSpanElement>) {
-    if (!scrollRef.current) {
-      return
-    }
-    event.currentTarget.setPointerCapture(event.pointerId)
-    dragStartRef.current = { pointerX: event.clientX, scrollLeft: scrollRef.current.scrollLeft }
-  }
-
-  function handlePointerMove(event: PointerEvent<HTMLSpanElement>) {
-    const scroller = scrollRef.current
-    const track = event.currentTarget.parentElement
-    if (!dragStartRef.current || !scroller || !track) {
-      return
-    }
-    const scrollPerPixel = scroller.scrollWidth / track.clientWidth
-    scroller.scrollLeft =
-      dragStartRef.current.scrollLeft +
-      (event.clientX - dragStartRef.current.pointerX) * scrollPerPixel
-  }
-
-  function handlePointerUp() {
-    dragStartRef.current = null
-  }
-
-  return (
-    <div aria-hidden className="relative h-1 overflow-hidden rounded-[2px] bg-neutral-weak">
-      <span
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        className="absolute inset-y-0 left-0 cursor-pointer touch-none rounded-[2px] bg-(--text-color-neutral-faint)"
-        style={{
-          width: `${thumb.sizeRatio * 100}%`,
-          transform: `translateX(${(thumb.offsetRatio / thumb.sizeRatio) * 100}%)`,
-        }}
-      />
-    </div>
-  )
-}
-
-// 날짜 수가 바뀌면 너비 변화 없이 스크롤 길이만 달라져 다시 계산
-function useScrollThumb(scrollRef: RefObject<HTMLDivElement | null>, itemCount: number) {
-  const [thumb, setThumb] = useState<ScrollThumb>(NO_OVERFLOW)
-
-  useEffect(() => {
-    const scroller = scrollRef.current
-    if (!scroller) {
-      return
-    }
-
-    function updateThumb() {
-      if (scroller) {
-        setThumb(getScrollThumb(scroller))
-      }
-    }
-
-    updateThumb()
-    scroller.addEventListener('scroll', updateThumb, { passive: true })
-    const resizeObserver = new ResizeObserver(updateThumb)
-    resizeObserver.observe(scroller)
-
-    return () => {
-      scroller.removeEventListener('scroll', updateThumb)
-      resizeObserver.disconnect()
-    }
-  }, [scrollRef, itemCount])
-
-  return thumb
 }
 
 export { InterviewDateStrip }

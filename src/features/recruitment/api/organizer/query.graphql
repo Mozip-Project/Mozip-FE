@@ -506,3 +506,53 @@ fragment TimetableApplicationFields on Application {
   }
   availableTimes
 }
+
+# 운영진 의견 페이지 머리글·운영진 평가 탭, 평가 전 운영진은 단체 운영진 목록과 비교
+query ApplicantOpinions($id: ID!) {
+  application(id: $id) {
+    id
+    user {
+      name
+    }
+    position {
+      id
+      name
+    }
+    docResult
+    posting {
+      id
+      organization {
+        id
+      }
+    }
+    docEvaluations {
+      id
+      status
+      opinion
+      memo
+      submittedAt
+      member {
+        id
+      }
+      scores {
+        question {
+          id
+        }
+        score
+      }
+    }
+  }
+}
+
+# 운영진 의견 평가자, 평가가 없거나 작성 중이면 평가 전
+query OpinionEvaluators($organizationId: ID!) {
+  members(organizationId: $organizationId) {
+    id
+    user {
+      name
+    }
+    team {
+      name
+    }
+  }
+}

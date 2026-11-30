@@ -114,7 +114,13 @@ function toTotals({ summary }: DocEvaluationSummaryPage) {
   }
 }
 
-type DocEvaluationSummaryRow = DocEvaluationSummaryPage['rows'][number]
+// 취합 행과 운영진 의견 지원서가 함께 쓰는 값
+type DocResultApplication = {
+  id: string
+  docResult: DocResult
+  user: { name: string }
+  position: { id: string } | null
+}
 
 type PendingDocResult = {
   // 서버에 저장된 결과
@@ -182,7 +188,7 @@ function useDocResultChanges(postingId: string) {
   const saveOnLeave = useEffectEvent(save)
   useEffect(() => () => saveOnLeave(), [])
 
-  function changeResult({ application }: DocEvaluationSummaryRow, result: DocumentResult) {
+  function changeResult(application: DocResultApplication, result: DocumentResult) {
     const docResult = DOC_RESULT[result]
     unsentRef.current.set(application.id, docResult)
     setPendingResults((previous) =>
@@ -235,7 +241,7 @@ function useDocumentResults(postingId: string, urlQuery: DocumentResultQuery) {
   function changeResult(applicationId: string, result: DocumentResult) {
     const row = summaryQuery.data?.rows.find(({ application }) => application.id === applicationId)
     if (row) {
-      resultChanges.changeResult(row, result)
+      resultChanges.changeResult(row.application, result)
     }
   }
 
@@ -268,4 +274,4 @@ function useDocumentResults(postingId: string, urlQuery: DocumentResultQuery) {
   }
 }
 
-export { useDocumentResults }
+export { toDocEvaluationSummaryVariables, useDocResultChanges, useDocumentResults }

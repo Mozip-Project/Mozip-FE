@@ -6,7 +6,10 @@ import {
 import type { QuestionCard } from '@/features/recruitment/components/applicationAnswerCards/applicationAnswerCards'
 import type { ScoreQuestion } from '@/features/recruitment/components/organizer/documentEvaluationPanel/scoreField'
 import { APPLICATION_NOT_FOUND_CODE } from '@/features/recruitment/types'
-import { toQuestionCard } from '@/features/recruitment/utils/applicationAnswerCard'
+import {
+  getNumberedQuestions,
+  toQuestionCard,
+} from '@/features/recruitment/utils/applicationAnswerCard'
 import type { DocEvaluationApplicationDetailQuery, PostingQuestionsQuery } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
 import { formatSeoulDateTime } from '@/utils/date'
@@ -35,17 +38,6 @@ function toApplicantProfile(profileSnapshot: unknown) {
 
 function sortAnswers(answers: readonly DetailAnswer[]) {
   return [...answers].sort((a, b) => a.question.sortOrder - b.question.sortOrder)
-}
-
-// 지원서 작성 화면과 같은 번호, 공통·지원 포지션 문항 중 화면에 보이는 유형만 순서대로
-function getNumberedQuestions(
-  postingQuestions: readonly PostingQuestion[],
-  positionId: string | null,
-) {
-  return postingQuestions
-    .filter(({ type }) => type === 'TEXT' || type === 'ACTIVITY' || type === 'FILE_LINK')
-    .filter(({ position }) => position === null || position.id === positionId)
-    .sort((a, b) => a.sortOrder - b.sortOrder)
 }
 
 // 비운 문항은 answers에 없어 공고 문항 기준으로 카드 구성, 답이 없으면 미응답 카드
