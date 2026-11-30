@@ -3,6 +3,7 @@
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
+import { DocumentEvaluationApplication } from '@/features/recruitment/components/organizer/documentEvaluationApplication/documentEvaluationApplication'
 import { getApplicantOpinionsSample } from '@/features/recruitment/mocks/applicantOpinionsSample'
 import type { ApplicantOpinions } from '@/features/recruitment/types'
 import { countEvaluated, isAllEvaluated } from '@/features/recruitment/utils/applicantOpinions'
@@ -11,7 +12,7 @@ import { ApplicantOpinionsHeader } from './applicantOpinionsHeader'
 import { EvaluatorMemoSection } from './evaluatorMemoSection'
 import { OpinionScoreTable } from './opinionScoreTable'
 
-// TODO: 운영진 의견 조회·최종 결과 저장 API 연결, 지원서 탭 구현
+// TODO: 운영진 의견 조회·최종 결과 저장 API 연결
 function ApplicantOpinionsContent() {
   const { postingId, applicantId } = useParams<{ postingId: string; applicantId: string }>()
 
@@ -20,6 +21,7 @@ function ApplicantOpinionsContent() {
     <ApplicantOpinionsDetail
       key={applicantId}
       postingId={postingId}
+      applicantId={applicantId}
       opinions={getApplicantOpinionsSample(applicantId)}
     />
   )
@@ -27,16 +29,30 @@ function ApplicantOpinionsContent() {
 
 type ApplicantOpinionsDetailProps = {
   postingId: string
+  applicantId: string
   opinions: ApplicantOpinions
 }
 
-function ApplicantOpinionsDetail({ postingId, opinions }: ApplicantOpinionsDetailProps) {
+function ApplicantOpinionsDetail({
+  postingId,
+  applicantId,
+  opinions,
+}: ApplicantOpinionsDetailProps) {
   const [result, setResult] = useState(opinions.result)
   const { evaluators } = opinions
   const isEvaluationComplete = isAllEvaluated(evaluators)
   const evaluatorCountLabel = isEvaluationComplete
     ? `${evaluators.length}명`
     : `${countEvaluated(evaluators)}/${evaluators.length}명`
+  const navigation = (
+    <ApplicantNavigation
+      postingId={postingId}
+      order={opinions.order}
+      totalCount={opinions.totalCount}
+      previousApplicantId={opinions.previousApplicantId}
+      nextApplicantId={opinions.nextApplicantId}
+    />
+  )
 
   return (
     <>
@@ -72,13 +88,11 @@ function ApplicantOpinionsDetail({ postingId, opinions }: ApplicantOpinionsDetai
             />
           </section>
           <EvaluatorMemoSection evaluators={evaluators} />
-          <ApplicantNavigation
-            postingId={postingId}
-            order={opinions.order}
-            totalCount={opinions.totalCount}
-            previousApplicantId={opinions.previousApplicantId}
-            nextApplicantId={opinions.nextApplicantId}
-          />
+          {navigation}
+        </TabsContent>
+        <TabsContent value="application" className="flex flex-col gap-gap-l">
+          <DocumentEvaluationApplication postingId={postingId} applicationId={applicantId} />
+          {navigation}
         </TabsContent>
       </Tabs>
     </>
