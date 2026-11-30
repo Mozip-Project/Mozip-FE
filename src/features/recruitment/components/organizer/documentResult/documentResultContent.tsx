@@ -119,6 +119,7 @@ function DocumentResultContent() {
         onPageNavigate={handlePageNavigate}
       >
         <DocumentResultTable
+          postingId={postingId}
           isConfirmed={isConfirmed}
           hasPositions={data.hasPositions}
           applicants={data.applicants}
