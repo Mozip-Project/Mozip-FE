@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useInterviewTimetableMutations } from '@/features/recruitment/api/organizer/queries'
 import type { InterviewTimetable } from '@/features/recruitment/types'
 import {
@@ -17,8 +17,8 @@ const SAVE_FAILED_MESSAGE = '저장하지 못해 타임테이블을 다시 불�
 
 type UseInterviewTimetableSyncOptions = {
   postingId: string
-  // 생성 응답의 서버 id로 화면의 임시 id 교체
-  onInterviewCreated: (localId: string, serverId: string) => void
+  // 생성 응답의 서버 id로 화면의 옛 id(임시 id, 앞선 응답의 서버 id) 교체
+  onInterviewCreated: (staleIds: string[], serverId: string) => void
   // 실패·다시 생성·수정 취소 후 서버 값으로 화면 교체
   onReset: (timetable: InterviewTimetable, status: TimetableStatus) => void
 }
@@ -37,6 +37,8 @@ function useInterviewTimetableSync({
   const generationRef = useRef(0)
   // 앞선 생성이 끝나기 전에 쌓인 호출은 임시 id를 들고 있어 실행 때 서버 id로 바꿈
   const serverIdsRef = useRef(new Map<string, string>())
+  // 다시 생성·수정 취소 응답이 화면을 통째로 바꾸기 전까지 표 조작을 막아 화면과 서버 어긋남 방지
+  const [isResetting, setIsResetting] = useState(false)
 
   function toServerId(id: string) {
     return serverIdsRef.current.get(id) ?? id
@@ -84,8 +86,12 @@ function useInterviewTimetableSync({
         return
       case 'create': {
         const created = await update.mutateAsync({ interviewId: null, input: operation.input })
+        const previousServerId = serverIdsRef.current.get(operation.localId)
         serverIdsRef.current.set(operation.localId, created.id)
-        onInterviewCreated(operation.localId, created.id)
+        onInterviewCreated(
+          previousServerId ? [operation.localId, previousServerId] : [operation.localId],
+          created.id,
+        )
         return
       }
     }
@@ -103,8 +109,13 @@ function useInterviewTimetableSync({
     })
   }
 
+  function enqueueReset(task: () => Promise<void>) {
+    setIsResetting(true)
+    void enqueue(task).finally(() => setIsResetting(false))
+  }
+
   function regenerate() {
-    void enqueue(async () => resetTo(await generate.mutateAsync()))
+    enqueueReset(async () => resetTo(await generate.mutateAsync()))
   }
 
   function confirmTimetable() {
@@ -120,10 +131,11 @@ function useInterviewTimetableSync({
   }
 
   function cancelTimetableEdit() {
-    void enqueue(async () => resetTo(await cancelEdit.mutateAsync()))
+    enqueueReset(async () => resetTo(await cancelEdit.mutateAsync()))
   }
 
   return {
+    isResetting,
     syncChange,
     regenerate,
     confirm: confirmTimetable,

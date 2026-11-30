@@ -105,12 +105,33 @@ describe('useInterviewTimetable 서버 반영', () => {
     )
     act(() => result.current.moveTo({ type: 'slot', slot: OTHER_EMPTY_SLOT }))
 
-    await waitFor(async () => {
+    const serverTimetable = await waitFor(async () => {
       const timetable = await getServerTimetable(postingId)
       expect(findInterviewOf(timetable, unassignedId)).toMatchObject(OTHER_EMPTY_SLOT)
       expect(timetable.interviews).not.toContainEqual(expect.objectContaining(EMPTY_SLOT))
+      return timetable
     })
+    // 화면 id도 마지막 생성 응답의 서버 id여야 다음 조작이 실패하지 않음
+    await waitFor(() =>
+      expect(findInterviewOf(result.current.timetable, unassignedId)?.id).toBe(
+        findInterviewOf(serverTimetable, unassignedId)?.id,
+      ),
+    )
     expect(showToast).not.toHaveBeenCalled()
+  })
+
+  it('다시 생성 응답 전의 조작은 받지 않아 화면과 서버가 같음', async () => {
+    const { result, postingId, unassignedId } = await renderTimetable()
+
+    act(() => result.current.regenerate())
+    act(() => result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: null }))
+    act(() => result.current.moveTo({ type: 'slot', slot: EMPTY_SLOT }))
+
+    await waitFor(async () => {
+      const timetable = await getServerTimetable(postingId)
+      expect(timetable.unassignedApplicantIds).toContain(unassignedId)
+      expect(result.current.timetable).toEqual(timetable)
+    })
   })
 
   it('서버 반영에 실패하면 안내하고 서버 값으로 되돌림', async () => {

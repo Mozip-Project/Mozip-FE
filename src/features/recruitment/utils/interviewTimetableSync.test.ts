@@ -185,9 +185,15 @@ describe('getTimetableOperations', () => {
 })
 
 describe('replaceInterviewId', () => {
-  it('임시 id만 서버 id로 교체', () => {
-    const next = replaceInterviewId(TIMETABLE, 'interview-a', 'server-1')
+  it('옛 id만 서버 id로 교체', () => {
+    const next = replaceInterviewId(TIMETABLE, ['interview-a'], 'server-1')
 
     expect(next.interviews.map(({ id }) => id)).toEqual(['server-1', 'interview-b'])
+  })
+
+  it('임시 id가 이미 앞선 서버 id로 바뀌었으면 그 id를 교체', () => {
+    const next = replaceInterviewId(TIMETABLE, ['local-1', 'interview-b'], 'server-2')
+
+    expect(next.interviews.map(({ id }) => id)).toEqual(['interview-a', 'server-2'])
   })
 })

@@ -69,8 +69,16 @@ function useInterviewTimetable({
   const isSelecting = activeMove?.mode === 'select'
   const sync = useInterviewTimetableSync({
     postingId,
-    onInterviewCreated: (localId, serverId) =>
-      setTimetable((current) => replaceInterviewId(current, localId, serverId)),
+    onInterviewCreated: (staleIds, serverId) => {
+      setTimetable((current) => replaceInterviewId(current, staleIds, serverId))
+      // 응답 전에 고른 카드도 서버 id로 이어서 옮기도록 선택 유지
+      setActiveMove((current) => {
+        const fromInterviewId = current?.item.fromInterviewId
+        return current && fromInterviewId && staleIds.includes(fromInterviewId)
+          ? { ...current, item: { ...current.item, fromInterviewId: serverId } }
+          : current
+      })
+    },
     onReset: (serverTimetable, serverStatus) => {
       setActiveMove(null)
       setTimetable(serverTimetable)
@@ -79,6 +87,9 @@ function useInterviewTimetable({
   })
 
   function changeTimetable(getNext: (current: InterviewTimetable) => InterviewTimetable) {
+    if (sync.isResetting) {
+      return
+    }
     const next = getNext(timetable)
     if (next === timetable) {
       return
@@ -116,10 +127,16 @@ function useInterviewTimetable({
   }, [isSelecting])
 
   function startDrag(item: TimetableMoveItem) {
+    if (sync.isResetting) {
+      return
+    }
     setActiveMove({ item, mode: 'drag' })
   }
 
   function toggleSelect(item: TimetableMoveItem) {
+    if (sync.isResetting) {
+      return
+    }
     setActiveMove((current) =>
       current?.mode === 'select' && isSameMoveItem(current.item, item)
         ? null

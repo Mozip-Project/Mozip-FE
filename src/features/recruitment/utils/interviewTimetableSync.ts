@@ -84,16 +84,17 @@ function getTimetableOperations(
   return [...addTracks, ...unassigns, ...arrivals]
 }
 
-// 생성 응답으로 받은 id로 화면의 임시 id 교체
+// 생성 응답으로 받은 id로 화면의 옛 id 교체
+// 같은 카드를 응답 전에 또 옮기면 앞선 응답이 이미 서버 id로 바꿔 둬 그 id도 함께 교체
 function replaceInterviewId(
   timetable: InterviewTimetable,
-  localId: string,
+  staleIds: readonly string[],
   serverId: string,
 ): InterviewTimetable {
   return {
     ...timetable,
     interviews: timetable.interviews.map((interview) =>
-      interview.id === localId ? { ...interview, id: serverId } : interview,
+      staleIds.includes(interview.id) ? { ...interview, id: serverId } : interview,
     ),
   }
 }
