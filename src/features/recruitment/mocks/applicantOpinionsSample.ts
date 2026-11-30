@@ -49,11 +49,11 @@ const APPLICANT_OPINIONS_SAMPLE: ApplicantOpinions = {
   averageScore: 3.2,
   result: 'hold',
   questions: [
-    { id: 'q1', title: '지원 동기' },
-    { id: 'q2', title: '협업 경험' },
-    { id: 'q3', title: '포트폴리오' },
-    { id: 'q4', title: '성장 목표' },
-    { id: 'q5', title: '활동 계획' },
+    { id: 'q1', number: 1, title: '지원 동기' },
+    { id: 'q2', number: 2, title: '협업 경험' },
+    { id: 'q3', number: 3, title: '포트폴리오' },
+    { id: 'q4', number: 4, title: '성장 목표' },
+    { id: 'q5', number: 5, title: '활동 계획' },
   ],
   evaluators: [KIM, PARK, LEE],
   order: 4,
@@ -84,7 +84,11 @@ const MANY_QUESTION_SCORES = [
 const MANY_QUESTIONS_SAMPLE: ApplicantOpinions = {
   ...APPLICANT_OPINIONS_SAMPLE,
   applicantId: '11',
-  questions: MANY_QUESTION_TITLES.map((title, index) => ({ id: `q${index + 1}`, title })),
+  questions: MANY_QUESTION_TITLES.map((title, index) => ({
+    id: `q${index + 1}`,
+    number: index + 1,
+    title,
+  })),
   evaluators: [KIM, PARK, LEE].map((evaluator, index) => ({
     ...evaluator,
     evaluation: evaluator.evaluation && {

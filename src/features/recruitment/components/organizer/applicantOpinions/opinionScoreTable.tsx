@@ -4,6 +4,7 @@ import {
   DOCUMENT_RESULTS,
   type DocumentResult,
   type EvaluatorOpinion,
+  type OpinionQuestion,
 } from '@/features/recruitment/types'
 import {
   countEvaluated,
@@ -61,7 +62,7 @@ function getFixedCellClass(section: RowSection) {
 }
 
 type OpinionScoreTableProps = {
-  questions: readonly { id: string; title: string }[]
+  questions: readonly OpinionQuestion[]
   evaluators: readonly EvaluatorOpinion[]
   averageScore: number | null
 }
@@ -116,13 +117,13 @@ function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScore
                 <th scope="col" className={cn(head.name, CAPTION_CLASS)}>
                   평가자
                 </th>
-                {questions.map(({ id, title }, index) => (
+                {questions.map(({ id, number, title }) => (
                   <th
                     key={id}
                     scope="col"
                     className="bg-neutral-weak text-center text-label2 font-medium whitespace-nowrap"
                   >
-                    <span className="block text-neutral-muted">Q{index + 1}</span>
+                    <span className="block text-neutral-muted">Q{number}</span>
                     <span className="block truncate text-neutral-subtle">{title}</span>
                   </th>
                 ))}
@@ -160,7 +161,7 @@ function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScore
                       evaluation ? 'text-neutral' : 'text-neutral-muted',
                     )}
                   >
-                    {evaluation?.averageScore.toFixed(1) ?? EMPTY_VALUE}
+                    {evaluation?.averageScore?.toFixed(1) ?? EMPTY_VALUE}
                   </td>
                   <td className={cn(body.opinion, BODY_CELL_CLASS)}>
                     <EvaluatorOpinionBadge evaluation={evaluation} />
@@ -226,13 +227,13 @@ function getAverageColorClass(average: number | null) {
 }
 
 // 평가 전이면 점수 대신 –
-function ScoreCell({ score }: { score: number | undefined }) {
+function ScoreCell({ score }: { score: number | null | undefined }) {
   return (
     <span
       className={cn(
         'inline-flex h-8 w-12 items-center justify-center rounded-m',
         VALUE_CLASS,
-        score === undefined ? 'text-neutral-muted' : SCORE_TONE_CLASS[getScoreTone(score)],
+        score == null ? 'text-neutral-muted' : SCORE_TONE_CLASS[getScoreTone(score)],
       )}
     >
       {score ?? EMPTY_VALUE}

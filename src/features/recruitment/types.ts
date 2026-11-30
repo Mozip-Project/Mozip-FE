@@ -149,13 +149,17 @@ type DocumentResultApplicantPage = {
 }
 
 type EvaluatorEvaluation = {
-  // 문항 순서와 같은 순서
-  scores: number[]
-  averageScore: number
+  // 문항 순서와 같은 순서, 그 문항 점수가 없으면 null
+  scores: (number | null)[]
+  // 점수를 쓰지 않는 공고면 null
+  averageScore: number | null
   opinion: DocumentResult
   memo: string | null
-  evaluatedAt: string
+  evaluatedAt: string | null
 }
+
+// number는 지원서 탭과 같은 문항 번호
+type OpinionQuestion = { id: string; number: number; title: string }
 
 type EvaluatorOpinion = {
   id: string
@@ -176,7 +180,7 @@ type ApplicantOpinions = {
   // 평가한 운영진이 없으면 null
   averageScore: number | null
   result: DocumentResult | null
-  questions: { id: string; title: string }[]
+  questions: OpinionQuestion[]
   evaluators: EvaluatorOpinion[]
   // 서류 평가 취합 순서상 위치, 1부터
   order: number
@@ -477,6 +481,7 @@ export type {
   DocumentReviewAction,
   EvaluatorEvaluation,
   EvaluatorOpinion,
+  OpinionQuestion,
   DocumentReviewApplicantPage,
   DocumentReviewPosition,
   DocumentReviewQuery,
