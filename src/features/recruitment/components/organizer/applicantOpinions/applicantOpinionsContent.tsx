@@ -3,7 +3,7 @@
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
-import { APPLICANT_OPINIONS_SAMPLE } from '@/features/recruitment/mocks/applicantOpinionsSample'
+import { getApplicantOpinionsSample } from '@/features/recruitment/mocks/applicantOpinionsSample'
 import { ApplicantNavigation } from './applicantNavigation'
 import { ApplicantOpinionsHeader } from './applicantOpinionsHeader'
 import { EvaluatorMemoSection } from './evaluatorMemoSection'
@@ -11,8 +11,8 @@ import { OpinionScoreTable } from './opinionScoreTable'
 
 // TODO: 운영진 의견 조회·최종 결과 저장 API 연결, 지원서 탭 구현
 function ApplicantOpinionsContent() {
-  const { postingId } = useParams<{ postingId: string }>()
-  const opinions = APPLICANT_OPINIONS_SAMPLE
+  const { postingId, applicantId } = useParams<{ postingId: string; applicantId: string }>()
+  const opinions = getApplicantOpinionsSample(applicantId)
   const [result, setResult] = useState(opinions.result)
 
   return (

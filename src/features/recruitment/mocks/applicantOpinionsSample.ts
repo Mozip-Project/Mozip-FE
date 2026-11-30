@@ -53,4 +53,43 @@ const APPLICANT_OPINIONS_SAMPLE: ApplicantOpinions = {
   nextApplicantId: '11',
 }
 
-export { APPLICANT_OPINIONS_SAMPLE }
+const MANY_QUESTION_TITLES = [
+  '지원 동기',
+  '협업 경험',
+  '포트폴리오',
+  '성장 목표',
+  '활동 계획',
+  '문제 해결',
+  '리더십',
+  '일정 관리',
+  '소통 방식',
+  '하고 싶은 말',
+]
+
+const MANY_QUESTION_SCORES = [
+  { scores: [4, 3, 4, 3, 4, 4, 4, 3, 5, 4], averageScore: 3.8 },
+  { scores: [3, 3, 3, 3, 3, 3, 2, 3, 3, 3], averageScore: 2.9 },
+  { scores: [3, 2, 4, 3, 3, 3, 3, 2, 4, 3], averageScore: 3 },
+]
+
+// 문항이 많아 문항 열이 가로 스크롤되는 경우
+const MANY_QUESTIONS_SAMPLE: ApplicantOpinions = {
+  ...APPLICANT_OPINIONS_SAMPLE,
+  applicantId: '11',
+  questions: MANY_QUESTION_TITLES.map((title, index) => ({ id: `q${index + 1}`, title })),
+  evaluators: APPLICANT_OPINIONS_SAMPLE.evaluators.map((evaluator, index) => ({
+    ...evaluator,
+    ...MANY_QUESTION_SCORES[index],
+  })),
+  order: 5,
+  previousApplicantId: '10',
+  nextApplicantId: '12',
+}
+
+function getApplicantOpinionsSample(applicantId: string) {
+  return applicantId === MANY_QUESTIONS_SAMPLE.applicantId
+    ? MANY_QUESTIONS_SAMPLE
+    : APPLICANT_OPINIONS_SAMPLE
+}
+
+export { getApplicantOpinionsSample }
