@@ -1,4 +1,4 @@
-// TODO: 로그인 화면 API 연결 후 삭제
+// TODO: 로그인·Me·로그아웃 handler와 함께 삭제 (테스트 계정으로 실서버 전환할 때)
 const MOCK_LOGIN_STORAGE_KEY = 'mozip_mock_logged_in'
 const LOGGED_IN_VALUE = 'true'
 
