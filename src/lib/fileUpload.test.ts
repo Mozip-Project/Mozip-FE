@@ -67,9 +67,10 @@ describe('uploadFile', () => {
   })
 
   it('주소 발급이 거절되면 서버 코드를 원인으로 담은 업로드 에러', async () => {
-    const error: unknown = await uploadFile(createFile('logo.gif', 'image/gif'), 'ORG_LOGO').catch(
-      (caught: unknown) => caught,
-    )
+    const error: unknown = await uploadFile(
+      createFile('cover.gif', 'image/gif'),
+      'POSTING_IMAGE',
+    ).catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(FileUploadError)
     expect(error).toHaveProperty('cause', expect.any(ApiError))
@@ -122,11 +123,11 @@ describe('uploadFile', () => {
   })
 
   it('MSW 기본 응답으로 올린 파일은 받은 fileUrl로 다시 조회', async () => {
-    const { fileUrl } = await uploadFile(createFile('logo.svg', 'image/svg+xml'), 'ORG_LOGO')
+    const { fileUrl } = await uploadFile(createFile('cover.webp', 'image/webp'), 'POSTING_IMAGE')
     const response = await fetch(fileUrl)
 
     expect(response.status).toBe(200)
-    expect(response.headers.get('Content-Type')).toBe('image/svg+xml')
+    expect(response.headers.get('Content-Type')).toBe('image/webp')
   })
 
   it('시연 모드 MSW는 프로필 사진만 받고 다른 용도는 실제 서버로 넘김', async () => {

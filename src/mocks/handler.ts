@@ -1,8 +1,6 @@
 import { accountEditHandlers } from '@/features/account/mocks/accountEditHandlers'
 import { accountHandlers } from '@/features/account/mocks/accountHandlers'
 import { notificationHandlers } from '@/features/notification/mocks/notificationHandlers'
-import { organizationMemberHandlers } from '@/features/organization/mocks/organizationMemberHandlers'
-import { organizationProfileHandlers } from '@/features/organization/mocks/organizationProfileHandlers'
 import { managedPostingHandlers } from '@/features/posting/mocks/managedPostingHandlers'
 import { postingDetailHandlers } from '@/features/posting/mocks/postingDetailHandlers'
 import { postingDraftHandlers } from '@/features/posting/mocks/postingDraftHandlers'
@@ -30,8 +28,6 @@ const handlers: AnyHandler[] = [
   ...applicationFormHandlers,
   ...accountHandlers,
   ...accountEditHandlers,
-  ...organizationMemberHandlers,
-  ...organizationProfileHandlers,
   ...managedPostingHandlers,
   ...(isPostingDemoMode ? [] : postingDraftHandlers),
   ...recruitmentPostingHandlers,
