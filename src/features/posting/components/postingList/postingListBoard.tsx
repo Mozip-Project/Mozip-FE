@@ -1,6 +1,5 @@
 import { unstable_rethrow } from 'next/navigation'
 import { Suspense } from 'react'
-import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { getPostings } from '@/features/posting/api/applicant/api'
 import { PostingFilterChips } from '@/features/posting/components/postingFilter/postingFilterChips'
 import { PostingFilterPanel } from '@/features/posting/components/postingFilter/postingFilterPanel'
@@ -14,6 +13,7 @@ import { parsePostingListQuery } from '@/features/posting/utils/postingListQuery
 import type { PostingsQueryVariables } from '@/gql/graphql'
 import type { SearchParamsSource } from '@/utils/searchParams'
 import { PostingListContent } from './postingListContent'
+import { PostingListLoadError } from './postingListLoadError'
 import { PostingListPagination } from './postingListPagination'
 import { PostingListSkeleton } from './postingListSkeleton'
 import { PostingSortSelect } from './postingSortSelect'
@@ -98,7 +98,7 @@ async function PostingListResults({ postingPagePromise }: PostingResultProps) {
   const postingPage = await postingPagePromise
 
   if (!postingPage) {
-    return <ErrorState kind="temporary" homeHref="/" className="min-h-162.5" />
+    return <PostingListLoadError />
   }
 
   const { totalCount, items } = postingPage
