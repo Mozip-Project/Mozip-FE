@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { Suspense } from 'react'
-import { useMeQuery } from '@/features/user/api/queries'
+import { useMeQuery } from '@/features/account/api/queries'
 import { cn } from '@/lib/utils'
 import { ApplicantGnb } from './applicantGnb'
 import { GuestGnb } from './guestGnb'

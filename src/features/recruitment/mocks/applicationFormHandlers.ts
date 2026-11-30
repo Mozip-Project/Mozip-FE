@@ -1,11 +1,11 @@
 import { delay, HttpResponse } from 'msw'
+import { getMockAccount } from '@/features/account/mocks/accountHandlers'
 import {
   fetchServerApplicationForm,
   toServerErrorBody,
 } from '@/features/posting/mocks/demoServerPostings'
 import { createPostingSample } from '@/features/posting/mocks/postingDetailHandlers'
 import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
-import { getMockAccount } from '@/features/user/mocks/userHandlers'
 import type {
   AnswerInput,
   ApplicantProfileQuery,

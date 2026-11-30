@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
-import { useMeQuery } from '@/features/user/api/queries'
+import { useMeQuery } from '@/features/account/api/queries'
 import { ApiError } from '@/lib/apiError'
 
 // 명세상 재발급 없이 바로 로그인 화면으로 보내는 코드(쿠키 없음, 토큰 손상)

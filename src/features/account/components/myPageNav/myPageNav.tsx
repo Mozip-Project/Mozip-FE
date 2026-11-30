@@ -1,5 +1,5 @@
 import { Sidebar, type SidebarItem } from '@/components/ui/Sidebar/sidebar'
-import { MY_PAGE_PATHS, type MyPageMode } from '@/features/mypage/utils/myPageRoutes'
+import { MY_PAGE_PATHS, type MyPageMode } from '@/features/account/routes'
 
 type MyPageNavProps = {
   mode: MyPageMode

@@ -1,3 +1,5 @@
+import { accountEditHandlers } from '@/features/account/mocks/accountEditHandlers'
+import { accountHandlers } from '@/features/account/mocks/accountHandlers'
 import { notificationHandlers } from '@/features/notification/mocks/notificationHandlers'
 import { organizationMemberHandlers } from '@/features/organization/mocks/organizationMemberHandlers'
 import { organizationProfileHandlers } from '@/features/organization/mocks/organizationProfileHandlers'
@@ -14,8 +16,6 @@ import { interviewTimetableHandlers } from '@/features/recruitment/mocks/intervi
 import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruitmentPostingHandlers'
 import { resultNoticeHandlers } from '@/features/recruitment/mocks/resultNoticeHandlers'
 import { submittedApplicationHandlers } from '@/features/recruitment/mocks/submittedApplicationHandlers'
-import { accountEditHandlers } from '@/features/user/mocks/accountEditHandlers'
-import { userHandlers } from '@/features/user/mocks/userHandlers'
 import { fileUploadHandlers, profileImageUploadHandlers } from './fileUploadHandlers'
 import type { AnyHandler } from 'msw'
 
@@ -28,7 +28,7 @@ const handlers: AnyHandler[] = [
   ...postingDetailHandlers,
   ...postingReportHandlers,
   ...applicationFormHandlers,
-  ...userHandlers,
+  ...accountHandlers,
   ...accountEditHandlers,
   ...organizationMemberHandlers,
   ...organizationProfileHandlers,

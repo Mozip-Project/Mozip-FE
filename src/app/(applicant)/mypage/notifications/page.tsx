@@ -1,6 +1,6 @@
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import { MY_PAGE_PATHS } from '@/features/mypage/utils/myPageRoutes'
-import { NotificationSettings } from '@/features/notification/components/notificationSettings/notificationSettings'
+import { NotificationSettings } from '@/features/account/components/notificationSettings/notificationSettings'
+import { MY_PAGE_PATHS } from '@/features/account/routes'
 
 export default function NotificationSettingsPage() {
   return (

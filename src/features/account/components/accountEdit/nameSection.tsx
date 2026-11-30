@@ -1,6 +1,6 @@
 import { useController, type Control } from 'react-hook-form'
 import { TextField } from '@/components/ui/TextField/textField'
-import type { AccountEditValues } from '@/features/mypage/schemas/accountEditSchema'
+import type { AccountEditValues } from '@/features/account/schemas/accountEditSchema'
 
 type NameSectionProps = {
   control: Control<AccountEditValues>

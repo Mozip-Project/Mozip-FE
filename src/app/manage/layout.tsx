@@ -1,6 +1,6 @@
-import { OrganizerGnb } from '@/features/user/components/gnb/organizerGnb'
-import { LoginRequired } from '@/features/user/components/loginRequired/loginRequired'
-import { MobileBlockNotice } from '@/features/user/components/mobileBlockNotice/mobileBlockNotice'
+import { OrganizerGnb } from '@/features/account/components/gnb/organizerGnb'
+import { LoginRequired } from '@/features/account/components/loginRequired/loginRequired'
+import { MobileBlockNotice } from '@/features/account/components/mobileBlockNotice/mobileBlockNotice'
 import { ToastProvider } from '@/providers/toastProvider'
 
 export default function ManageLayout({ children }: LayoutProps<'/manage'>) {

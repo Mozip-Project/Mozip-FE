@@ -8,7 +8,6 @@ type AccountEditSkeletonProps = {
   backLink: ComponentProps<typeof PageHeader>['backLink']
 }
 
-// TODO: 로딩 화면 디자인 확인 필요
 function AccountEditSkeleton({ backLink }: AccountEditSkeletonProps) {
   return (
     <div className="flex flex-col gap-gap-l">

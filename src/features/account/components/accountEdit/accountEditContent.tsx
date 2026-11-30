@@ -2,8 +2,8 @@
 
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import { MY_PAGE_PATHS, type MyPageMode } from '@/features/mypage/utils/myPageRoutes'
-import { useMyAccountQuery } from '@/features/user/api/queries'
+import { useMyAccountQuery } from '@/features/account/api/queries'
+import { MY_PAGE_PATHS, type MyPageMode } from '@/features/account/routes'
 import { maskPhoneNumber } from '@/utils/phone'
 import { AccountEditForm } from './accountEditForm'
 import { AccountEditSkeleton } from './accountEditSkeleton'

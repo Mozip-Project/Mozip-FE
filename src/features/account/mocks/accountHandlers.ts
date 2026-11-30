@@ -5,7 +5,7 @@ import type {
   MyAccountFieldsFragment,
   MyAccountQuery,
   MyAccountQueryVariables,
-  NotificationSettingsInput,
+  UpdateNotificationSettingsInput,
   UpdateNotificationSettingsMutation,
   UpdateNotificationSettingsMutationVariables,
   WithdrawMutation,
@@ -58,13 +58,17 @@ function createInitialAccount(): MyAccountFieldsFragment {
       {
         id: 'member-1',
         role: 'REPRESENTATIVE',
-        organization: { id: MOCK_ORGANIZATION_ID, name: MOCK_ORGANIZATION_NAME },
+        organization: {
+          id: MOCK_ORGANIZATION_ID,
+          name: MOCK_ORGANIZATION_NAME,
+          logoUrl: MOCK_ORGANIZATION_LOGO_URL,
+        },
         team: { name: '기획팀' },
       },
       {
         id: 'member-2',
         role: 'OPERATOR',
-        organization: { id: '2', name: '멋쟁이개발자' },
+        organization: { id: '2', name: '멋쟁이개발자', logoUrl: null },
         team: null,
       },
     ],
@@ -72,7 +76,7 @@ function createInitialAccount(): MyAccountFieldsFragment {
       notifyResult: true,
       notifyScrap: true,
       notifyOperator: true,
-      marketingAgreed: false,
+      notifyMarketing: false,
     },
   }
 }
@@ -96,22 +100,13 @@ function updateMockAccount(
   return account
 }
 
-// 명세상 보내지 않은(null) 필드는 기존 값 유지
-function applyNotificationSettings(input: NotificationSettingsInput) {
-  const current = account.notificationSettings
-  account = {
-    ...account,
-    notificationSettings: {
-      notifyResult: input.notifyResult ?? current.notifyResult,
-      notifyScrap: input.notifyScrap ?? current.notifyScrap,
-      notifyOperator: input.notifyOperator ?? current.notifyOperator,
-      marketingAgreed: input.marketingAgreed ?? current.marketingAgreed,
-    },
-  }
-  return account
+// 명세상 보낸 값으로 전체를 덮어씀
+function applyNotificationSettings(input: UpdateNotificationSettingsInput) {
+  account = { ...account, notificationSettings: { ...input } }
+  return account.notificationSettings
 }
 
-const userHandlers = [
+const accountHandlers = [
   graphqlApi.query<MeQuery, MeQueryVariables>('Me', async () => {
     await delay(MOCK_RESPONSE_DELAY_MS)
     if (!isMockLoggedIn()) {
@@ -159,4 +154,4 @@ const userHandlers = [
   }),
 ]
 
-export { getMockAccount, resetMyAccount, updateMockAccount, userHandlers }
+export { getMockAccount, resetMyAccount, updateMockAccount, accountHandlers }

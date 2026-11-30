@@ -1,6 +1,6 @@
-import { ApplicantGnb } from '@/features/user/components/gnb/applicantGnb'
-import { LoginRequired } from '@/features/user/components/loginRequired/loginRequired'
-import { MobileBlockNotice } from '@/features/user/components/mobileBlockNotice/mobileBlockNotice'
+import { ApplicantGnb } from '@/features/account/components/gnb/applicantGnb'
+import { LoginRequired } from '@/features/account/components/loginRequired/loginRequired'
+import { MobileBlockNotice } from '@/features/account/components/mobileBlockNotice/mobileBlockNotice'
 import { ToastProvider } from '@/providers/toastProvider'
 
 export default function ApplicantLayout({ children }: LayoutProps<'/'>) {

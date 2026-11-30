@@ -1,5 +1,5 @@
+import { toSchoolVerification } from '@/features/account/utils/schoolVerification'
 import type { ApplicantProfile } from '@/features/recruitment/types'
-import { toSchoolVerification } from '@/features/user/utils/schoolVerification'
 import type { ApplicantProfileQuery } from '@/gql/graphql'
 import { maskPhoneNumber } from '@/utils/phone'
 

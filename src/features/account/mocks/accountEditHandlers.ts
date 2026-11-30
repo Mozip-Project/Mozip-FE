@@ -11,7 +11,7 @@ import type {
 } from '@/gql/graphql'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
-import { getMockAccount, updateMockAccount } from './userHandlers'
+import { getMockAccount, updateMockAccount } from './accountHandlers'
 import type { GraphQLResponseBody } from 'msw/graphql'
 
 // 명세: 3분 유효, 같은 번호 1분에 1회, 인증 후 10분 안에 저장
