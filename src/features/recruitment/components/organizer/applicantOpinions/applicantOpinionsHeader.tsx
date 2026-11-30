@@ -9,10 +9,12 @@ type ApplicantOpinionsHeaderProps = {
   postingId: string
   name: string
   positionName: string | null
-  rank: number
+  rank: number | null
   totalCount: number
   averageScore: number
   result: DocumentResult | null
+  // 운영진 전원이 평가하기 전에는 보류로 고정
+  isResultLocked: boolean
   onResultChange: (result: DocumentResult) => void
 }
 
@@ -24,8 +26,11 @@ function ApplicantOpinionsHeader({
   totalCount,
   averageScore,
   result,
+  isResultLocked,
   onResultChange,
 }: ApplicantOpinionsHeaderProps) {
+  const rankLabel = rank === null ? '순위 –' : `${rank}위 / ${totalCount}명`
+
   return (
     <header className="flex flex-col gap-gap-l">
       <BackLink
@@ -46,13 +51,14 @@ function ApplicantOpinionsHeader({
               )}
             </div>
             <p className="shrink-0 text-label1 font-medium text-neutral-subtle">
-              {rank}위 / {totalCount}명 · 평균 {averageScore.toFixed(1)}
+              {rankLabel} · 평균 {averageScore.toFixed(1)}
             </p>
           </div>
         </div>
         <DocumentResultSelector
           aria-label={`${name} 최종 결과`}
-          value={result}
+          value={isResultLocked ? 'hold' : result}
+          disabled={isResultLocked}
           onValueChange={onResultChange}
           className="shrink-0"
         />

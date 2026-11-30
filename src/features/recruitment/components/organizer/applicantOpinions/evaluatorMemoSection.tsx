@@ -7,12 +7,14 @@ import {
   type EvaluatorOpinion,
 } from '@/features/recruitment/types'
 import {
+  countEvaluated,
   countOpinions,
   filterEvaluatorsByOpinion,
   type OpinionFilter,
 } from '@/features/recruitment/utils/applicantOpinions'
+import { cn } from '@/lib/utils'
 import { formatSeoulDateTime } from '@/utils/date'
-import { DocumentResultBadge } from '../documentResult/documentResultControls'
+import { EvaluatorOpinionBadge } from './evaluatorOpinionBadge'
 
 const OPINION_SUFFIX = ' 의견'
 
@@ -20,7 +22,7 @@ function EvaluatorMemoSection({ evaluators }: { evaluators: readonly EvaluatorOp
   const [filter, setFilter] = useState<OpinionFilter>('all')
   const opinionCounts = countOpinions(evaluators)
   const filterOptions = [
-    { value: 'all', label: `전체 ${evaluators.length}` },
+    { value: 'all', label: `전체 ${countEvaluated(evaluators)}` },
     ...DOCUMENT_RESULTS.map((result) => ({
       value: result,
       label: `${DOCUMENT_RESULT_STATUS_LABEL[result]}${OPINION_SUFFIX} ${opinionCounts[result]}`,
@@ -52,10 +54,15 @@ function EvaluatorMemoSection({ evaluators }: { evaluators: readonly EvaluatorOp
 }
 
 function EvaluatorMemoCard({ evaluator }: { evaluator: EvaluatorOpinion }) {
-  const { name, teamName, opinion, memo, evaluatedAt } = evaluator
+  const { name, teamName, evaluation } = evaluator
 
   return (
-    <article className="flex flex-col gap-gap-m rounded-l border border-neutral-muted bg-layer-default p-padding-xl">
+    <article
+      className={cn(
+        'flex flex-col gap-gap-m rounded-l border border-neutral-muted bg-layer-default p-padding-xl',
+        !evaluation && 'border-dashed',
+      )}
+    >
       <div className="flex items-center gap-gap-s">
         <div className="flex min-w-0 flex-1 items-center gap-gap-s">
           <Avatar size={28} />
@@ -64,20 +71,30 @@ function EvaluatorMemoCard({ evaluator }: { evaluator: EvaluatorOpinion }) {
             <span className="shrink-0 text-label2 font-medium text-neutral-subtle">{teamName}</span>
           )}
         </div>
-        <time
-          dateTime={evaluatedAt}
-          className="shrink-0 text-caption1 font-medium text-placeholder"
-        >
-          {formatSeoulDateTime(evaluatedAt)}
-        </time>
-        <DocumentResultBadge result={opinion} suffix={OPINION_SUFFIX} />
+        {evaluation && (
+          <time
+            dateTime={evaluation.evaluatedAt}
+            className="shrink-0 text-caption1 font-medium text-placeholder"
+          >
+            {formatSeoulDateTime(evaluation.evaluatedAt)}
+          </time>
+        )}
+        <EvaluatorOpinionBadge evaluation={evaluation} suffix={OPINION_SUFFIX} />
       </div>
-      {memo ? (
-        <p className="text-body2 break-words whitespace-pre-line text-neutral">{memo}</p>
-      ) : (
-        <p className="text-body2 text-neutral-subtle">메모 없음</p>
-      )}
+      <MemoText evaluation={evaluation} />
     </article>
+  )
+}
+
+function MemoText({ evaluation }: { evaluation: EvaluatorOpinion['evaluation'] }) {
+  if (!evaluation) {
+    return <p className="text-body2 text-neutral-subtle">아직 평가하지 않았어요.</p>
+  }
+  if (!evaluation.memo) {
+    return <p className="text-body2 text-neutral-subtle">메모 없음</p>
+  }
+  return (
+    <p className="text-body2 break-words whitespace-pre-line text-neutral">{evaluation.memo}</p>
   )
 }
 

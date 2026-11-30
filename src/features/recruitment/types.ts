@@ -148,10 +148,7 @@ type DocumentResultApplicantPage = {
   totals: DocumentResultTotals
 }
 
-type EvaluatorOpinion = {
-  id: string
-  name: string
-  teamName: string | null
+type EvaluatorEvaluation = {
   // 문항 순서와 같은 순서
   scores: number[]
   averageScore: number
@@ -160,11 +157,20 @@ type EvaluatorOpinion = {
   evaluatedAt: string
 }
 
+type EvaluatorOpinion = {
+  id: string
+  name: string
+  teamName: string | null
+  // 아직 평가를 저장하지 않았으면 null
+  evaluation: EvaluatorEvaluation | null
+}
+
 type ApplicantOpinions = {
   applicantId: string
   name: string
   positionName: string | null
-  rank: number
+  // 운영진 전원이 평가하기 전에는 null
+  rank: number | null
   // 순위·이전·다음 지원자의 기준인 서류 평가 취합 전체 인원
   totalCount: number
   averageScore: number
@@ -468,6 +474,7 @@ export type {
   DocumentResultStatus,
   DocumentReviewApplicant,
   DocumentReviewAction,
+  EvaluatorEvaluation,
   EvaluatorOpinion,
   DocumentReviewApplicantPage,
   DocumentReviewPosition,

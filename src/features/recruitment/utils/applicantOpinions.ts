@@ -20,9 +20,18 @@ function isLowAverage(average: number) {
   return average < LOW_AVERAGE_BELOW
 }
 
+function isAllEvaluated(evaluators: readonly EvaluatorOpinion[]) {
+  return evaluators.every(({ evaluation }) => evaluation !== null)
+}
+
+function countEvaluated(evaluators: readonly EvaluatorOpinion[]) {
+  return evaluators.filter(({ evaluation }) => evaluation !== null).length
+}
+
+// 평가 전 운영진은 빼고 계산
 function getQuestionAverages(evaluators: readonly EvaluatorOpinion[], questionCount: number) {
   return Array.from({ length: questionCount }, (_, index) => {
-    const scores = evaluators.flatMap(({ scores }) => scores[index] ?? [])
+    const scores = evaluators.flatMap(({ evaluation }) => evaluation?.scores[index] ?? [])
     return scores.length === 0
       ? null
       : scores.reduce((sum, score) => sum + score, 0) / scores.length
@@ -31,15 +40,32 @@ function getQuestionAverages(evaluators: readonly EvaluatorOpinion[], questionCo
 
 function countOpinions(evaluators: readonly EvaluatorOpinion[]) {
   const counts: Record<DocumentResult, number> = { pass: 0, hold: 0, fail: 0 }
-  evaluators.forEach(({ opinion }) => {
-    counts[opinion] += 1
+  evaluators.forEach(({ evaluation }) => {
+    if (evaluation) {
+      counts[evaluation.opinion] += 1
+    }
   })
   return counts
 }
 
+// 평가 전 운영진은 전체에서만 맨 아래
 function filterEvaluatorsByOpinion(evaluators: readonly EvaluatorOpinion[], filter: OpinionFilter) {
-  return filter === 'all' ? evaluators : evaluators.filter(({ opinion }) => opinion === filter)
+  if (filter !== 'all') {
+    return evaluators.filter(({ evaluation }) => evaluation?.opinion === filter)
+  }
+  return [
+    ...evaluators.filter(({ evaluation }) => evaluation !== null),
+    ...evaluators.filter(({ evaluation }) => evaluation === null),
+  ]
 }
 
-export { countOpinions, filterEvaluatorsByOpinion, getQuestionAverages, getScoreTone, isLowAverage }
+export {
+  countEvaluated,
+  countOpinions,
+  filterEvaluatorsByOpinion,
+  getQuestionAverages,
+  getScoreTone,
+  isAllEvaluated,
+  isLowAverage,
+}
 export type { OpinionFilter, ScoreTone }

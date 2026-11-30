@@ -15,7 +15,7 @@ import {
 import { useElementWidth } from '@/hooks/useElementWidth'
 import { useScrollThumb } from '@/hooks/useScrollThumb'
 import { cn } from '@/lib/utils'
-import { DocumentResultBadge } from '../documentResult/documentResultControls'
+import { EvaluatorOpinionBadge } from './evaluatorOpinionBadge'
 
 // 문항 열이 이보다 좁아지면 문항 열만 가로 스크롤
 const QUESTION_MIN_WIDTH_PX = 80
@@ -45,6 +45,7 @@ const SECTION_BACKGROUND_CLASS = {
   foot: 'bg-neutral-weak',
 } satisfies Record<RowSection, string>
 
+const EMPTY_VALUE = '–'
 const VALUE_CLASS = 'text-label1 font-semibold'
 const CAPTION_CLASS = 'text-label2 font-medium text-neutral-subtle'
 const BODY_CELL_CLASS = 'h-[45px] border-t border-neutral-subtle'
@@ -130,33 +131,38 @@ function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScore
               </tr>
             </thead>
             <tbody>
-              {evaluators.map(
-                ({ id, name, teamName, scores, averageScore: evaluatorAverage, opinion }) => (
-                  <tr key={id}>
-                    <th scope="row" className={cn(body.name, BODY_CELL_CLASS, 'font-medium')}>
-                      <span className="flex items-center gap-gap-s">
-                        <span className="truncate text-label1 text-neutral">{name}</span>
-                        {teamName && (
-                          <span className="shrink-0 text-caption1 text-neutral-subtle">
-                            {teamName}
-                          </span>
-                        )}
-                      </span>
-                    </th>
-                    {questions.map(({ id: questionId }, index) => (
-                      <td key={questionId} className={cn(BODY_CELL_CLASS, 'text-center')}>
-                        <ScoreCell score={scores[index]} />
-                      </td>
-                    ))}
-                    <td className={cn(body.average, BODY_CELL_CLASS, VALUE_CLASS, 'text-neutral')}>
-                      {evaluatorAverage.toFixed(1)}
+              {evaluators.map(({ id, name, teamName, evaluation }) => (
+                <tr key={id}>
+                  <th scope="row" className={cn(body.name, BODY_CELL_CLASS, 'font-medium')}>
+                    <span className="flex items-center gap-gap-s">
+                      <span className="truncate text-label1 text-neutral">{name}</span>
+                      {teamName && (
+                        <span className="shrink-0 text-caption1 text-neutral-subtle">
+                          {teamName}
+                        </span>
+                      )}
+                    </span>
+                  </th>
+                  {questions.map(({ id: questionId }, index) => (
+                    <td key={questionId} className={cn(BODY_CELL_CLASS, 'text-center')}>
+                      <ScoreCell score={evaluation?.scores[index]} />
                     </td>
-                    <td className={cn(body.opinion, BODY_CELL_CLASS)}>
-                      <DocumentResultBadge result={opinion} />
-                    </td>
-                  </tr>
-                ),
-              )}
+                  ))}
+                  <td
+                    className={cn(
+                      body.average,
+                      BODY_CELL_CLASS,
+                      VALUE_CLASS,
+                      evaluation ? 'text-neutral' : 'text-neutral-muted',
+                    )}
+                  >
+                    {evaluation?.averageScore.toFixed(1) ?? EMPTY_VALUE}
+                  </td>
+                  <td className={cn(body.opinion, BODY_CELL_CLASS)}>
+                    <EvaluatorOpinionBadge evaluation={evaluation} />
+                  </td>
+                </tr>
+              ))}
             </tbody>
             <tfoot>
               <tr className="h-11">
@@ -174,7 +180,7 @@ function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScore
                         average !== null && isLowAverage(average) ? 'text-warning' : 'text-neutral',
                       )}
                     >
-                      {average?.toFixed(1) ?? '–'}
+                      {average?.toFixed(1) ?? EMPTY_VALUE}
                     </td>
                   )
                 })}
@@ -208,19 +214,17 @@ function OpinionScoreTable({ questions, evaluators, averageScore }: OpinionScore
   )
 }
 
+// 평가 전이면 점수 대신 –
 function ScoreCell({ score }: { score: number | undefined }) {
-  if (score === undefined) {
-    return <span className={cn(VALUE_CLASS, 'text-neutral-subtle')}>–</span>
-  }
   return (
     <span
       className={cn(
         'inline-flex h-8 w-12 items-center justify-center rounded-m',
         VALUE_CLASS,
-        SCORE_TONE_CLASS[getScoreTone(score)],
+        score === undefined ? 'text-neutral-muted' : SCORE_TONE_CLASS[getScoreTone(score)],
       )}
     >
-      {score}
+      {score ?? EMPTY_VALUE}
     </span>
   )
 }

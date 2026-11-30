@@ -1,6 +1,45 @@
-import type { ApplicantOpinions } from '@/features/recruitment/types'
+import type { ApplicantOpinions, EvaluatorOpinion } from '@/features/recruitment/types'
 
 // TODO: 운영진 의견 조회 API 연결 후 삭제
+const KIM: EvaluatorOpinion = {
+  id: 'member-1',
+  name: '김하준',
+  teamName: '디자인팀',
+  evaluation: {
+    scores: [4, 3, 4, 3, 4],
+    averageScore: 3.6,
+    opinion: 'pass',
+    memo: '포트폴리오 완성도가 높고, 사용자 리서치 경험이 구체적이에요. 프로젝트마다 본인이 맡은 역할과 결과를 분명하게 설명했어요.',
+    evaluatedAt: '2026-10-14T21:30:00+09:00',
+  },
+}
+
+const PARK: EvaluatorOpinion = {
+  id: 'member-2',
+  name: '박지우',
+  teamName: '디자인팀',
+  evaluation: {
+    scores: [3, 3, 3, 3, 3],
+    averageScore: 3,
+    opinion: 'hold',
+    memo: null,
+    evaluatedAt: '2026-10-14T20:12:00+09:00',
+  },
+}
+
+const LEE: EvaluatorOpinion = {
+  id: 'member-3',
+  name: '이도현',
+  teamName: '기획팀',
+  evaluation: {
+    scores: [3, 2, 4, 3, 3],
+    averageScore: 3,
+    opinion: 'hold',
+    memo: '협업 경험이 조금 약해요. 팀 프로젝트에서 본인 역할 설명이 짧아서 면접에서 갈등을 해결한 사례를 확인하면 좋겠어요.',
+    evaluatedAt: '2026-10-13T23:48:00+09:00',
+  },
+}
+
 const APPLICANT_OPINIONS_SAMPLE: ApplicantOpinions = {
   applicantId: '10',
   name: '한결',
@@ -16,38 +55,7 @@ const APPLICANT_OPINIONS_SAMPLE: ApplicantOpinions = {
     { id: 'q4', title: '성장 목표' },
     { id: 'q5', title: '활동 계획' },
   ],
-  evaluators: [
-    {
-      id: 'member-1',
-      name: '김하준',
-      teamName: '디자인팀',
-      scores: [4, 3, 4, 3, 4],
-      averageScore: 3.6,
-      opinion: 'pass',
-      memo: '포트폴리오 완성도가 높고, 사용자 리서치 경험이 구체적이에요. 프로젝트마다 본인이 맡은 역할과 결과를 분명하게 설명했어요.',
-      evaluatedAt: '2026-10-14T21:30:00+09:00',
-    },
-    {
-      id: 'member-2',
-      name: '박지우',
-      teamName: '디자인팀',
-      scores: [3, 3, 3, 3, 3],
-      averageScore: 3,
-      opinion: 'hold',
-      memo: null,
-      evaluatedAt: '2026-10-14T20:12:00+09:00',
-    },
-    {
-      id: 'member-3',
-      name: '이도현',
-      teamName: '기획팀',
-      scores: [3, 2, 4, 3, 3],
-      averageScore: 3,
-      opinion: 'hold',
-      memo: '협업 경험이 조금 약해요. 팀 프로젝트에서 본인 역할 설명이 짧아서 면접에서 갈등을 해결한 사례를 확인하면 좋겠어요.',
-      evaluatedAt: '2026-10-13T23:48:00+09:00',
-    },
-  ],
+  evaluators: [KIM, PARK, LEE],
   order: 4,
   previousApplicantId: '9',
   nextApplicantId: '11',
@@ -77,19 +85,34 @@ const MANY_QUESTIONS_SAMPLE: ApplicantOpinions = {
   ...APPLICANT_OPINIONS_SAMPLE,
   applicantId: '11',
   questions: MANY_QUESTION_TITLES.map((title, index) => ({ id: `q${index + 1}`, title })),
-  evaluators: APPLICANT_OPINIONS_SAMPLE.evaluators.map((evaluator, index) => ({
+  evaluators: [KIM, PARK, LEE].map((evaluator, index) => ({
     ...evaluator,
-    ...MANY_QUESTION_SCORES[index],
+    evaluation: evaluator.evaluation && {
+      ...evaluator.evaluation,
+      ...MANY_QUESTION_SCORES[index],
+    },
   })),
   order: 5,
   previousApplicantId: '10',
   nextApplicantId: '12',
 }
 
+// 평가하지 않은 운영진이 있어 순위가 없고 결과는 보류로 고정
+const PENDING_EVALUATION_SAMPLE: ApplicantOpinions = {
+  ...APPLICANT_OPINIONS_SAMPLE,
+  applicantId: '12',
+  rank: null,
+  averageScore: 3.3,
+  evaluators: [KIM, { ...PARK, evaluation: null }, LEE],
+  order: 6,
+  previousApplicantId: '11',
+  nextApplicantId: '13',
+}
+
+const SAMPLES = [MANY_QUESTIONS_SAMPLE, PENDING_EVALUATION_SAMPLE]
+
 function getApplicantOpinionsSample(applicantId: string) {
-  return applicantId === MANY_QUESTIONS_SAMPLE.applicantId
-    ? MANY_QUESTIONS_SAMPLE
-    : APPLICANT_OPINIONS_SAMPLE
+  return SAMPLES.find((sample) => sample.applicantId === applicantId) ?? APPLICANT_OPINIONS_SAMPLE
 }
 
 export { getApplicantOpinionsSample }
