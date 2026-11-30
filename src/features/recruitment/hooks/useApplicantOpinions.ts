@@ -39,6 +39,18 @@ function getEvaluatorsAverage(evaluators: readonly EvaluatorOpinion[]) {
 
 type KeptPosition = { applicantId: string; position: ApplicantListPosition }
 
+function hasApplicant(rows: readonly { application: { id: string } }[], applicantId: string) {
+  return rows.some(({ application }) => application.id === applicantId)
+}
+
+// 조회하지 않는 쪽도 같은 키의 캐시가 읽히고, 조회 중에는 다른 페이지 결과가 임시로 보여 둘 다 제외
+function getLoadedPage<T>(
+  page: number | null,
+  result: { data: T | undefined; isPlaceholderData: boolean },
+) {
+  return page === null || result.isPlaceholderData ? undefined : result.data
+}
+
 // 운영진 평가와 취합에서 보던 목록(순위·순서·이전·다음)을 함께 조회, 최종 결과 저장
 function useApplicantOpinions(
   postingId: string,
@@ -60,7 +72,24 @@ function useApplicantOpinions(
     toDocEvaluationSummaryVariables(postingId, listQuery),
   )
   // 다른 조건의 이전 결과가 잠깐 보이는 동안에는 위치를 계산하지 않음
-  const list = listResult.isPlaceholderData ? undefined : listResult.data
+  const urlList = listResult.isPlaceholderData ? undefined : listResult.data
+  // 앞에서 결과를 바꿔 지원자가 빠지면 뒤 지원자가 앞 페이지로 당겨져 바로 앞 페이지도 확인
+  const shouldCheckPreviousList =
+    urlList !== undefined && urlList.page > 1 && !hasApplicant(urlList.rows, applicantId)
+  const previousListResult = useDocEvaluationSummaryQuery(
+    toDocEvaluationSummaryVariables(postingId, {
+      ...listQuery,
+      page: urlList ? urlList.page - 1 : 1,
+    }),
+    { enabled: shouldCheckPreviousList },
+  )
+  const previousList =
+    shouldCheckPreviousList && !previousListResult.isPlaceholderData
+      ? previousListResult.data
+      : undefined
+  const isCheckingPreviousList =
+    shouldCheckPreviousList && !previousList && !previousListResult.isError
+  const list = previousList && hasApplicant(previousList.rows, applicantId) ? previousList : urlList
   // 탭별 수는 탭 조건만 뺀 수라 지금 탭의 수가 목록 전체 수
   const listTotalCount = list?.tabCounts[listQuery.status] ?? 0
   const listPage = list && {
@@ -82,13 +111,13 @@ function useApplicantOpinions(
     { enabled: nextPage !== null },
   )
 
-  // 조회하지 않는 쪽도 같은 키의 캐시가 읽힐 수 있어 필요한 페이지일 때만 사용
+  const previousPageRows = getLoadedPage(previousPage, previousPageResult)?.rows
+  const nextPageRows = getLoadedPage(nextPage, nextPageResult)?.rows
   const latestPosition =
     listPage &&
     getApplicantListPosition(applicantId, listPage, {
-      previousPageLastId:
-        previousPage === null ? null : previousPageResult.data?.rows.at(-1)?.application.id,
-      nextPageFirstId: nextPage === null ? null : nextPageResult.data?.rows[0]?.application.id,
+      previousPageLastId: previousPageRows?.at(-1)?.application.id,
+      nextPageFirstId: nextPageRows?.[0]?.application.id,
     })
   // 결과를 바꿔 보던 탭에서 빠져도 들어올 때의 순서·이전·다음 유지
   const [kept, setKept] = useState<KeptPosition | null>(null)
@@ -113,11 +142,27 @@ function useApplicantOpinions(
     opinionsQuery.error instanceof ApiError &&
     opinionsQuery.error.code === APPLICATION_NOT_FOUND_CODE
   const isError =
-    opinionsQuery.isError || questionsQuery.isError || evaluatorsQuery.isError || listResult.isError
+    postingQuery.isError ||
+    opinionsQuery.isError ||
+    questionsQuery.isError ||
+    evaluatorsQuery.isError ||
+    listResult.isError
 
+  // 확정 여부를 모른 채 결과 선택을 보여 주지 않도록 공고도 기다림
+  const posting = postingQuery.data
   const postingQuestions = questionsQuery.data
   const members = evaluatorsQuery.data
-  if (!application || !postingQuestions || !members || !list || !listPage) {
+  // 결과를 바꿔 빠진 지원자는 유지한 위치가 있어 앞 페이지를 기다리지 않음
+  const isWaitingPreviousList = isCheckingPreviousList && !isKeptForApplicant
+  if (
+    !posting ||
+    !application ||
+    !postingQuestions ||
+    !members ||
+    !list ||
+    !listPage ||
+    isWaitingPreviousList
+  ) {
     return { data: undefined, isError, isNotFound, changeResult }
   }
 

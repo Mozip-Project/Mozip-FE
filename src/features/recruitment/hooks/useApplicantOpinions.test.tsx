@@ -1,11 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
+import { HttpResponse } from 'msw'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
 import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types'
 import { parseDocumentResultQuery } from '@/features/recruitment/utils/documentResultQuery'
 import { DocEvaluationSummaryDocument, type DocResultTab } from '@/gql/graphql'
 import { requestGraphQL } from '@/lib/graphqlClient'
+import { graphqlApi } from '@/mocks/graphqlApi'
+import { server } from '@/mocks/server'
 import { useApplicantOpinions } from './useApplicantOpinions'
 import type { PropsWithChildren } from 'react'
 
@@ -83,11 +86,23 @@ describe('useApplicantOpinions', () => {
     expect(result.current.data?.nextApplicant?.page).toBe(2)
   })
 
-  it('보던 목록에 없는 지원자는 순서·이전·다음 없이 표시', async () => {
+  it('주소의 페이지에 없으면 바로 앞 페이지에서 찾음', async () => {
+    const rows = await getFirstPageRows()
+    const { result } = renderOpinions(rows[1]?.application.id ?? '', { ...DEFAULT_QUERY, page: 2 })
+
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    expect(result.current.data).toMatchObject({
+      order: 2,
+      previousApplicant: { applicantId: rows[0]?.application.id, page: 1 },
+      nextApplicant: { applicantId: rows[2]?.application.id, page: 1 },
+    })
+  })
+
+  it('보던 목록과 바로 앞 페이지에 없는 지원자는 순서·이전·다음 없이 표시', async () => {
     const rows = await getFirstPageRows()
     const { result } = renderOpinions(rows[0]?.application.id ?? '', {
       ...DEFAULT_QUERY,
-      page: 2,
+      page: 3,
     })
 
     await waitFor(() => expect(result.current.data).toBeDefined())
@@ -122,6 +137,19 @@ describe('useApplicantOpinions', () => {
       previousApplicant,
       nextApplicant,
     })
+  })
+
+  it('공고 조회가 실패하면 결과 선택 없이 실패', async () => {
+    server.use(
+      graphqlApi.query('RecruitmentPosting', () =>
+        HttpResponse.json({ errors: [{ message: '서버 오류' }], data: null }),
+      ),
+    )
+    const rows = await getFirstPageRows()
+    const { result } = renderOpinions(rows[0]?.application.id ?? '')
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(result.current.data).toBeUndefined()
   })
 
   it('없는 지원서는 찾을 수 없음', async () => {
