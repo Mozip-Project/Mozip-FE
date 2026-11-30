@@ -11,6 +11,7 @@ import {
   formatTimetableSummary,
   getAssignedCount,
 } from '@/features/recruitment/utils/interviewTimetable'
+import type { TimetableStatus } from '@/features/recruitment/utils/interviewTimetableResponse'
 import { RegenerateTimetableDialog } from './regenerateTimetableDialog'
 import { TimetableDateTabList, type TimetableDateStatus } from './timetableDateTabList'
 import { TimetableGrid } from './timetableGrid'
@@ -21,6 +22,7 @@ import type { TimetableMoveActions } from './timetableMoveActions'
 type InterviewTimetableBoardProps = {
   postingId: string
   initialTimetable: InterviewTimetable
+  initialStatus: TimetableStatus
   applicants: TimetableApplicant[]
   interviewers: TimetableInterviewer[]
   interviewRuleLabel: string
@@ -29,6 +31,7 @@ type InterviewTimetableBoardProps = {
 function InterviewTimetableBoard({
   postingId,
   initialTimetable,
+  initialStatus,
   applicants,
   interviewers,
   interviewRuleLabel,
@@ -59,7 +62,12 @@ function InterviewTimetableBoard({
     confirm,
     startEdit,
     cancelEdit,
-  } = useInterviewTimetable({ postingId, initialTimetable, applicants })
+  } = useInterviewTimetable({
+    postingId,
+    initialTimetable,
+    initialStatus,
+    applicants,
+  })
 
   const moveActions: TimetableMoveActions = {
     isMoving,

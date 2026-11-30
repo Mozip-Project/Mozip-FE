@@ -47,7 +47,7 @@ async function renderTimetable() {
   postingCount += 1
   const postingId = `sync-test-${postingCount}`
   const data = await requestGraphQL(GenerateInterviewTimetableDocument, { postingId })
-  const { timetable, applicants } = toInterviewTimetable(data.generateInterviewTimetable)
+  const { timetable, applicants, status } = toInterviewTimetable(data.generateInterviewTimetable)
 
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   function Wrapper({ children }: PropsWithChildren) {
@@ -55,7 +55,13 @@ async function renderTimetable() {
   }
 
   const view = renderHook(
-    () => useInterviewTimetable({ postingId, initialTimetable: timetable, applicants }),
+    () =>
+      useInterviewTimetable({
+        postingId,
+        initialTimetable: timetable,
+        initialStatus: status,
+        applicants,
+      }),
     { wrapper: Wrapper },
   )
   const unassignedId = timetable.unassignedApplicantIds[0] ?? ''
@@ -131,5 +137,70 @@ describe('useInterviewTimetable 서버 반영', () => {
     await waitFor(() =>
       expect(result.current.timetable.unassignedApplicantIds).toContain(unassignedId),
     )
+  })
+})
+
+describe('useInterviewTimetable 확정·수정', () => {
+  // 미배정 지원자를 서로 다른 빈 칸에 하나씩 배정
+  function assignAllUnassigned(result: Awaited<ReturnType<typeof renderTimetable>>['result']) {
+    const unassignedIds = [...result.current.timetable.unassignedApplicantIds]
+    for (const [index, applicantId] of unassignedIds.entries()) {
+      act(() => result.current.toggleSelect({ applicantIds: [applicantId], fromInterviewId: null }))
+      act(() =>
+        result.current.moveTo({
+          type: 'slot',
+          slot: { date: DATE, time: index === 0 ? '15:05' : '15:30', track: index + 1 },
+        }),
+      )
+    }
+  }
+
+  it('미배정 지원자가 남아 서버가 거절하면 확정 상태로 바꾸지 않음', async () => {
+    const { result } = await renderTimetable()
+
+    let isSaved = true
+    await act(async () => {
+      isSaved = await result.current.confirm()
+    })
+
+    expect(isSaved).toBe(false)
+    expect(result.current.mode).toBe('assign')
+  })
+
+  it('확정 → 수정 → 수정 취소하면 확정 때 배정으로 돌아옴', async () => {
+    const { result, postingId } = await renderTimetable()
+    act(() => result.current.addTrack(DATE))
+    assignAllUnassigned(result)
+
+    let isSaved = false
+    await act(async () => {
+      isSaved = await result.current.confirm()
+    })
+    expect(isSaved).toBe(true)
+    expect(result.current.mode).toBe('view')
+    const confirmedTimetable = await getServerTimetable(postingId)
+
+    act(() => result.current.startEdit())
+    expect(result.current.mode).toBe('edit')
+    const movedId = confirmedTimetable.interviews[0]?.applicantIds[0] ?? ''
+    act(() =>
+      result.current.toggleSelect({
+        applicantIds: [movedId],
+        fromInterviewId: findInterviewOf(result.current.timetable, movedId)?.id ?? null,
+      }),
+    )
+    act(() => result.current.moveTo({ type: 'unassigned' }))
+    await waitFor(async () =>
+      expect((await getServerTimetable(postingId)).unassignedApplicantIds).toContain(movedId),
+    )
+
+    act(() => result.current.cancelEdit())
+    expect(result.current.mode).toBe('view')
+    await waitFor(() =>
+      expect(findInterviewOf(result.current.timetable, movedId)).toMatchObject(
+        findInterviewOf(confirmedTimetable, movedId) ?? {},
+      ),
+    )
+    expect(showToast).not.toHaveBeenCalled()
   })
 })

@@ -18,6 +18,7 @@ import {
   setInterviewers,
   setTrackLocation,
 } from '@/features/recruitment/utils/interviewTimetable'
+import type { TimetableStatus } from '@/features/recruitment/utils/interviewTimetableResponse'
 import { replaceInterviewId } from '@/features/recruitment/utils/interviewTimetableSync'
 import { useInterviewTimetableSync } from './useInterviewTimetableSync'
 
@@ -50,6 +51,7 @@ function getTimetableMode(isConfirmed: boolean, isEditing: boolean): TimetableMo
 type UseInterviewTimetableOptions = {
   postingId: string
   initialTimetable: InterviewTimetable
+  initialStatus: TimetableStatus
   applicants: TimetableApplicant[]
 }
 
@@ -57,22 +59,22 @@ type UseInterviewTimetableOptions = {
 function useInterviewTimetable({
   postingId,
   initialTimetable,
+  initialStatus,
   applicants,
 }: UseInterviewTimetableOptions) {
   const [timetable, setTimetable] = useState(initialTimetable)
   const [selectedDate, setSelectedDate] = useState(initialTimetable.days[0]?.date ?? '')
   const [activeMove, setActiveMove] = useState<ActiveMove | null>(null)
-  const [isConfirmed, setIsConfirmed] = useState(false)
-  // 수정 시작 시점의 타임테이블, 수정 취소 시 되돌림
-  const [editSnapshot, setEditSnapshot] = useState<InterviewTimetable | null>(null)
+  const [status, setStatus] = useState(initialStatus)
   const isSelecting = activeMove?.mode === 'select'
   const sync = useInterviewTimetableSync({
     postingId,
     onInterviewCreated: (localId, serverId) =>
       setTimetable((current) => replaceInterviewId(current, localId, serverId)),
-    onReset: (serverTimetable) => {
+    onReset: (serverTimetable, serverStatus) => {
       setActiveMove(null)
       setTimetable(serverTimetable)
+      setStatus(serverStatus)
     },
   })
 
@@ -172,20 +174,25 @@ function useInterviewTimetable({
       changeTimetable((current) => setInterviewLocation(current, interviewId, location)),
     changeTrackLocation: (track: number, location: string) =>
       changeTimetable((current) => setTrackLocation(current, track, location)),
-    mode: getTimetableMode(isConfirmed, editSnapshot !== null),
-    // TODO: 타임테이블 확정·다시 확정 API 연결
-    confirm: () => {
+    mode: getTimetableMode(status.isConfirmed, status.isEditing),
+    // 서버가 확정을 거절할 수 있어 성공한 뒤에 화면 전환, 성공 여부를 돌려줌
+    confirm: async () => {
       setActiveMove(null)
-      setIsConfirmed(true)
-      setEditSnapshot(null)
-    },
-    startEdit: () => setEditSnapshot(timetable),
-    cancelEdit: () => {
-      if (editSnapshot) {
-        setTimetable(editSnapshot)
+      const isSaved = await sync.confirm()
+      if (isSaved) {
+        setStatus({ isConfirmed: true, isEditing: false })
       }
+      return isSaved
+    },
+    startEdit: () => {
+      setStatus((current) => ({ ...current, isEditing: true }))
+      sync.startEdit()
+    },
+    // 고친 내용은 서버가 되돌려 응답으로 화면 교체
+    cancelEdit: () => {
       setActiveMove(null)
-      setEditSnapshot(null)
+      setStatus((current) => ({ ...current, isEditing: false }))
+      sync.cancelEdit()
     },
   }
 }

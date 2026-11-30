@@ -1,11 +1,15 @@
 import { useRef } from 'react'
 import { useInterviewTimetableMutations } from '@/features/recruitment/api/organizer/queries'
 import type { InterviewTimetable } from '@/features/recruitment/types'
-import { toInterviewTimetable } from '@/features/recruitment/utils/interviewTimetableResponse'
+import {
+  toInterviewTimetable,
+  type TimetableStatus,
+} from '@/features/recruitment/utils/interviewTimetableResponse'
 import {
   getTimetableOperations,
   type TimetableOperation,
 } from '@/features/recruitment/utils/interviewTimetableSync'
+import type { InterviewTimetableFieldsFragment } from '@/gql/graphql'
 import { useToast } from '@/providers/toastProvider'
 
 // TODO: 저장 실패 안내 문구 디자이너 확인
@@ -15,8 +19,8 @@ type UseInterviewTimetableSyncOptions = {
   postingId: string
   // 생성 응답의 서버 id로 화면의 임시 id 교체
   onInterviewCreated: (localId: string, serverId: string) => void
-  // 실패·다시 생성 후 서버 값으로 화면 교체
-  onReset: (timetable: InterviewTimetable) => void
+  // 실패·다시 생성·수정 취소 후 서버 값으로 화면 교체
+  onReset: (timetable: InterviewTimetable, status: TimetableStatus) => void
 }
 
 // 화면 변경을 순서대로 서버에 반영, 하나라도 실패하면 남은 호출을 버리고 서버 값으로 되돌림
@@ -26,7 +30,8 @@ function useInterviewTimetableSync({
   onReset,
 }: UseInterviewTimetableSyncOptions) {
   const { showToast } = useToast()
-  const { generate, addTrack, update, reload } = useInterviewTimetableMutations(postingId)
+  const { generate, addTrack, update, confirm, startEdit, cancelEdit, reload } =
+    useInterviewTimetableMutations(postingId)
   const queueRef = useRef(Promise.resolve())
   // 실패하면 올려서 그 전에 쌓인 호출을 건너뜀
   const generationRef = useRef(0)
@@ -37,26 +42,33 @@ function useInterviewTimetableSync({
     return serverIdsRef.current.get(id) ?? id
   }
 
-  async function reloadFromServer() {
-    const fields = await reload()
-    onReset(toInterviewTimetable(fields).timetable)
+  function resetTo(fields: InterviewTimetableFieldsFragment) {
+    const { timetable, status } = toInterviewTimetable(fields)
+    serverIdsRef.current.clear()
+    onReset(timetable, status)
   }
 
+  // 앞선 호출이 끝난 뒤 실행, 성공 여부를 돌려줌
   function enqueue(task: () => Promise<void>) {
     const generation = generationRef.current
-    queueRef.current = queueRef.current.then(async () => {
+    const result = queueRef.current.then(async () => {
       if (generation !== generationRef.current) {
-        return
+        return false
       }
       try {
         await task()
+        return true
       } catch {
         generationRef.current += 1
-        serverIdsRef.current.clear()
         showToast({ title: SAVE_FAILED_MESSAGE, icon: 'alert' })
-        await reloadFromServer().catch(() => undefined)
+        await reload()
+          .then(resetTo)
+          .catch(() => undefined)
+        return false
       }
     })
+    queueRef.current = result.then(() => undefined)
+    return result
   }
 
   async function runOperation(operation: TimetableOperation) {
@@ -84,7 +96,7 @@ function useInterviewTimetableSync({
     if (operations.length === 0) {
       return
     }
-    enqueue(async () => {
+    void enqueue(async () => {
       for (const operation of operations) {
         await runOperation(operation)
       }
@@ -92,14 +104,32 @@ function useInterviewTimetableSync({
   }
 
   function regenerate() {
-    enqueue(async () => {
-      const fields = await generate.mutateAsync()
-      serverIdsRef.current.clear()
-      onReset(toInterviewTimetable(fields).timetable)
+    void enqueue(async () => resetTo(await generate.mutateAsync()))
+  }
+
+  function confirmTimetable() {
+    return enqueue(async () => {
+      await confirm.mutateAsync()
     })
   }
 
-  return { syncChange, regenerate }
+  function startTimetableEdit() {
+    void enqueue(async () => {
+      await startEdit.mutateAsync()
+    })
+  }
+
+  function cancelTimetableEdit() {
+    void enqueue(async () => resetTo(await cancelEdit.mutateAsync()))
+  }
+
+  return {
+    syncChange,
+    regenerate,
+    confirm: confirmTimetable,
+    startEdit: startTimetableEdit,
+    cancelEdit: cancelTimetableEdit,
+  }
 }
 
 export { useInterviewTimetableSync }

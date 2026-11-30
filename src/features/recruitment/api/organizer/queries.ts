@@ -15,7 +15,9 @@ import type {
 import { ApiError } from '@/lib/apiError'
 import {
   addInterviewTrack,
+  cancelInterviewTimetableEdit,
   confirmDocResult,
+  confirmInterviewTimetable,
   getDocEvaluationApplicationChips,
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
@@ -34,6 +36,7 @@ import {
   saveResultMessage,
   sendResultMessages,
   setDocResult,
+  startInterviewTimetableEdit,
   updateInterview,
 } from './api'
 import { recruitmentKeys } from './keys'
@@ -309,10 +312,13 @@ function useSendResultMessagesMutation(postingId: string) {
   })
 }
 
-// 임시: 자동 배정 전(generatedAt null)이면 처음 한 번 생성, 서버가 서류 결과 확정 때 만드는지 백엔드 확인 중
+// 서버는 자동 배정을 만들지 않아 칸이 하나도 없을 때만 한 번 생성, 다시 부르면 직접 옮긴 배정·면접관·장소가 지워짐
 async function getOrGenerateInterviewTimetable(postingId: string) {
   const timetable = await getInterviewTimetable(postingId)
-  const isNotGenerated = timetable.generatedAt === null && timetable.confirmedAt === null
+  const hasNoInterview = timetable.days.every(({ slots }) =>
+    slots.every(({ interviews }) => interviews.length === 0),
+  )
+  const isNotGenerated = hasNoInterview && timetable.confirmedAt === null
   return isNotGenerated ? generateInterviewTimetable(postingId) : timetable
 }
 
@@ -359,6 +365,20 @@ function useInterviewTimetableMutations(postingId: string) {
     onSuccess: markStale,
   })
 
+  // 결과 안내 등 확정 여부를 쓰는 다른 화면도 다시 받도록 공고 아래 전체 무효화
+  const confirm = useMutation({
+    mutationFn: () => confirmInterviewTimetable(postingId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recruitmentKeys.all(postingId) }),
+  })
+  const startEdit = useMutation({
+    mutationFn: () => startInterviewTimetableEdit(postingId),
+    onSuccess: markStale,
+  })
+  const cancelEdit = useMutation({
+    mutationFn: () => cancelInterviewTimetableEdit(postingId),
+    onSuccess: (data) => queryClient.setQueryData(queryKey, data),
+  })
+
   // 실패 후 서버 값으로 되돌릴 때
   const reload = () =>
     queryClient.fetchQuery({
@@ -367,7 +387,7 @@ function useInterviewTimetableMutations(postingId: string) {
       staleTime: 0,
     })
 
-  return { generate, addTrack, update, reload }
+  return { generate, addTrack, update, confirm, startEdit, cancelEdit, reload }
 }
 
 export {

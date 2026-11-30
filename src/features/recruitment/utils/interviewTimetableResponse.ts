@@ -15,6 +15,12 @@ import { getSeoulIsoDate, getSeoulTime } from '@/utils/date'
 
 type TimetableMember = TimetableInterviewersQuery['members'][number]
 
+type TimetableStatus = {
+  isConfirmed: boolean
+  // 확정 후 수정 모드
+  isEditing: boolean
+}
+
 // 서버 시간대 표기(+09:00, Z)와 무관하게 한국 날짜·시각으로
 function toSlotTime(dateTime: string): TimetableSlotTime {
   const date = new Date(dateTime)
@@ -41,7 +47,7 @@ function toTimetableInterview(interview: TimetableInterviewFieldsFragment): Time
   }
 }
 
-// 배정된 지원자와 미배정 지원자를 합쳐 화면의 지원자 목록으로
+// 배정된 지원자와 미배정 지원자를 합쳐 화면의 지원자 목록으로, 확정·수정 상태도 함께
 function toInterviewTimetable(fields: InterviewTimetableFieldsFragment) {
   const interviews = fields.days.flatMap(({ slots }) =>
     slots.flatMap(({ interviews }) => interviews),
@@ -61,7 +67,12 @@ function toInterviewTimetable(fields: InterviewTimetableFieldsFragment) {
     unassignedApplicantIds: fields.unassigned.map(({ id }) => id),
   }
 
-  return { timetable, applicants }
+  const status: TimetableStatus = {
+    isConfirmed: fields.confirmedAt !== null,
+    isEditing: fields.isEditing,
+  }
+
+  return { timetable, applicants, status }
 }
 
 function toTimetableInterviewer(member: TimetableMember): TimetableInterviewer {
@@ -74,3 +85,4 @@ function toTimetableInterviewer(member: TimetableMember): TimetableInterviewer {
 }
 
 export { toInterviewTimetable, toTimetableInterviewer }
+export type { TimetableStatus }

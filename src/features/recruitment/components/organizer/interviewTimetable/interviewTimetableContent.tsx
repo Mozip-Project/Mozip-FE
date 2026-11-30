@@ -35,6 +35,7 @@ function InterviewTimetableContent() {
     <InterviewTimetableBoard
       postingId={postingId}
       initialTimetable={data.timetable}
+      initialStatus={data.status}
       applicants={data.applicants}
       interviewers={data.interviewers}
       interviewRuleLabel={data.interviewRuleLabel}

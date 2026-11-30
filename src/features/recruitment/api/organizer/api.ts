@@ -1,6 +1,8 @@
 import type { ResultNoticeTarget } from '@/features/recruitment/types'
 import {
   AddInterviewTrackDocument,
+  CancelInterviewTimetableEditDocument,
+  ConfirmInterviewTimetableDocument,
   ConfirmDocResultDocument,
   DocEvaluationApplicationChipsDocument,
   DocEvaluationApplicationDetailDocument,
@@ -19,6 +21,7 @@ import {
   SendMessagesDocument,
   SaveDocEvaluationDocument,
   SetDocResultDocument,
+  StartInterviewTimetableEditDocument,
   TimetableInterviewersDocument,
   UpdateInterviewDocument,
   type DocEvaluationApplicationsQueryVariables,
@@ -159,6 +162,23 @@ async function addInterviewTrack(postingId: string, date: string) {
   return data.addInterviewTrack
 }
 
+// 수정 모드면 고친 내용으로 다시 확정
+async function confirmInterviewTimetable(postingId: string) {
+  const data = await requestGraphQL(ConfirmInterviewTimetableDocument, { postingId })
+  return data.confirmInterviewTimetable
+}
+
+async function startInterviewTimetableEdit(postingId: string) {
+  const data = await requestGraphQL(StartInterviewTimetableEditDocument, { postingId })
+  return data.startInterviewTimetableEdit
+}
+
+// 고친 내용을 버리고 확정 때 타임테이블로 되돌림
+async function cancelInterviewTimetableEdit(postingId: string) {
+  const data = await requestGraphQL(CancelInterviewTimetableEditDocument, { postingId })
+  return data.cancelInterviewTimetableEdit
+}
+
 // interviewId 없으면 input의 startAt·track 칸에 새로 생성
 async function updateInterview(variables: UpdateInterviewMutationVariables) {
   const data = await requestGraphQL(UpdateInterviewDocument, variables)
@@ -167,7 +187,9 @@ async function updateInterview(variables: UpdateInterviewMutationVariables) {
 
 export {
   addInterviewTrack,
+  cancelInterviewTimetableEdit,
   confirmDocResult,
+  confirmInterviewTimetable,
   getDocEvaluationApplicationChips,
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
@@ -186,5 +208,6 @@ export {
   saveResultMessage,
   sendResultMessages,
   setDocResult,
+  startInterviewTimetableEdit,
   updateInterview,
 }
