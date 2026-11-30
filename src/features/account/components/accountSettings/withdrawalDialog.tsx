@@ -11,9 +11,7 @@ import {
   DialogHeader,
   DialogTrigger,
 } from '@/components/ui/Dialog/dialog'
-import { InlineNotice } from '@/components/ui/InlineNotice/inlineNotice'
-import { useWithdraw } from '@/features/user/hooks/useWithdraw'
-import { ApiError } from '@/lib/apiError'
+import { useWithdraw } from '@/features/account/hooks/useWithdraw'
 
 const WITHDRAWAL_NOTICES = [
   '진행 중인 지원은 모두 취소되고, 지원 내역과 스크랩이 삭제돼요.',
@@ -21,27 +19,22 @@ const WITHDRAWAL_NOTICES = [
   '탈퇴한 뒤에는 되돌릴 수 없어요.',
 ] as const
 
-const WITHDRAW_FAILED_MESSAGE = '탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.'
+type Withdrawal = ReturnType<typeof useWithdraw>
 
-// TODO: 대표자로 있는 단체가 남은 경우(USER_409) 안내 문구 디자인 확인 필요, 지금은 서버 메시지 표시
-function getWithdrawErrorMessage(error: Error) {
-  return error instanceof ApiError ? error.message : WITHDRAW_FAILED_MESSAGE
-}
-
-type WithdrawMutation = ReturnType<typeof useWithdraw>
-
-// 요청 상태를 다이얼로그 밖에 두고, 요청 중에는 Esc·바깥 클릭으로 닫히지 않게 해 중복 요청 방지
+// 요청 상태를 다이얼로그 밖에 두고, 요청 중에는 Esc, 바깥 클릭으로 닫히지 않게 해 중복 요청 방지
 function WithdrawalDialog() {
-  const withdrawMutation = useWithdraw()
+  const [isOpen, setIsOpen] = useState(false)
+  // 실패하면 다이얼로그를 닫아 실패 토스트가 오버레이에 가려지지 않도록
+  const withdrawal = useWithdraw({ onFailed: () => setIsOpen(false) })
 
   function preventCloseWhilePending(event: Event) {
-    if (withdrawMutation.isPending) {
+    if (withdrawal.isWithdrawing) {
       event.preventDefault()
     }
   }
 
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button variant="critical" size="m">
           회원 탈퇴
@@ -52,19 +45,19 @@ function WithdrawalDialog() {
         onInteractOutside={preventCloseWhilePending}
         className="px-padding-xxl pt-padding-xxl"
       >
-        <WithdrawalConfirmForm withdrawMutation={withdrawMutation} />
+        <WithdrawalConfirmForm withdrawal={withdrawal} />
       </DialogContent>
     </Dialog>
   )
 }
 
 type WithdrawalConfirmFormProps = {
-  withdrawMutation: WithdrawMutation
+  withdrawal: Withdrawal
 }
 
-function WithdrawalConfirmForm({ withdrawMutation }: WithdrawalConfirmFormProps) {
+function WithdrawalConfirmForm({ withdrawal }: WithdrawalConfirmFormProps) {
   const [hasConfirmedNotice, setHasConfirmedNotice] = useState(false)
-  const { isPending } = withdrawMutation
+  const { withdraw, isWithdrawing } = withdrawal
 
   return (
     <>
@@ -86,22 +79,17 @@ function WithdrawalConfirmForm({ withdrawMutation }: WithdrawalConfirmFormProps)
         >
           안내를 확인했어요
         </Checkbox>
-        {withdrawMutation.error && (
-          <InlineNotice tone="critical" role="alert" className="w-full">
-            {getWithdrawErrorMessage(withdrawMutation.error)}
-          </InlineNotice>
-        )}
       </div>
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="secondary" disabled={isPending}>
+          <Button variant="secondary" disabled={isWithdrawing}>
             취소
           </Button>
         </DialogClose>
         <Button
           variant="critical"
-          disabled={!hasConfirmedNotice || isPending}
-          onClick={() => withdrawMutation.mutate()}
+          disabled={!hasConfirmedNotice || isWithdrawing}
+          onClick={withdraw}
         >
           탈퇴하기
         </Button>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { takeLogoutNotice } from '@/features/user/utils/logoutNotice'
+import { takeLogoutNotice } from '@/features/account/hooks/useLogout'
 import { useToast } from '@/providers/toastProvider'
 
 // 로그아웃으로 이동해 온 첫 화면에서만 완료 안내

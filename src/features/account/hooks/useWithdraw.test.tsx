@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { server } from '@/mocks/server'
+import { ToastProvider } from '@/providers/toastProvider'
 import { useWithdraw } from './useWithdraw'
 import type { ReactNode } from 'react'
 
@@ -11,7 +12,11 @@ function renderWithdrawHook() {
   const queryClient = new QueryClient()
 
   function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>{children}</ToastProvider>
+      </QueryClientProvider>
+    )
   }
 
   return renderHook(() => useWithdraw(), { wrapper: Wrapper })
@@ -69,11 +74,10 @@ describe('useWithdraw', () => {
     const getLogoutCount = countLogoutRequests()
     const { result } = renderWithdrawHook()
 
-    act(() => result.current.mutate())
+    act(() => result.current.withdraw())
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
     expect(getLogoutCount()).toBe(1)
-    expect(assign).toHaveBeenCalledWith('/')
   })
 
   it('탈퇴 뒤 로그아웃이 실패해도 탈퇴는 끝났으므로 이동', async () => {
@@ -81,14 +85,13 @@ describe('useWithdraw', () => {
     const getLogoutCount = countLogoutRequests(503)
     const { result } = renderWithdrawHook()
 
-    act(() => result.current.mutate())
+    act(() => result.current.withdraw())
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
     expect(getLogoutCount()).toBe(1)
-    expect(assign).toHaveBeenCalledWith('/')
   })
 
-  it('USER_409면 로그아웃하지 않고 이동 없이 오류 전달', async () => {
+  it('USER_409면 로그아웃하지 않고 이동 없이 대표자 단체 안내 토스트 표시', async () => {
     const assign = stubLocationAssign()
     const getLogoutCount = countLogoutRequests()
     server.use(
@@ -106,10 +109,11 @@ describe('useWithdraw', () => {
     )
     const { result } = renderWithdrawHook()
 
-    act(() => result.current.mutate())
+    act(() => result.current.withdraw())
 
-    await waitFor(() => expect(result.current.isError).toBe(true))
-    expect(result.current.error).toMatchObject({ code: 'USER_409' })
+    expect(
+      await screen.findByText('대표자로 있는 단체가 있어 탈퇴할 수 없어요'),
+    ).toBeInTheDocument()
     expect(getLogoutCount()).toBe(0)
     expect(assign).not.toHaveBeenCalled()
   })
