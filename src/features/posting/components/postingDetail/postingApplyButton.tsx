@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/Dialog/dialog'
 import { useMeQuery } from '@/features/account/api/queries'
-import { useMockLogin } from '@/features/account/hooks/useMockLogin'
+import { LOGIN_PATH } from '@/features/auth/routes'
 import { ServerPostingUnsupportedButton } from '@/features/posting/components/demoServerPosting/serverPostingUnsupportedButton'
 import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
 import { getPostingApplyPath } from '@/features/posting/utils/postingRoutes'
@@ -23,7 +23,6 @@ type PostingApplyButtonProps = Pick<ComponentProps<typeof Button>, 'size' | 'cla
 
 function PostingApplyButton({ postingId, size = 'm', className }: PostingApplyButtonProps) {
   const { isSuccess: isLoggedIn } = useMeQuery()
-  const loginAsMockUser = useMockLogin()
 
   if (isLoggedIn) {
     // 시연 모드의 실서버 공고는 지원서 작성이 서버에 없어 안내만 (전시회 후 삭제)
@@ -57,8 +56,9 @@ function PostingApplyButton({ postingId, size = 'm', className }: PostingApplyBu
             <Button variant="secondary">취소</Button>
           </DialogClose>
 
-          {/* TODO: 로그인 화면 생기면 로그인 경로로 연결, 임시로 MSW me 응답만 성공으로 전환 */}
-          <Button onClick={loginAsMockUser}>로그인</Button>
+          <Button asChild>
+            <Link href={LOGIN_PATH}>로그인</Link>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

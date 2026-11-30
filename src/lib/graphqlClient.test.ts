@@ -282,16 +282,16 @@ describe('requestGraphQL', () => {
     expect(requestCount).toBe(1)
   })
 
-  it.each(['AUTH_004', 'AUTH_005'])('재발급이 %s면 / 로 이동한다', async (code) => {
+  it.each(['AUTH_004', 'AUTH_005'])('재발급이 %s면 로그인 화면으로 이동한다', async (code) => {
     const assign = stubLocation('/manage')
     failReissueWith(code)
 
     await expect(requestGraphQL(HealthDocument)).rejects.toMatchObject({ code })
-    expect(assign).toHaveBeenCalledWith('/')
+    expect(assign).toHaveBeenCalledWith('/login')
   })
 
-  it('이미 / 에 있으면 재발급이 실패해도 다시 이동하지 않는다', async () => {
-    const assign = stubLocation('/')
+  it('이미 로그인 화면에 있으면 재발급이 실패해도 다시 이동하지 않는다', async () => {
+    const assign = stubLocation('/login')
     failReissueWith('AUTH_004')
 
     await expect(requestGraphQL(HealthDocument)).rejects.toMatchObject({ code: 'AUTH_004' })

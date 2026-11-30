@@ -1,0 +1,5 @@
+import type { Route } from 'next'
+
+const LOGIN_PATH = '/login' satisfies Route
+
+export { LOGIN_PATH }
