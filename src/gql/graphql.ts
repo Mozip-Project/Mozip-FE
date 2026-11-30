@@ -206,11 +206,6 @@ export type OrganizationField =
   | 'STARTUP_BUSINESS'
   | 'VOLUNTEER';
 
-export type OrganizationLinkInput = {
-  /** http, https만, 500자까지. type은 서버가 도메인으로 판별 */
-  url: string;
-};
-
 /** 교내 / 연합 (연합이면 학교 없음) */
 export type OrganizationScope =
   | 'CAMPUS'
@@ -345,6 +340,12 @@ export type ReportReason =
   | 'FALSE_INFO'
   | 'INAPPROPRIATE';
 
+/** 관리자 심사 상태 (단체 등록, 학교 인증) */
+export type ReviewStatus =
+  | 'APPROVED'
+  | 'PENDING'
+  | 'REJECTED';
+
 /** 로그인 후 이동할 홈 */
 export type Role =
   | 'APPLICANT'
@@ -369,17 +370,24 @@ export type UpdateNotificationSettingsInput = {
   notifyScrap: boolean;
 };
 
+/** 키워드·분야·링크는 보낸 목록으로 전체 교체, 로고는 updateOrganizationLogo로 따로 */
 export type UpdateOrganizationInput = {
-  /** 학생회는 빈 배열 */
+  description?: string | null | undefined;
+  /** 빈 문자열은 null로 저장 */
+  email?: string | null | undefined;
+  /** 학생회가 아니면 1개 이상(reason FIELDS_REQUIRED), 학생회는 빈 목록(reason FIELDS_NOT_ALLOWED) */
   fields: Array<OrganizationField>;
-  /** 1~10개, 중복 제거 */
+  /** 1~10개, 중복은 하나로 합침 */
   keywords: Array<string>;
-  /** 1개 이상 */
-  links: Array<OrganizationLinkInput>;
-  /** 업로드한 fileUrl, null·빈 문자열이면 기본 이미지로 초기화. 기존 로고를 유지하려면 그 주소를 다시 보냄 */
-  logoUrl?: string | null | undefined;
+  /** 1~10개. 스킴이 없으면 https://를 붙이고 type은 호스트로 추정, 잘못된 주소는 reason LINK_URL_INVALID */
+  links: Array<string>;
   /** 최대 40자 */
   tagline: string;
+};
+
+export type UpdateOrganizationLogoInput = {
+  fileKey: string;
+  organizationId: string | number;
 };
 
 export type UpdateProfileInput = {
@@ -398,7 +406,7 @@ export type UpdateProfileInput = {
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, name: string, lastOrganization: { id: string } | null, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null } }> } };
+export type MeQuery = { me: { id: string, name: string, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null } }> } };
 
 export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -476,14 +484,14 @@ export type OrganizationMembersQueryVariables = Exact<{
 
 export type OrganizationMembersQuery = { members: Array<{ id: string, role: MemberRole, createdAt: string, user: { id: string, name: string }, team: { name: string } | null }> };
 
-export type OrganizationProfileFieldsFragment = { id: string, name: string, type: OrganizationType, scope: OrganizationScope, logoUrl: string | null, tagline: string | null, fields: Array<OrganizationField>, keywords: Array<string>, school: { name: string } | null, links: Array<{ id: string, url: string }> };
+export type OrganizationProfileFieldsFragment = { id: string, name: string, type: OrganizationType, scope: OrganizationScope, reviewStatus: ReviewStatus, logoUrl: string | null, tagline: string | null, description: string | null, email: string | null, fields: Array<OrganizationField>, keywords: Array<string>, school: { name: string } | null, links: Array<{ id: string, url: string }> };
 
 export type OrganizationProfileQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type OrganizationProfileQuery = { organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, logoUrl: string | null, tagline: string | null, fields: Array<OrganizationField>, keywords: Array<string>, school: { name: string } | null, links: Array<{ id: string, url: string }> } };
+export type OrganizationProfileQuery = { organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, reviewStatus: ReviewStatus, logoUrl: string | null, tagline: string | null, description: string | null, email: string | null, fields: Array<OrganizationField>, keywords: Array<string>, school: { name: string } | null, links: Array<{ id: string, url: string }> } };
 
 export type UpdateOrganizationMutationVariables = Exact<{
   id: string | number;
@@ -491,10 +499,17 @@ export type UpdateOrganizationMutationVariables = Exact<{
 }>;
 
 
-export type UpdateOrganizationMutation = { updateOrganization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, logoUrl: string | null, tagline: string | null, fields: Array<OrganizationField>, keywords: Array<string>, school: { name: string } | null, links: Array<{ id: string, url: string }> } };
+export type UpdateOrganizationMutation = { updateOrganization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, reviewStatus: ReviewStatus, logoUrl: string | null, tagline: string | null, description: string | null, email: string | null, fields: Array<OrganizationField>, keywords: Array<string>, school: { name: string } | null, links: Array<{ id: string, url: string }> } };
+
+export type UpdateOrganizationLogoMutationVariables = Exact<{
+  input: UpdateOrganizationLogoInput;
+}>;
+
+
+export type UpdateOrganizationLogoMutation = { updateOrganizationLogo: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, reviewStatus: ReviewStatus, logoUrl: string | null, tagline: string | null, description: string | null, email: string | null, fields: Array<OrganizationField>, keywords: Array<string>, school: { name: string } | null, links: Array<{ id: string, url: string }> } };
 
 export type KeywordSuggestionsQueryVariables = Exact<{
-  query: string;
+  prefix: string;
 }>;
 
 
@@ -954,11 +969,14 @@ export const OrganizationProfileFieldsFragmentDoc = new TypedDocumentString(`
   name
   type
   scope
+  reviewStatus
   school {
     name
   }
   logoUrl
   tagline
+  description
+  email
   fields
   keywords
   links {
@@ -1335,9 +1353,6 @@ export const MeDocument = new TypedDocumentString(`
   me {
     id
     name
-    lastOrganization {
-      id
-    }
     memberships {
       role
       organization {
@@ -1514,11 +1529,14 @@ export const OrganizationProfileDocument = new TypedDocumentString(`
   name
   type
   scope
+  reviewStatus
   school {
     name
   }
   logoUrl
   tagline
+  description
+  email
   fields
   keywords
   links {
@@ -1537,11 +1555,14 @@ export const UpdateOrganizationDocument = new TypedDocumentString(`
   name
   type
   scope
+  reviewStatus
   school {
     name
   }
   logoUrl
   tagline
+  description
+  email
   fields
   keywords
   links {
@@ -1549,9 +1570,35 @@ export const UpdateOrganizationDocument = new TypedDocumentString(`
     url
   }
 }`) as unknown as TypedDocumentString<UpdateOrganizationMutation, UpdateOrganizationMutationVariables>;
+export const UpdateOrganizationLogoDocument = new TypedDocumentString(`
+    mutation UpdateOrganizationLogo($input: UpdateOrganizationLogoInput!) {
+  updateOrganizationLogo(input: $input) {
+    ...OrganizationProfileFields
+  }
+}
+    fragment OrganizationProfileFields on Organization {
+  id
+  name
+  type
+  scope
+  reviewStatus
+  school {
+    name
+  }
+  logoUrl
+  tagline
+  description
+  email
+  fields
+  keywords
+  links {
+    id
+    url
+  }
+}`) as unknown as TypedDocumentString<UpdateOrganizationLogoMutation, UpdateOrganizationLogoMutationVariables>;
 export const KeywordSuggestionsDocument = new TypedDocumentString(`
-    query KeywordSuggestions($query: String!) {
-  keywordSuggestions(query: $query)
+    query KeywordSuggestions($prefix: String!) {
+  keywordSuggestions(prefix: $prefix)
 }
     `) as unknown as TypedDocumentString<KeywordSuggestionsQuery, KeywordSuggestionsQueryVariables>;
 export const ReportPostingDocument = new TypedDocumentString(`

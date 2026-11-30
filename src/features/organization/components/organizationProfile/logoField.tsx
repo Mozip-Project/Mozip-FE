@@ -5,8 +5,6 @@ import { ImageUploadField } from '@/components/ui/ImageUploadField/imageUploadFi
 import { InfoPopover } from '@/components/ui/InfoPopover/infoPopover'
 import type { ImageFileRule } from '@/hooks/useImageFilePicker'
 
-// 백엔드 ORG_LOGO 기준, 로고만 webp·svg까지 허용하고 5MB 제한
-// TODO: Figma는 10MB 안내라 5MB 문구 디자인 확인 필요
 const LOGO_FILE_RULE = {
   acceptedTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'],
   invalidTypeMessage: '.png, .jpg, .webp, .svg 이미지만 업로드 가능해요',
