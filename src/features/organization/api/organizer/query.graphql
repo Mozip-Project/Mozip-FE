@@ -18,11 +18,14 @@ fragment OrganizationProfileFields on Organization {
   name
   type
   scope
+  reviewStatus
   school {
     name
   }
   logoUrl
   tagline
+  description
+  email
   fields
   keywords
   links {
@@ -43,6 +46,12 @@ mutation UpdateOrganization($id: ID!, $input: UpdateOrganizationInput!) {
   }
 }
 
-query KeywordSuggestions($query: String!) {
-  keywordSuggestions(query: $query)
+mutation UpdateOrganizationLogo($input: UpdateOrganizationLogoInput!) {
+  updateOrganizationLogo(input: $input) {
+    ...OrganizationProfileFields
+  }
+}
+
+query KeywordSuggestions($prefix: String!) {
+  keywordSuggestions(prefix: $prefix)
 }

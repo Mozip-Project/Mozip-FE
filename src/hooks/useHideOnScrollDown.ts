@@ -4,6 +4,15 @@ type ScrollVisibility = 'top' | 'hidden' | 'revealed'
 
 let isProgrammaticScroll = false
 
+// 확대·축소 시 소수점 스크롤 값 보정
+const PAGE_BOTTOM_TOLERANCE_PX = 1
+
+// 내용이 줄어 브라우저가 스크롤을 끝으로 당기면 위로 움직여도 여전히 맨 아래
+function isAtPageBottom(scrollY: number) {
+  const maxScrollY = document.documentElement.scrollHeight - window.innerHeight
+  return scrollY >= maxScrollY - PAGE_BOTTOM_TOLERANCE_PX
+}
+
 type HideOnScrollDownOptions = {
   canHide?: () => boolean
 }
@@ -53,7 +62,8 @@ function useHideOnScrollDown(
         return
       }
 
-      if (isScrollingUp) {
+      // 메뉴가 닫히는 등 내용이 줄어 당겨진 스크롤은 사용자 스크롤이 아니라 상태 유지
+      if (isScrollingUp && !isAtPageBottom(scrollY)) {
         setVisibility('revealed')
       }
     }

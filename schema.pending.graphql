@@ -10,8 +10,8 @@ extend type Query {
   members(organizationId: ID!): [Member!]!
   "심사 전이거나 반려된 단체는 소속 운영진이 아니면 ORG_404"
   organization(id: ID!): Organization! @public
-  "다른 단체가 등록한 키워드 중 접두 일치, 많이 쓴 순"
-  keywordSuggestions(query: String!, limit: Int = 5): [String!]!
+  "심사 승인된 단체 키워드 중 접두 일치 상위 10개(많이 쓴 순), 빈 접두어거나 20자를 넘으면 빈 목록"
+  keywordSuggestions(prefix: String!): [String!]!
   "모집 중인 공고 카드, 기본 정렬은 bumpedAt 최신순"
   postings(
     filter: PostingFilter
@@ -310,8 +310,6 @@ type Me {
   "승인된 인증. email이 인증 이메일, 재학증명서면 null"
   schoolVerification: SchoolVerification
   lastRole: Role!
-  "운영진 홈에서 마지막으로 본 단체"
-  lastOrganization: Organization
   memberships: [Member!]!
   notificationSettings: NotificationSettings!
   unreadNotificationCount: Int!
@@ -340,8 +338,10 @@ input UpdateNotificationSettingsInput {
 type Mutation {
   markNotificationsRead(ids: [ID!]!): Boolean!
   reportPosting(postingId: ID!, reason: ReportReason!, detail: String): Boolean!
-  "단체명은 받지 않음, 검증 실패는 ORG_400"
+  "단체명은 받지 않음, 그 단체 운영진만(아니면 COMMON_403)"
   updateOrganization(id: ID!, input: UpdateOrganizationInput!): Organization!
+  "fileKey는 presigned-url(purpose=ORG_LOGO)로 업로드를 마친 값"
+  updateOrganizationLogo(input: UpdateOrganizationLogoInput!): Organization!
   updateNotificationSettings(input: UpdateNotificationSettingsInput!): NotificationSettings!
   "대표자로 있는 단체가 남아 있으면 USER_409, 성공 후 프론트가 /auth/logout 호출"
   withdraw: Boolean!
@@ -584,22 +584,24 @@ input ChangePasswordInput {
   newPassword: String!
 }
 
+"키워드·분야·링크는 보낸 목록으로 전체 교체, 로고는 updateOrganizationLogo로 따로"
 input UpdateOrganizationInput {
-  "업로드한 fileUrl, null·빈 문자열이면 기본 이미지로 초기화. 기존 로고를 유지하려면 그 주소를 다시 보냄"
-  logoUrl: String
   "최대 40자"
   tagline: String!
-  "학생회는 빈 배열"
+  description: String
+  "빈 문자열은 null로 저장"
+  email: String
+  "학생회가 아니면 1개 이상(reason FIELDS_REQUIRED), 학생회는 빈 목록(reason FIELDS_NOT_ALLOWED)"
   fields: [OrganizationField!]!
-  "1~10개, 중복 제거"
+  "1~10개, 중복은 하나로 합침"
   keywords: [String!]!
-  "1개 이상"
-  links: [OrganizationLinkInput!]!
+  "1~10개. 스킴이 없으면 https://를 붙이고 type은 호스트로 추정, 잘못된 주소는 reason LINK_URL_INVALID"
+  links: [String!]!
 }
 
-input OrganizationLinkInput {
-  "http, https만, 500자까지. type은 서버가 도메인으로 판별"
-  url: String!
+input UpdateOrganizationLogoInput {
+  organizationId: ID!
+  fileKey: String!
 }
 
 input PostingFilter {

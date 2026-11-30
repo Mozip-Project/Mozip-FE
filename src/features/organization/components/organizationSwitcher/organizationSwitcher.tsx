@@ -3,10 +3,9 @@
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useTransition } from 'react'
 import { OrganizationSelector } from '@/components/ui/Gnb/organizationSelector'
-import { COMING_SOON_TOAST } from '@/features/organization/constants'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { saveCurrentOrganization } from '@/features/organization/server/saveCurrentOrganization'
-import { useToast } from '@/providers/toastProvider'
+import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 import type { Route } from 'next'
 
 // TODO: 회원가입의 단체 생성 화면이 생기면 그 경로로 변경

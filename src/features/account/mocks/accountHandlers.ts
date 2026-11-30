@@ -27,7 +27,6 @@ const MY_NAME = '김모집'
 const ME_SAMPLE = {
   id: 'user-1',
   name: MY_NAME,
-  lastOrganization: { id: MOCK_ORGANIZATION_ID },
   memberships: [
     {
       role: 'REPRESENTATIVE',

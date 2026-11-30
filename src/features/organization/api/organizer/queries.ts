@@ -4,13 +4,16 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query'
-import type { UpdateOrganizationInput } from '@/gql/graphql'
+import { accountKeys } from '@/features/account/api/keys'
+import type { OrganizationProfileFieldsFragment, UpdateOrganizationInput } from '@/gql/graphql'
 import {
   getKeywordSuggestions,
   getOrganization,
   getOrganizationMembers,
-  saveOrganizationProfile,
+  updateOrganization,
+  updateOrganizationLogo,
 } from './api'
 import { organizationKeys } from './keys'
 
@@ -30,28 +33,44 @@ function useOrganizationQuery(organizationId: string | null) {
 }
 
 // 저장 응답이 조회와 같은 필드라 다시 요청하지 않고 캐시에 바로 반영
+async function setOrganizationDetail(
+  queryClient: QueryClient,
+  organization: OrganizationProfileFieldsFragment,
+) {
+  const detailKey = organizationKeys.detail(organization.id)
+  // 저장 전 값을 담은 진행 중인 조회가 저장 결과를 덮지 않도록 취소
+  await queryClient.cancelQueries({ queryKey: detailKey })
+  queryClient.setQueryData(detailKey, organization)
+}
+
 function useUpdateOrganizationMutation(organizationId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ input, newLogo }: { input: UpdateOrganizationInput; newLogo: File | null }) =>
-      saveOrganizationProfile(organizationId, input, newLogo),
+    mutationFn: (input: UpdateOrganizationInput) => updateOrganization(organizationId, input),
+    onSuccess: (organization) => setOrganizationDetail(queryClient, organization),
+  })
+}
+
+function useUpdateOrganizationLogoMutation(organizationId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (logo: File) => updateOrganizationLogo(organizationId, logo),
     onSuccess: async (organization) => {
-      const detailKey = organizationKeys.detail(organizationId)
-      // 저장 전 값을 담은 진행 중인 조회가 저장 결과를 덮지 않도록 취소
-      await queryClient.cancelQueries({ queryKey: detailKey })
-      queryClient.setQueryData(detailKey, organization)
+      await setOrganizationDetail(queryClient, organization)
+      void queryClient.invalidateQueries({ queryKey: accountKeys.me })
     },
   })
 }
 
 // 빈 검색어는 요청 보류, 입력 중 목록이 깜박이지 않도록 이전 결과 유지
-function useKeywordSuggestionsQuery(query: string) {
-  const trimmedQuery = query.trim()
+function useKeywordSuggestionsQuery(prefix: string) {
+  const trimmedPrefix = prefix.trim()
 
   return useQuery({
-    queryKey: organizationKeys.keywordSuggestions(trimmedQuery),
-    queryFn: trimmedQuery ? () => getKeywordSuggestions(trimmedQuery) : skipToken,
+    queryKey: organizationKeys.keywordSuggestions(trimmedPrefix),
+    queryFn: trimmedPrefix ? () => getKeywordSuggestions(trimmedPrefix) : skipToken,
     placeholderData: keepPreviousData,
   })
 }
@@ -60,5 +79,6 @@ export {
   useKeywordSuggestionsQuery,
   useOrganizationMembersQuery,
   useOrganizationQuery,
+  useUpdateOrganizationLogoMutation,
   useUpdateOrganizationMutation,
 }

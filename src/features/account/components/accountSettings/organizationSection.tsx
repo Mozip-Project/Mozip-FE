@@ -6,8 +6,7 @@ import { Badge } from '@/components/ui/Badge/badge'
 import { Button } from '@/components/ui/Button/button'
 import { OrganizationLogo } from '@/components/ui/OrganizationLogo/organizationLogo'
 import type { AffiliatedOrganization } from '@/features/account/types'
-import { COMING_SOON_TOAST } from '@/features/organization/constants'
-import { useToast } from '@/providers/toastProvider'
+import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 
 type OrganizationSectionProps = {
   organizations: AffiliatedOrganization[]

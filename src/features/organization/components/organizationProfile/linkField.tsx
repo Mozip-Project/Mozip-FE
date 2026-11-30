@@ -7,7 +7,10 @@ import CloseIcon from '@/assets/icons/close.svg'
 import PlusIcon from '@/assets/icons/plus.svg'
 import { Button } from '@/components/ui/Button/button'
 import { TextField } from '@/components/ui/TextField/textField'
-import type { OrganizationProfileValues } from '@/features/organization/schemas/organizationProfileSchema'
+import {
+  LINK_MAX_COUNT,
+  type OrganizationProfileValues,
+} from '@/features/organization/schemas/organizationProfileSchema'
 
 const LINK_LABEL = 'SNS/웹사이트 링크'
 
@@ -15,11 +18,11 @@ type LinkFieldProps = {
   control: Control<OrganizationProfileValues>
 }
 
-// TODO: 링크 최대 개수 확정 후 추가 제한
 function LinkField({ control }: LinkFieldProps) {
   const { fields, append, remove } = useFieldArray({ control, name: 'links' })
   const inputRefs = useRef(new Map<string, HTMLInputElement>())
   const canRemove = fields.length > 1
+  const canAppend = fields.length < LINK_MAX_COUNT
 
   // 삭제 직후 DOM에 반영된 이전 입력란으로 포커스 이동
   function handleRemove(index: number) {
@@ -43,15 +46,17 @@ function LinkField({ control }: LinkFieldProps) {
             name={`links.${index}.url`}
             control={control}
             render={({ field, fieldState }) => {
-              // 빈칸 같은 폼 검증은 저장 버튼 비활성으로 대신하고, 서버 오류만 문구로 표시
-              const serverError =
-                fieldState.error?.type === 'server' ? fieldState.error.message : undefined
+              // 빈칸은 저장 버튼 비활성으로 대신하고, 형식 오류는 입력 중 깜박이지 않게 칸을 벗어난 뒤 표시
+              const formatError =
+                fieldState.isTouched && fieldState.error?.type === 'custom'
+                  ? fieldState.error.message
+                  : undefined
 
               return (
                 <TextField
                   {...field}
-                  aria-invalid={serverError !== undefined}
-                  helper={serverError}
+                  aria-invalid={formatError !== undefined}
+                  helper={formatError}
                   ref={(element) => {
                     field.ref(element)
                     if (element) {
@@ -88,6 +93,7 @@ function LinkField({ control }: LinkFieldProps) {
         variant="tertiary"
         size="s"
         className="self-start"
+        disabled={!canAppend}
         onClick={() => append({ url: '' })}
       >
         <PlusIcon aria-hidden className="size-4" />

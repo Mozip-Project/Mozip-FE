@@ -1,5 +1,4 @@
 import { delay, HttpResponse } from 'msw'
-import { getOrganizationMembers } from '@/features/organization/mocks/organizationMemberHandlers'
 import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingDetailHandlers'
 import type {
   ApplicantOpinionsQuery,
@@ -11,11 +10,17 @@ import { graphqlApi } from '@/mocks/graphqlApi'
 import { MOCK_ORGANIZATION_ID } from '@/mocks/mockOrganization'
 import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
 import {
-  EVALUATOR_MEMBER_IDS,
   findApplication,
   getApplicationEvaluations,
   getEvaluationSummary,
 } from './organizerApplicationStore'
+
+// organizerApplicationStore의 평가 운영진 세 명(나 + 다른 두 명)과 같은 id, 이름은 모두 가상
+const EVALUATORS: OpinionEvaluatorsQuery['members'] = [
+  { id: 'member-1', user: { name: '김하준' }, team: { name: '기획' } },
+  { id: 'member-2', user: { name: '박지우' }, team: { name: '디자인' } },
+  { id: 'member-3', user: { name: '이도현' }, team: { name: '개발' } },
+]
 
 function errorBody(code: string, message: string) {
   return { errors: [{ message, extensions: { code } }], data: null }
@@ -65,21 +70,18 @@ const applicantOpinionsHandlers = [
     },
   ),
 
-  // 취합 계산이 운영진 세 명 기준이라 단체 운영진 중 그 세 명만
+  // 취합 계산과 같은 운영진 세 명만, 다른 단체는 권한 없음
   graphqlApi.query<OpinionEvaluatorsQuery, OpinionEvaluatorsQueryVariables>(
     'OpinionEvaluators',
     async ({ variables }) => {
       await delay(MOCK_RESPONSE_DELAY_MS)
-      const members = getOrganizationMembers(String(variables.organizationId))
-      if (!members) {
+      if (String(variables.organizationId) !== MOCK_ORGANIZATION_ID) {
         return HttpResponse.json(errorBody('COMMON_403', '접근 권한이 없습니다.'))
       }
 
       return HttpResponse.json({
         data: {
-          members: members
-            .filter(({ id }) => EVALUATOR_MEMBER_IDS.includes(id))
-            .map(({ id, user, team }) => ({ id, user: { name: user.name }, team })),
+          members: EVALUATORS,
         },
       })
     },

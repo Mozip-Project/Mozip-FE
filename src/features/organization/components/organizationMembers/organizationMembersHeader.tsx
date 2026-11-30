@@ -2,8 +2,7 @@
 
 import { Button } from '@/components/ui/Button/button'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import { COMING_SOON_TOAST } from '@/features/organization/constants'
-import { useToast } from '@/providers/toastProvider'
+import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 
 type OrganizationMembersHeaderProps = {
   // undefined는 목록을 불러오는 중
