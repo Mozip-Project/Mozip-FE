@@ -24,7 +24,6 @@ describe('toNotificationEntries', () => {
     expect(toNotificationEntries([createItem()], NOW)).toEqual([
       {
         id: '1',
-        audience: 'applicant',
         href: '/postings',
         isRead: false,
         source: '테스트 동아리',
@@ -32,16 +31,6 @@ describe('toNotificationEntries', () => {
         meta: '1시간 전',
       },
     ])
-  })
-
-  it('알림 type으로 운영진·지원자를 나눈다', () => {
-    const [applicant, organizer] = toNotificationEntries(
-      [createItem({ type: 'SCRAP_OPEN' }), createItem({ type: 'TRANSFER_REQUEST' })],
-      NOW,
-    )
-
-    expect(applicant?.audience).toBe('applicant')
-    expect(organizer?.audience).toBe('organizer')
   })
 
   it('앱 안 경로가 아닌 linkUrl은 이동하지 않는다', () => {
