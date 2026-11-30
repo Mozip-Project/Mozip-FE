@@ -43,7 +43,7 @@ src/app/
 
 공개 영역은 브라우저에서 `me`를 조회해 성공하면 지원자 GNB, 조회 중이거나 실패하면 로그아웃 GNB를 보여 줍니다. 나머지 영역은 인증이 정해지기 전까지 GNB 상태를 주소로만 구분합니다. 임시 동작이므로 인증과 모드 저장 방식이 정해지면 다시 정합니다.
 
-- 로그인 버튼은 MSW가 켜져 있을 때 `me` 응답만 성공으로 바꿉니다(`features/user/mocks/mockLogin.ts`, 브라우저 `sessionStorage`에 저장해 탭을 닫으면 풀림). 처음에는 로그아웃 상태이고, 로그아웃 API의 MSW 응답이 다시 로그아웃 상태로 돌립니다. 실제 서버에서는 동작하지 않습니다.
+- 로그인 버튼은 MSW가 켜져 있을 때 `me` 응답만 성공으로 바꿉니다(`features/account/mocks/mockLogin.ts`, 브라우저 `sessionStorage`에 저장해 탭을 닫으면 풀림). 처음에는 로그아웃 상태이고, 로그아웃 API의 MSW 응답이 다시 로그아웃 상태로 돌립니다. 실제 서버에서는 동작하지 않습니다.
 - 로그아웃은 GNB 프로필 메뉴와 계정 설정 모두 로그아웃 API를 호출한 뒤 홈(`/`)으로 새로고침 이동하고, 이동한 홈에서 완료 토스트를 한 번 보여 줍니다.
 - 지원자·운영진 영역은 layout의 `LoginRequired`가 `me`의 인증 오류(`COMMON_401`, `AUTH_003`)를 받으면 화면을 그리지 않고 홈(`/`)으로 보냅니다. 로그인 화면이 생기면 로그인 경로로 바꿉니다.
 - 회원가입은 홈(`/`)으로 이동만 합니다.
@@ -88,7 +88,7 @@ src/
 
 `src/mocks/handler.ts`는 앱 전체의 handler를 한곳에 연결하는 자리라서, 예외적으로 `features/*/mocks/`를 import합니다.
 
-컴포넌트 폴더에 계산 함수를 두지 않고 `utils/`로 뺍니다. 디자인 값은 컴포넌트에 두고 함수에 인자로 넘깁니다.
+계산 함수는 두 곳 이상에서 쓰거나 분기·경계값이 있어 테스트할 가치가 있을 때만 `utils/`로 뺍니다. 한 컴포넌트만 쓰는 몇 줄짜리 계산은 컴포넌트 파일 위쪽에 둡니다. `utils/`는 기능 하나에 파일 하나로 두고 하위 폴더를 만들지 않습니다. 디자인 값은 컴포넌트에 두고 함수에 인자로 넘깁니다.
 
 ## 도메인 코드는 `features/`에 도메인별로 둡니다
 
@@ -110,14 +110,19 @@ src/features/recruitment/
 ├── schemas/             # 폼 검증 zod 스키마와 폼 값 타입
 ├── server/              # 서버에서만 실행하는 코드 (쿠키 읽기, 'use server' Server Function)
 ├── utils/               # 도메인을 아는 순수 함수 (URL 쿼리 변환 등)
-└── types.ts
+├── routes.ts            # 이 도메인 화면 경로를 만드는 함수·상수, 다른 도메인도 import
+└── types.ts             # 도메인 안 두 곳 이상에서 쓰는 타입
 ```
 
 공고와 모집은 다른 도메인입니다. 공고 탐색·스크랩·UP·공고 등록처럼 공고 데이터와 노출은 `features/posting/`, 지원 이후의 지원자 관리·평가·면접·선발은 `features/recruitment/`에 둡니다.
 
+도메인의 컴포넌트·`utils/`·`schemas/`는 다른 도메인에서 import하지 않습니다. 공고와 지원서처럼 데이터가 이어져 있으므로 다른 도메인의 `api/`·`types.ts`·`routes.ts`·`hooks/`·`server/`·`mocks/`는 import할 수 있습니다. 두 도메인이 같이 쓰는 컴포넌트가 도메인 값을 몇 개만 알면 그 값을 props로 받게 바꿔 `components/ui/`로 올립니다. 예외는 GNB·운영진 LNB처럼 여러 도메인을 조립하는 화면 틀과 recruitment의 `ApplicationAnswerStep`(posting 공고 미리보기에서 사용)뿐입니다.
+
 지원자·운영진 구분은 `api/`와 `components/` 안에서만 합니다. 위 구조는 양쪽 코드가 모두 있을 때의 모습입니다. 폴더와 파일은 실제 코드가 생길 때 만들고, 한쪽 역할의 코드만 있는 동안은 `applicant/`·`organizer/` 없이 `api/`·`components/` 바로 아래에 둡니다.
 
-`components/` 안에서는 함께 바뀌는 화면·영역 단위로 camelCase 폴더를 만들어 묶습니다. 폴더 이름은 그 영역의 진입 컴포넌트 이름을 따르고, 하위 컴포넌트·테스트·스토리를 같은 폴더에 둡니다. 컴포넌트가 아닌 계산 함수는 `utils/`에 둡니다. 역할 폴더가 생기면 그 안에서 같은 방식으로 묶습니다.
+`components/` 안에서는 함께 바뀌는 화면·영역 단위로 camelCase 폴더를 만들어 묶습니다. 폴더 이름은 그 영역의 진입 컴포넌트 이름을 따르고, 하위 컴포넌트·테스트·스토리를 같은 폴더에 둡니다. 컴포넌트 폴더에는 계산 함수 파일을 두지 않고, 따로 뺄 계산은 `utils/`에 둡니다.
+
+타입은 컴포넌트 props와 그 컴포넌트만 쓰는 타입이면 컴포넌트 파일에, 도메인 안 두 곳 이상 또는 `utils/`·`hooks/`에서 쓰면 `types.ts`에 둡니다. `utils/`·`hooks/`가 컴포넌트 파일에서 타입을 가져오지 않게 합니다. 서버 응답·입력 타입은 `@/gql/graphql`을 그대로 쓰고 `types.ts`에 다시 선언하지 않습니다. `types.ts`가 300줄을 넘으면 `types/<기능>.ts`로 나눕니다. 역할 폴더가 생기면 그 안에서 같은 방식으로 묶습니다.
 
 ```text
 src/features/recruitment/components/
@@ -136,7 +141,7 @@ src/features/recruitment/components/
 
 - 도메인을 아는 컴포넌트는 한 화면에서만 쓰더라도 `features/`에 둡니다. route 옆에 `_components/`를 만들지 않습니다.
 - `features/`의 스토리와 테스트는 대상 파일 옆에 둡니다.
-- `JobCard`, `Gnb`처럼 Figma 공통 컴포넌트로 먼저 만든 컴포넌트는 아직 `components/ui/`에 있습니다.
+- `components/ui/`는 `features/`·`@/gql`을 import하지 않고 도메인 값을 props로만 받습니다. `JobCard`, `Gnb`처럼 문구에 도메인 단어가 있어도 이 조건을 지키면 `components/ui/`에 둡니다.
 
 ## 전역 스타일은 바뀌는 이유에 따라 나눕니다
 
