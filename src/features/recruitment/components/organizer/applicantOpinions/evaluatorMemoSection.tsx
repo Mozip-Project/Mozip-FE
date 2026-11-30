@@ -78,7 +78,7 @@ function EvaluatorMemoCard({ evaluator }: { evaluator: EvaluatorOpinion }) {
             <span className="shrink-0 text-label2 font-medium text-neutral-subtle">{teamName}</span>
           )}
         </div>
-        {evaluation && (
+        {evaluation?.evaluatedAt && (
           <time
             dateTime={evaluation.evaluatedAt}
             className="shrink-0 text-caption1 font-medium text-placeholder"

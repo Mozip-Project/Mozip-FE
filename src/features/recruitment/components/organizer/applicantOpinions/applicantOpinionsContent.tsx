@@ -1,17 +1,28 @@
 'use client'
 
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { scrollToStickyBarTop, StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
 import { useRecruitmentPostingQuery } from '@/features/recruitment/api/organizer/queries'
 import { DocumentEvaluationApplication } from '@/features/recruitment/components/organizer/documentEvaluationApplication/documentEvaluationApplication'
-import { getApplicantOpinionsSample } from '@/features/recruitment/mocks/applicantOpinionsSample'
-import type { ApplicantOpinions } from '@/features/recruitment/types'
+import { useApplicantOpinions } from '@/features/recruitment/hooks/useApplicantOpinions'
+import type {
+  AdjacentApplicant,
+  ApplicantOpinions,
+  DocumentResult,
+  DocumentResultQuery,
+} from '@/features/recruitment/types'
 import { countEvaluated, isAllEvaluated } from '@/features/recruitment/utils/applicantOpinions'
+import {
+  getApplicantOpinionsHref,
+  getDocumentResultHref,
+  parseDocumentResultQuery,
+} from '@/features/recruitment/utils/documentResultQuery'
 import { isOneOf } from '@/utils/isOneOf'
 import { ApplicantNavigation } from './applicantNavigation'
 import { ApplicantOpinionsHeader } from './applicantOpinionsHeader'
+import { ApplicantOpinionsLoadError, ApplicantOpinionsSkeleton } from './applicantOpinionsStatus'
 import { EvaluatorMemoSection } from './evaluatorMemoSection'
 import { OpinionScoreTable } from './opinionScoreTable'
 
@@ -19,17 +30,35 @@ const OPINION_TABS = ['evaluations', 'application'] as const
 
 type OpinionTab = (typeof OPINION_TABS)[number]
 
-// TODO: 운영진 의견 조회·최종 결과 저장 API 연결
 function ApplicantOpinionsContent() {
   const { postingId, applicantId } = useParams<{ postingId: string; applicantId: string }>()
+  const summaryQuery = parseDocumentResultQuery(useSearchParams())
+  const { data, isError, isNotFound, changeResult } = useApplicantOpinions(
+    postingId,
+    applicantId,
+    summaryQuery,
+  )
+  const backHref = getDocumentResultHref(postingId, summaryQuery)
 
-  // 이전·다음 지원자로 옮기면 결과 선택·메모 필터를 새로 시작
+  if (isNotFound) {
+    return <ApplicantOpinionsLoadError backHref={backHref} kind="notFound" />
+  }
+  if (isError) {
+    return <ApplicantOpinionsLoadError backHref={backHref} kind="temporary" />
+  }
+  if (!data) {
+    return <ApplicantOpinionsSkeleton />
+  }
+
+  // 이전·다음 지원자로 옮기면 탭·메모 필터를 새로 시작
   return (
     <ApplicantOpinionsDetail
       key={applicantId}
       postingId={postingId}
       applicantId={applicantId}
-      opinions={getApplicantOpinionsSample(applicantId)}
+      summaryQuery={summaryQuery}
+      opinions={data}
+      onResultChange={changeResult}
     />
   )
 }
@@ -37,15 +66,28 @@ function ApplicantOpinionsContent() {
 type ApplicantOpinionsDetailProps = {
   postingId: string
   applicantId: string
+  // 취합에서 보던 조건, 뒤로 가기·이전·다음이 같은 목록 기준
+  summaryQuery: DocumentResultQuery
   opinions: ApplicantOpinions
+  onResultChange: (result: DocumentResult) => void
 }
 
 function ApplicantOpinionsDetail({
   postingId,
   applicantId,
+  summaryQuery,
   opinions,
+  onResultChange,
 }: ApplicantOpinionsDetailProps) {
-  const [result, setResult] = useState(opinions.result)
+  function getAdjacentHref(adjacent: AdjacentApplicant | null) {
+    return adjacent
+      ? getApplicantOpinionsHref(postingId, adjacent.applicantId, {
+          ...summaryQuery,
+          page: adjacent.page,
+        })
+      : null
+  }
+
   // 서류 평가하기 읽기 전용과 같은 기준, 결과를 확정한 공고는 결과 선택 대신 배지
   const { data: posting } = useRecruitmentPostingQuery(postingId)
   const isResultConfirmed = Boolean(posting?.docResultConfirmedAt)
@@ -58,11 +100,10 @@ function ApplicantOpinionsDetail({
     : `${countEvaluated(evaluators)}/${evaluators.length}명`
   const navigation = (
     <ApplicantNavigation
-      postingId={postingId}
       order={opinions.order}
       totalCount={opinions.totalCount}
-      previousApplicantId={opinions.previousApplicantId}
-      nextApplicantId={opinions.nextApplicantId}
+      previousHref={getAdjacentHref(opinions.previousApplicant)}
+      nextHref={getAdjacentHref(opinions.nextApplicant)}
     />
   )
 
@@ -86,16 +127,16 @@ function ApplicantOpinionsDetail({
     >
       <StickyTopBar className="-mb-gap-xl flex flex-col gap-gap-xl pb-gap-xl">
         <ApplicantOpinionsHeader
-          postingId={postingId}
+          backHref={getDocumentResultHref(postingId, summaryQuery)}
           name={opinions.name}
           positionName={opinions.positionName}
           rank={opinions.rank}
-          totalCount={opinions.totalCount}
+          applicantCount={opinions.applicantCount}
           averageScore={opinions.averageScore}
-          result={result}
+          result={opinions.result}
           isResultConfirmed={isResultConfirmed}
           isResultLocked={!isEvaluationComplete}
-          onResultChange={setResult}
+          onResultChange={onResultChange}
         />
         <TabsList
           aria-label="운영진 의견"

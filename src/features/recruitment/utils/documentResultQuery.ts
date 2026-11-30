@@ -12,7 +12,7 @@ import {
   parsePositionIds,
   type BoardQueryConfig,
 } from './boardQuery'
-import { getDocumentResultPath } from './recruitmentRoutes'
+import { getApplicantOpinionsPath, getDocumentResultPath } from './recruitmentRoutes'
 
 const DOCUMENT_RESULT_QUERY_CONFIG = {
   statuses: DOCUMENT_RESULT_STATUSES,
@@ -33,4 +33,17 @@ function getDocumentResultHref(postingId: string, query: DocumentResultQuery) {
   return getBoardHref(getDocumentResultPath(postingId), query, DOCUMENT_RESULT_QUERY_CONFIG)
 }
 
-export { getDocumentResultHref, parseDocumentResultQuery }
+// 취합에서 보던 탭·포지션·검색·정렬·페이지를 그대로 실어 순위·이전·다음을 같은 목록 기준으로
+function getApplicantOpinionsHref(
+  postingId: string,
+  applicantId: string,
+  query: DocumentResultQuery,
+) {
+  return getBoardHref(
+    getApplicantOpinionsPath(postingId, applicantId),
+    query,
+    DOCUMENT_RESULT_QUERY_CONFIG,
+  )
+}
+
+export { getApplicantOpinionsHref, getDocumentResultHref, parseDocumentResultQuery }
