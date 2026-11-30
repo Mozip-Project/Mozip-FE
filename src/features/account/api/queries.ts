@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef } from 'react'
+import { logout } from '@/features/auth/api/api'
 import type { MyAccountFieldsFragment } from '@/gql/graphql'
 import {
   changePassword,
   getMe,
   getMyAccount,
-  logout,
   requestPhoneChange,
   updateNotificationSettings,
   updateProfile,
@@ -143,11 +143,6 @@ function useChangePasswordMutation() {
   return useMutation({ mutationFn: changePassword })
 }
 
-// AUTH_006이면 쿠키가 남아 있어 error로 전달
-function useLogoutMutation() {
-  return useMutation({ mutationFn: logout })
-}
-
 // USER_409(대표자로 있는 단체 남음)면 로그아웃하지 않고 error로 전달
 function useWithdrawMutation() {
   return useMutation({
@@ -164,7 +159,6 @@ function useWithdrawMutation() {
 
 export {
   useChangePasswordMutation,
-  useLogoutMutation,
   useMeQuery,
   useMyAccountQuery,
   useRequestPhoneChangeMutation,

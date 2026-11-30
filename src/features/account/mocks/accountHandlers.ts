@@ -1,4 +1,4 @@
-import { delay, http, HttpResponse } from 'msw'
+import { delay, HttpResponse } from 'msw'
 import type {
   MeQuery,
   MeQueryVariables,
@@ -18,7 +18,7 @@ import {
   MOCK_ORGANIZATION_NAME,
 } from '@/mocks/mockOrganization'
 import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
-import { isMockLoggedIn, setMockLoggedIn } from './mockLogin'
+import { isMockLoggedIn } from './mockLogin'
 import type { GraphQLResponseBody } from 'msw/graphql'
 
 // 이름은 모두 가상, 단체 1은 대표자·단체 2는 운영진으로 소속
@@ -139,18 +139,6 @@ const accountHandlers = [
   graphqlApi.mutation<WithdrawMutation, WithdrawMutationVariables>('Withdraw', async () => {
     await delay(MOCK_RESPONSE_DELAY_MS)
     return HttpResponse.json({ data: { withdraw: true } })
-  }),
-
-  // 엔드포인트 origin과 관계없이 처리, 실제 쿠키는 지우지 않음
-  http.post('*/auth/logout', async () => {
-    await delay(MOCK_RESPONSE_DELAY_MS)
-    setMockLoggedIn(false)
-    return HttpResponse.json({
-      success: true,
-      code: 'OK',
-      message: '요청이 성공했습니다.',
-      data: null,
-    })
   }),
 ]
 

@@ -12,7 +12,6 @@ import {
   type UpdateProfileInput,
 } from '@/gql/graphql'
 import { requestGraphQL } from '@/lib/graphqlClient'
-import { postRest } from '@/lib/restClient'
 
 async function getMe() {
   const data = await requestGraphQL(MeDocument)
@@ -27,11 +26,6 @@ async function getMyAccount() {
 async function updateNotificationSettings(input: UpdateNotificationSettingsInput) {
   const data = await requestGraphQL(UpdateNotificationSettingsDocument, { input })
   return data.updateNotificationSettings
-}
-
-// 토큰이 없거나 만료돼도 성공, AUTH_006이면 쿠키가 남아 있어 ApiError로 전달
-async function logout() {
-  await postRest('/auth/logout')
 }
 
 async function withdraw() {
@@ -63,7 +57,6 @@ export {
   changePassword,
   getMe,
   getMyAccount,
-  logout,
   requestPhoneChange,
   updateNotificationSettings,
   updateProfile,
