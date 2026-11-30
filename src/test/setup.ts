@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest'
-import { setMockLoggedIn } from '@/features/user/mocks/mockLogin'
+import { setMockLoggedIn } from '@/features/account/mocks/mockLogin'
 import { server } from '@/mocks/server'
 
 beforeAll(() => {

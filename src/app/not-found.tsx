@@ -1,5 +1,5 @@
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
-import { PublicGnb } from '@/features/user/components/gnb/publicGnb'
+import { PublicGnb } from '@/features/account/components/gnb/publicGnb'
 import { ToastProvider } from '@/providers/toastProvider'
 
 export default function NotFound() {

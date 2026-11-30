@@ -1,8 +1,8 @@
+import { useMeQuery } from '@/features/account/api/queries'
 import {
   resolveCurrentOrganizationId,
   toUniqueOrganizations,
 } from '@/features/organization/utils/currentOrganization'
-import { useMeQuery } from '@/features/user/api/queries'
 
 function useCurrentOrganization(savedOrganizationId: string | undefined) {
   const meQuery = useMeQuery()

@@ -325,15 +325,16 @@ type NotificationSettings {
   "운영진 활동 알림"
   notifyOperator: Boolean!
   "이벤트 및 마케팅"
-  marketingAgreed: Boolean!
+  notifyMarketing: Boolean!
 }
 
-"보내지 않은 필드는 그대로 유지"
-input NotificationSettingsInput {
-  notifyResult: Boolean
-  notifyScrap: Boolean
-  notifyOperator: Boolean
-  marketingAgreed: Boolean
+"모두 필수, 보낸 값으로 전체를 덮어씀"
+input UpdateNotificationSettingsInput {
+  notifyResult: Boolean!
+  notifyScrap: Boolean!
+  notifyOperator: Boolean!
+  "이벤트 및 마케팅"
+  notifyMarketing: Boolean!
 }
 
 type Mutation {
@@ -341,7 +342,7 @@ type Mutation {
   reportPosting(postingId: ID!, reason: ReportReason!, detail: String): Boolean!
   "단체명은 받지 않음, 검증 실패는 ORG_400"
   updateOrganization(id: ID!, input: UpdateOrganizationInput!): Organization!
-  updateNotificationSettings(input: NotificationSettingsInput!): Me!
+  updateNotificationSettings(input: UpdateNotificationSettingsInput!): NotificationSettings!
   "대표자로 있는 단체가 남아 있으면 USER_409, 성공 후 프론트가 /auth/logout 호출"
   withdraw: Boolean!
   "phone은 verifyPhoneChange를 10분 안에 통과한 번호만, 아니면 USER_403"

@@ -1,3 +1,4 @@
+import { getMockAccount } from '@/features/account/mocks/accountHandlers'
 import { getManagedPostingSample } from '@/features/posting/mocks/managedPostingHandlers'
 import {
   findOrganizationPostingSample,
@@ -5,7 +6,6 @@ import {
   ORGANIZATION_POSTING_SAMPLES,
 } from '@/features/posting/mocks/organizationPostingSamples'
 import { POSTING_SAMPLE_ID } from '@/features/posting/mocks/postingDetailHandlers'
-import { getMockAccount } from '@/features/user/mocks/userHandlers'
 import type {
   DocResult,
   MyDocEvaluationFieldsFragment,

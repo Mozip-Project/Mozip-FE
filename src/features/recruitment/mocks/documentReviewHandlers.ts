@@ -1,7 +1,7 @@
 import { delay, HttpResponse } from 'msw'
+import { getMockAccount } from '@/features/account/mocks/accountHandlers'
 import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingDetailHandlers'
 import { DOCUMENT_REVIEW_PAGE_SIZE } from '@/features/recruitment/types'
-import { getMockAccount } from '@/features/user/mocks/userHandlers'
 import type {
   ApplicationSort,
   DocEvaluationApplicationChipsQuery,

@@ -29,7 +29,7 @@
 ## 영향 범위
 
 - `src/features/` 아래 모든 도메인 코드
-- `docs/ARCHITECTURE.md`, `.claude/rules/next-architecture.md`, `.claude/rules/project-constraints.md`, `CLAUDE.md`
+- `docs/ARCHITECTURE.md`, `.claude/rules/next-architecture.md`, `.claude/rules/project-constraints.md`, `.claude/rules/testing.md`, `CLAUDE.md`
 
 ## 변경 기록
 
@@ -37,3 +37,9 @@
 - 2026-11-10: 도메인별 MSW handler와 샘플 데이터 위치로 `mocks/` 추가([014](./014-msw-mocking.md))
 - 2026-11-11: 모집 도메인이 커져 공고를 `features/posting/`으로 분리. 공고 탐색·스크랩·UP·공고 등록은 posting, 지원 이후 과정은 recruitment
 - 2026-11-17: `api/`를 `query.graphql`·`api.ts`·`queries.ts`·`keys.ts`로 나누고, 역할 전용 API는 `api/applicant/`·`api/organizer/`에 같은 구조로 둠. 서버 데이터 query hook은 `api/queries.ts`, 화면 상태를 조합하는 hook은 `hooks/`. 문서·요청·캐시 코드를 API 단위로 모으기 위해 변경
+- 2026-11-30: 계산 함수는 두 곳 이상에서 쓰거나 테스트할 분기가 있을 때만 `utils/`로 빼고, 한 컴포넌트만 쓰는 작은 계산은 컴포넌트 안에 둠. `utils/`는 기능 하나에 파일 하나, 하위 폴더 없음. 모든 계산을 utils로 빼면서 한 곳만 쓰는 몇 줄짜리 파일이 늘어나 변경
+- 2026-11-30: 타입은 한 컴포넌트만 쓰면 컴포넌트 파일, 도메인 안 두 곳 이상 또는 `utils/`·`hooks/`가 쓰면 `types.ts`. 서버 타입은 `@/gql/graphql` 그대로, `types.ts`가 300줄을 넘으면 `types/<기능>.ts`로 나눔. utils·hooks가 컴포넌트 파일에서 타입을 가져오는 곳이 생겨 기준을 정함
+- 2026-11-30: 도메인의 컴포넌트·utils·schemas는 다른 도메인에서 import하지 않음. api·types·hooks·server·mocks는 허용. 같이 쓰는 컴포넌트는 도메인 값을 props로 빼 `components/ui/`로, 예외는 화면 틀(GNB·운영진 LNB)과 `ApplicationAnswerStep`. 공용 `shared/` 폴더는 코드가 몰려 다시 두지 않음. posting ↔ recruitment가 양쪽으로 컴포넌트·utils를 가져다 쓰기 시작해 정함
+- 2026-11-30: 화면 경로 함수·상수는 도메인 루트 `routes.ts`에 두고 다른 도메인 import를 허용. 앱 전체 경로 파일 하나는 화면을 추가할 때마다 같은 파일을 고쳐 충돌이 잦아 택하지 않음
+- 2026-11-30: 도메인 배럴 `index.ts`는 두지 않음. 다른 도메인 import 허용 범위는 `import/no-restricted-paths` 린트로 막고, 기존 교차 import를 정리한 뒤 켬
+- 2026-11-30: `features/user`(내 정보 API·GNB·로그아웃)와 `features/mypage`(계정 설정 화면)를 `features/account`로 합침. 같은 기능의 API와 화면이 두 폴더로 나뉘고, mypage는 도메인이 아닌 화면 이름이라 변경. 로그인·회원가입은 화면이 생길 때 `features/auth`로 따로 둠

@@ -1,0 +1,89 @@
+query Me {
+  me {
+    id
+    name
+    lastOrganization {
+      id
+    }
+    memberships {
+      role
+      organization {
+        id
+        name
+        logoUrl
+      }
+    }
+  }
+}
+
+query MyAccount {
+  me {
+    ...MyAccountFields
+  }
+}
+
+mutation UpdateNotificationSettings($input: UpdateNotificationSettingsInput!) {
+  updateNotificationSettings(input: $input) {
+    notifyResult
+    notifyScrap
+    notifyOperator
+    notifyMarketing
+  }
+}
+
+mutation UpdateProfile($input: UpdateProfileInput!) {
+  updateProfile(input: $input) {
+    ...MyAccountFields
+  }
+}
+
+mutation RequestPhoneChange($phone: String!) {
+  requestPhoneChange(phone: $phone)
+}
+
+mutation VerifyPhoneChange($phone: String!, $code: String!) {
+  verifyPhoneChange(phone: $phone, code: $code)
+}
+
+mutation ChangePassword($input: ChangePasswordInput!) {
+  changePassword(input: $input)
+}
+
+fragment MyAccountFields on Me {
+  id
+  phone
+  name
+  profileImageUrl
+  school {
+    name
+  }
+  schoolVerification {
+    schoolName
+    email
+    school {
+      name
+    }
+  }
+  memberships {
+    id
+    role
+    organization {
+      id
+      name
+      logoUrl
+    }
+    team {
+      name
+    }
+  }
+  notificationSettings {
+    notifyResult
+    notifyScrap
+    notifyOperator
+    notifyMarketing
+  }
+}
+
+mutation Withdraw {
+  withdraw
+}

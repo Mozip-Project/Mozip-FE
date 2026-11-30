@@ -17,7 +17,7 @@ type NotificationItems = NotificationPage
 
 // 서버 기본 size, 지난 알림은 무한스크롤 확인용으로 기본 목록을 주 단위로 반복
 const DEFAULT_PAGE_SIZE = 20
-// userHandlers의 샘플 회원과 같은 id
+// accountHandlers의 샘플 회원과 같은 id
 const MOCK_USER_ID = 'user-1'
 const OLDER_ITEM_ROUNDS = 2
 const WEEK_DAYS = 7

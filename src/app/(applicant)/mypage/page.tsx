@@ -1,5 +1,5 @@
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import { AccountSettingsContent } from '@/features/mypage/components/accountSettings/accountSettingsContent'
+import { AccountSettingsContent } from '@/features/account/components/accountSettings/accountSettingsContent'
 
 export default function AccountSettingsPage() {
   return (
