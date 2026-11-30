@@ -23,6 +23,13 @@ query Postings($filter: PostingFilter, $sort: PostingSort, $page: Int, $size: In
   }
 }
 
+# 모바일 필터 시트의 적용 전 결과 수
+query PostingCount($filter: PostingFilter) {
+  postings(filter: $filter, size: 1) {
+    totalCount
+  }
+}
+
 query Posting($id: ID!) {
   posting(id: $id) {
     ...PostingDetailFields
