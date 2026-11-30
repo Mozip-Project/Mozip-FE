@@ -6,8 +6,9 @@ import type {
   MarkNotificationsReadMutationVariables,
   NotificationsQuery,
   NotificationsQueryVariables,
-  NotificationUnreadCountQuery,
-  NotificationUnreadCountQueryVariables,
+  NotificationUnreadCountsQuery,
+  NotificationUnreadCountsQueryVariables,
+  Role,
 } from '@/gql/graphql'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { MOCK_ORGANIZATION_NAME } from '@/mocks/mockOrganization'
@@ -17,8 +18,6 @@ type NotificationItems = NotificationPage
 
 // 서버 기본 size, 지난 알림은 무한스크롤 확인용으로 기본 목록을 주 단위로 반복
 const DEFAULT_PAGE_SIZE = 20
-// accountHandlers의 샘플 회원과 같은 id
-const MOCK_USER_ID = 'user-1'
 const OLDER_ITEM_ROUNDS = 2
 const WEEK_DAYS = 7
 
@@ -30,7 +29,6 @@ function timeAgo(elapsedMs: number) {
   return new Date(Date.now() - elapsedMs).toISOString()
 }
 
-// TODO: 대표자 3종 외 제목은 명세 설명 기준 임시 문구, 이동 경로 확정 후 linkUrl 교체
 function createNotificationItems(): NotificationItems {
   return [
     {
@@ -164,6 +162,15 @@ function filterByRole(items: NotificationItems, role: NotificationsQueryVariable
   return items.filter((item) => getNotificationAudience(item.type) === audience)
 }
 
+// 서버처럼 각 알림에 그 탭의 안 읽은 개수를 담아 첫 알림만 응답
+function getFirstWithUnreadCount(role: Role) {
+  const roleItems = filterByRole(notificationItems, role)
+  const unreadCount = roleItems.filter((item) => !item.isRead).length
+
+  return roleItems.slice(0, 1).map(({ id }) => ({ id, unreadCount }))
+}
+
+// 실서버로 전환해 화면에서는 쓰지 않고, 패널 hook 테스트에서 server.use로 붙임
 const notificationHandlers = [
   // role 생략 시 전체 응답, page는 0부터
   graphqlApi.query<NotificationsQuery, NotificationsQueryVariables>(
@@ -178,13 +185,17 @@ const notificationHandlers = [
     },
   ),
 
-  graphqlApi.query<NotificationUnreadCountQuery, NotificationUnreadCountQueryVariables>(
-    'NotificationUnreadCount',
+  graphqlApi.query<NotificationUnreadCountsQuery, NotificationUnreadCountsQueryVariables>(
+    'NotificationUnreadCounts',
     async () => {
       await delay(MOCK_RESPONSE_DELAY_MS)
-      const unreadNotificationCount = notificationItems.filter((item) => !item.isRead).length
 
-      return HttpResponse.json({ data: { me: { id: MOCK_USER_ID, unreadNotificationCount } } })
+      return HttpResponse.json({
+        data: {
+          organizer: getFirstWithUnreadCount('OPERATOR'),
+          applicant: getFirstWithUnreadCount('APPLICANT'),
+        },
+      })
     },
   ),
 

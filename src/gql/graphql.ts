@@ -465,10 +465,10 @@ export type NotificationsQueryVariables = Exact<{
 
 export type NotificationsQuery = { notifications: Array<{ id: string, type: NotificationType, title: string, linkUrl: string | null, isRead: boolean, createdAt: string, organization: { name: string } | null }> };
 
-export type NotificationUnreadCountQueryVariables = Exact<{ [key: string]: never; }>;
+export type NotificationUnreadCountsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type NotificationUnreadCountQuery = { me: { id: string, unreadNotificationCount: number } };
+export type NotificationUnreadCountsQuery = { organizer: Array<{ id: string, unreadCount: number }>, applicant: Array<{ id: string, unreadCount: number }> };
 
 export type MarkNotificationsReadMutationVariables = Exact<{
   ids: Array<string | number> | string | number;
@@ -1503,14 +1503,18 @@ export const NotificationsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<NotificationsQuery, NotificationsQueryVariables>;
-export const NotificationUnreadCountDocument = new TypedDocumentString(`
-    query NotificationUnreadCount {
-  me {
+export const NotificationUnreadCountsDocument = new TypedDocumentString(`
+    query NotificationUnreadCounts {
+  organizer: notifications(role: OPERATOR, size: 1) {
     id
-    unreadNotificationCount
+    unreadCount
+  }
+  applicant: notifications(role: APPLICANT, size: 1) {
+    id
+    unreadCount
   }
 }
-    `) as unknown as TypedDocumentString<NotificationUnreadCountQuery, NotificationUnreadCountQueryVariables>;
+    `) as unknown as TypedDocumentString<NotificationUnreadCountsQuery, NotificationUnreadCountsQueryVariables>;
 export const MarkNotificationsReadDocument = new TypedDocumentString(`
     mutation MarkNotificationsRead($ids: [ID!]!) {
   markNotificationsRead(ids: $ids)

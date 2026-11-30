@@ -12,10 +12,15 @@ query Notifications($role: Role, $page: Int, $size: Int) {
   }
 }
 
-query NotificationUnreadCount {
-  me {
+# 탭별 개수는 각 탭 알림에 함께 와서 탭마다 첫 알림 하나만 조회
+query NotificationUnreadCounts {
+  organizer: notifications(role: OPERATOR, size: 1) {
     id
-    unreadNotificationCount
+    unreadCount
+  }
+  applicant: notifications(role: APPLICANT, size: 1) {
+    id
+    unreadCount
   }
 }
 
