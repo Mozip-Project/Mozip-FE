@@ -508,6 +508,12 @@ extend type DocEvaluation {
   status: MyDocEvaluationStatus!
 }
 
+# 지원서 상세(application) 명세의 운영진 평가 목록, 운영진 의견 페이지에서 사용
+extend type Application {
+  "운영진에게만, 자동 저장 중(DRAFT)인 평가도 포함"
+  docEvaluations: [DocEvaluation!]!
+}
+
 input SaveDocEvaluationInput {
   applicationId: ID!
   "submit true면 필수"

@@ -22,10 +22,12 @@ import {
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
   generateInterviewTimetable,
+  getApplicantOpinions,
   getDocEvaluationSummary,
   getInterviewTimetable,
   getInterviewTimetablePosting,
   getMyDocEvaluation,
+  getOpinionEvaluators,
   getPostingApplications,
   getPostingQuestions,
   getRecruitmentPosting,
@@ -162,12 +164,16 @@ function useSaveDocEvaluationMutation(postingId: string) {
 }
 
 // 조건 변경 중에는 같은 공고의 이전 목록 유지
-function useDocEvaluationSummaryQuery(variables: DocEvaluationSummaryQueryVariables) {
+function useDocEvaluationSummaryQuery(
+  variables: DocEvaluationSummaryQueryVariables,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   const postingId = String(variables.postingId)
 
   return useQuery({
     queryKey: recruitmentKeys.docSummaryList(variables),
     queryFn: () => getDocEvaluationSummary(variables),
+    enabled,
     placeholderData: (previousData, previousQuery) =>
       previousQuery?.queryKey[1] === postingId ? previousData : undefined,
   })
@@ -208,6 +214,9 @@ function useSetDocResultsMutation(postingId: string) {
       Promise.all([
         refreshDocResultLists(queryClient, postingId),
         queryClient.invalidateQueries({ queryKey: recruitmentKeys.applications(postingId) }),
+        queryClient.invalidateQueries({
+          queryKey: recruitmentKeys.applicantOpinionsAll(postingId),
+        }),
       ]),
   })
 }
@@ -390,7 +399,24 @@ function useInterviewTimetableMutations(postingId: string) {
   return { generate, addTrack, update, confirm, startEdit, cancelEdit, reload }
 }
 
+function useApplicantOpinionsQuery(postingId: string, applicantId: string) {
+  return useQuery({
+    queryKey: recruitmentKeys.applicantOpinions(postingId, applicantId),
+    queryFn: () => getApplicantOpinions(applicantId),
+  })
+}
+
+// 지원서의 단체를 받은 뒤 조회
+function useOpinionEvaluatorsQuery(organizationId: string | undefined) {
+  return useQuery({
+    queryKey: recruitmentKeys.opinionEvaluators(organizationId ?? ''),
+    queryFn: () => getOpinionEvaluators(organizationId ?? ''),
+    enabled: organizationId !== undefined,
+  })
+}
+
 export {
+  useApplicantOpinionsQuery,
   useConfirmDocResultMutation,
   useDocEvaluationApplicationChipsQuery,
   useDocEvaluationApplicationDetailQuery,
@@ -400,6 +426,7 @@ export {
   useInterviewTimetablePostingQuery,
   useInterviewTimetableQuery,
   useMyDocEvaluationQuery,
+  useOpinionEvaluatorsQuery,
   usePostingApplicationsQuery,
   usePostingQuestionsQuery,
   useRecruitmentPostingQuery,
