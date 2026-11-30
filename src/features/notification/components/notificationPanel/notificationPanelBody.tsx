@@ -4,7 +4,7 @@ import BellIcon from '@/assets/icons/bell.svg'
 import { Chip } from '@/components/ui/Chip/chip'
 import { PopoverClose } from '@/components/ui/Popover/popover'
 import { useNotificationPanel } from '@/features/notification/hooks/useNotificationPanel'
-import type { NotificationAudience } from '@/features/notification/types'
+import type { NotificationAudience, NotificationUnreadCounts } from '@/features/notification/types'
 import type { Role } from '@/gql/graphql'
 import { useInViewTrigger } from '@/hooks/useInViewTrigger'
 import { NotificationItem } from './notificationItem'
@@ -25,13 +25,17 @@ const NOTIFICATION_FILTERS = [
 
 type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number]['value']
 
+function getUnreadCount(filter: NotificationFilter, counts: NotificationUnreadCounts) {
+  return filter === 'all' ? counts.organizer + counts.applicant : counts[filter]
+}
+
 // 패널이 열릴 때만 마운트되어 열 때마다 조회
 function NotificationPanelBody() {
   const [filter, setFilter] = useState<NotificationFilter>('all')
   const selectedRole = NOTIFICATION_FILTERS.find(({ value }) => value === filter)?.role
   const {
     notifications,
-    unreadCount,
+    unreadCounts,
     isLoading,
     hasLoadError,
     canLoadMore,
@@ -51,8 +55,7 @@ function NotificationPanelBody() {
       >
         {NOTIFICATION_FILTERS.map(({ value, label }) => (
           <Chip key={value} pressed={filter === value} onPressedChange={() => setFilter(value)}>
-            {/* TODO: 탭별 개수가 서버에 생기면 운영진·지원자 칩에도 표시 */}
-            {label} {value === 'all' && unreadCount}
+            {label} {unreadCounts && getUnreadCount(value, unreadCounts)}
           </Chip>
         ))}
       </div>

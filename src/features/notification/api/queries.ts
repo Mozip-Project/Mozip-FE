@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type InfiniteData,
 } from '@tanstack/react-query'
+import type { NotificationUnreadCounts } from '@/features/notification/types'
 import { toNotificationEntries } from '@/features/notification/utils/notificationEntry'
 import {
   countNewlyRead,
@@ -16,7 +17,7 @@ import {
 import type { Role } from '@/gql/graphql'
 import {
   getNotifications,
-  getNotificationUnreadCount,
+  getNotificationUnreadCounts,
   markNotificationsRead,
   NOTIFICATION_PAGE_SIZE,
 } from './api'
@@ -39,10 +40,10 @@ function useNotificationsInfiniteQuery(role: Role | undefined) {
   })
 }
 
-function useNotificationUnreadCountQuery() {
+function useNotificationUnreadCountsQuery() {
   return useQuery({
-    queryKey: notificationKeys.unreadCount,
-    queryFn: getNotificationUnreadCount,
+    queryKey: notificationKeys.unreadCounts,
+    queryFn: getNotificationUnreadCounts,
     staleTime: 0,
   })
 }
@@ -69,8 +70,13 @@ function useMarkNotificationsReadMutation() {
         (data) => data && markNotificationPagesRead(data, ids),
       )
       // 오래된 목록 캐시가 섞여도 0 아래로 내려가지 않게 처리
-      queryClient.setQueryData<number>(notificationKeys.unreadCount, (count) =>
-        count === undefined ? count : Math.max(0, count - decrease),
+      queryClient.setQueryData<NotificationUnreadCounts>(
+        notificationKeys.unreadCounts,
+        (counts) =>
+          counts && {
+            organizer: Math.max(0, counts.organizer - decrease.organizer),
+            applicant: Math.max(0, counts.applicant - decrease.applicant),
+          },
       )
       await queryClient.invalidateQueries({ queryKey: notificationKeys.all })
     },
@@ -80,5 +86,5 @@ function useMarkNotificationsReadMutation() {
 export {
   useMarkNotificationsReadMutation,
   useNotificationsInfiniteQuery,
-  useNotificationUnreadCountQuery,
+  useNotificationUnreadCountsQuery,
 }

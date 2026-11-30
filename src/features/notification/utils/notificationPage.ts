@@ -1,4 +1,6 @@
+import type { NotificationUnreadCounts } from '@/features/notification/types'
 import type { NotificationsQuery } from '@/gql/graphql'
+import { getNotificationAudience } from './notificationEntry'
 
 type NotificationPage = NotificationsQuery['notifications']
 type NotificationItem = NotificationPage[number]
@@ -30,16 +32,23 @@ function getNextNotificationPage(
 
 type NotificationList = { pages: NotificationPage[] }
 
-// 같은 알림이 여러 탭 캐시에 있어도 한 번씩만 세어 배지 숫자에서 줄일 개수 계산
-function countNewlyRead(lists: readonly NotificationList[], ids: string[]) {
-  const newlyReadIds = new Set(
+// 같은 알림이 여러 탭 캐시에 있어도 한 번씩만 세어 탭별 숫자에서 줄일 개수 계산
+function countNewlyRead(
+  lists: readonly NotificationList[],
+  ids: string[],
+): NotificationUnreadCounts {
+  const newlyReadItems = new Map(
     lists
       .flatMap((list) => list.pages.flat())
       .filter((item) => !item.isRead && ids.includes(item.id))
-      .map((item) => item.id),
+      .map((item) => [item.id, item]),
   )
+  const counts: NotificationUnreadCounts = { organizer: 0, applicant: 0 }
 
-  return newlyReadIds.size
+  newlyReadItems.forEach((item) => {
+    counts[getNotificationAudience(item.type)] += 1
+  })
+  return counts
 }
 
 // 다시 조회가 끝나기 전까지 읽음 표시가 되돌아가지 않도록 불러온 모든 페이지에 반영

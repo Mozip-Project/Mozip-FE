@@ -65,8 +65,11 @@ describe('getNextNotificationPage', () => {
 })
 
 describe('countNewlyRead', () => {
-  it('지원자·운영진 알림을 함께 읽으면 합쳐서 센다', () => {
-    expect(countNewlyRead([createData()], ['applicant-unread', 'operator-unread'])).toBe(2)
+  it('지원자·운영진 알림을 함께 읽으면 탭별로 나눠 센다', () => {
+    expect(countNewlyRead([createData()], ['applicant-unread', 'operator-unread'])).toEqual({
+      organizer: 1,
+      applicant: 1,
+    })
   })
 
   it('여러 탭 캐시에 같은 알림이 있어도 한 번만 센다', () => {
@@ -74,11 +77,17 @@ describe('countNewlyRead', () => {
       pages: [[createItem({ id: 'operator-unread', type: 'TRANSFER_REQUEST' })]],
     }
 
-    expect(countNewlyRead([createData(), operatorTab], ['operator-unread'])).toBe(1)
+    expect(countNewlyRead([createData(), operatorTab], ['operator-unread'])).toEqual({
+      organizer: 1,
+      applicant: 0,
+    })
   })
 
   it('이미 읽은 알림이나 어느 캐시에도 없는 id는 세지 않는다', () => {
-    expect(countNewlyRead([createData()], ['applicant-read', 'unknown'])).toBe(0)
+    expect(countNewlyRead([createData()], ['applicant-read', 'unknown'])).toEqual({
+      organizer: 0,
+      applicant: 0,
+    })
   })
 })
 
