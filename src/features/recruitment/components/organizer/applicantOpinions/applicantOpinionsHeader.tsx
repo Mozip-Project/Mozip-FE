@@ -14,7 +14,7 @@ type ApplicantOpinionsHeaderProps = {
   name: string
   positionName: string | null
   rank: number | null
-  totalCount: number
+  applicantCount: number
   averageScore: number | null
   result: DocumentResult | null
   isResultConfirmed: boolean
@@ -28,14 +28,14 @@ function ApplicantOpinionsHeader({
   name,
   positionName,
   rank,
-  totalCount,
+  applicantCount,
   averageScore,
   result,
   isResultConfirmed,
   isResultLocked,
   onResultChange,
 }: ApplicantOpinionsHeaderProps) {
-  const rankLabel = rank === null ? '순위 –' : `${rank}위 / ${totalCount}명`
+  const rankLabel = rank === null ? '순위 –' : `${rank}위 / ${applicantCount}명`
   const averageLabel = averageScore?.toFixed(1) ?? '–'
 
   return (

@@ -45,6 +45,7 @@ const APPLICANT_OPINIONS_SAMPLE: ApplicantOpinions = {
   name: '한결',
   positionName: '개발',
   rank: 4,
+  applicantCount: 48,
   totalCount: 48,
   averageScore: 3.2,
   result: 'hold',

@@ -6,7 +6,7 @@ import { scrollToStickyBarTop, StickyTopBar } from '@/components/ui/StickyTopBar
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
 import { useRecruitmentPostingQuery } from '@/features/recruitment/api/organizer/queries'
 import { DocumentEvaluationApplication } from '@/features/recruitment/components/organizer/documentEvaluationApplication/documentEvaluationApplication'
-import { getApplicantOpinionsSample } from '@/features/recruitment/mocks/applicantOpinionsSample'
+import { useApplicantOpinions } from '@/features/recruitment/hooks/useApplicantOpinions'
 import type {
   AdjacentApplicant,
   ApplicantOpinions,
@@ -21,6 +21,7 @@ import {
 import { isOneOf } from '@/utils/isOneOf'
 import { ApplicantNavigation } from './applicantNavigation'
 import { ApplicantOpinionsHeader } from './applicantOpinionsHeader'
+import { ApplicantOpinionsLoadError, ApplicantOpinionsSkeleton } from './applicantOpinionsStatus'
 import { EvaluatorMemoSection } from './evaluatorMemoSection'
 import { OpinionScoreTable } from './opinionScoreTable'
 
@@ -28,10 +29,22 @@ const OPINION_TABS = ['evaluations', 'application'] as const
 
 type OpinionTab = (typeof OPINION_TABS)[number]
 
-// TODO: 운영진 의견 조회·최종 결과 저장 API 연결
+// TODO: 최종 결과 선택 저장 연결
 function ApplicantOpinionsContent() {
   const { postingId, applicantId } = useParams<{ postingId: string; applicantId: string }>()
   const summaryQuery = parseDocumentResultQuery(useSearchParams())
+  const { data, isError, isNotFound } = useApplicantOpinions(postingId, applicantId, summaryQuery)
+  const backHref = getDocumentResultHref(postingId, summaryQuery)
+
+  if (isNotFound) {
+    return <ApplicantOpinionsLoadError backHref={backHref} description="지원자를 찾을 수 없어요" />
+  }
+  if (isError) {
+    return <ApplicantOpinionsLoadError backHref={backHref} />
+  }
+  if (!data) {
+    return <ApplicantOpinionsSkeleton />
+  }
 
   // 이전·다음 지원자로 옮기면 결과 선택·메모 필터를 새로 시작
   return (
@@ -40,7 +53,7 @@ function ApplicantOpinionsContent() {
       postingId={postingId}
       applicantId={applicantId}
       summaryQuery={summaryQuery}
-      opinions={getApplicantOpinionsSample(applicantId)}
+      opinions={data}
     />
   )
 }
@@ -112,7 +125,7 @@ function ApplicantOpinionsDetail({
           name={opinions.name}
           positionName={opinions.positionName}
           rank={opinions.rank}
-          totalCount={opinions.totalCount}
+          applicantCount={opinions.applicantCount}
           averageScore={opinions.averageScore}
           result={result}
           isResultConfirmed={isResultConfirmed}

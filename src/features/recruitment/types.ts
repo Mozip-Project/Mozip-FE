@@ -178,15 +178,17 @@ type ApplicantOpinions = {
   positionName: string | null
   // 운영진 전원이 평가하기 전에는 null
   rank: number | null
-  // 순위·이전·다음 지원자의 기준인 서류 평가 취합 전체 인원
+  // 순위 기준인 공고 전체 제출 인원
+  applicantCount: number
+  // 이전·다음 기준인 취합 목록(탭·필터·검색 적용) 인원
   totalCount: number
   // 평가한 운영진이 없으면 null
   averageScore: number | null
   result: DocumentResult | null
   questions: OpinionQuestion[]
   evaluators: EvaluatorOpinion[]
-  // 서류 평가 취합 순서상 위치, 1부터
-  order: number
+  // 서류 평가 취합 순서상 위치, 1부터. 보던 목록에 없으면 null
+  order: number | null
   previousApplicant: AdjacentApplicant | null
   nextApplicant: AdjacentApplicant | null
 }

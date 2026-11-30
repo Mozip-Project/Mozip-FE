@@ -6,7 +6,8 @@ import type { Route } from 'next'
 import type { ReactNode } from 'react'
 
 type ApplicantNavigationProps = {
-  order: number
+  // 보던 목록에 없으면 null
+  order: number | null
   totalCount: number
   // 처음·마지막 지원자면 null이라 비활성
   previousHref: Route | null
@@ -26,7 +27,7 @@ function ApplicantNavigation({
         이전 지원자
       </ApplicantLink>
       <p className="text-label1 font-medium text-neutral-subtle">
-        {order} / {totalCount}
+        {order ?? '–'} / {totalCount}
       </p>
       <ApplicantLink href={nextHref}>
         다음 지원자

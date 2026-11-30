@@ -268,4 +268,4 @@ function useDocumentResults(postingId: string, urlQuery: DocumentResultQuery) {
   }
 }
 
-export { useDocumentResults }
+export { toDocEvaluationSummaryVariables, useDocumentResults }

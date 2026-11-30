@@ -3,6 +3,7 @@ import {
   AddInterviewTrackDocument,
   CancelInterviewTimetableEditDocument,
   ConfirmInterviewTimetableDocument,
+  ApplicantOpinionsDocument,
   ConfirmDocResultDocument,
   DocEvaluationApplicationChipsDocument,
   DocEvaluationApplicationDetailDocument,
@@ -12,6 +13,7 @@ import {
   InterviewTimetableDocument,
   InterviewTimetablePostingDocument,
   MyDocEvaluationDocument,
+  OpinionEvaluatorsDocument,
   PostingApplicationsDocument,
   PostingQuestionsDocument,
   RecruitmentPostingDocument,
@@ -185,6 +187,17 @@ async function updateInterview(variables: UpdateInterviewMutationVariables) {
   return data.updateInterview
 }
 
+// 운영진 의견 페이지, 운영진별 평가는 작성 중(DRAFT)도 포함
+async function getApplicantOpinions(applicationId: string) {
+  const data = await requestGraphQL(ApplicantOpinionsDocument, { id: applicationId })
+  return data.application
+}
+
+async function getOpinionEvaluators(organizationId: string) {
+  const data = await requestGraphQL(OpinionEvaluatorsDocument, { organizationId })
+  return data.members
+}
+
 export {
   addInterviewTrack,
   cancelInterviewTimetableEdit,
@@ -194,10 +207,12 @@ export {
   getDocEvaluationApplicationDetail,
   getDocEvaluationApplications,
   generateInterviewTimetable,
+  getApplicantOpinions,
   getDocEvaluationSummary,
   getInterviewTimetable,
   getInterviewTimetablePosting,
   getMyDocEvaluation,
+  getOpinionEvaluators,
   getPostingApplications,
   getPostingQuestions,
   getRecruitmentPosting,

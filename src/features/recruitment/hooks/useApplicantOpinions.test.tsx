@@ -1,0 +1,103 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { renderHook, waitFor } from '@testing-library/react'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
+import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types'
+import { parseDocumentResultQuery } from '@/features/recruitment/utils/documentResultQuery'
+import { DocEvaluationSummaryDocument } from '@/gql/graphql'
+import { requestGraphQL } from '@/lib/graphqlClient'
+import { useApplicantOpinions } from './useApplicantOpinions'
+import type { PropsWithChildren } from 'react'
+
+// 서류 평가 중인 공고, 기본 조건 첫 페이지
+const POSTING_ID = ORGANIZATION_POSTING_ID.docReview
+const DEFAULT_QUERY = parseDocumentResultQuery({})
+
+beforeAll(() => {
+  vi.stubEnv('NEXT_PUBLIC_GRAPHQL_ENDPOINT', 'https://api.test/graphql')
+})
+
+afterAll(() => {
+  vi.unstubAllEnvs()
+})
+
+function renderOpinions(applicantId: string, query = DEFAULT_QUERY) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  function Wrapper({ children }: PropsWithChildren) {
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  }
+  return renderHook(() => useApplicantOpinions(POSTING_ID, applicantId, query), {
+    wrapper: Wrapper,
+  })
+}
+
+async function getFirstPageRows() {
+  const { docEvaluationSummary } = await requestGraphQL(DocEvaluationSummaryDocument, {
+    postingId: POSTING_ID,
+    page: 1,
+  })
+  return docEvaluationSummary.rows
+}
+
+describe('useApplicantOpinions', () => {
+  it('취합 목록과 같은 이름·순위·평균, 같은 페이지 앞뒤 지원자', async () => {
+    const rows = await getFirstPageRows()
+    const target = rows[1]
+    const { result } = renderOpinions(target?.application.id ?? '')
+
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    expect(result.current.data).toMatchObject({
+      name: target?.application.user.name,
+      rank: target?.rank,
+      averageScore: target?.averageScore,
+      order: 2,
+      previousApplicant: { applicantId: rows[0]?.application.id, page: 1 },
+      nextApplicant: { applicantId: rows[2]?.application.id, page: 1 },
+    })
+    expect(result.current.data?.evaluators.length).toBeGreaterThan(0)
+  })
+
+  it('목록 처음 지원자는 이전 지원자 없음', async () => {
+    const rows = await getFirstPageRows()
+    const { result } = renderOpinions(rows[0]?.application.id ?? '')
+
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    expect(result.current.data).toMatchObject({
+      order: 1,
+      previousApplicant: null,
+      nextApplicant: { applicantId: rows[1]?.application.id, page: 1 },
+    })
+  })
+
+  it('페이지 마지막 지원자의 다음은 다음 페이지 첫 지원자', async () => {
+    const rows = await getFirstPageRows()
+    const last = rows.at(-1)
+    const { result } = renderOpinions(last?.application.id ?? '')
+
+    await waitFor(() => expect(result.current.data?.nextApplicant).toBeTruthy())
+    expect(result.current.data?.order).toBe(DOCUMENT_RESULT_PAGE_SIZE)
+    expect(result.current.data?.nextApplicant?.page).toBe(2)
+  })
+
+  it('보던 목록에 없는 지원자는 순서·이전·다음 없이 표시', async () => {
+    const rows = await getFirstPageRows()
+    const { result } = renderOpinions(rows[0]?.application.id ?? '', {
+      ...DEFAULT_QUERY,
+      page: 2,
+    })
+
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    expect(result.current.data).toMatchObject({
+      order: null,
+      previousApplicant: null,
+      nextApplicant: null,
+    })
+  })
+
+  it('없는 지원서는 찾을 수 없음', async () => {
+    const { result } = renderOpinions('unknown-application')
+
+    await waitFor(() => expect(result.current.isNotFound).toBe(true))
+    expect(result.current.data).toBeUndefined()
+  })
+})

@@ -41,6 +41,12 @@ const recruitmentKeys = {
   resultMessageProgress: (postingId: string) =>
     [...recruitmentKeys.all(postingId), 'resultMessageProgress'] as const,
 
+  // 운영진 의견
+  applicantOpinions: (postingId: string, applicantId: string) =>
+    [...recruitmentKeys.all(postingId), 'applicantOpinions', applicantId] as const,
+  opinionEvaluators: (organizationId: string) =>
+    ['recruitment', 'opinionEvaluators', organizationId] as const,
+
   // 면접 타임테이블
   interviewTimetable: (postingId: string) =>
     [...recruitmentKeys.all(postingId), 'interviewTimetable'] as const,
