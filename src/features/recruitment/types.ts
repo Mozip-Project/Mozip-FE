@@ -148,6 +148,35 @@ type DocumentResultApplicantPage = {
   totals: DocumentResultTotals
 }
 
+type EvaluatorOpinion = {
+  id: string
+  name: string
+  teamName: string | null
+  // 문항 순서와 같은 순서
+  scores: number[]
+  averageScore: number
+  opinion: DocumentResult
+  memo: string | null
+  evaluatedAt: string
+}
+
+type ApplicantOpinions = {
+  applicantId: string
+  name: string
+  positionName: string | null
+  rank: number
+  // 순위·이전·다음 지원자의 기준인 서류 평가 취합 전체 인원
+  totalCount: number
+  averageScore: number
+  result: DocumentResult | null
+  questions: { id: string; title: string }[]
+  evaluators: EvaluatorOpinion[]
+  // 서류 평가 취합 순서상 위치, 1부터
+  order: number
+  previousApplicantId: string | null
+  nextApplicantId: string | null
+}
+
 // 결과 안내 메시지는 합격·불합격 두 종류만 발송
 type ResultNoticeTarget = Extract<DocumentResult, 'pass' | 'fail'>
 
@@ -424,6 +453,7 @@ export {
   RESULT_NOTICE_VARIABLES,
 }
 export type {
+  ApplicantOpinions,
   ApplicantProfile,
   ApplicantManagementPage,
   ApplicantManagementQuery,
@@ -438,6 +468,7 @@ export type {
   DocumentResultStatus,
   DocumentReviewApplicant,
   DocumentReviewAction,
+  EvaluatorOpinion,
   DocumentReviewApplicantPage,
   DocumentReviewPosition,
   DocumentReviewQuery,
