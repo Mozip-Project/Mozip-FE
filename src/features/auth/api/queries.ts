@@ -43,6 +43,8 @@ function useSchoolEmailStatusQuery(email: string, sendCount: number, isEnabled: 
   return useQuery({
     queryKey: authKeys.schoolEmailStatus(email, sendCount),
     queryFn: isEnabled ? () => getSchoolEmailVerificationStatus(email) : skipToken,
+    // 화면을 다시 열면 발송 횟수가 처음부터라 이전 발송 결과를 남기지 않음
+    gcTime: 0,
     refetchInterval: ({ state }) =>
       state.data === 'SENT' || state.data === 'FAILED' ? false : SCHOOL_EMAIL_STATUS_POLL_MS,
   })
