@@ -84,3 +84,23 @@ mutation CreateOrganization($input: CreateOrganizationInput!) {
 query OrganizationNameAvailable($name: String!) {
   organizationNameAvailable(name: $name)
 }
+
+# 심사 대기 화면에서 내가 대표자로 등록한 단체의 심사 상태 확인
+query MyOrganizationReviews {
+  me {
+    memberships {
+      role
+      organization {
+        id
+        name
+        type
+        scope
+        email
+        reviewStatus
+        school {
+          name
+        }
+      }
+    }
+  }
+}

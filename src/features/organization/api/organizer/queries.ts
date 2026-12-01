@@ -11,6 +11,7 @@ import type { OrganizationProfileFieldsFragment, UpdateOrganizationInput } from 
 import {
   createOrganization,
   getKeywordSuggestions,
+  getMyOrganizationReviews,
   getOrganization,
   getOrganizationMembers,
   getOrganizationNameAvailable,
@@ -87,6 +88,13 @@ function useRegisterOrganizationSchoolQuery() {
   })
 }
 
+function useMyOrganizationReviewsQuery() {
+  return useQuery({
+    queryKey: organizationKeys.myReviews,
+    queryFn: getMyOrganizationReviews,
+  })
+}
+
 // 버튼을 눌렀을 때만 확인해 mutation으로 다룸
 function useCheckOrganizationNameMutation() {
   return useMutation({ mutationFn: getOrganizationNameAvailable })
@@ -109,7 +117,11 @@ function useCreateOrganizationMutation() {
 
   return useMutation({
     mutationFn: createOrganization,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.me }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: accountKeys.me }),
+        queryClient.invalidateQueries({ queryKey: organizationKeys.myReviews }),
+      ]),
   })
 }
 
@@ -117,6 +129,7 @@ export {
   useCheckOrganizationNameMutation,
   useCreateOrganizationMutation,
   useKeywordSuggestionsQuery,
+  useMyOrganizationReviewsQuery,
   useOrganizationMembersQuery,
   useOrganizationQuery,
   useRegisterOrganizationSchoolQuery,

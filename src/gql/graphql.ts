@@ -617,6 +617,11 @@ export type OrganizationNameAvailableQueryVariables = Exact<{
 
 export type OrganizationNameAvailableQuery = { organizationNameAvailable: boolean };
 
+export type MyOrganizationReviewsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyOrganizationReviewsQuery = { me: { memberships: Array<{ role: MemberRole, organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, email: string | null, reviewStatus: ReviewStatus, school: { name: string } | null } }> } };
+
 export type ReportPostingMutationVariables = Exact<{
   postingId: string | number;
   reason: ReportReason;
@@ -1788,6 +1793,26 @@ export const OrganizationNameAvailableDocument = new TypedDocumentString(`
   organizationNameAvailable(name: $name)
 }
     `) as unknown as TypedDocumentString<OrganizationNameAvailableQuery, OrganizationNameAvailableQueryVariables>;
+export const MyOrganizationReviewsDocument = new TypedDocumentString(`
+    query MyOrganizationReviews {
+  me {
+    memberships {
+      role
+      organization {
+        id
+        name
+        type
+        scope
+        email
+        reviewStatus
+        school {
+          name
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<MyOrganizationReviewsQuery, MyOrganizationReviewsQueryVariables>;
 export const ReportPostingDocument = new TypedDocumentString(`
     mutation ReportPosting($postingId: ID!, $reason: ReportReason!, $detail: String) {
   reportPosting(postingId: $postingId, reason: $reason, detail: $detail)
