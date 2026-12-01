@@ -1,5 +1,5 @@
 import { PublicGnb } from '@/features/account/components/gnb/publicGnb'
-import { LogoutNoticeToast } from '@/features/account/components/logoutNotice/logoutNoticeToast'
+import { LogoutNoticeToast } from '@/features/auth/components/logoutNotice/logoutNoticeToast'
 import { ToastProvider } from '@/providers/toastProvider'
 
 export default function PublicLayout({ children }: LayoutProps<'/'>) {

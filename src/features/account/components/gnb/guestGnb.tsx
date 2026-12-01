@@ -1,21 +1,17 @@
-'use client'
-
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button/button'
 import { Gnb } from '@/components/ui/Gnb/gnb'
-import { useMockLogin } from '@/features/account/hooks/useMockLogin'
+import { LOGIN_PATH } from '@/features/auth/routes'
 
 function GuestGnb() {
-  const loginAsMockUser = useMockLogin()
-
-  // TODO: 로그인·회원가입 화면 연결, 로그인은 임시로 MSW me 응답만 성공으로 전환
   return (
     <Gnb
       actions={
         <>
-          <Button variant="tertiary" size="m" onClick={loginAsMockUser}>
-            로그인
+          <Button asChild variant="tertiary" size="m">
+            <Link href={LOGIN_PATH}>로그인</Link>
           </Button>
+          {/* TODO: 회원가입 화면 연결  */}
           <Button asChild variant="primary" size="m">
             <Link href="/">회원가입</Link>
           </Button>

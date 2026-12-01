@@ -2,7 +2,7 @@
 
 import { ProfileMenu } from '@/components/ui/Gnb/profileMenu'
 import { useMeQuery } from '@/features/account/api/queries'
-import { useLogout } from '@/features/account/hooks/useLogout'
+import { useLogout } from '@/features/auth/hooks/useLogout'
 import type { ComponentProps } from 'react'
 
 type WithoutAccountProps<Props> = Props extends unknown ? Omit<Props, 'name' | 'onLogout'> : never

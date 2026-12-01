@@ -5,8 +5,8 @@ const TOKEN_EXPIRED_CODE = 'AUTH_002'
 const REISSUE_ALREADY_DONE_CODE = 'AUTH_007'
 const SESSION_EXPIRED_CODES = ['AUTH_004', 'AUTH_005']
 const REISSUE_PATH = '/auth/reissue'
-// TODO: 로그인 페이지가 생기면 로그인 경로로 변경
-const SESSION_EXPIRED_REDIRECT_PATH = '/'
+// 도메인 코드를 import하지 않는 lib라 auth routes의 로그인 경로와 같은 값으로 따로 둠
+const SESSION_EXPIRED_REDIRECT_PATH = '/login'
 
 let pendingReissue: Promise<void> | undefined
 // 재발급 성공마다 증가, 요청 뒤 이미 재발급됐는지 판단에 사용

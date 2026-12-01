@@ -23,15 +23,15 @@ Figma에 없는 화면 상태(빈 목록, 로딩, 에러, 모바일)는 임의�
 
 색상·간격·반경·layout 토큰은 `src/styles/tokens.css`에, `layout-grid` 같은 커스텀 유틸리티는 `src/styles/utilities.css`에 정의하고 `src/app/globals.css`에서 import합니다. Tailwind 기본 색상·반경·브레이크포인트는 초기화했으므로 아래 이름만 사용할 수 있습니다.
 
-| 분류           | 유틸리티 예시                                                                       | 비고                                                                                                                                           |
-| -------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Semantic 색    | `text-neutral`, `bg-brand-solid`, `border-neutral-muted`, `outline-focus-ring`      | 화면 코드는 semantic 색을 우선 사용. Figma `color/bg/brand-solid` → `bg-brand-solid`처럼 `color/{fg·bg·stroke}/`를 떼고 유틸리티 접두사를 붙임 |
-| Palette 색     | `bg-gray-50`, `text-green-500`                                                      | gray·green·teal·yellow·red·blue, `static-*`                                                                                                    |
-| Padding·Gap    | `p-padding-m`, `gap-gap-l`                                                          | 숫자 유틸리티(`p-4`)도 같은 4px 그리드                                                                                                         |
-| Radius         | `rounded-xs` ~ `rounded-xxl`, `rounded-full`                                        | xs 4 · s 6 · m 8 · l 12 · xl 16 · xxl 24px                                                                                                     |
-| 브레이크포인트 | `tablet:`(768px 이상), `desktop:`(1280px 이상)                                      | 접두사 없음이 모바일                                                                                                                           |
-| Layout         | `px-page-padding`, `py-section-gap`, `gap-content-gap`, `max-w-page`, `layout-grid` | 브레이크포인트별 값은 CSS 변수가 자동 전환                                                                                                     |
-| 텍스트         | `text-body1`, `text-body2`, `text-label1`, `text-caption1` + `font-semibold` 등     | Figma Web 텍스트 스타일 중 사용한 것만 추가                                                                                                    |
+| 분류           | 유틸리티 예시                                                                                     | 비고                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Semantic 색    | `text-neutral`, `bg-brand-solid`, `border-neutral-muted`, `outline-focus-ring`                    | 화면 코드는 semantic 색을 우선 사용. Figma `color/bg/brand-solid` → `bg-brand-solid`처럼 `color/{fg·bg·stroke}/`를 떼고 유틸리티 접두사를 붙임 |
+| Palette 색     | `bg-gray-50`, `text-green-500`                                                                    | gray·green·teal·yellow·red·blue, `static-*`                                                                                                    |
+| Padding·Gap    | `p-padding-m`, `gap-gap-l`                                                                        | 숫자 유틸리티(`p-4`)도 같은 4px 그리드                                                                                                         |
+| Radius         | `rounded-xs` ~ `rounded-xxl`, `rounded-full`                                                      | xs 4 · s 6 · m 8 · l 12 · xl 16 · xxl 24px                                                                                                     |
+| 브레이크포인트 | `tablet:`(768px 이상), `desktop:`(1280px 이상)                                                    | 접두사 없음이 모바일                                                                                                                           |
+| Layout         | `px-page-padding`, `py-section-gap`, `gap-content-gap`, `max-w-page`, `max-w-form`, `layout-grid` | 브레이크포인트별 값은 CSS 변수가 자동 전환                                                                                                     |
+| 텍스트         | `text-body1`, `text-body2`, `text-label1`, `text-caption1` + `font-semibold` 등                   | Figma Web 텍스트 스타일 중 사용한 것만 추가                                                                                                    |
 
 - 기본 서체는 Pretendard(`font-sans`)입니다. Figma 텍스트 스타일의 weight는 `font-*` 유틸리티로 따로 지정합니다.
 

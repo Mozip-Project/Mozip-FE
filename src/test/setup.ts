@@ -1,16 +1,16 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest'
-import { setMockLoggedIn } from '@/features/account/mocks/mockLogin'
 import { server } from '@/mocks/server'
+import { meHandler } from './meHandler'
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
 })
 
-// me handler 기본값은 로그아웃이라 테스트는 로그인 상태에서 시작
+// 테스트에서 server.use로 다시 등록하면 그 응답이 우선
 beforeEach(() => {
-  setMockLoggedIn(true)
+  server.use(meHandler)
 })
 
 afterEach(() => {

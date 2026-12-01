@@ -18,7 +18,7 @@
 ```text
 src/app/
 ├── layout.tsx       # html·body, 전역 폰트·스타일·Provider
-├── (auth)/          # 로그인·회원가입 (아직 없음)
+├── (auth)/          # 로그인·회원가입 (로그아웃 GNB·토스트 Provider)
 ├── (public)/        # 로그인 여부와 상관없이 보는 화면 (홈 `/` 전체 공고·공고 상세, 로그인 여부로 GNB 선택)
 ├── (applicant)/     # 지원자 영역 (지원자용 레이아웃, 로그인 필요)
 └── manage/          # 운영진 영역 (운영진용 레이아웃·토스트 Provider, 인증 필요)
@@ -33,6 +33,7 @@ src/app/
 | 주소 범위                                      | 영역   | GNB                                |
 | ---------------------------------------------- | ------ | ---------------------------------- |
 | `(public)/` 아래 (홈 `/` 전체 공고, 공고 상세) | 공개   | 로그인이면 지원자, 아니면 로그아웃 |
+| `(auth)/` 아래 (`/login` 등)                   | 인증   | 로그아웃                           |
 | `(applicant)/` 아래 (`/applications` 등)       | 지원자 | 지원자                             |
 | `/manage` 아래                                 | 운영진 | 운영진                             |
 
@@ -43,9 +44,9 @@ src/app/
 
 공개 영역은 브라우저에서 `me`를 조회해 성공하면 지원자 GNB, 조회 중이거나 실패하면 로그아웃 GNB를 보여 줍니다. 나머지 영역은 인증이 정해지기 전까지 GNB 상태를 주소로만 구분합니다. 임시 동작이므로 인증과 모드 저장 방식이 정해지면 다시 정합니다.
 
-- 로그인 버튼은 MSW가 켜져 있을 때 `me` 응답만 성공으로 바꿉니다(`features/account/mocks/mockLogin.ts`, 브라우저 `sessionStorage`에 저장해 탭을 닫으면 풀림). 처음에는 로그아웃 상태이고, 로그아웃 API의 MSW 응답이 다시 로그아웃 상태로 돌립니다. 실제 서버에서는 동작하지 않습니다.
+- 로그인은 `/login`에서 `POST /auth/login`으로 하고, 성공하면 항상 지원자 홈(`/`)으로 새로고침 이동합니다. 로그인·로그아웃·`me`는 MSW 없이 개발 서버로 보내고, 로컬에서 쿠키를 받으려면 `NEXT_PUBLIC_API_PROXY`가 필요합니다.
 - 로그아웃은 GNB 프로필 메뉴와 계정 설정 모두 로그아웃 API를 호출한 뒤 홈(`/`)으로 새로고침 이동하고, 이동한 홈에서 완료 토스트를 한 번 보여 줍니다.
-- 지원자·운영진 영역은 layout의 `LoginRequired`가 `me`의 인증 오류(`COMMON_401`, `AUTH_003`)를 받으면 화면을 그리지 않고 홈(`/`)으로 보냅니다. 로그인 화면이 생기면 로그인 경로로 바꿉니다.
+- 지원자·운영진 영역은 layout의 `LoginRequired`가 `me`의 인증 오류(`COMMON_401`, `AUTH_003`)를 받으면 화면을 그리지 않고 로그인 화면(`/login`)으로 보냅니다.
 - 회원가입은 홈(`/`)으로 이동만 합니다.
 - 모드 전환은 지원자에서 `/manage`, 운영진에서 홈(`/`)으로 이동만 합니다.
 - 마이페이지는 들어온 모드의 GNB를 유지하도록 `/mypage`(지원자)와 `/manage/mypage`(운영진) 두 경로에서 같은 화면 컴포넌트를 `mode`로 나눠 씁니다. 소속 단체는 운영진 경로에서만 보입니다.
@@ -64,11 +65,12 @@ base URL, 인증 토큰, 에러 처리를 컴포넌트마다 따로 작성하지
 | `graphql.config.yml`       | 에디터 GraphQL 확장의 스키마·문서 위치. `.graphql` 문서 자동완성·필드 검사용     |
 
 - 엔드포인트는 `NEXT_PUBLIC_GRAPHQL_ENDPOINT`(절대 주소)에서 읽습니다. 값이 없으면 import 시점이 아니라 첫 요청에서 에러를 던집니다.
-- `NEXT_PUBLIC_MOCK_ROLE`에 값이 있으면 GraphQL·REST 요청에 `X-Mock-Role` 헤더를 붙입니다. 개발 서버의 인증 우회(`AUTH_BYPASS_ENABLED`)가 쿠키 없는 요청을 이 역할의 개발용 회원(`OPERATOR`는 단체 1 대표)으로 인증합니다. 로그인 화면이 생기기 전 연동·시연용이며, 쿠키가 있으면 쿠키가 우선합니다.
+- 실서버 로그인 쿠키는 `SameSite=Lax`라 `localhost`에서 다른 사이트로 보내면 저장되지 않습니다. 로컬에서 실서버로 로그인하려면 `NEXT_PUBLIC_API_PROXY=enabled`를 두어, 브라우저 요청은 같은 주소(`/graphql`·`/auth/*`·`/api/*`)로 보내고 `next.config.ts`의 rewrites가 엔드포인트 서버로 전달하게 합니다. 서버 요청과 배포는 이 값 없이 엔드포인트로 바로 보냅니다.
+- `NEXT_PUBLIC_MOCK_ROLE`에 값이 있으면 GraphQL·REST 요청에 `X-Mock-Role` 헤더를 붙입니다. 개발 서버의 인증 우회(`AUTH_BYPASS_ENABLED`)가 쿠키 없는 요청을 이 역할의 개발용 회원(`OPERATOR`는 단체 1 대표)으로 인증합니다. 값을 비워도 서버 기본값인 `APPLICANT`로 인증되므로 개발 서버에서는 비로그인 상태가 나오지 않습니다. 연동·시연용이며, 쿠키가 있으면 쿠키가 우선합니다. 실제 로그인 흐름은 값을 비우고 `/login`으로 로그인해 확인합니다.
 - 업로드한 이미지는 `next/image`로 보여 주므로, presigned-url이 돌려준 `fileUrl`의 호스트를 `UPLOAD_IMAGE_HOSTNAME`에 둡니다. `next.config.ts`가 빌드 때 읽어 허용 목록에 넣으므로 Vercel 값을 바꾸면 다시 배포해야 합니다.
 - GraphQL 에러는 HTTP 200으로 오므로 상태 코드가 아니라 `errors[].extensions.code`로 구분합니다. `requestGraphQL`은 이를 `ApiError`로 바꿔 던집니다.
 - `AUTH_002`(access token 만료)를 받으면 쿠키가 있는 브라우저에서만 `POST /auth/reissue`를 한 번 보내고 같은 요청을 다시 보냅니다. 동시에 여러 요청이 만료돼도 재발급은 한 번만 보냅니다.
-- 재발급이 `AUTH_004`·`AUTH_005`로 실패하면 `/`로 이동합니다(로그인 페이지가 생기면 로그인 경로로 교체). 이 두 코드와 재발급 뒤에도 남은 `AUTH_002`는 query에서 다시 시도하지 않습니다.
+- 재발급이 `AUTH_004`·`AUTH_005`로 실패하면 로그인 화면(`/login`)으로 이동합니다. 이 두 코드와 재발급 뒤에도 남은 `AUTH_002`는 query에서 다시 시도하지 않습니다.
 - query·mutation은 `features/<도메인>/api/query.graphql`에 작성하고, `pnpm codegen`으로 타입과 문서 상수(`<operation 이름>Document`)를 다시 만듭니다. API 함수는 `@/gql/graphql`에서 문서 상수를 가져와 `requestGraphQL`로 요청합니다.
 
 ## 공용 코드는 도메인을 모릅니다
