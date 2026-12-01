@@ -159,8 +159,8 @@ async function generateInterviewTimetable(postingId: string) {
   return data.generateInterviewTimetable
 }
 
-async function addInterviewTrack(postingId: string, date: string) {
-  const data = await requestGraphQL(AddInterviewTrackDocument, { postingId, date })
+async function addInterviewTrack(postingId: string) {
+  const data = await requestGraphQL(AddInterviewTrackDocument, { postingId })
   return data.addInterviewTrack
 }
 
@@ -187,10 +187,9 @@ async function updateInterview(variables: UpdateInterviewMutationVariables) {
   return data.updateInterview
 }
 
-// 운영진 의견 페이지, 운영진별 평가는 작성 중(DRAFT)도 포함
+// 운영진 의견 페이지, 작성 중(DRAFT) 평가는 서버가 빼고 줌
 async function getApplicantOpinions(applicationId: string) {
-  const data = await requestGraphQL(ApplicantOpinionsDocument, { id: applicationId })
-  return data.application
+  return requestGraphQL(ApplicantOpinionsDocument, { id: applicationId })
 }
 
 async function getOpinionEvaluators(organizationId: string) {

@@ -8,9 +8,9 @@ import type {
   DocEvaluationApplicationsQueryVariables,
   DocEvaluationSummaryQueryVariables,
   DocResult,
+  InterviewInput,
   MessageStatus,
   PostingApplicationsQueryVariables,
-  UpdateInterviewMutationVariables,
 } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
 import {
@@ -186,22 +186,15 @@ function refreshDocResultLists(queryClient: QueryClient, postingId: string) {
   return queryClient.invalidateQueries({ queryKey: listsKey })
 }
 
-// 명세상 한 요청에 결과 하나라 결과 값별로 묶어 저장
+// 서버는 한 요청에 지원서 하나라 지원서마다 저장
 // 일부가 실패해도 전부 끝난 뒤 재조회하도록 모든 요청 완료 대기
 function useSetDocResultsMutation(postingId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async (changes: ReadonlyMap<string, DocResult>) => {
-      const idsByResult = new Map<DocResult, string[]>()
-      changes.forEach((result, applicationId) => {
-        idsByResult.set(result, [...(idsByResult.get(result) ?? []), applicationId])
-      })
-
       const outcomes = await Promise.allSettled(
-        [...idsByResult].map(([result, applicationIds]) =>
-          setDocResult({ applicationIds, result }),
-        ),
+        [...changes].map(([applicationId, result]) => setDocResult({ applicationId, result })),
       )
       const failed = outcomes.find(
         (outcome): outcome is PromiseRejectedResult => outcome.status === 'rejected',
@@ -324,10 +317,7 @@ function useSendResultMessagesMutation(postingId: string) {
 // 서버는 자동 배정을 만들지 않아 칸이 하나도 없을 때만 한 번 생성, 다시 부르면 직접 옮긴 배정·면접관·장소가 지워짐
 async function getOrGenerateInterviewTimetable(postingId: string) {
   const timetable = await getInterviewTimetable(postingId)
-  const hasNoInterview = timetable.days.every(({ slots }) =>
-    slots.every(({ interviews }) => interviews.length === 0),
-  )
-  const isNotGenerated = hasNoInterview && timetable.confirmedAt === null
+  const isNotGenerated = timetable.interviews.length === 0 && timetable.confirmedAt === null
   return isNotGenerated ? generateInterviewTimetable(postingId) : timetable
 }
 
@@ -365,12 +355,11 @@ function useInterviewTimetableMutations(postingId: string) {
     onSuccess: (data) => queryClient.setQueryData(queryKey, data),
   })
   const addTrack = useMutation({
-    mutationFn: (date: string) => addInterviewTrack(postingId, date),
+    mutationFn: () => addInterviewTrack(postingId),
     onSuccess: markStale,
   })
   const update = useMutation({
-    mutationFn: (variables: Omit<UpdateInterviewMutationVariables, 'postingId'>) =>
-      updateInterview({ ...variables, postingId }),
+    mutationFn: (input: InterviewInput) => updateInterview({ postingId, input }),
     onSuccess: markStale,
   })
 
