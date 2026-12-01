@@ -1,11 +1,9 @@
 import { useState, type ComponentProps } from 'react'
-import { z } from 'zod'
-import { resultNoticeMessageSchema } from '@/features/recruitment/schemas/resultNoticeMessageSchema'
 import { MessageEditor } from './messageEditor'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
 const meta = {
-  title: 'Features/Recruitment/ResultNotice/MessageEditor',
+  title: 'UI/MessageEditor',
   component: MessageEditor,
   parameters: { layout: 'padded', controls: { disable: true } },
 } satisfies Meta<typeof MessageEditor>
@@ -28,7 +26,7 @@ const FAIL_BODY = `{이름}님, UXUX 14기에 관심을 갖고 지원해 주셔�
 type EditorPreviewProps = Pick<ComponentProps<typeof MessageEditor>, 'title' | 'variables'> & {
   initialSubject: string
   initialBody: string
-  // 제출 실패 상태 확인용, 스키마 검사 결과를 오류 문구로 표시
+  // 제출 실패 상태 확인용, 빈 입력에 오류 문구 표시
   shouldValidate?: boolean
 }
 
@@ -41,8 +39,8 @@ function EditorPreview({
 }: EditorPreviewProps) {
   const [subject, setSubject] = useState(initialSubject)
   const [body, setBody] = useState(initialBody)
-  const result = resultNoticeMessageSchema.safeParse({ subject, body })
-  const errors = shouldValidate && !result.success ? z.flattenError(result.error).fieldErrors : {}
+  const subjectError = shouldValidate && !subject.trim() ? '메일 제목을 입력해 주세요' : undefined
+  const bodyError = shouldValidate && !body.trim() ? '본문을 입력해 주세요' : undefined
 
   return (
     <div className="w-154">
@@ -51,14 +49,16 @@ function EditorPreview({
         subject={subject}
         body={body}
         variables={variables}
+        subjectMaxLength={100}
+        bodyMaxLength={1000}
         onSubjectChange={setSubject}
         onBodyChange={setBody}
         onReset={() => {
           setSubject(initialSubject)
           setBody(initialBody)
         }}
-        subjectError={errors.subject?.[0]}
-        bodyError={errors.body?.[0]}
+        subjectError={subjectError}
+        bodyError={bodyError}
       />
     </div>
   )

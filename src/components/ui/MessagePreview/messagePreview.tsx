@@ -1,9 +1,8 @@
 import BellIcon from '@/assets/icons/bell.svg'
 import MailIcon from '@/assets/icons/mail.svg'
-import { isFilled } from '@/features/recruitment/schemas/resultNoticeMessageSchema'
-import type { ResultNoticeMessage, ResultNoticeVariableValues } from '@/features/recruitment/types'
-import { fillNoticeVariables } from '@/features/recruitment/utils/resultNoticeMessage'
 import { cn } from '@/lib/utils'
+import { fillMessageVariables } from '@/utils/messageVariable'
+import { isFilled } from '@/utils/text'
 
 const EMPTY_SUBJECT_TEXT = '제목 없음'
 const EMPTY_BODY_TEXT = '내용 없음'
@@ -12,8 +11,9 @@ type MessagePreviewProps = {
   // 미리보기가 여러 개일 때 화면 리더가 구분하도록 영역 이름을 사용처에서 지정
   mailPreviewLabel: string
   organizationName: string
-  message: ResultNoticeMessage
-  variableValues: ResultNoticeVariableValues
+  message: { subject: string; body: string }
+  // 값이 없는 변수는 `{변수}` 그대로 표시
+  variableValues: Partial<Record<string, string>>
   // 생략하면 알림 미리보기에 메일 제목 표시
   notificationText?: string
   className?: string
@@ -27,8 +27,8 @@ function MessagePreview({
   notificationText,
   className,
 }: MessagePreviewProps) {
-  const subject = fillNoticeVariables(message.subject, variableValues)
-  const body = fillNoticeVariables(message.body, variableValues)
+  const subject = fillMessageVariables(message.subject, variableValues)
+  const body = fillMessageVariables(message.body, variableValues)
   const isSubjectEmpty = !isFilled(subject)
   const isBodyEmpty = !isFilled(body)
   const subjectText = isSubjectEmpty ? EMPTY_SUBJECT_TEXT : subject

@@ -2,7 +2,13 @@
 
 import { useController, type Control } from 'react-hook-form'
 import { Badge } from '@/components/ui/Badge/badge'
-import type { ResultNoticeFormValues } from '@/features/recruitment/schemas/resultNoticeMessageSchema'
+import { MessageEditor } from '@/components/ui/MessageEditor/messageEditor'
+import { MessagePreview } from '@/components/ui/MessagePreview/messagePreview'
+import {
+  RESULT_NOTICE_BODY_MAX_LENGTH,
+  RESULT_NOTICE_SUBJECT_MAX_LENGTH,
+  type ResultNoticeFormValues,
+} from '@/features/recruitment/schemas/resultNoticeMessageSchema'
 import {
   RESULT_NOTICE_TARGET_LABEL,
   type ResultNoticeDeliverySummary,
@@ -17,8 +23,6 @@ import {
   getRecipientVariableValues,
 } from '@/features/recruitment/utils/resultNoticeRecipient'
 import { cn } from '@/lib/utils'
-import { MessageEditor } from './messageEditor'
-import { MessagePreview } from './messagePreview'
 import { RecipientTable, type RecipientFocusRequest } from './recipientTable'
 import { SentMessageCard } from './sentMessageCard'
 
@@ -98,6 +102,8 @@ function ResultNoticePanel({
             subject={subjectField.value}
             body={bodyField.value}
             variables={variables}
+            subjectMaxLength={RESULT_NOTICE_SUBJECT_MAX_LENGTH}
+            bodyMaxLength={RESULT_NOTICE_BODY_MAX_LENGTH}
             onSubjectChange={subjectField.onChange}
             onBodyChange={bodyField.onChange}
             onSubjectBlur={subjectField.onBlur}

@@ -6,11 +6,6 @@ import { Button } from '@/components/ui/Button/button'
 import { CHIP_SHAPE_CLASS } from '@/components/ui/Chip/chip'
 import { TextArea } from '@/components/ui/TextArea/textArea'
 import { TextField } from '@/components/ui/TextField/textField'
-import {
-  RESULT_NOTICE_BODY_MAX_LENGTH,
-  RESULT_NOTICE_SUBJECT_MAX_LENGTH,
-} from '@/features/recruitment/schemas/resultNoticeMessageSchema'
-import type { ResultNoticeVariable } from '@/features/recruitment/types'
 import { cn } from '@/lib/utils'
 import { getTextLength, insertTextAt } from '@/utils/text'
 
@@ -23,7 +18,10 @@ type MessageEditorProps = {
   title: string
   subject: string
   body: string
-  variables: readonly ResultNoticeVariable[]
+  // 본문에 `{변수}`로 넣을 수 있는 이름
+  variables: readonly string[]
+  subjectMaxLength: number
+  bodyMaxLength: number
   onSubjectChange: (subject: string) => void
   onBodyChange: (body: string) => void
   onReset: () => void
@@ -39,6 +37,8 @@ function MessageEditor({
   subject,
   body,
   variables,
+  subjectMaxLength,
+  bodyMaxLength,
   onSubjectChange,
   onBodyChange,
   onReset,
@@ -65,12 +65,12 @@ function MessageEditor({
     onReset()
   }
 
-  function handleVariableInsert(variable: ResultNoticeVariable) {
+  function handleVariableInsert(variable: string) {
     const selection = lastSelectionRef.current ?? { start: body.length, end: body.length }
     const next = insertTextAt(body, `{${variable}}`, selection.start, selection.end)
 
     // 글자 수 한도를 넘으면 직접 입력과 같이 막음
-    if (getTextLength(next.text) > RESULT_NOTICE_BODY_MAX_LENGTH) {
+    if (getTextLength(next.text) > bodyMaxLength) {
       return
     }
 
@@ -102,7 +102,7 @@ function MessageEditor({
         required
         placeholder="메일 제목을 입력해 주세요"
         value={subject}
-        maxLength={RESULT_NOTICE_SUBJECT_MAX_LENGTH}
+        maxLength={subjectMaxLength}
         onChange={(event) => onSubjectChange(event.target.value)}
         onBlur={onSubjectBlur}
         aria-invalid={subjectError ? true : undefined}
@@ -126,7 +126,7 @@ function MessageEditor({
           required
           placeholder="지원자에게 보낼 내용을 입력해 주세요"
           value={body}
-          maxLength={RESULT_NOTICE_BODY_MAX_LENGTH}
+          maxLength={bodyMaxLength}
           onChange={(event) => onBodyChange(event.target.value)}
           onSelect={handleBodySelect}
           onBlur={onBodyBlur}

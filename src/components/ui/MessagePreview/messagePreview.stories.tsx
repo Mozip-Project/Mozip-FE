@@ -2,7 +2,7 @@ import { MessagePreview } from './messagePreview'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
 const meta = {
-  title: 'Features/Recruitment/ResultNotice/MessagePreview',
+  title: 'UI/MessagePreview',
   component: MessagePreview,
   parameters: { layout: 'padded', controls: { disable: true } },
 } satisfies Meta<typeof MessagePreview>

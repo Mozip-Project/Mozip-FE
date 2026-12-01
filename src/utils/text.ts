@@ -50,4 +50,9 @@ function withDirectionParticle(word: string) {
   return `${word}${needsEuro ? '으로' : '로'}`
 }
 
-export { getTextLength, insertTextAt, trimTextBeforeCaret, withDirectionParticle }
+// 공백만 입력한 경우도 빈 값으로 처리
+function isFilled(value: string) {
+  return value.trim() !== ''
+}
+
+export { getTextLength, insertTextAt, isFilled, trimTextBeforeCaret, withDirectionParticle }
