@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useLeaveConfirm } from './useLeaveConfirm'
 
 function appendLink(href: string, attributes: Record<string, string> = {}) {
@@ -90,5 +90,47 @@ describe('useLeaveConfirm', () => {
 
     expect(confirmedEvent.defaultPrevented).toBe(true)
     expect(releasedEvent.defaultPrevented).toBe(false)
+  })
+
+  it('뒤로가기 확인을 켜면 같은 주소 기록을 하나 더 쌓고, 뒤로가기에 확인 창을 띄움', () => {
+    const pushState = vi.spyOn(window.history, 'pushState')
+    const { result } = renderHook(() => useLeaveConfirm(true, { shouldConfirmBack: true }))
+    expect(pushState).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+
+    expect(result.current.isBackPending).toBe(true)
+    // 다시 뒤로가기를 눌러도 확인할 수 있도록 기록을 다시 쌓음
+    expect(pushState).toHaveBeenCalledTimes(2)
+
+    act(() => result.current.cancelLeave())
+    expect(result.current.isBackPending).toBe(false)
+    pushState.mockRestore()
+  })
+
+  it('뒤로가기 확인에서 나가기를 고르면 쌓아 둔 기록까지 두 칸 뒤로 감', () => {
+    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {})
+    const { result } = renderHook(() => useLeaveConfirm(true, { shouldConfirmBack: true }))
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    act(() => result.current.leaveByBack())
+
+    expect(go).toHaveBeenCalledWith(-2)
+    expect(result.current.isBackPending).toBe(false)
+    go.mockRestore()
+  })
+
+  it('뒤로가기 확인을 켜지 않으면 뒤로가기를 막지 않음', () => {
+    const { result } = renderHook(() => useLeaveConfirm(true))
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+
+    expect(result.current.isBackPending).toBe(false)
   })
 })

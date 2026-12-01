@@ -1,15 +1,19 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from 'next/navigation'
 import { useLayoutEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { StepList } from '@/components/ui/StepList/stepList'
 import { useSignup } from '@/features/auth/hooks/useSignup'
 import { signupSchema } from '@/features/auth/schemas/signupSchema'
 import type { SignupValues } from '@/features/auth/types'
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm'
 import { PhoneStep, isPhoneStepComplete } from './phoneStep'
 import { ProfileStep } from './profileStep'
 import { SchoolStep, isSchoolStepComplete } from './schoolStep'
+import { SignupLeaveDialog } from './signupLeaveDialog'
+import type { Route } from 'next'
 
 const SIGNUP_STEPS = [
   { id: 'phone', label: '휴대폰 인증' },
@@ -49,7 +53,7 @@ function SignupForm() {
 
 // 단계를 오가도 입력값·인증 상태가 남도록 폼 하나로 관리
 function SignupSteps() {
-  const { control, getValues, setValue, trigger, handleSubmit } = useForm<SignupValues>({
+  const { control, formState, getValues, setValue, trigger, handleSubmit } = useForm<SignupValues>({
     // 기본정보 칸은 포커스가 빠질 때 검사
     mode: 'onBlur',
     resolver: zodResolver(signupSchema),
@@ -64,6 +68,11 @@ function SignupSteps() {
   })
   const [currentIndex, setCurrentIndex] = useState(0)
   const [furthestIndex, setFurthestIndex] = useState(0)
+  const router = useRouter()
+  // 무엇이든 입력한 뒤부터 확인, 가입 후 이동할 때는 묻지 않음
+  const leaveConfirm = useLeaveConfirm(formState.isDirty && !isSigningUp, {
+    shouldConfirmBack: true,
+  })
 
   function isStepComplete(index: number) {
     const isComplete = STEP_COMPLETE_CHECKS[index]
@@ -73,6 +82,20 @@ function SignupSteps() {
   function moveToStep(index: number) {
     setCurrentIndex(index)
     setFurthestIndex((previous) => Math.max(previous, index))
+  }
+
+  function handleLeave() {
+    if (leaveConfirm.isBackPending) {
+      leaveConfirm.leaveByBack()
+      return
+    }
+    if (!leaveConfirm.pendingHref) {
+      return
+    }
+    const href = leaveConfirm.pendingHref
+    leaveConfirm.cancelLeave()
+    // 이탈 확인 hook이 같은 앱 안 주소만 보관
+    router.push(href as Route)
   }
 
   return (
@@ -93,6 +116,11 @@ function SignupSteps() {
           onSubmit={(event) => void handleSubmit(submitSignup)(event)}
         />
       )}
+      <SignupLeaveDialog
+        open={leaveConfirm.pendingHref !== null || leaveConfirm.isBackPending}
+        onStay={leaveConfirm.cancelLeave}
+        onLeave={handleLeave}
+      />
     </div>
   )
 }

@@ -13,6 +13,11 @@ import { server } from '@/mocks/server'
 import { ToastProvider } from '@/providers/toastProvider'
 import { SignupForm } from './signupForm'
 
+const push = vi.fn()
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
+}))
+
 const NEW_PHONE = '01098765432'
 // 개발 서버 개발용 회원 번호
 const REGISTERED_PHONE = '01000000001'
@@ -55,6 +60,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  push.mockClear()
+  document.querySelectorAll('[data-testid="gnb-link"]').forEach((link) => link.remove())
 })
 
 afterAll(() => {
@@ -214,5 +221,63 @@ describe('SignupForm 휴대폰 인증 단계', () => {
 
     await user.click(screen.getByRole('checkbox', { name: /마케팅 정보 수신/ }))
     expect(allAgree).not.toBeChecked()
+  })
+})
+
+// layout의 GNB 로고·로그인 링크 대신 문서에 붙여 둔 앱 안 링크
+function appendGnbLink(href: string) {
+  const link = document.createElement('a')
+  link.href = href
+  link.textContent = '로그인'
+  link.dataset.testid = 'gnb-link'
+  document.body.append(link)
+  return link
+}
+
+describe('SignupForm 작성 도중 이탈', () => {
+  it('아무것도 입력하지 않았으면 묻지 않음', async () => {
+    const user = userEvent.setup()
+    renderSignupForm()
+
+    await user.click(appendGnbLink('/login'))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('입력한 뒤 GNB 링크로 나가려 하면 확인, 계속 가입하면 그대로, 나가기면 이동', async () => {
+    const user = userEvent.setup()
+    renderSignupForm()
+    await user.type(screen.getByLabelText(/휴대폰 번호/), NEW_PHONE)
+    const loginLink = appendGnbLink('/login')
+
+    await user.click(loginLink)
+    const dialog = await screen.findByRole('dialog', { name: '회원가입을 그만둘까요?' })
+    expect(dialog).toHaveTextContent(
+      '지금 나가면 입력한 정보가 저장되지 않아 처음부터 다시 가입해야 해요.',
+    )
+
+    await user.click(screen.getByRole('button', { name: '계속 가입하기' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/휴대폰 번호/)).toHaveValue('010-9876-5432')
+    expect(push).not.toHaveBeenCalled()
+
+    await user.click(loginLink)
+    await user.click(await screen.findByRole('button', { name: '나가기' }))
+    expect(push).toHaveBeenCalledWith('/login')
+  })
+
+  it('입력한 뒤 브라우저 뒤로가기도 확인하고, 나가기면 이전 화면으로', async () => {
+    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {})
+    const user = userEvent.setup()
+    renderSignupForm()
+    await user.type(screen.getByLabelText(/휴대폰 번호/), NEW_PHONE)
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    await user.click(await screen.findByRole('button', { name: '나가기' }))
+
+    expect(go).toHaveBeenCalledWith(-2)
+    go.mockRestore()
   })
 })
