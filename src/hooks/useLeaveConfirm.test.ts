@@ -33,9 +33,17 @@ function clickLink(anchor: HTMLAnchorElement, init: MouseEventInit = {}) {
   return event.defaultPrevented && !hasReachedLink
 }
 
+// 뒤로가기로 쌓아 둔 기록이 빠져 표시 없는 원래 기록으로 돌아온 상태
+function goBackToOriginalEntry() {
+  window.history.replaceState(null, '')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
 describe('useLeaveConfirm', () => {
   afterEach(() => {
     document.body.innerHTML = ''
+    // 테스트끼리 확인용 기록 표시가 이어지지 않도록 초기화
+    window.history.replaceState(null, '')
   })
 
   it('앱 안 다른 주소 링크는 이동을 막고 주소를 보관', () => {
@@ -98,7 +106,7 @@ describe('useLeaveConfirm', () => {
     expect(pushState).toHaveBeenCalledTimes(1)
 
     act(() => {
-      window.dispatchEvent(new PopStateEvent('popstate'))
+      goBackToOriginalEntry()
     })
 
     expect(result.current.isBackPending).toBe(true)
@@ -132,5 +140,28 @@ describe('useLeaveConfirm', () => {
     })
 
     expect(result.current.isBackPending).toBe(false)
+  })
+
+  it('입력을 지웠다 다시 써서 확인이 꺼졌다 켜져도 기록을 하나만 쌓아, 나가기는 가입 전 화면으로', () => {
+    const pushState = vi.spyOn(window.history, 'pushState')
+    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {})
+    const { result, rerender } = renderHook(
+      ({ shouldConfirm }) => useLeaveConfirm(shouldConfirm, { shouldConfirmBack: true }),
+      { initialProps: { shouldConfirm: true } },
+    )
+
+    rerender({ shouldConfirm: false })
+    rerender({ shouldConfirm: true })
+    expect(pushState).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      goBackToOriginalEntry()
+    })
+    act(() => result.current.leaveByBack())
+
+    // 확인용 기록 하나 + 가입 화면, 두 칸 뒤가 가입 전 화면
+    expect(go).toHaveBeenCalledWith(-2)
+    pushState.mockRestore()
+    go.mockRestore()
   })
 })

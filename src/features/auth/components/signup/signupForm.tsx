@@ -39,6 +39,8 @@ const DEFAULT_VALUES = {
   passwordConfirm: '',
 } satisfies SignupValues
 
+const SCHOOL_STEP_INDEX = 1
+
 // 마지막 기본정보 단계는 가입으로 끝나 이동 조건이 필요 없음
 const STEP_COMPLETE_CHECKS = [isPhoneStepComplete, isSchoolStepComplete] as const
 
@@ -59,15 +61,16 @@ function SignupSteps() {
     resolver: zodResolver(signupSchema),
     defaultValues: DEFAULT_VALUES,
   })
-  // 나머지 입력값은 두고 학교 메일 인증만 풀어 학교 인증 단계에서 다시 받게 함
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [furthestIndex, setFurthestIndex] = useState(0)
+  // 나머지 입력값은 두고 학교 메일 인증만 풀어 학교 인증 단계로 돌아감, 인증 전에는 다음이 막혀 다시 가입 요청이 나가지 않음
   const { submitSignup, isSigningUp } = useSignup({
     onSchoolVerificationExpired: () => {
       setValue('verifiedSchoolEmail', null)
       setValue('schoolEmailCode', '')
+      setCurrentIndex(SCHOOL_STEP_INDEX)
     },
   })
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [furthestIndex, setFurthestIndex] = useState(0)
   const router = useRouter()
   // 무엇이든 입력한 뒤부터 확인, 가입 후 이동할 때는 묻지 않음
   const leaveConfirm = useLeaveConfirm(formState.isDirty && !isSigningUp, {

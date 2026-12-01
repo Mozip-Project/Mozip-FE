@@ -32,6 +32,21 @@ type LeaveConfirmOptions = {
 
 // 확인용으로 쌓은 기록과 실제로 떠날 이전 화면, 두 칸
 const BACK_LEAVE_STEPS = -2
+const GUARD_STATE_KEY = '__leaveConfirmGuard'
+
+function isGuardEntry(state: unknown) {
+  return typeof state === 'object' && state !== null && Reflect.get(state, GUARD_STATE_KEY) === true
+}
+
+// 확인이 꺼졌다 다시 켜져도 기록이 하나만 남도록 이미 쌓아 둔 기록 위면 다시 쌓지 않음
+function pushGuardEntry() {
+  const state: unknown = window.history.state
+  if (isGuardEntry(state)) {
+    return
+  }
+  const baseState = typeof state === 'object' && state !== null ? state : {}
+  window.history.pushState({ ...baseState, [GUARD_STATE_KEY]: true }, '', window.location.href)
+}
 
 // 앱 안 링크는 확인 창을 띄울 주소로 보관, 탭 닫기·새로고침은 브라우저 기본 확인 창 사용
 function useLeaveConfirm(
@@ -78,14 +93,14 @@ function useLeaveConfirm(
       return
     }
 
-    window.history.pushState(window.history.state, '', window.location.href)
+    pushGuardEntry()
 
     // 뒤로가기로 쌓아 둔 기록이 빠지면 다시 쌓고 확인 창을 띄움
     function handlePopState() {
       if (isLeavingRef.current) {
         return
       }
-      window.history.pushState(window.history.state, '', window.location.href)
+      pushGuardEntry()
       setIsBackPending(true)
     }
 
