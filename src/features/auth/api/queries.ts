@@ -6,6 +6,7 @@ import {
   login,
   logout,
   requestSchoolEmailVerification,
+  signup,
   verifySchoolEmail,
 } from './api'
 import { authKeys } from './keys'
@@ -20,6 +21,10 @@ function useLoginMutation() {
 // AUTH_006이면 쿠키가 남아 있어 error로 전달
 function useLogoutMutation() {
   return useMutation({ mutationFn: logout })
+}
+
+function useSignupMutation() {
+  return useMutation({ mutationFn: signup })
 }
 
 // 빈 검색어는 요청 보류, 입력 중 목록이 깜박이지 않도록 이전 결과 유지
@@ -73,5 +78,6 @@ export {
   useRequestSchoolEmailVerificationMutation,
   useSchoolEmailStatusQuery,
   useSchoolsQuery,
+  useSignupMutation,
   useVerifySchoolEmailMutation,
 }

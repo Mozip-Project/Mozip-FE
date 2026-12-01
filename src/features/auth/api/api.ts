@@ -21,6 +21,23 @@ async function logout() {
   await postRest('/auth/logout')
 }
 
+type SignupInput = {
+  // 숫자만
+  phone: string
+  password: string
+  name: string
+  termsAgreed: boolean
+  // 명세는 생략 가능이지만 개발 서버는 빠지면 COMMON_400이라 항상 보냄
+  marketingAgreed: boolean
+  // verifySchoolEmail 통과 후 10분 안에 같은 메일
+  schoolEmail: string
+}
+
+// 가입만 처리하고 로그인 쿠키는 주지 않음
+async function signup(input: SignupInput) {
+  await postRest('/auth/signup', input)
+}
+
 async function getSchools(keyword: string) {
   const data = await requestGraphQL(SchoolsDocument, { keyword })
   return data.schools
@@ -47,6 +64,7 @@ export {
   login,
   logout,
   requestSchoolEmailVerification,
+  signup,
   verifySchoolEmail,
 }
-export type { LoginInput }
+export type { LoginInput, SignupInput }
