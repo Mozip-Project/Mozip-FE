@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { useChangePasswordMutation, useUpdateProfileMutation } from '@/features/account/api/queries'
+import {
+  useChangePasswordMutation,
+  useRefreshMyAccount,
+  useUpdateProfileMutation,
+} from '@/features/account/api/queries'
 import {
   createAccountEditValues,
   type AccountEditValues,
@@ -15,7 +19,6 @@ import { useToast } from '@/providers/toastProvider'
 import type { UseFormReturn, UseFormSetError } from 'react-hook-form'
 
 const WRONG_CURRENT_PASSWORD_CODE = 'AUTH_001'
-const UNVERIFIED_PHONE_CODE = 'USER_403'
 // 서버 fieldErrors의 field 중 화면에 입력 칸이 있는 것
 const SERVER_FIELD_NAMES = ['name', 'currentPassword', 'newPassword'] as const
 
@@ -54,7 +57,8 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
   const { showToast } = useToast()
   const changePassword = useChangePasswordMutation()
   const updateProfile = useUpdateProfileMutation()
-  // 인증을 마친 새 번호(화면 형식), 저장에 보낼 번호 판단에 사용
+  const refreshMyAccount = useRefreshMyAccount()
+  // 인증을 마친 새 번호(화면 형식), 서버 번호는 인증 때 이미 바뀜
   const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null)
   const {
     reset,
@@ -105,12 +109,9 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
     }
     // 조회로 바뀔 수 있는 name prop 대신 폼이 불러오거나 저장한 이름과 비교, 최신 서버 이름 덮어쓰기 방지
     const savedName = form.formState.defaultValues?.name ?? name
-    const profileInput = toUpdateProfileInput(values, {
-      savedName,
-      verifiedPhone,
-      uploadedImageUrl,
-    })
-    if (!passwordInput && !profileInput) {
+    const profileInput = toUpdateProfileInput(values, { savedName, uploadedImageUrl })
+    const isPhoneChanged = values.newPhone !== '' && values.newPhone === verifiedPhone
+    if (!passwordInput && !profileInput && !isPhoneChanged) {
       return
     }
 
@@ -134,9 +135,6 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
         if (!(error instanceof Error)) {
           return
         }
-        if (error instanceof ApiError && error.code === UNVERIFIED_PHONE_CODE) {
-          setVerifiedPhone(null)
-        }
         const hasFieldError = showServerFieldErrors(error)
 
         // 비밀번호는 이미 바뀌어 칸 오류가 있어도 항상 알림
@@ -152,6 +150,11 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
       }
     } else {
       reset(createAccountEditValues(name))
+      setVerifiedPhone(null)
+      // 프로필 저장 응답이 없어 바뀐 번호는 다시 조회
+      if (isPhoneChanged) {
+        void refreshMyAccount()
+      }
     }
 
     showToast({ title: '정보를 저장했어요' })
