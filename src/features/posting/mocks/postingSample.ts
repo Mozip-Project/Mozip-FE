@@ -308,4 +308,4 @@ function createPostingSample(postingId: string, today: string): PostingResponse 
   }
 }
 
-export { createPostingSample, POSTING_SAMPLE_ID, MOZIP_POSITIONS }
+export { createPostingSample, MOZIP_POSITIONS }
