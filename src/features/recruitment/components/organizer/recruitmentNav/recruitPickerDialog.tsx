@@ -19,7 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/t
 import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
 import { PostingStartDialog } from '@/features/posting/components/organizer/postingStartDialog'
 import { getPostingEditPath, getPostingManageDetailPath } from '@/features/posting/routes'
-import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types/managedPosting'
 import { getRecruitmentDday } from '@/features/recruitment/utils/recruitmentDday'
 import type { ManagedPostingFieldsFragment } from '@/gql/graphql'
 import { cn } from '@/lib/utils'

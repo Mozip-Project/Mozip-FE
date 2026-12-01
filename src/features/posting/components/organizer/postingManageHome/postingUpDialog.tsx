@@ -17,7 +17,7 @@ import {
   useBumpPostingMutation,
   useManagedPostingSummaryQuery,
 } from '@/features/posting/api/organizer/queries'
-import { POSTING_UP_RANK } from '@/features/posting/types'
+import { POSTING_UP_RANK } from '@/features/posting/types/managedPosting'
 import { useToast } from '@/providers/toastProvider'
 
 type PostingUpDialogProps = {

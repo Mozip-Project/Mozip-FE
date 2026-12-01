@@ -10,7 +10,7 @@ import {
   parsePostingEditPath,
   POSTING_CREATE_PATH,
 } from '@/features/posting/routes'
-import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types/managedPosting'
 import { useRecruitmentPostingQuery } from '@/features/recruitment/api/organizer/queries'
 import { getDocumentReviewPath, getInterviewTimetablePath } from '@/features/recruitment/routes'
 import { getRecruitmentDday } from '@/features/recruitment/utils/recruitmentDday'

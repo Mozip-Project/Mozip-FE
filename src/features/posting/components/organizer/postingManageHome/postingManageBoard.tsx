@@ -12,7 +12,7 @@ import {
   MANAGED_POSTING_TAB_STATUSES,
   type ManagedPosting,
   type ManagedPostingStatus,
-} from '@/features/posting/types'
+} from '@/features/posting/types/managedPosting'
 import { toManagedPosting } from '@/features/posting/utils/managedPosting'
 import { ManagedPostingCard } from './managedPostingCard'
 import { ManagedPostingListSkeleton } from './postingManageHomeSkeleton'

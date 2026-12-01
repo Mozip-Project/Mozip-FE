@@ -12,7 +12,7 @@ import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/q
 import { PostingManageDetailSkeleton } from '@/features/posting/components/organizer/postingManageDetail/postingManageDetailSkeleton'
 import { PostingStartDialog } from '@/features/posting/components/organizer/postingStartDialog'
 import { getPostingManageDetailPath } from '@/features/posting/routes'
-import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types/managedPosting'
 
 type PostingManageEntryContentProps = {
   savedOrganizationId: string | undefined

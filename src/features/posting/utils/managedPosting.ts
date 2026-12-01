@@ -3,7 +3,7 @@ import type {
   ManagedPostingStatus,
   RecruitmentProgress,
   RecruitmentSchedule,
-} from '@/features/posting/types'
+} from '@/features/posting/types/managedPosting'
 import type { ManagedPostingFieldsFragment, PostingStatus } from '@/gql/graphql'
 import { getSeoulIsoDate } from '@/utils/date'
 

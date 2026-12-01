@@ -9,7 +9,7 @@ import {
   type RecruitmentProgress,
   type ManagedPosting,
   type RecruitmentStage,
-} from '@/features/posting/types'
+} from '@/features/posting/types/managedPosting'
 import {
   getRecruitmentStageGuideMessage,
   getRecruitmentSteps,

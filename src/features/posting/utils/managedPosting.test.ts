@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types/managedPosting'
 import type { ManagedPostingFieldsFragment, PostingStatus } from '@/gql/graphql'
 import { toManagedPosting } from './managedPosting'
 

@@ -5,7 +5,7 @@ import {
   type RecruitmentProgress,
   type RecruitmentSchedule,
   type RecruitmentStage,
-} from '@/features/posting/types'
+} from '@/features/posting/types/managedPosting'
 import { formatMonthDayWithWeekday } from '@/utils/date'
 
 type RecruitmentStep = {

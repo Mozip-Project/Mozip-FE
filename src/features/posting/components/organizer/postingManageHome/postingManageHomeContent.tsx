@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
 import { PostingStartDialog } from '@/features/posting/components/organizer/postingStartDialog'
-import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types/managedPosting'
 import { PostingManageBoard } from './postingManageBoard'
 import { PostingManageHomeSkeleton } from './postingManageHomeSkeleton'
 
