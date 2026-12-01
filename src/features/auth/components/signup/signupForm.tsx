@@ -48,13 +48,19 @@ function SignupForm() {
 
 // 단계를 오가도 입력값·인증 상태가 남도록 폼 하나로 관리
 function SignupSteps() {
-  const { control, getValues, trigger, handleSubmit } = useForm<SignupValues>({
+  const { control, getValues, setValue, trigger, handleSubmit } = useForm<SignupValues>({
     // 기본정보 칸은 포커스가 빠질 때 검사
     mode: 'onBlur',
     resolver: zodResolver(signupSchema),
     defaultValues: DEFAULT_VALUES,
   })
-  const { submitSignup, isSigningUp } = useSignup()
+  // 나머지 입력값은 두고 학교 메일 인증만 풀어 학교 인증 단계에서 다시 받게 함
+  const { submitSignup, isSigningUp } = useSignup({
+    onSchoolVerificationExpired: () => {
+      setValue('verifiedSchoolEmail', null)
+      setValue('schoolEmailCode', '')
+    },
+  })
   const [currentIndex, setCurrentIndex] = useState(0)
   const [furthestIndex, setFurthestIndex] = useState(0)
 

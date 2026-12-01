@@ -32,6 +32,8 @@ const DEFAULT_VALUES = {
   passwordConfirm: '',
 } satisfies SignupValues
 
+const onSchoolVerificationExpired = vi.fn()
+
 // signupForm과 같은 폼 설정
 function ProfileStepHarness() {
   const { control, trigger, handleSubmit } = useForm<SignupValues>({
@@ -39,7 +41,7 @@ function ProfileStepHarness() {
     resolver: zodResolver(signupSchema),
     defaultValues: DEFAULT_VALUES,
   })
-  const { submitSignup, isSigningUp } = useSignup()
+  const { submitSignup, isSigningUp } = useSignup({ onSchoolVerificationExpired })
 
   return (
     <ProfileStep
@@ -83,6 +85,7 @@ beforeAll(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  onSchoolVerificationExpired.mockClear()
 })
 
 afterAll(() => {
@@ -198,5 +201,32 @@ describe('ProfileStep 기본정보 입력', () => {
     expect(screen.getByText('이미 가입된 휴대폰 번호입니다.')).toBeInTheDocument()
     expect(assign).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: '가입하기' })).toBeEnabled()
+  })
+
+  it('학교 메일 인증 시간이 지나 거절되면 학교 인증만 풀고 다시 인증 안내', async () => {
+    server.use(
+      http.post('*/auth/signup', () =>
+        HttpResponse.json(
+          {
+            success: false,
+            code: 'SCHOOL_400',
+            reason: 'EMAIL_NOT_VERIFIED',
+            message: '인증번호가 올바르지 않습니다.',
+            data: null,
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    const assign = stubLocationAssign()
+    const user = userEvent.setup()
+    renderProfileStep()
+
+    await fillValidForm(user)
+    await user.click(screen.getByRole('button', { name: '가입하기' }))
+
+    expect(await screen.findByText('학교 메일 인증 시간이 지났어요')).toBeInTheDocument()
+    expect(onSchoolVerificationExpired).toHaveBeenCalledOnce()
+    expect(assign).not.toHaveBeenCalled()
   })
 })
