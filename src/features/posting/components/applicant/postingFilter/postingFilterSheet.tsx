@@ -11,8 +11,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/Dialog/dialog'
-import { useDragToDismiss } from '@/features/posting/hooks/useDragToDismiss'
 import { usePostingFilterSheet } from '@/features/posting/hooks/usePostingFilterSheet'
+import { useDragToDismiss } from '@/hooks/useDragToDismiss'
 import { cn } from '@/lib/utils'
 import { PostingFilterGroup } from './postingFilterGroup'
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { RecruitmentSchedule } from '@/features/posting/types'
-import { getRecruitmentSteps } from './recruitmentStepper'
+import type { InterviewRecruitmentStage, RecruitmentSchedule } from '@/features/posting/types'
+import { getRecruitmentSteps, getRecruitmentStageGuideMessage } from './recruitmentStage'
 
-const SCHEDULE: RecruitmentSchedule = {
+const STEPPER_SCHEDULE: RecruitmentSchedule = {
   postingCompletedAt: '2026-10-01',
   applicationDeadline: '2026-10-15',
   documentReviewCompletedAt: '2026-10-18',
@@ -19,7 +19,7 @@ describe('getRecruitmentSteps', () => {
     const steps = getRecruitmentSteps({
       stage: 'posting',
       hasInterview: false,
-      schedule: SCHEDULE,
+      schedule: STEPPER_SCHEDULE,
     })
 
     expect(summarize(steps)).toEqual([
@@ -55,7 +55,7 @@ describe('getRecruitmentSteps', () => {
     const steps = getRecruitmentSteps({
       stage: 'application',
       hasInterview: false,
-      schedule: SCHEDULE,
+      schedule: STEPPER_SCHEDULE,
     })
 
     expect(summarize(steps).slice(0, 2)).toEqual([
@@ -68,7 +68,7 @@ describe('getRecruitmentSteps', () => {
     const steps = getRecruitmentSteps({
       stage: 'documentResult',
       hasInterview: true,
-      schedule: SCHEDULE,
+      schedule: STEPPER_SCHEDULE,
     })
 
     expect(summarize(steps)).toEqual([
@@ -83,7 +83,7 @@ describe('getRecruitmentSteps', () => {
     const steps = getRecruitmentSteps({
       stage: 'documentReview',
       hasInterview: false,
-      schedule: SCHEDULE,
+      schedule: STEPPER_SCHEDULE,
     })
 
     expect(steps[2]).toMatchObject({
@@ -97,9 +97,50 @@ describe('getRecruitmentSteps', () => {
     const steps = getRecruitmentSteps({
       stage: 'finalResult',
       hasInterview: false,
-      schedule: { ...SCHEDULE, documentReviewCompletedAt: null },
+      schedule: { ...STEPPER_SCHEDULE, documentReviewCompletedAt: null },
     })
 
     expect(steps[2]).toMatchObject({ label: '서류 평가', status: 'done', dateLabel: null })
+  })
+})
+
+const GUIDE_SCHEDULE: RecruitmentSchedule = {
+  postingCompletedAt: '2026-10-01',
+  applicationDeadline: '2026-10-15',
+  documentReviewCompletedAt: null,
+  documentResultDate: '2026-10-18',
+  finalResultDate: '2026-10-27',
+}
+
+describe('getRecruitmentStageGuideMessage', () => {
+  it.each<[InterviewRecruitmentStage, string]>([
+    ['posting', '공고 작성을 완료해 주세요'],
+    ['application', '지원 접수가 10/15 (목)에 마감돼요'],
+    ['documentReview', '10/18 (일)에 서류 결과가 안내될 예정이에요'],
+    ['documentResult', '10/18 (일)까지 서류 결과를 안내해 주세요'],
+  ])('면접 모집의 %s 단계는 해당 일정으로 안내 문구 생성', (stage, message) => {
+    expect(
+      getRecruitmentStageGuideMessage({ stage, hasInterview: true, schedule: GUIDE_SCHEDULE }),
+    ).toBe(message)
+  })
+
+  it('면접 없는 모집의 서류 평가 단계는 최종 결과 일정으로 안내', () => {
+    expect(
+      getRecruitmentStageGuideMessage({
+        stage: 'documentReview',
+        hasInterview: false,
+        schedule: GUIDE_SCHEDULE,
+      }),
+    ).toBe('10/27 (화)에 최종 결과가 안내될 예정이에요')
+  })
+
+  it('면접 없는 모집의 최종 결과 단계는 최종 결과 발표일까지 안내 요청', () => {
+    expect(
+      getRecruitmentStageGuideMessage({
+        stage: 'finalResult',
+        hasInterview: false,
+        schedule: GUIDE_SCHEDULE,
+      }),
+    ).toBe('10/27 (화)까지 최종 결과를 안내해 주세요')
   })
 })

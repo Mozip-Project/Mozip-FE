@@ -10,9 +10,11 @@ import { StepList } from '@/components/ui/StepList/stepList'
 import { StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { usePostingCreateStep } from '@/features/posting/hooks/usePostingCreateStep'
-import type { SavedPostingDraft } from '@/features/posting/hooks/usePostingDraftSave'
+import {
+  usePostingDraftSave,
+  type SavedPostingDraft,
+} from '@/features/posting/hooks/usePostingDraftSave'
 import { usePostingPublish } from '@/features/posting/hooks/usePostingPublish'
-import { usePostingStepSave } from '@/features/posting/hooks/usePostingStepSave'
 import { usePostingStepTransition } from '@/features/posting/hooks/usePostingStepTransition'
 import {
   EMPTY_POSTING_CREATE,
@@ -25,7 +27,7 @@ import {
   type EditableStepId,
   type PostingCreateStep,
 } from '@/features/posting/utils/postingCreateSteps'
-import { getPositionNames } from '@/features/posting/utils/postingPositions'
+import { getPositionNames } from '@/features/posting/utils/postingQuestions'
 import { useStickyTopBarHeight } from '@/hooks/useStickyTopBarHeight'
 import { useToast } from '@/providers/toastProvider'
 import { PostingFormStep } from './postingFormStep/postingFormStep'
@@ -64,7 +66,7 @@ function PostingCreateForm({
   const { showToast } = useToast()
   const { currentOrganizationId } = useCurrentOrganization(savedOrganizationId)
 
-  const stepSave = usePostingStepSave({
+  const draftSave = usePostingDraftSave({
     steps,
     organizationId: currentOrganizationId,
     hasInterview,
@@ -85,7 +87,7 @@ function PostingCreateForm({
     requestedStepIndex,
     getValues,
     setValue,
-    onStepEnter: stepSave.markUnsaved,
+    onStepEnter: draftSave.markUnsaved,
   })
   const { publish, isPublishing } = usePostingPublish({
     stepIds: steps.map(({ id }) => id),
@@ -96,12 +98,12 @@ function PostingCreateForm({
   const isReviewStep = currentStepId === 'review'
   const canGoNext = !isReviewStep && isStepComplete(currentStepId, values, hasInterview)
   // 서버가 제목 없는 공고를 저장하지 않아 제목이 있어야 임시 저장
-  const canTemporarySave = stepSave.canSave && title.trim() !== '' && !stepSave.isSaving
+  const canTemporarySave = draftSave.canSave && title.trim() !== '' && !draftSave.isSaving
   const positionNames = getPositionNames({ recruitType, positions })
 
   // 실패하면 그 단계로 이동해 안내를 보여 줌
   async function saveUnsavedSteps() {
-    const failedIndex = await stepSave.saveUnsavedSteps()
+    const failedIndex = await draftSave.saveUnsavedSteps()
     if (failedIndex === null) {
       return true
     }
@@ -114,7 +116,7 @@ function PostingCreateForm({
   async function handleTemporarySave() {
     const isSaved = await saveUnsavedSteps()
     // 저장 뒤에도 계속 고칠 수 있어 보고 있는 단계는 다시 저장 대상
-    stepSave.markUnsaved(currentStepId)
+    draftSave.markUnsaved(currentStepId)
     if (isSaved) {
       showToast({
         title: '임시 저장되었습니다',
@@ -125,10 +127,10 @@ function PostingCreateForm({
 
   // 저장에 실패하면 현재 단계에 머묾
   async function saveAndMoveToStep(index: number) {
-    if (stepSave.isSaving) {
+    if (draftSave.isSaving) {
       return
     }
-    if (await stepSave.saveStep(currentStepId)) {
+    if (await draftSave.saveStep(currentStepId)) {
       moveToStep(index)
     }
   }
@@ -144,7 +146,7 @@ function PostingCreateForm({
     if (!(await saveUnsavedSteps())) {
       return false
     }
-    return publish(stepSave.postingId)
+    return publish(draftSave.postingId)
   }
 
   function handleEditStep(stepId: EditableStepId) {
@@ -161,7 +163,7 @@ function PostingCreateForm({
           isStepComplete: (index) => isStepComplete(steps[index]?.id, values, hasInterview),
           onSelect: (index) => void saveAndMoveToStep(index),
         }}
-        saveState={stepSave.saveState}
+        saveState={draftSave.saveState}
         actions={
           <>
             <Button
@@ -174,13 +176,13 @@ function PostingCreateForm({
             </Button>
             {isReviewStep ? (
               <PublishDialog
-                isPublishing={stepSave.isSaving || isPublishing}
+                isPublishing={draftSave.isSaving || isPublishing}
                 onPublish={handlePublish}
               />
             ) : (
               <Button
                 size="m"
-                disabled={!canGoNext || !stepSave.canSave || stepSave.isSaving}
+                disabled={!canGoNext || !draftSave.canSave || draftSave.isSaving}
                 onClick={handleNext}
                 data-track-target="posting_next"
               >

@@ -15,7 +15,7 @@ import {
   getPostingRecruitmentPhase,
   INTERVIEW_AVAILABILITY_QUESTION,
 } from '@/features/posting/utils/postingDetail'
-import { getPositionNames } from '@/features/posting/utils/postingPositions'
+import { getPositionNames } from '@/features/posting/utils/postingQuestions'
 import { toSeoulDateTime } from '@/utils/date'
 import { formatThousands } from '@/utils/number'
 import { getDefaultTime } from '@/utils/time'

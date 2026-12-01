@@ -12,8 +12,8 @@ import { DraftPostingPreview } from '@/features/posting/components/organizer/pos
 import { PostingPreviewDialog } from '@/features/posting/components/organizer/postingPreview/postingPreviewDialog'
 import type { PostingCreateValues } from '@/features/posting/schemas/postingCreateValues'
 import type { EditableStepId } from '@/features/posting/utils/postingCreateSteps'
-import { getPositionNames } from '@/features/posting/utils/postingPositions'
 import { getDraftRecruitmentPhase } from '@/features/posting/utils/postingPreview'
+import { getPositionNames } from '@/features/posting/utils/postingQuestions'
 import {
   formatRecruitStart,
   getPostingInfoRows,

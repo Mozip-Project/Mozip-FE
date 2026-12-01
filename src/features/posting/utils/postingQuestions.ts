@@ -4,6 +4,7 @@ import {
   type PostingQuestionSet,
   type PostingQuestionType,
 } from '@/features/posting/schemas/postingFormSchema'
+import type { PostingMethodValues } from '@/features/posting/schemas/postingMethodSchema'
 
 const DEFAULT_MAX_LENGTH = '500'
 const DEFAULT_MAX_ACTIVITY_COUNT = 3
@@ -32,6 +33,11 @@ function createQuestion(type: PostingQuestionType, title = ''): PostingQuestion 
 
 function createDefaultQuestionSet() {
   return { questions: DEFAULT_QUESTION_TITLES.map((title) => createQuestion('text', title)) }
+}
+
+// 통합 모집은 포지션 탭 없이 문항 묶음 하나
+function getPositionNames({ recruitType, positions }: PostingMethodValues) {
+  return recruitType === 'position' ? positions.map((position) => position.name) : []
 }
 
 // 작성한 문항은 유지하고 포지션 수 변화만 반영
@@ -89,6 +95,7 @@ export {
   createQuestion,
   createTemplateQuestions,
   DEFAULT_QUESTION_TITLES,
+  getPositionNames,
   QUESTION_TEMPLATE_IDS,
   QUESTION_TEMPLATE_LABEL,
   resizeQuestionSets,
