@@ -127,6 +127,12 @@ function useSchoolEmailVerification(control: Control<SignupValues>) {
   }
 
   function handleEmailKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    // 확인 중·인증 뒤에는 메일 칸이 수정 불가라 자동 완성·삭제도 하지 않음
+    if (isVerified || verification.isVerifying) {
+      setIsDomainAutoFilled(false)
+      return
+    }
+
     if (event.key === 'Tab' && !event.shiftKey && domainCompletion) {
       event.preventDefault()
       setIsDomainAutoFilled(true)

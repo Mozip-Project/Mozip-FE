@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { useForm } from 'react-hook-form'
@@ -212,6 +212,26 @@ describe('SchoolStep 학교 메일 인증', () => {
     expect(getEmailInput()).toHaveAttribute('readonly')
     expect(screen.getByRole('combobox', { name: /학교/ })).toHaveAttribute('readonly')
     expect(screen.getByRole('button', { name: '다음' })).toBeEnabled()
+  })
+
+  it('Tab 자동 완성 뒤 인증을 마치면 Backspace로 메일이 바뀌지 않음', async () => {
+    const user = userEvent.setup()
+    renderSchoolStep()
+    await selectSchool(user)
+    const emailInput = getEmailInput()
+
+    await user.type(emailInput, 'mozip')
+    await user.keyboard('{Tab}')
+    await user.click(screen.getByRole('button', { name: '인증메일 받기' }))
+    await user.type(await screen.findByLabelText(/인증코드/), VALID_CODE)
+    await user.click(screen.getByRole('button', { name: '확인' }))
+    await screen.findByText('인증 완료')
+
+    // 인증 완료 표시가 붙으며 칸이 다시 그려져 새로 찾고, 클릭 없이 키보드로 다시 들어온 경우
+    const verifiedEmailInput = getEmailInput()
+    act(() => verifiedEmailInput.focus())
+    await user.keyboard('{Backspace}')
+    expect(verifiedEmailInput).toHaveValue('mozip@g.skku.edu')
   })
 
   it('다른 계정에서 인증한 메일이면 오류, 다시 받을 수 없음', async () => {
