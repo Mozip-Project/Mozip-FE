@@ -1,5 +1,29 @@
 import { describe, expect, it } from 'vitest'
-import { getSlotEndTime, groupSlotKeysByDate } from './timeSlot'
+import { getIntervalStartTimes, getSlotEndTime, getSlotTime, groupSlotKeysByDate } from './timeSlot'
+
+describe('getIntervalStartTimes', () => {
+  it('면접+쉬는 시간 간격으로 자르고, 끝에 면접이 안 들어가는 자투리는 버림', () => {
+    expect(getIntervalStartTimes('11:00', '13:00', 30, 40)).toEqual(['11:00', '11:40', '12:20'])
+    expect(getIntervalStartTimes('11:00', '12:10', 30, 40)).toEqual(['11:00', '11:40'])
+    expect(getIntervalStartTimes('11:00', '12:09', 30, 40)).toEqual(['11:00'])
+  })
+
+  it('자정을 넘는 칸은 만들지 않음', () => {
+    expect(getIntervalStartTimes('23:00', '23:59', 30, 30)).toEqual(['23:00'])
+    expect(getIntervalStartTimes('23:00', '24:00', 30, 30)).toEqual(['23:00'])
+  })
+
+  it('길이나 간격이 0 이하면 빈 목록', () => {
+    expect(getIntervalStartTimes('11:00', '13:00', 0, 30)).toEqual([])
+    expect(getIntervalStartTimes('11:00', '13:00', 30, 0)).toEqual([])
+  })
+})
+
+describe('getSlotTime', () => {
+  it('칸 키에서 시작 시각만', () => {
+    expect(getSlotTime('2026-12-01T09:30')).toBe('09:30')
+  })
+})
 
 describe('getSlotEndTime', () => {
   it('칸 길이만큼 더한 끝 시각', () => {

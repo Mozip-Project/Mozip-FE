@@ -1,15 +1,16 @@
-import type { ActivityColumn } from '@/features/recruitment/components/applicationAnswerCards/activityTable'
-import type { QuestionCard } from '@/features/recruitment/components/applicationAnswerCards/applicationAnswerCards'
-import type { FileLinkAttachment } from '@/features/recruitment/components/applicationAnswerCards/fileLinkList'
+import type { ActivityColumn, FileLinkAttachment, QuestionCard } from '@/features/recruitment/types'
 import { parseActivityContent } from '@/features/recruitment/utils/applicationDraft'
 import { DEFAULT_TEXT_MAX_LENGTH } from '@/features/recruitment/utils/applicationFormPosting'
 import type { ActivityField, AttachmentType, QuestionType } from '@/gql/graphql'
+import { formatFileSize } from '@/utils/file'
 
 type AnswerAttachment = {
   id: string
   type: AttachmentType
   url: string
   fileName?: string | null
+  // 운영진 평가 화면 응답에는 아직 없음
+  size?: number | null
 }
 
 type CardQuestion = {
@@ -44,8 +45,8 @@ const ACTIVITY_COLUMN = {
   ACHIEVEMENT: 'achievement',
 } satisfies Record<ActivityField, ActivityColumn>
 
-// TODO: 파일 크기는 응답에 없어 확장자만 표시
-function toAttachment({ id, type, url, fileName }: AnswerAttachment): FileLinkAttachment {
+// 크기가 없는 응답은 확장자 표시
+function toAttachment({ id, type, url, fileName, size }: AnswerAttachment): FileLinkAttachment {
   switch (type) {
     case 'FILE': {
       const extension = fileName?.includes('.') ? fileName.split('.').at(-1) : undefined
@@ -53,7 +54,7 @@ function toAttachment({ id, type, url, fileName }: AnswerAttachment): FileLinkAt
         id,
         type: 'file',
         name: fileName ?? '첨부 파일',
-        meta: extension?.toUpperCase() ?? '파일',
+        meta: size != null ? formatFileSize(size) : (extension?.toUpperCase() ?? '파일'),
         href: url,
       }
     }
@@ -122,7 +123,7 @@ type NumberingQuestion = {
   position: { id: string } | null
 }
 
-// 지원서 작성 화면과 같은 번호, 공통·지원 포지션 문항 중 화면에 보이는 유형만 순서대로
+// 공통·지원 포지션 문항 중 카드로 보이는 유형만 순서대로 번호
 function getNumberedQuestions<TQuestion extends NumberingQuestion>(
   postingQuestions: readonly TQuestion[],
   positionId: string | null,

@@ -207,5 +207,5 @@ function toDraftStepInput(
   }
 }
 
-export { toDraftStepInput }
+export { toDraftStepInput, toTimeRanges }
 export type { DraftInputContext, DraftStepId }

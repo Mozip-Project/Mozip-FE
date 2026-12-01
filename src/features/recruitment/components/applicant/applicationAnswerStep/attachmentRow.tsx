@@ -8,7 +8,8 @@ type AttachmentRowProps = {
   | { status: 'default'; meta?: string }
   // onEdit이 있으면 이름·오류 영역을 눌러 수정
   | { status: 'error'; errorMessage: string; onEdit?: () => void }
-  | { status: 'uploading'; progressPercent: number }
+  // 진행률을 모르면 막대 없이 문구만
+  | { status: 'uploading'; progressPercent?: number }
 )
 
 function AttachmentRow(props: AttachmentRowProps) {
@@ -25,7 +26,11 @@ function AttachmentRow(props: AttachmentRowProps) {
         {name}
       </span>{' '}
       {isError && (
-        <span className="shrink-0 text-caption1 font-medium whitespace-nowrap text-critical">
+        // 업로드 실패처럼 고른 뒤 늦게 생기는 오류도 바로 알림
+        <span
+          role="alert"
+          className="shrink-0 text-caption1 font-medium whitespace-nowrap text-critical"
+        >
           {props.errorMessage}
         </span>
       )}
@@ -60,12 +65,14 @@ function AttachmentRow(props: AttachmentRowProps) {
           {details}
           {isUploading && (
             <>
-              <progress
-                value={props.progressPercent}
-                max={100}
-                aria-label={`${name} 업로드 진행률`}
-                className="h-1 w-full appearance-none overflow-hidden rounded-[2px] bg-neutral-weak-pressed [&::-moz-progress-bar]:bg-brand-solid [&::-webkit-progress-bar]:bg-neutral-weak-pressed [&::-webkit-progress-value]:rounded-[2px] [&::-webkit-progress-value]:bg-brand-solid"
-              />
+              {props.progressPercent !== undefined && (
+                <progress
+                  value={props.progressPercent}
+                  max={100}
+                  aria-label={`${name} 업로드 진행률`}
+                  className="h-1 w-full appearance-none overflow-hidden rounded-[2px] bg-neutral-weak-pressed [&::-moz-progress-bar]:bg-brand-solid [&::-webkit-progress-bar]:bg-neutral-weak-pressed [&::-webkit-progress-value]:rounded-[2px] [&::-webkit-progress-value]:bg-brand-solid"
+                />
+              )}
               <p className="text-caption1 font-medium text-disabled">업로드 중...</p>
             </>
           )}

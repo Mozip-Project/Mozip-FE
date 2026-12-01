@@ -15,6 +15,7 @@ import { getPostingDetailPath } from '@/features/posting/routes'
 import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
 import { ApplicationAnswerStep } from '@/features/recruitment/components/applicant/applicationAnswerStep/applicationAnswerStep'
 import { ApplicationInfoStep } from '@/features/recruitment/components/applicant/applicationInfoStep/applicationInfoStep'
+import { useApplicationAttachmentUpload } from '@/features/recruitment/hooks/useApplicationAttachmentUpload'
 import { useApplicationDraftSave } from '@/features/recruitment/hooks/useApplicationDraftSave'
 import {
   ANSWER_STEP_INDEX,
@@ -32,7 +33,10 @@ import {
   type ApplicationInfoValues,
 } from '@/features/recruitment/schemas/applicationInfoSchema'
 import type { ApplicantProfile } from '@/features/recruitment/types'
-import { hasOverLimitTextAnswer } from '@/features/recruitment/utils/applicationAnswer'
+import {
+  hasOverLimitTextAnswer,
+  hasUploadingFile,
+} from '@/features/recruitment/utils/applicationAnswer'
 import {
   toApplicationFormInitialValues,
   type MyApplicationResponse,
@@ -113,7 +117,8 @@ function ApplicationForm({
   const answerValues = answerForm.getValues()
   const canSubmit =
     answerSchema.safeParse(answerValues).success &&
-    !hasOverLimitTextAnswer(selectedQuestions, answerValues)
+    !hasOverLimitTextAnswer(selectedQuestions, answerValues) &&
+    !hasUploadingFile(selectedQuestions, answerValues)
   const isInfoComplete = infoSchema.safeParse(infoValues).success
 
   // TODO: 학과·학년·사진은 저장 입력에 칸이 없어 백엔드 확인 전까지 안 보냄
@@ -139,6 +144,7 @@ function ApplicationForm({
       getInput: getApplicationInput,
     })
   const { submit, isSubmitting } = useApplicationSubmit(postingId)
+  const uploadAttachment = useApplicationAttachmentUpload(answerForm)
   const [isWaitingForSave, setIsWaitingForSave] = useState(false)
   const [isSubmitDialogOpen, setIsSubmitDialogOpen] = useState(false)
 
@@ -174,7 +180,10 @@ function ApplicationForm({
     setIsWaitingForSave(true)
     await waitForSave()
     setIsWaitingForSave(false)
-    submit(getApplicationInput(infoForm.getValues(), answerForm.getValues()))
+    // 실패하면 확인 창을 닫고 토스트로 알림, 입력은 그대로 유지
+    submit(getApplicationInput(infoForm.getValues(), answerForm.getValues()), () =>
+      setIsSubmitDialogOpen(false),
+    )
   }
 
   function handleLeave() {
@@ -247,7 +256,11 @@ function ApplicationForm({
           requiresProfilePhoto={requiresProfilePhoto}
         />
       ) : (
-        <ApplicationAnswerStep control={answerForm.control} questions={selectedQuestions} />
+        <ApplicationAnswerStep
+          control={answerForm.control}
+          questions={selectedQuestions}
+          uploadAttachment={uploadAttachment}
+        />
       )}
 
       <ApplicationSubmitDialog

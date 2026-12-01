@@ -64,9 +64,16 @@ type QuestionAnswerProps = {
   control: Control<ApplicationAnswerValues>
   titleId: string
   errorId: string
+  uploadAttachment?: (questionId: string, fileId: string, file: File) => void
 }
 
-function QuestionAnswer({ question, control, titleId, errorId }: QuestionAnswerProps) {
+function QuestionAnswer({
+  question,
+  control,
+  titleId,
+  errorId,
+  uploadAttachment,
+}: QuestionAnswerProps) {
   switch (question.type) {
     case 'text':
       return (
@@ -129,6 +136,10 @@ function QuestionAnswer({ question, control, titleId, errorId }: QuestionAnswerP
                 fileTypeLabel={question.fileTypes
                   .map((fileType) => ANSWER_FILE_TYPE_META[fileType].label)
                   .join(',')}
+                onUpload={
+                  uploadAttachment &&
+                  ((fileId, file) => uploadAttachment(question.id, fileId, file))
+                }
               />
             </AnswerGroup>
           )}
@@ -147,6 +158,7 @@ function QuestionAnswer({ question, control, titleId, errorId }: QuestionAnswerP
             >
               <AvailabilityAnswerField
                 interviewSlots={question.interviewSlots}
+                interviewMinutes={question.interviewMinutes}
                 value={field.value}
                 onChange={field.onChange}
               />
@@ -177,9 +189,15 @@ function getQuestionErrorMessage(
 type ApplicationAnswerStepProps = {
   control: Control<ApplicationAnswerValues>
   questions: readonly PostingQuestion[]
+  // 파일 문항 첨부 업로드, 공고 미리보기는 올리지 않아 생략
+  uploadAttachment?: (questionId: string, fileId: string, file: File) => void
 }
 
-function ApplicationAnswerStep({ control, questions }: ApplicationAnswerStepProps) {
+function ApplicationAnswerStep({
+  control,
+  questions,
+  uploadAttachment,
+}: ApplicationAnswerStepProps) {
   const titleIdPrefix = useId()
   const { errors } = useFormState({ control })
 
@@ -206,6 +224,7 @@ function ApplicationAnswerStep({ control, questions }: ApplicationAnswerStepProp
               control={control}
               titleId={titleId}
               errorId={errorId}
+              uploadAttachment={uploadAttachment}
             />
           </ApplyQuestionCard>
         )
