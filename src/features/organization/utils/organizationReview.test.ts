@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { MyOrganizationReviewsQuery } from '@/gql/graphql'
-import { findPendingOrganization, toReviewSummaryRows } from './organizationReview'
+import {
+  findPendingOrganization,
+  getNoPendingOrganizationPath,
+  toReviewSummaryRows,
+} from './organizationReview'
 
 type Membership = MyOrganizationReviewsQuery['me']['memberships'][number]
 
@@ -48,6 +52,22 @@ describe('findPendingOrganization', () => {
     expect(
       findPendingOrganization([createMembership({ reviewStatus: 'REJECTED' }, 'REPRESENTATIVE')]),
     ).toBe(null)
+  })
+})
+
+describe('getNoPendingOrganizationPath', () => {
+  it('승인된 단체가 있으면 운영진 화면, 없으면 운영진 시작', () => {
+    expect(
+      getNoPendingOrganizationPath([
+        createMembership({ reviewStatus: 'APPROVED' }, 'REPRESENTATIVE'),
+      ]),
+    ).toBe('/manage')
+    expect(getNoPendingOrganizationPath([])).toBe('/organizations/start')
+    expect(
+      getNoPendingOrganizationPath([
+        createMembership({ reviewStatus: 'REJECTED' }, 'REPRESENTATIVE'),
+      ]),
+    ).toBe('/organizations/start')
   })
 })
 

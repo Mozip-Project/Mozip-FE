@@ -8,9 +8,9 @@ import stickerDeadline from '@/assets/images/stickerDeadline.svg'
 import { Button } from '@/components/ui/Button/button'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { useMyOrganizationReviewsQuery } from '@/features/organization/api/organizer/queries'
-import { ORGANIZATION_START_PATH } from '@/features/organization/routes'
 import {
   findPendingOrganization,
+  getNoPendingOrganizationPath,
   toReviewSummaryRows,
 } from '@/features/organization/utils/organizationReview'
 import { cn } from '@/lib/utils'
@@ -22,15 +22,15 @@ function OrganizationPending() {
   const router = useRouter()
   const { data: memberships, isError, refetch } = useMyOrganizationReviewsQuery()
   const pendingOrganization = memberships ? findPendingOrganization(memberships) : null
-  const hasNoPending = memberships !== undefined && pendingOrganization === null
+  const noPendingPath =
+    memberships && pendingOrganization === null ? getNoPendingOrganizationPath(memberships) : null
 
-  // 심사 중인 단체가 없으면 등록 시작 화면으로
-  // TODO: 승인·반려 뒤 이 주소로 들어온 경우의 화면 기획 확인 필요
+  // 심사가 끝났거나 심사 중 단체가 없으면 운영진 화면 또는 운영진 시작으로
   useEffect(() => {
-    if (hasNoPending) {
-      router.replace(ORGANIZATION_START_PATH)
+    if (noPendingPath) {
+      router.replace(noPendingPath)
     }
-  }, [hasNoPending, router])
+  }, [noPendingPath, router])
 
   if (isError) {
     return <ErrorState kind="temporary" onRetry={() => void refetch()} />

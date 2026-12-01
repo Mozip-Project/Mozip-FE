@@ -430,7 +430,7 @@ export type UpdateProfileInput = {
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, name: string, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null } }> } };
+export type MeQuery = { me: { id: string, name: string, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null, reviewStatus: ReviewStatus } }> } };
 
 export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1480,6 +1480,7 @@ export const MeDocument = new TypedDocumentString(`
         id
         name
         logoUrl
+        reviewStatus
       }
     }
   }

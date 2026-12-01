@@ -5,11 +5,10 @@ import { useEffect, useTransition } from 'react'
 import { OrganizationSelector } from '@/components/ui/Gnb/organizationSelector'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { saveCurrentOrganization } from '@/features/organization/server/saveCurrentOrganization'
+import { getNoApprovedOrganizationPath } from '@/features/organization/utils/currentOrganization'
 import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 import type { Route } from 'next'
 
-// TODO: 회원가입의 단체 생성 화면이 생기면 그 경로로 변경
-const NO_ORGANIZATION_REDIRECT_PATH = '/'
 const POSTINGS_ENTRY_PATH = '/manage/postings' satisfies Route
 
 type OrganizationSwitcherProps = {
@@ -23,14 +22,17 @@ function OrganizationSwitcher({ savedOrganizationId }: OrganizationSwitcherProps
   const { meQuery, organizations, currentOrganizationId } =
     useCurrentOrganization(savedOrganizationId)
   const [, startTransition] = useTransition()
-  // 헤더가 모든 운영진 화면에 있어 소속 없음 이동을 여기서 한 번만 처리
-  const hasNoOrganization = meQuery.isSuccess && currentOrganizationId === null
+  // 헤더가 모든 운영진 화면에 있어 승인 단체 없음 이동을 여기서 한 번만 처리
+  const noApprovedOrganizationPath =
+    meQuery.isSuccess && currentOrganizationId === null
+      ? getNoApprovedOrganizationPath(meQuery.data.memberships)
+      : null
 
   useEffect(() => {
-    if (hasNoOrganization) {
-      router.replace(NO_ORGANIZATION_REDIRECT_PATH)
+    if (noApprovedOrganizationPath) {
+      router.replace(noApprovedOrganizationPath)
     }
-  }, [hasNoOrganization, router])
+  }, [noApprovedOrganizationPath, router])
 
   function handleOrganizationChange(organizationId: string) {
     if (organizationId === currentOrganizationId) {

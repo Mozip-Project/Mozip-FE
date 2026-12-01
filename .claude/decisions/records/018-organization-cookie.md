@@ -37,3 +37,4 @@
 
 - 2026-11-21: 백엔드가 `me`로 단체 ID(`lastOrganization`)를 주기로 해 우선순위를 쿠키 → `me.lastOrganization` → 첫 번째 소속 단체로 구현. 쿠키 이름 `mozip_organization_id`, 저장은 Server Function(`features/organization/server/saveCurrentOrganization.ts`). 소속 단체가 없을 때 이동 경로는 회원가입의 단체 생성 화면이 생기면 변경
 - 2026-11-30: 개발 서버 `Me`에 `lastOrganization`이 없고 백엔드도 현재 단체는 프론트 쿠키로 정하는 입장이라 제거. 우선순위는 쿠키 → 첫 번째 소속 단체
+- 2026-12-02: 단체 등록 흐름(#221)에 맞춰 현재 단체 후보를 승인(APPROVED) 단체로 한정. 승인 단체가 없으면 심사 중 단체가 있을 때 심사 대기(`/organizations/pending`), 없을 때 운영진 시작(`/organizations/start`)으로 이동. 심사 대기 화면에서 승인되면 운영진 홈(`/manage`)으로 이동. 반려 단체만 있을 때의 흐름은 미정
