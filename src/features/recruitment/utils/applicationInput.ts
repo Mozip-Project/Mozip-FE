@@ -3,7 +3,9 @@ import type {
   ActivityAnswer,
   ApplicationAnswerValues,
 } from '@/features/recruitment/schemas/applicationAnswerSchema'
-import type { AnswerInput, ApplicationInput } from '@/gql/graphql'
+import type { AnswerInput, ApplicationInput, AttachmentInput } from '@/gql/graphql'
+import { toSeoulDateTime } from '@/utils/date'
+import { getSlotDate, getSlotTime } from '@/utils/timeSlot'
 import { toWebUrl } from '@/utils/url'
 
 type ApplicationInputSource = {
@@ -14,10 +16,7 @@ type ApplicationInputSource = {
   answers: ApplicationAnswerValues
 }
 
-// 면접 칸 시작 시각은 한국 시간
-const SEOUL_UTC_OFFSET = '+09:00'
-
-// TODO: 활동 경험 JSON 모양 백엔드 확인, 지금은 활동명과 문항에서 켠 항목만 담은 배열
+// TODO: 서버에 활동 경험 문항 유형이 생기면 답변 형식 맞춤, 지금은 활동명과 켠 항목만 담은 배열
 function toActivityContent(
   entries: readonly ActivityAnswer[],
   fields: readonly PostingQuestionActivityField[],
@@ -49,12 +48,18 @@ function toAnswerInput(
         content: toActivityContent(answers.activities[questionId] ?? [], question.activityFields),
       }
     case 'file': {
-      const links = (answers.files[questionId]?.links ?? []).flatMap(({ url }) => {
+      const { files, links } = answers.files[questionId] ?? { files: [], links: [] }
+      // 올리는 중·올리지 못한 파일은 빼고, 다 올라가면 다음 자동 저장에 포함
+      const uploadedFiles = files.flatMap((file): AttachmentInput[] =>
+        file.status === 'uploaded'
+          ? [{ type: 'FILE', url: file.fileKey, fileName: file.name }]
+          : [],
+      )
+      const webLinks = links.flatMap(({ url }): AttachmentInput[] => {
         const webUrl = toWebUrl(url)
-        return webUrl ? [{ url: webUrl }] : []
+        return webUrl ? [{ type: 'LINK', url: webUrl }] : []
       })
-      // TODO: 파일 업로드 API(fileKey) 생기면 올린 파일도 포함
-      return { questionId, attachments: links }
+      return { questionId, attachments: [...uploadedFiles, ...webLinks] }
     }
     // 면접 가능 시간은 답변이 아니라 availableTimes로 보냄
     case 'availability':
@@ -73,8 +78,8 @@ function toApplicationInput({
     positionId: positionId === '' ? null : positionId,
     answers: questions.flatMap((question) => toAnswerInput(question, answers) ?? []),
     availableTimes: availabilityQuestion
-      ? (answers.availabilities[availabilityQuestion.id] ?? []).map(
-          (slot) => `${slot}:00${SEOUL_UTC_OFFSET}`,
+      ? (answers.availabilities[availabilityQuestion.id] ?? []).map((slot) =>
+          toSeoulDateTime(getSlotDate(slot), getSlotTime(slot)),
         )
       : null,
   }

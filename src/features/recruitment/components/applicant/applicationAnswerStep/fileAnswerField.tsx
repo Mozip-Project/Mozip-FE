@@ -5,7 +5,10 @@ import FileTextIcon from '@/assets/icons/fileText.svg'
 import LinkIcon from '@/assets/icons/link.svg'
 import PlusIcon from '@/assets/icons/plus.svg'
 import { FileUpload } from '@/components/ui/FileUpload/fileUpload'
-import type { FileAnswer } from '@/features/recruitment/schemas/applicationAnswerSchema'
+import type {
+  FileAnswer,
+  FileAnswerFile,
+} from '@/features/recruitment/schemas/applicationAnswerSchema'
 import { formatFileSize, type FileRejection, type FileRule } from '@/utils/file'
 import { AttachmentRow } from './attachmentRow'
 import { LinkAnswerRow } from './linkAnswerRow'
@@ -18,7 +21,11 @@ type FileAnswerFieldProps = {
   fileRule: FileRule
   // 업로드 가능 형식 안내 문구
   fileTypeLabel: string
+  // 고른 파일 업로드 시작, 결과는 폼에서 반영. 없으면 올리지 않고 고른 파일만 표시(공고 미리보기)
+  onUpload?: (fileId: string, file: File) => void
 }
+
+const UPLOAD_FAILED_MESSAGE = '업로드하지 못했어요. 삭제 후 다시 올려 주세요'
 
 function getRejectionMessage(rejection: FileRejection, fileRule: FileRule, fileTypeLabel: string) {
   switch (rejection) {
@@ -29,6 +36,48 @@ function getRejectionMessage(rejection: FileRejection, fileRule: FileRule, fileT
   }
 }
 
+type FileAnswerRowProps = {
+  file: FileAnswerFile
+  fileRule: FileRule
+  fileTypeLabel: string
+  onRemove: () => void
+}
+
+function FileAnswerRow({ file, fileRule, fileTypeLabel, onRemove }: FileAnswerRowProps) {
+  switch (file.status) {
+    case 'uploading':
+      return <AttachmentRow name={file.name} status="uploading" onRemove={onRemove} />
+    case 'rejected':
+      return (
+        <AttachmentRow
+          name={file.name}
+          status="error"
+          errorMessage={getRejectionMessage(file.rejection, fileRule, fileTypeLabel)}
+          onRemove={onRemove}
+        />
+      )
+    case 'uploadFailed':
+      return (
+        <AttachmentRow
+          name={file.name}
+          status="error"
+          errorMessage={UPLOAD_FAILED_MESSAGE}
+          onRemove={onRemove}
+        />
+      )
+    case 'selected':
+    case 'uploaded':
+      return (
+        <AttachmentRow
+          name={file.name}
+          status="default"
+          meta={file.size === null ? undefined : formatFileSize(file.size)}
+          onRemove={onRemove}
+        />
+      )
+  }
+}
+
 function FileAnswerField({
   value,
   onChange,
@@ -36,17 +85,47 @@ function FileAnswerField({
   acceptsLink,
   fileRule,
   fileTypeLabel,
+  onUpload,
 }: FileAnswerFieldProps) {
   const linkInputId = useId()
   const [linkDraft, setLinkDraft] = useState('')
 
-  // 먼저 올린 파일이 위에 오도록 끝에 추가, 규칙에 맞지 않는 파일도 오류 줄로 남김
-  function addFile(file: File, rejection: FileRejection | null) {
-    onChange({ ...value, files: [...value.files, { id: crypto.randomUUID(), file, rejection }] })
+  function updateValue(update: (current: FileAnswer) => FileAnswer) {
+    onChange(update(value))
+  }
+
+  // 먼저 고른 파일이 위에 오도록 끝에 추가, 규칙에 맞지 않는 파일도 오류 줄로 남김
+  function addFile(file: FileAnswerFile) {
+    updateValue((current) => ({ ...current, files: [...current.files, file] }))
+  }
+
+  // 고를 때 한 번만 올려 저장·제출 때 다시 올리지 않음
+  function handleFileSelect(file: File) {
+    const selected = { id: crypto.randomUUID(), name: file.name, size: file.size }
+
+    if (!onUpload) {
+      addFile({ ...selected, status: 'selected' })
+      return
+    }
+    addFile({ ...selected, status: 'uploading' })
+    onUpload(selected.id, file)
+  }
+
+  function handleFileReject(rejection: FileRejection, file: File) {
+    addFile({
+      id: crypto.randomUUID(),
+      name: file.name,
+      size: file.size,
+      status: 'rejected',
+      rejection,
+    })
   }
 
   function handleFileRemove(id: string) {
-    onChange({ ...value, files: value.files.filter((item) => item.id !== id) })
+    updateValue((current) => ({
+      ...current,
+      files: current.files.filter((item) => item.id !== id),
+    }))
   }
 
   function handleLinkAdd() {
@@ -55,19 +134,25 @@ function FileAnswerField({
     if (!url) {
       return
     }
-    onChange({ ...value, links: [...value.links, { id: crypto.randomUUID(), url }] })
+    updateValue((current) => ({
+      ...current,
+      links: [...current.links, { id: crypto.randomUUID(), url }],
+    }))
     setLinkDraft('')
   }
 
   function handleLinkChange(id: string, url: string) {
-    onChange({
-      ...value,
-      links: value.links.map((link) => (link.id === id ? { ...link, url } : link)),
-    })
+    updateValue((current) => ({
+      ...current,
+      links: current.links.map((link) => (link.id === id ? { ...link, url } : link)),
+    }))
   }
 
   function handleLinkRemove(id: string) {
-    onChange({ ...value, links: value.links.filter((item) => item.id !== id) })
+    updateValue((current) => ({
+      ...current,
+      links: current.links.filter((item) => item.id !== id),
+    }))
   }
 
   // 적어 두고 [링크 추가]를 누르지 않은 링크 누락 방지, 다른 탭으로 복사하러 갈 때는 추가하지 않음
@@ -103,28 +188,18 @@ function FileAnswerField({
           <FileUpload
             {...fileRule}
             description={`파일당 ${formatFileSize(fileRule.maxSizeBytes)} 이하`}
-            onFileSelect={(file) => addFile(file, null)}
-            onReject={(rejection, file) => addFile(file, rejection)}
+            onFileSelect={handleFileSelect}
+            onReject={handleFileReject}
           />
-          {value.files.map(({ id, file, rejection }) =>
-            rejection ? (
-              <AttachmentRow
-                key={id}
-                name={file.name}
-                status="error"
-                errorMessage={getRejectionMessage(rejection, fileRule, fileTypeLabel)}
-                onRemove={() => handleFileRemove(id)}
-              />
-            ) : (
-              <AttachmentRow
-                key={id}
-                name={file.name}
-                status="default"
-                meta={formatFileSize(file.size)}
-                onRemove={() => handleFileRemove(id)}
-              />
-            ),
-          )}
+          {value.files.map((file) => (
+            <FileAnswerRow
+              key={file.id}
+              file={file}
+              fileRule={fileRule}
+              fileTypeLabel={fileTypeLabel}
+              onRemove={() => handleFileRemove(file.id)}
+            />
+          ))}
         </div>
       )}
       {acceptsLink && (

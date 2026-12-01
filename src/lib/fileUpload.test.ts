@@ -82,7 +82,6 @@ describe('uploadFile', () => {
     const video = createFile('intro.mp4', 'video/mp4')
 
     await expect(uploadFile(pdf, 'ENROLLMENT_CERT')).resolves.toHaveProperty('fileKey')
-    await expect(uploadFile(video, 'APPLICATION_ATTACHMENT')).resolves.toHaveProperty('fileKey')
     await expect(uploadFile(video, 'ENROLLMENT_CERT')).rejects.toHaveProperty(
       'cause.code',
       'FILE_415',

@@ -7,12 +7,25 @@ import {
   useApplicantProfileQuery,
   usePostingMyApplicationsQuery,
 } from '@/features/recruitment/api/applicant/queries'
-import { toApplicantProfile } from '@/features/recruitment/utils/applicantProfile'
+import type { ApplicantProfile } from '@/features/recruitment/types'
 import { getLatestDraft } from '@/features/recruitment/utils/applicationDraft'
 import { markAppliedPositions } from '@/features/recruitment/utils/applicationFormPosting'
+import type { ApplicantProfileQuery } from '@/gql/graphql'
+import { maskPhoneNumber } from '@/utils/phone'
 import { ApplicationForm } from './applicationForm'
 import { ApplicationFormError } from './applicationFormError'
 import { ApplicationFormSkeleton } from './applicationFormSkeleton'
+
+// TODO: 서버 Me에 학교 인증 이메일이 생기면 연결
+function toApplicantProfile(me: ApplicantProfileQuery['me']): ApplicantProfile {
+  return {
+    name: me.name,
+    savedPhotoUrl: me.profileImageUrl,
+    maskedPhone: maskPhoneNumber(me.phone),
+    university: me.school?.name ?? '',
+    email: null,
+  }
+}
 
 type ApplicationFormGateProps = Omit<
   ComponentProps<typeof ApplicationForm>,

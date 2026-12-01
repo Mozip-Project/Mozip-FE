@@ -89,23 +89,27 @@ describe('useApplicationSubmit (MSW)', () => {
 
   it('이미 제출한 지원서면 완료 토스트 없이 내 지원으로 이동', async () => {
     respondWithError('APPLICATION_409')
+    const onFail = vi.fn()
     const { result } = renderSubmit()
 
-    act(() => result.current.submit(INPUT))
+    act(() => result.current.submit(INPUT, onFail))
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/applications'))
     expect(screen.queryByText('지원서를 제출했어요')).not.toBeInTheDocument()
+    expect(onFail).not.toHaveBeenCalled()
   })
 
-  it('제출에 실패하면 이동하지 않고 실패 안내', async () => {
+  it('제출에 실패하면 이동하지 않고 실패 처리 후 안내', async () => {
     respondWithError('COMMON_500')
+    const onFail = vi.fn()
     const { result } = renderSubmit()
 
-    act(() => result.current.submit(INPUT))
+    act(() => result.current.submit(INPUT, onFail))
 
     expect(
       await screen.findByText('지원서를 제출하지 못했어요. 잠시 후 다시 시도해 주세요.'),
     ).toBeInTheDocument()
+    expect(onFail).toHaveBeenCalledOnce()
     expect(replace).not.toHaveBeenCalled()
   })
 })

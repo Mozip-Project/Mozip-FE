@@ -112,7 +112,12 @@ type PostingQuestion =
       fileTypes: PostingFileType[]
     })
   // 운영진이 면접 단계에서 연 30분 칸 시작 시각('YYYY-MM-DDTHH:mm')
-  | (PostingQuestionBase & { type: 'availability'; interviewSlots: string[] })
+  | (PostingQuestionBase & {
+      type: 'availability'
+      // 면접 칸 시작 시각('YYYY-MM-DDTHH:mm'), 칸 길이는 interviewMinutes
+      interviewSlots: string[]
+      interviewMinutes: number
+    })
 
 type PostingPosition = {
   id: string

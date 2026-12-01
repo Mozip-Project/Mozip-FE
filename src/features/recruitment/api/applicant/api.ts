@@ -8,6 +8,7 @@ import {
   SubmittedApplicationDocument,
   type SaveApplicationDraftMutationVariables,
 } from '@/gql/graphql'
+import { uploadFile } from '@/lib/fileUpload'
 import { requestGraphQL } from '@/lib/graphqlClient'
 
 async function getPostingApplicationForm(postingId: string) {
@@ -16,8 +17,8 @@ async function getPostingApplicationForm(postingId: string) {
 }
 
 async function getPostingMyApplications(postingId: string) {
-  const data = await requestGraphQL(PostingMyApplicationsDocument, { id: postingId })
-  return data.posting.myApplications
+  const data = await requestGraphQL(PostingMyApplicationsDocument)
+  return data.myApplications.filter((application) => application.posting.id === postingId)
 }
 
 async function getApplicantProfile() {
@@ -35,6 +36,12 @@ async function submitApplication(variables: SaveApplicationDraftMutationVariable
   const { id } = await saveApplicationDraft(variables)
   const data = await requestGraphQL(SubmitApplicationDocument, { id })
   return data.submitApplication
+}
+
+// 저장 입력 FILE url에는 업로드 키를 보냄, 서버가 키 접두사와 S3 업로드 여부 확인
+async function uploadApplicationAttachment(file: File) {
+  const { fileKey } = await uploadFile(file, 'APPLICATION_ATTACHMENT')
+  return fileKey
 }
 
 async function getMyApplications() {
@@ -55,4 +62,5 @@ export {
   getSubmittedApplication,
   saveApplicationDraft,
   submitApplication,
+  uploadApplicationAttachment,
 }

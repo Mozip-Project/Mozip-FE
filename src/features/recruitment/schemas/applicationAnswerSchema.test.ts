@@ -32,7 +32,13 @@ const QUESTIONS = [
     acceptsLink: true,
     fileTypes: ['pdf'],
   },
-  { ...BASE, id: 'interview-time', type: 'availability', interviewSlots: ['2026-10-21T13:00'] },
+  {
+    ...BASE,
+    id: 'interview-time',
+    type: 'availability',
+    interviewSlots: ['2026-10-21T13:00'],
+    interviewMinutes: 30,
+  },
 ] satisfies PostingQuestion[]
 
 describe('createEmptyApplicationAnswers', () => {
