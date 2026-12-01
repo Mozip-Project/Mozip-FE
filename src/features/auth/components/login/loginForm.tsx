@@ -72,6 +72,8 @@ function LoginForm() {
         <TextField
           value={phone}
           onChange={handlePhoneChange}
+          // 요청 중 수정한 값에 이전 요청의 불일치 안내가 붙는 것 방지
+          readOnly={isLoggingIn}
           label="휴대폰 번호"
           type="tel"
           inputMode="numeric"
@@ -85,6 +87,7 @@ function LoginForm() {
           value={password}
           onChange={handlePasswordChange}
           onBlur={handlePasswordBlur}
+          readOnly={isLoggingIn}
           label="비밀번호"
           type="password"
           autoComplete="current-password"
