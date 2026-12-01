@@ -1,9 +1,9 @@
 import { unstable_rethrow } from 'next/navigation'
 import { Suspense } from 'react'
 import { getPostings } from '@/features/posting/api/applicant/api'
-import { PostingFilterChips } from '@/features/posting/components/postingFilter/postingFilterChips'
-import { PostingFilterPanel } from '@/features/posting/components/postingFilter/postingFilterPanel'
-import { PostingFilterSheet } from '@/features/posting/components/postingFilter/postingFilterSheet'
+import { PostingFilterChips } from '@/features/posting/components/applicant/postingFilter/postingFilterChips'
+import { PostingFilterPanel } from '@/features/posting/components/applicant/postingFilter/postingFilterPanel'
+import { PostingFilterSheet } from '@/features/posting/components/applicant/postingFilter/postingFilterSheet'
 import {
   getPostingListTotalPages,
   toPostingListItem,

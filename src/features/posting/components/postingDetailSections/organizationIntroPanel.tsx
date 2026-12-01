@@ -1,13 +1,13 @@
 import { Avatar } from '@/components/ui/Avatar/avatar'
 import { SectionHeader } from '@/components/ui/SectionHeader/sectionHeader'
+import { ACTIVITY_CATEGORY_BY_FIELD } from '@/features/organization/types'
+import { getPostingDetailPath } from '@/features/posting/routes'
+import type { PostingOrganization } from '@/features/posting/types'
 import {
   formatLinkAddress,
   getOrganizationLinkLabel,
   isHttpUrl,
-} from '@/features/organization/utils/organizationLink'
-import { ACTIVITY_CATEGORY_BY_FIELD } from '@/features/organization/utils/organizationProfile'
-import { getPostingDetailPath } from '@/features/posting/routes'
-import type { PostingOrganization } from '@/features/posting/types'
+} from '@/features/posting/utils/organizationIntroLink'
 import { getPostingRecruitmentPhase } from '@/features/posting/utils/postingDetail'
 import { PostingInfoRow } from './postingInfoRow'
 import { RecruitRow } from './recruitRow'

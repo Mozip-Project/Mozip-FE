@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import RefreshIcon from '@/assets/icons/refresh.svg'
 import { Button } from '@/components/ui/Button/button'
 import { RemovableChip } from '@/components/ui/Chip/removableChip'
-import { usePostingListQuery } from '@/features/posting/components/postingList/postingListQueryContext'
+import { usePostingListQuery } from '@/features/posting/components/applicant/postingList/postingListQueryContext'
 import {
   POSTING_ACTIVITY_FIELD_LABEL,
   POSTING_ACTIVITY_TYPE_LABEL,

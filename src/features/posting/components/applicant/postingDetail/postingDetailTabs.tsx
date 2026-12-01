@@ -1,11 +1,11 @@
 import { StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
-import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/utils/organizationProfile'
+import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/types'
+import { OrganizationIntroPanel } from '@/features/posting/components/postingDetailSections/organizationIntroPanel'
+import { PostingNoticePanel } from '@/features/posting/components/postingDetailSections/postingNoticePanel'
+import { PostingQuestionPanel } from '@/features/posting/components/postingDetailSections/postingQuestionPanel'
 import type { PostingDetail } from '@/features/posting/types'
-import { OrganizationIntroPanel } from './organizationIntroPanel'
 import { PostingDetailTabsRoot } from './postingDetailTabsRoot'
-import { PostingNoticePanel } from './postingNoticePanel'
-import { PostingQuestionPanel } from './postingQuestionPanel'
 import type { ReactNode } from 'react'
 
 type PostingDetailTabsProps = {

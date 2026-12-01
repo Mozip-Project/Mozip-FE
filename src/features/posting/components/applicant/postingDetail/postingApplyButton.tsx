@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { Button } from '@/components/ui/Button/button'
 import {
   Dialog,
@@ -12,29 +11,24 @@ import {
 } from '@/components/ui/Dialog/dialog'
 import { useMeQuery } from '@/features/account/api/queries'
 import { useMockLogin } from '@/features/account/hooks/useMockLogin'
-import { ServerPostingUnsupportedButton } from '@/features/posting/components/demoServerPosting/serverPostingUnsupportedButton'
-import { getPostingApplyPath } from '@/features/posting/routes'
-import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
+import { ComingSoonButton } from '@/features/posting/components/comingSoonButton'
 import type { ComponentProps } from 'react'
 
 type PostingApplyButtonProps = Pick<ComponentProps<typeof Button>, 'size' | 'className'> & {
+  // 지원서 작성 연결 때 이동 경로에 사용
   postingId: string
 }
 
-function PostingApplyButton({ postingId, size = 'm', className }: PostingApplyButtonProps) {
+function PostingApplyButton({ size = 'm', className }: PostingApplyButtonProps) {
   const { isSuccess: isLoggedIn } = useMeQuery()
   const loginAsMockUser = useMockLogin()
 
   if (isLoggedIn) {
-    // 시연 모드의 실서버 공고는 지원서 작성이 서버에 없어 안내만 (전시회 후 삭제)
-    if (isServerPosting(postingId)) {
-      return <ServerPostingUnsupportedButton size={size}>지원하기</ServerPostingUnsupportedButton>
-    }
-
+    // TODO: 지원서 작성(recruitment) 실서버 연결 후 getPostingApplyPath(postingId) 링크로 교체
     return (
-      <Button asChild size={size} className={className}>
-        <Link href={getPostingApplyPath(postingId)}>지원하기</Link>
-      </Button>
+      <ComingSoonButton size={size} className={className}>
+        지원하기
+      </ComingSoonButton>
     )
   }
 

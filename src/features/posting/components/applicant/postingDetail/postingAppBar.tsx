@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react'
 
 type PostingAppBarProps = Pick<ComponentProps<typeof BackLink>, 'href' | 'label'>
 
-// 모바일에서 GNB·뒤로가기 링크 대신 표시, 페이지 좌우·위 여백 밖까지 채우고 노치만큼 위 여백 추가
+// 모바일에서 GNB, 뒤로가기 링크 대신 표시
 function PostingAppBar({ href, label }: PostingAppBarProps) {
   return (
     <header className="sticky top-0 z-20 -mx-page-padding -mt-(--page-padding-top) mb-(--page-padding-top) box-content flex h-14 items-center gap-gap-s border-b border-neutral-subtle bg-layer-default px-padding-xs pt-[env(safe-area-inset-top)] tablet:hidden">
@@ -23,7 +23,6 @@ function PostingAppBar({ href, label }: PostingAppBarProps) {
       >
         {label}
       </p>
-      {/* 제목 가운데 정렬용 빈 자리 */}
       <span aria-hidden className="size-12 shrink-0" />
     </header>
   )

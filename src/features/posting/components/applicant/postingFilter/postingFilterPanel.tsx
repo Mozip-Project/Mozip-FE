@@ -1,6 +1,6 @@
 'use client'
 
-import { usePostingListQuery } from '@/features/posting/components/postingList/postingListQueryContext'
+import { usePostingListQuery } from '@/features/posting/components/applicant/postingList/postingListQueryContext'
 import { PostingFilterGroup } from './postingFilterGroup'
 
 function PostingFilterPanel() {

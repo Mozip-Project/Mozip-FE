@@ -27,7 +27,6 @@ function SummaryRows({ valueWidths }: { valueWidths: readonly string[] }) {
   )
 }
 
-// TODO: 로딩 화면 디자인 확인
 function PostingDetailSkeleton({ backLink }: PostingDetailSkeletonProps) {
   return (
     <>
