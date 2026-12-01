@@ -89,11 +89,11 @@ function useSchoolEmailVerification(control: Control<SignupValues>) {
     },
   })
 
-  // 발송 접수 뒤 실제 발송이 실패하면 받기 전처럼 보여 주고 다시 받게 함
+  // 발송 접수 뒤 실제 발송이 실패하면 받기 전처럼 보여 주고 다시 받게 함, 입력 시간이 지나면 조회 중지
   const statusQuery = useSchoolEmailStatusQuery(
     email,
     verification.sendCount,
-    verification.canEnterCode,
+    verification.canEnterCode && !verification.isExpired,
   )
   const isSendFailed = verification.isCodeSent && statusQuery.data === 'FAILED'
   const isCodeSent = verification.isCodeSent && !isSendFailed
