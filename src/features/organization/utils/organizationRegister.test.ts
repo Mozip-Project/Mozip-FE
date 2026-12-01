@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { OrganizationRegisterValues } from '@/features/organization/types'
+import type {
+  OrganizationProofFile,
+  OrganizationRegisterValues,
+} from '@/features/organization/types'
 import { isCertificationComplete, toCreateOrganizationInput } from './organizationRegister'
 
 const VALUES = {
@@ -15,13 +18,17 @@ const VALUES = {
 } satisfies OrganizationRegisterValues
 
 const PDF_FILE = new File(['proof'], 'proof.pdf', { type: 'application/pdf' })
+const UPLOADED_FILE = {
+  id: 'file-1',
+  file: PDF_FILE,
+  status: 'uploaded',
+  fileUrl: 'https://files.test/proof.pdf',
+} satisfies OrganizationProofFile
 
 describe('isCertificationComplete', () => {
   it('메일 인증과 확인 자료 하나 이상이 있어야 완료', () => {
     expect(isCertificationComplete({ ...VALUES, proofLink: 'instagram.com/uxux' })).toBe(true)
-    expect(
-      isCertificationComplete({ ...VALUES, proofFile: { file: PDF_FILE, rejection: null } }),
-    ).toBe(true)
+    expect(isCertificationComplete({ ...VALUES, proofFile: UPLOADED_FILE })).toBe(true)
     expect(
       isCertificationComplete({
         ...VALUES,
@@ -32,10 +39,23 @@ describe('isCertificationComplete', () => {
     expect(isCertificationComplete(VALUES)).toBe(false)
   })
 
-  it('형식이 틀린 링크나 거절된 파일은 확인 자료로 치지 않음', () => {
+  it('형식이 틀린 링크, 거절·실패한 파일, 올리는 중인 파일은 확인 자료로 치지 않음', () => {
+    const file = { id: 'file-1', file: PDF_FILE }
     expect(isCertificationComplete({ ...VALUES, proofLink: '엥' })).toBe(false)
     expect(
-      isCertificationComplete({ ...VALUES, proofFile: { file: PDF_FILE, rejection: 'oversized' } }),
+      isCertificationComplete({
+        ...VALUES,
+        proofFile: { ...file, status: 'rejected', rejection: 'oversized' },
+      }),
+    ).toBe(false)
+    expect(isCertificationComplete({ ...VALUES, proofFile: { ...file, status: 'failed' } })).toBe(
+      false,
+    )
+    expect(
+      isCertificationComplete({
+        ...VALUES,
+        proofFile: { ...file, status: 'uploading', progressPercent: 60 },
+      }),
     ).toBe(false)
   })
 })

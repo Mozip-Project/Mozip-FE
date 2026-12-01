@@ -9,10 +9,11 @@ type CompletionValues = Pick<
   'verifiedEmail' | 'proofLink' | 'proofFile'
 >
 
-// 메일 인증 + 올바른 링크나 형식에 맞는 파일 중 하나 이상
+// 메일 인증 + 올바른 링크나 업로드를 마친 파일 중 하나 이상
 function isCertificationComplete({ verifiedEmail, proofLink, proofFile }: CompletionValues) {
   const hasValidLink = proofLink.trim() !== '' && isValidLinkInput(proofLink)
-  const hasValidFile = proofFile !== null && proofFile.rejection === null
+  // 올리는 중이면 끝날 때까지 심사 요청 불가
+  const hasValidFile = proofFile?.status === 'uploaded'
   return verifiedEmail !== null && (hasValidLink || hasValidFile)
 }
 

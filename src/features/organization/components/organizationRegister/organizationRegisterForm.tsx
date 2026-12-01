@@ -1,9 +1,12 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { StepList } from '@/components/ui/StepList/stepList'
 import { useOrganizationRegisterSubmit } from '@/features/organization/hooks/useOrganizationRegisterSubmit'
+import { useProofFileUpload } from '@/features/organization/hooks/useProofFileUpload'
+import { ORGANIZATION_PENDING_PATH } from '@/features/organization/routes'
 import type { OrganizationRegisterValues } from '@/features/organization/types'
 import { OrganizationCertificationStep } from './organizationCertificationStep'
 import { OrganizationInfoStep, isInfoStepComplete } from './organizationInfoStep'
@@ -27,14 +30,16 @@ const DEFAULT_VALUES = {
 
 // 단계를 오가도 입력값·인증 상태가 남도록 폼 하나로 관리
 function OrganizationRegisterForm() {
-  const { control, getValues } = useForm<OrganizationRegisterValues>({
+  const { control, getValues, setValue } = useForm<OrganizationRegisterValues>({
     defaultValues: DEFAULT_VALUES,
   })
   const [currentIndex, setCurrentIndex] = useState(0)
+  const proofFileUpload = useProofFileUpload({ getValues, setValue })
   const [furthestIndex, setFurthestIndex] = useState(0)
-  // TODO: 심사 대기 화면(Figma 5460:113398)으로 이동
+  const router = useRouter()
+  // 새로고침해도 서버 심사 상태로 다시 보이도록 심사 대기 화면은 별도 경로
   const { submitOrganization, isSubmitting } = useOrganizationRegisterSubmit({
-    onSubmitted: () => {},
+    onSubmitted: () => router.replace(ORGANIZATION_PENDING_PATH),
   })
 
   // 마지막 단계는 심사 요청으로 끝나 이동 조건이 필요 없음
@@ -64,7 +69,10 @@ function OrganizationRegisterForm() {
         <OrganizationCertificationStep
           control={control}
           isSubmitting={isSubmitting}
-          onSubmit={() => void submitOrganization(getValues())}
+          onSubmit={() => submitOrganization(getValues())}
+          onFileSelect={proofFileUpload.selectFile}
+          onFileReject={proofFileUpload.rejectFile}
+          onFileRemove={proofFileUpload.removeFile}
         />
       )}
     </div>

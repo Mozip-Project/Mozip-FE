@@ -18,11 +18,12 @@ type OrganizationPlan =
   | { status: 'trialEnded' }
   | { status: 'package'; name: string }
 
-// 형식·용량이 맞지 않는 파일도 오류 줄로 보여 주려고 함께 보관
-type OrganizationProofFile = {
-  file: File
-  rejection: FileRejection | null
-}
+// 고르는 즉시 올려 상태별로 첨부 줄을 그림, id로 늦게 끝난 이전 업로드 결과를 무시
+type OrganizationProofFile =
+  | { id: string; file: File; status: 'rejected'; rejection: FileRejection }
+  | { id: string; file: File; status: 'uploading'; progressPercent: number }
+  | { id: string; file: File; status: 'failed' }
+  | { id: string; file: File; status: 'uploaded'; fileUrl: string }
 
 // 새 단체 등록 입력값, 고르기 전·인증 전은 null
 type OrganizationRegisterValues = {

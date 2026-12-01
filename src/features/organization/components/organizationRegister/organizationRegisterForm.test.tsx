@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   MOCK_ORGANIZATION_EMAIL_CODE,
@@ -15,12 +15,22 @@ import type {
   RegisterOrganizationSchoolQuery,
   RegisterOrganizationSchoolQueryVariables,
 } from '@/gql/graphql'
+import {
+  getUploadedFileUrl,
+  resetUploadedFiles,
+  STORAGE_CORS_HEADERS,
+} from '@/mocks/fileUploadHandlers'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { server } from '@/mocks/server'
 import { ToastProvider } from '@/providers/toastProvider'
 import { OrganizationRegisterForm } from './organizationRegisterForm'
 
 const SCHOOL = { id: '1', name: '모집대학교' }
+
+const replace = vi.fn()
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace }),
+}))
 
 beforeAll(() => {
   vi.stubEnv('NEXT_PUBLIC_GRAPHQL_ENDPOINT', 'https://api.test/graphql')
@@ -37,6 +47,8 @@ beforeEach(() => {
 
 afterEach(() => {
   resetOrganizationRegister()
+  resetUploadedFiles()
+  replace.mockClear()
 })
 
 afterAll(() => {
@@ -67,6 +79,41 @@ async function fillInfoStep(user: UserEvent) {
   await user.click(screen.getByRole('radio', { name: '연합' }))
   await user.click(screen.getByRole('button', { name: '다음' }))
 }
+
+async function verifyEmail(user: UserEvent) {
+  await user.type(screen.getByRole('textbox', { name: /단체 공식 이메일/ }), 'uxux@gmail.com')
+  await user.click(screen.getByRole('button', { name: '인증메일 받기' }))
+  await user.type(
+    await screen.findByRole('textbox', { name: /인증코드/ }),
+    MOCK_ORGANIZATION_EMAIL_CODE,
+  )
+  await user.click(screen.getByRole('button', { name: '확인' }))
+  await screen.findByText('인증 완료')
+}
+
+function getProofFileInput() {
+  const input = document.querySelector<HTMLInputElement>('input[type=file]')
+  if (!input) {
+    throw new Error('증빙 파일 입력 없음')
+  }
+  return input
+}
+
+// 저장소 업로드를 테스트가 풀 때까지 붙잡아 올리는 중 상태를 확인
+function holdStorageUpload() {
+  let release = () => {}
+  server.use(
+    http.put('https://upload.mock.mozip.test/*', async () => {
+      await new Promise<void>((resolve) => {
+        release = resolve
+      })
+      return new HttpResponse(null, { status: 200, headers: STORAGE_CORS_HEADERS })
+    }),
+  )
+  return () => release()
+}
+
+const PROOF_PDF = new File(['proof'], 'UXUX_동아리등록증.pdf', { type: 'application/pdf' })
 
 describe('OrganizationRegisterForm 단체 정보 단계', () => {
   it('이름 중복 확인·유형·범위를 모두 마쳐야 다음 버튼이 활성화된다', async () => {
@@ -199,7 +246,10 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
     expect(submitButton).toBeEnabled()
 
     await user.click(submitButton)
-    await vi.waitFor(() => expect(requestedInputs).toHaveLength(1))
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith('/organizations/pending'))
+    expect(requestedInputs).toHaveLength(1)
+    // 이동하는 동안 다시 눌러 단체가 하나 더 생기지 않도록 잠금
+    expect(screen.getByRole('button', { name: '심사 요청하는 중' })).toBeDisabled()
     expect(requestedInputs[0]).toMatchObject({
       name: 'UXUX',
       type: 'CLUB',
@@ -222,5 +272,65 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
       await screen.findByText('인증코드가 맞지 않아요. 다시 확인해 주세요.'),
     ).toBeInTheDocument()
     expect(screen.queryByText('인증 완료')).not.toBeInTheDocument()
+  })
+
+  it('파일을 고르면 바로 올리고, 끝날 때까지 심사 요청을 막으며, 끌어놓기 영역은 그대로 둔다', async () => {
+    const requestedInputs: CreateOrganizationInput[] = []
+    server.use(
+      graphqlApi.mutation<CreateOrganizationMutation, CreateOrganizationMutationVariables>(
+        'CreateOrganization',
+        ({ variables }) => {
+          requestedInputs.push(variables.input)
+          return HttpResponse.json({
+            data: { createOrganization: { id: 'org-1', reviewStatus: 'PENDING' } },
+          })
+        },
+      ),
+    )
+    const release = holdStorageUpload()
+    const user = renderForm()
+    await fillInfoStep(user)
+    await verifyEmail(user)
+    const submitButton = screen.getByRole('button', { name: '관리자 심사 요청하기' })
+
+    await user.upload(getProofFileInput(), PROOF_PDF)
+    expect(await screen.findByText('업로드 중...')).toBeInTheDocument()
+    expect(submitButton).toBeDisabled()
+
+    release()
+    expect(await screen.findByText('1KB')).toBeInTheDocument()
+    expect(screen.getByText('파일을 끌어다 놓거나 파일 선택')).toBeInTheDocument()
+    expect(submitButton).toBeEnabled()
+
+    await user.click(submitButton)
+    await vi.waitFor(() => expect(requestedInputs).toHaveLength(1))
+    expect(requestedInputs[0]?.proofFileUrl).toBe(
+      getUploadedFileUrl('organization_proof/mock-1.pdf'),
+    )
+  })
+
+  it('올리는 중에 X를 누르면 업로드를 취소하고 줄을 지운다', async () => {
+    holdStorageUpload()
+    const user = renderForm()
+    await fillInfoStep(user)
+
+    await user.upload(getProofFileInput(), PROOF_PDF)
+    await user.click(
+      await screen.findByRole('button', { name: 'UXUX_동아리등록증.pdf 업로드 취소' }),
+    )
+
+    expect(screen.queryByText('UXUX_동아리등록증.pdf')).not.toBeInTheDocument()
+    expect(screen.getByText('파일을 끌어다 놓거나 파일 선택')).toBeInTheDocument()
+  })
+
+  it('형식이 맞지 않으면 오류 줄을 보여 주고 올리지 않는다', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    renderForm()
+    await fillInfoStep(user)
+
+    await user.upload(getProofFileInput(), new File(['gif'], 'photo.gif', { type: 'image/gif' }))
+
+    expect(screen.getByText('PDF, JPG, PNG 파일만 업로드 가능해요')).toBeInTheDocument()
+    expect(screen.queryByText('업로드 중...')).not.toBeInTheDocument()
   })
 })

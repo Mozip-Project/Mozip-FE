@@ -56,10 +56,21 @@ function toPresignedUpload(data: unknown): PresignedUpload {
   return { uploadUrl, fileKey, fileUrl }
 }
 
+type UploadOptions = {
+  // 저장소로 보내는 동안의 진행률(0~100), 넘기면 진행률을 알 수 있는 XMLHttpRequest로 보냄
+  onProgress?: (percent: number) => void
+  // 취소하면 FileUploadError로 끝나고 호출부는 signal.aborted로 구분
+  signal?: AbortSignal
+}
+
 // 서버를 거치지 않고 발급받은 주소로 파일을 직접 올린 뒤 fileKey 반환, 실패는 FileUploadError
-async function uploadFile(file: File, purpose: FileUploadPurpose): Promise<UploadedFile> {
+async function uploadFile(
+  file: File,
+  purpose: FileUploadPurpose,
+  options: UploadOptions = {},
+): Promise<UploadedFile> {
   try {
-    return await sendFile(file, PRESIGNED_URL_PATH, { purpose })
+    return await sendFile(file, PRESIGNED_URL_PATH, { purpose }, options)
   } catch (error) {
     throw new FileUploadError(error)
   }
@@ -74,10 +85,46 @@ async function uploadSignupProfileImage(file: File): Promise<UploadedFile> {
   }
 }
 
+function throwIfAborted(signal: AbortSignal | undefined) {
+  if (signal?.aborted) {
+    throw new DOMException('업로드를 취소했습니다.', 'AbortError')
+  }
+}
+
+// fetch는 업로드 진행률을 알려 주지 않아 진행률이 필요할 때만 사용
+function putWithProgress(
+  uploadUrl: string,
+  file: File,
+  { onProgress, signal }: UploadOptions,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    request.open('PUT', uploadUrl)
+    request.setRequestHeader('Content-Type', file.type)
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress?.(Math.round((event.loaded / event.total) * 100))
+      }
+    }
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) {
+        resolve()
+        return
+      }
+      reject(new Error(`파일 업로드 실패 (HTTP ${request.status})`))
+    }
+    request.onerror = () => reject(new Error('파일 업로드 실패 (네트워크)'))
+    request.onabort = () => reject(new DOMException('업로드를 취소했습니다.', 'AbortError'))
+    signal?.addEventListener('abort', () => request.abort(), { once: true })
+    request.send(file)
+  })
+}
+
 async function sendFile(
   file: File,
   presignedUrlPath: string,
   extraBody: { purpose?: FileUploadPurpose },
+  options: UploadOptions = {},
 ): Promise<UploadedFile> {
   const { uploadUrl, fileKey, fileUrl } = toPresignedUpload(
     await requestRest(presignedUrlPath, {
@@ -86,11 +133,19 @@ async function sendFile(
     }),
   )
 
+  // 업로드 주소 발급은 취소할 수 없어 받은 뒤 확인
+  throwIfAborted(options.signal)
+  if (options.onProgress) {
+    await putWithProgress(uploadUrl, file, options)
+    return { fileKey, fileUrl }
+  }
+
   // 저장소 주소라 로그인 쿠키를 보내지 않음
   const response = await fetch(uploadUrl, {
     method: 'PUT',
     headers: { 'Content-Type': file.type },
     body: file,
+    signal: options.signal,
   })
   if (!response.ok) {
     throw new Error(`파일 업로드 실패 (HTTP ${response.status})`)
@@ -99,4 +154,4 @@ async function sendFile(
 }
 
 export { FILE_UPLOAD_PURPOSES, FileUploadError, uploadFile, uploadSignupProfileImage }
-export type { FileUploadPurpose, UploadedFile }
+export type { FileUploadPurpose, UploadedFile, UploadOptions }

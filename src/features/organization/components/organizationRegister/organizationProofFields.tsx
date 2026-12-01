@@ -1,11 +1,14 @@
 'use client'
 
-import { useController, type Control } from 'react-hook-form'
+import { useController, useWatch, type Control } from 'react-hook-form'
 import { AttachmentRow } from '@/components/ui/AttachmentRow/attachmentRow'
 import { FieldLabel } from '@/components/ui/FieldLabel/fieldLabel'
 import { FileUpload } from '@/components/ui/FileUpload/fileUpload'
 import { TextField } from '@/components/ui/TextField/textField'
-import type { OrganizationRegisterValues } from '@/features/organization/types'
+import type {
+  OrganizationProofFile,
+  OrganizationRegisterValues,
+} from '@/features/organization/types'
 import { isValidLinkInput } from '@/features/organization/utils/organizationLink'
 import { formatFileSize, type FileRejection, type FileRule } from '@/utils/file'
 
@@ -15,6 +18,8 @@ const PROOF_FILE_RULE = {
 } satisfies FileRule
 const PROOF_FILE_TYPE_LABEL = 'PDF, JPG, PNG'
 const INVALID_LINK_MESSAGE = '올바른 링크를 입력해 주세요'
+// TODO: 네트워크 등으로 올리지 못한 경우 문구 디자인 확인 필요
+const UPLOAD_FAILED_MESSAGE = '파일을 올리지 못했어요'
 
 function getRejectionMessage(rejection: FileRejection) {
   switch (rejection) {
@@ -25,15 +30,69 @@ function getRejectionMessage(rejection: FileRejection) {
   }
 }
 
-type OrganizationProofFieldsProps = {
-  control: Control<OrganizationRegisterValues>
+type ProofFileRowProps = {
+  proofFile: OrganizationProofFile
+  onRemove: () => void
 }
 
-// 링크 또는 파일 중 하나 이상, 파일은 서버 필드가 하나라 한 개만 받음
-function OrganizationProofFields({ control }: OrganizationProofFieldsProps) {
+function ProofFileRow({ proofFile, onRemove }: ProofFileRowProps) {
+  const name = proofFile.file.name
+  switch (proofFile.status) {
+    case 'uploading':
+      return (
+        <AttachmentRow
+          name={name}
+          status="uploading"
+          progressPercent={proofFile.progressPercent}
+          onRemove={onRemove}
+        />
+      )
+    case 'uploaded':
+      return (
+        <AttachmentRow
+          name={name}
+          status="default"
+          meta={formatFileSize(proofFile.file.size)}
+          onRemove={onRemove}
+        />
+      )
+    case 'rejected':
+      return (
+        <AttachmentRow
+          name={name}
+          status="error"
+          errorMessage={getRejectionMessage(proofFile.rejection)}
+          onRemove={onRemove}
+        />
+      )
+    case 'failed':
+      return (
+        <AttachmentRow
+          name={name}
+          status="error"
+          errorMessage={UPLOAD_FAILED_MESSAGE}
+          onRemove={onRemove}
+        />
+      )
+  }
+}
+
+type OrganizationProofFieldsProps = {
+  control: Control<OrganizationRegisterValues>
+  onFileSelect: (file: File) => void
+  onFileReject: (file: File, rejection: FileRejection) => void
+  onFileRemove: () => void
+}
+
+// 링크 또는 파일 중 하나 이상, 파일은 서버 필드가 하나라 새로 고르면 바꿔 넣음
+function OrganizationProofFields({
+  control,
+  onFileSelect,
+  onFileReject,
+  onFileRemove,
+}: OrganizationProofFieldsProps) {
   const { field: linkField } = useController({ control, name: 'proofLink' })
-  const { field: fileField } = useController({ control, name: 'proofFile' })
-  const proofFile = fileField.value
+  const proofFile = useWatch({ control, name: 'proofFile' })
   const isLinkInvalid = linkField.value.trim() !== '' && !isValidLinkInput(linkField.value)
 
   return (
@@ -53,36 +112,19 @@ function OrganizationProofFields({ control }: OrganizationProofFieldsProps) {
         helper={isLinkInvalid ? INVALID_LINK_MESSAGE : undefined}
       />
       <div aria-hidden className="flex items-center gap-gap-m">
-        <span className="h-px flex-1 bg-neutral-subtle" />
+        <span className="flex-1 border-t border-neutral-subtle" />
         <span className="text-caption1 font-normal text-neutral-subtle">또는</span>
-        <span className="h-px flex-1 bg-neutral-subtle" />
+        <span className="flex-1 border-t border-neutral-subtle" />
       </div>
       <div className="flex flex-col gap-gap-s">
         <p className="text-label1 font-semibold text-neutral">활동 증빙 파일</p>
-        {proofFile === null && (
-          <FileUpload
-            {...PROOF_FILE_RULE}
-            description={`${PROOF_FILE_TYPE_LABEL} · 파일당 ${formatFileSize(PROOF_FILE_RULE.maxSizeBytes)} 이하`}
-            onFileSelect={(file) => fileField.onChange({ file, rejection: null })}
-            onReject={(rejection, file) => fileField.onChange({ file, rejection })}
-          />
-        )}
-        {proofFile?.rejection && (
-          <AttachmentRow
-            name={proofFile.file.name}
-            status="error"
-            errorMessage={getRejectionMessage(proofFile.rejection)}
-            onRemove={() => fileField.onChange(null)}
-          />
-        )}
-        {proofFile && !proofFile.rejection && (
-          <AttachmentRow
-            name={proofFile.file.name}
-            status="default"
-            meta={formatFileSize(proofFile.file.size)}
-            onRemove={() => fileField.onChange(null)}
-          />
-        )}
+        <FileUpload
+          {...PROOF_FILE_RULE}
+          description={`${PROOF_FILE_TYPE_LABEL} · 파일당 ${formatFileSize(PROOF_FILE_RULE.maxSizeBytes)} 이하`}
+          onFileSelect={onFileSelect}
+          onReject={(rejection, file) => onFileReject(file, rejection)}
+        />
+        {proofFile && <ProofFileRow proofFile={proofFile} onRemove={onFileRemove} />}
       </div>
     </div>
   )

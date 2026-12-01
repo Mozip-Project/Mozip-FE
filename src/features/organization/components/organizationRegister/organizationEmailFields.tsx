@@ -53,7 +53,8 @@ function OrganizationEmailFields({ control }: OrganizationEmailFieldsProps) {
             variant={isCodeSent ? 'secondary' : 'primary'}
             disabled={!canSendCode}
             onClick={handleSendCode}
-            className="mt-7 min-w-33.25"
+            // 인증메일 받기는 글자 폭대로 133, 다시 받기는 최소 108(Figma 5485:117615)
+            className="mt-7 min-w-27"
           >
             {isCodeSent ? '다시 받기' : '인증메일 받기'}
           </Button>

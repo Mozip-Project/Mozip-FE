@@ -6,8 +6,12 @@ import type { OrganizationRegisterValues } from '@/features/organization/types'
 import { isCertificationComplete } from '@/features/organization/utils/organizationRegister'
 import { OrganizationEmailFields } from './organizationEmailFields'
 import { OrganizationProofFields } from './organizationProofFields'
+import type { ComponentProps } from 'react'
 
-type OrganizationCertificationStepProps = {
+type OrganizationCertificationStepProps = Omit<
+  ComponentProps<typeof OrganizationProofFields>,
+  'control'
+> & {
   control: Control<OrganizationRegisterValues>
   isSubmitting: boolean
   onSubmit: () => void
@@ -17,6 +21,7 @@ function OrganizationCertificationStep({
   control,
   isSubmitting,
   onSubmit,
+  ...proofFileHandlers
 }: OrganizationCertificationStepProps) {
   const [verifiedEmail, proofLink, proofFile] = useWatch({
     control,
@@ -32,7 +37,7 @@ function OrganizationCertificationStep({
         <p className="text-body2 text-neutral-muted">관리자가 확인한 뒤 단체가 개설돼요.</p>
       </div>
       <OrganizationEmailFields control={control} />
-      <OrganizationProofFields control={control} />
+      <OrganizationProofFields control={control} {...proofFileHandlers} />
       <Button disabled={!canSubmit} onClick={onSubmit} className="w-full">
         {isSubmitting ? '심사 요청하는 중' : '관리자 심사 요청하기'}
       </Button>

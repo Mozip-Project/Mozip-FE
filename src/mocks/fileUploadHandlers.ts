@@ -4,6 +4,12 @@ import { MOCK_RESPONSE_DELAY_MS } from './responseDelay'
 
 // 실제 저장소 대신 MSW가 받는 업로드 주소
 const MOCK_STORAGE_ORIGIN = 'https://upload.mock.mozip.test'
+// 실제 저장소(S3)처럼 다른 주소에서 올리는 요청을 허용, jsdom의 XMLHttpRequest는 CORS를 검사함
+const STORAGE_CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, PUT',
+  'Access-Control-Allow-Headers': 'Content-Type',
+}
 const MB = 1024 * 1024
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg']
@@ -93,18 +99,25 @@ function createFileUploadHandlers(mockedPurposes: readonly FileUploadPurpose[]) 
       })
     }),
 
+    http.options(
+      `${MOCK_STORAGE_ORIGIN}/*`,
+      () => new HttpResponse(null, { status: 204, headers: STORAGE_CORS_HEADERS }),
+    ),
+
     http.put(`${MOCK_STORAGE_ORIGIN}/*`, async ({ request }) => {
       uploadedFiles.set(new URL(request.url).pathname.slice(1), await request.blob())
-      return new HttpResponse(null, { status: 200 })
+      return new HttpResponse(null, { status: 200, headers: STORAGE_CORS_HEADERS })
     }),
 
     http.get(`${MOCK_STORAGE_ORIGIN}/*`, ({ request }) => {
       const file = uploadedFiles.get(new URL(request.url).pathname.slice(1))
 
       if (!file) {
-        return new HttpResponse(null, { status: 404 })
+        return new HttpResponse(null, { status: 404, headers: STORAGE_CORS_HEADERS })
       }
-      return new HttpResponse(file, { headers: { 'Content-Type': file.type } })
+      return new HttpResponse(file, {
+        headers: { ...STORAGE_CORS_HEADERS, 'Content-Type': file.type },
+      })
     }),
   ]
 }
@@ -121,6 +134,7 @@ const profileImageUploadHandlers = createFileUploadHandlers(['PROFILE_IMAGE', 'O
 const orgLogoUploadHandlers = createFileUploadHandlers(['ORG_LOGO'])
 
 export {
+  STORAGE_CORS_HEADERS,
   fileUploadHandlers,
   getUploadedFileUrl,
   orgLogoUploadHandlers,
