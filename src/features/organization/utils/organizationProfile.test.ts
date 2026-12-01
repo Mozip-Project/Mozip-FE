@@ -5,6 +5,7 @@ import {
 } from '@/features/organization/schemas/organizationProfileSchema'
 import type { OrganizationProfileFieldsFragment } from '@/gql/graphql'
 import {
+  getSaveErrorMessage,
   isStudentCouncil,
   toOrganizationProfileValues,
   toOrganizationSummary,
@@ -17,9 +18,12 @@ const organization: OrganizationProfileFieldsFragment = {
   name: 'UXUX',
   type: 'CLUB',
   scope: 'CAMPUS',
+  reviewStatus: 'APPROVED',
   school: { name: '과학기술연합대학원대학교' },
   logoUrl: 'https://example.com/logo.png',
   tagline: '사용자 경험을 연구하는 동아리',
+  description: '긴 소개',
+  email: 'uxux@example.com',
   fields: ['DESIGN_MEDIA', 'IT_DEV'],
   keywords: ['UX', '디자인'],
   links: [{ id: 'link-1', url: 'https://instagram.com/uxux' }],
@@ -56,57 +60,37 @@ describe('toOrganizationProfileValues', () => {
 })
 
 describe('toUpdateOrganizationInput', () => {
-  it('폼 값을 저장 입력으로 변환하고 기존 로고는 그 주소를 다시 보냄', () => {
-    expect(toUpdateOrganizationInput(values, false, 'https://cdn.test/logo.png')).toEqual({
-      logoUrl: 'https://cdn.test/logo.png',
+  it('폼 값을 저장 입력으로 변환하고 화면에 없는 소개·메일은 조회한 값을 다시 보냄', () => {
+    expect(toUpdateOrganizationInput(values, organization)).toEqual({
       tagline: '사용자 경험을 연구하는 동아리',
+      description: '긴 소개',
+      email: 'uxux@example.com',
       fields: ['DESIGN_MEDIA', 'IT_DEV'],
       keywords: ['UX', '디자인'],
-      links: [{ url: 'https://instagram.com/uxux' }],
+      links: ['https://instagram.com/uxux'],
     })
   })
 
   it('한 줄 소개와 링크의 앞뒤 공백 제거', () => {
     const input = toUpdateOrganizationInput(
-      { ...values, introduction: '  소개  ', links: [{ url: ' https://a.com ' }] },
-      false,
-      null,
+      { ...values, introduction: '  소개  ', links: [{ url: ' instagram.com/uxux ' }] },
+      organization,
     )
 
     expect(input.tagline).toBe('소개')
-    expect(input.links).toEqual([{ url: 'https://a.com' }])
-  })
-
-  it('프로토콜 없는 링크는 https를 붙이고 http·https 링크는 그대로', () => {
-    const input = toUpdateOrganizationInput(
-      {
-        ...values,
-        links: [
-          { url: 'instagram.com/uxux' },
-          { url: 'http://uxux.kr' },
-          { url: 'HTTPS://youtube.com/@uxux' },
-        ],
-      },
-      false,
-      null,
-    )
-
-    expect(input.links).toEqual([
-      { url: 'https://instagram.com/uxux' },
-      { url: 'http://uxux.kr' },
-      { url: 'HTTPS://youtube.com/@uxux' },
-    ])
+    expect(input.links).toEqual(['instagram.com/uxux'])
   })
 
   it('학생회는 활동 분야를 빈 배열로 보냄', () => {
-    expect(toUpdateOrganizationInput(values, true, null).fields).toEqual([])
+    expect(
+      toUpdateOrganizationInput(values, { ...organization, type: 'STUDENT_COUNCIL' }).fields,
+    ).toEqual([])
   })
 
   it('활동 분야 11개 모두 서버 값과 왕복 변환', () => {
     const input = toUpdateOrganizationInput(
       { ...values, categories: [...ACTIVITY_CATEGORIES] },
-      false,
-      null,
+      organization,
     )
     const restored = toOrganizationProfileValues({ ...organization, fields: input.fields })
 
@@ -120,34 +104,49 @@ describe('toProfileFieldErrors', () => {
     expect(
       toProfileFieldErrors([
         { field: 'tagline', message: '소개 오류' },
-        { field: 'links[0].url', message: '링크 오류' },
         { field: 'keywords', message: '키워드 오류' },
         { field: 'fields', message: '분야 오류' },
-        { field: 'logoUrl', message: '로고 오류' },
+        { field: 'links', message: '링크 오류' },
       ]),
     ).toEqual([
       { path: 'introduction', message: '소개 오류' },
-      { path: 'links.0.url', message: '링크 오류' },
       { path: 'keywords', message: '키워드 오류' },
       { path: 'categories', message: '분야 오류' },
     ])
   })
 })
 
+describe('getSaveErrorMessage', () => {
+  it('아는 reason은 화면 문구, 그 밖에는 서버 안내', () => {
+    expect(getSaveErrorMessage({ reason: 'LINK_URL_INVALID', message: '잘못된 요청입니다.' })).toBe(
+      '링크 주소를 확인해 주세요',
+    )
+    expect(getSaveErrorMessage({ reason: 'OTHER', message: '서버 안내' })).toBe('서버 안내')
+    expect(getSaveErrorMessage({ message: '접근 권한이 없습니다.' })).toBe('접근 권한이 없습니다.')
+  })
+})
+
 describe('toOrganizationSummary', () => {
-  it('단체 유형·공고 범위·학교를 화면 문구로 변환', () => {
+  it('단체 유형·공고 범위·학교·인증 상태를 화면 문구로 변환', () => {
     expect(toOrganizationSummary(organization)).toEqual({
       type: '동아리',
       scope: '교내',
       school: '과학기술연합대학원대학교',
+      certification: '완료',
     })
   })
 
-  it('연합 단체는 학교 없음', () => {
-    expect(toOrganizationSummary({ type: 'ACADEMIC', scope: 'UNION', school: null })).toEqual({
-      type: '학회',
-      scope: '연합',
-      school: null,
-    })
+  it('연합 단체는 학교 없음, 심사 전·반려 단체는 그 상태 표시', () => {
+    expect(
+      toOrganizationSummary({
+        type: 'ACADEMIC',
+        scope: 'UNION',
+        school: null,
+        reviewStatus: 'PENDING',
+      }),
+    ).toEqual({ type: '학회', scope: '연합', school: null, certification: '심사 중' })
+    expect(toOrganizationSummary({ ...organization, reviewStatus: 'REJECTED' }).certification).toBe(
+      '반려',
+    )
   })
 })

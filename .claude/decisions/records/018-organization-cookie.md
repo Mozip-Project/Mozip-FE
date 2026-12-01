@@ -36,4 +36,4 @@
 ## 변경 이력
 
 - 2026-11-21: 백엔드가 `me`로 단체 ID(`lastOrganization`)를 주기로 해 우선순위를 쿠키 → `me.lastOrganization` → 첫 번째 소속 단체로 구현. 쿠키 이름 `mozip_organization_id`, 저장은 Server Function(`features/organization/server/saveCurrentOrganization.ts`). 소속 단체가 없을 때 이동 경로는 회원가입의 단체 생성 화면이 생기면 변경
-- 2026-12-01: 개발 서버 `me`에 `lastOrganization`이 없고 백엔드도 현재 단체는 프론트 쿠키로 정하는 입장이라, 우선순위를 쿠키 → 첫 번째 소속 단체로 변경
+- 2026-11-30: 개발 서버 `Me`에 `lastOrganization`이 없고 백엔드도 현재 단체는 프론트 쿠키로 정하는 입장이라 제거. 우선순위는 쿠키 → 첫 번째 소속 단체

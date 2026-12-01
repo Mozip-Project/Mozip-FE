@@ -7,8 +7,10 @@ import type {
   OrganizationProfileFieldsFragment,
   OrganizationScope,
   OrganizationType,
+  ReviewStatus,
   UpdateOrganizationInput,
 } from '@/gql/graphql'
+import type { ApiError } from '@/lib/apiError'
 
 const ORGANIZATION_TYPE_LABEL = {
   CLUB: '동아리',
@@ -21,20 +23,32 @@ const ORGANIZATION_SCOPE_LABEL = {
   UNION: '연합',
 } satisfies Record<OrganizationScope, string>
 
+// TODO: Figma는 완료만 있어 심사 중·반려 문구 디자인 확인 필요
+const REVIEW_STATUS_LABEL = {
+  PENDING: '심사 중',
+  APPROVED: '완료',
+  REJECTED: '반려',
+} satisfies Record<ReviewStatus, string>
+
 type OrganizationSummary = {
   type: string
   scope: string
   // 연합 단체는 학교가 없어 학교 칸을 숨김
   school: string | null
+  certification: string
 }
 
 function toOrganizationSummary(
-  organization: Pick<OrganizationProfileFieldsFragment, 'type' | 'scope' | 'school'>,
+  organization: Pick<
+    OrganizationProfileFieldsFragment,
+    'type' | 'scope' | 'school' | 'reviewStatus'
+  >,
 ): OrganizationSummary {
   return {
     type: ORGANIZATION_TYPE_LABEL[organization.type],
     scope: ORGANIZATION_SCOPE_LABEL[organization.scope],
     school: organization.school?.name ?? null,
+    certification: REVIEW_STATUS_LABEL[organization.reviewStatus],
   }
 }
 
@@ -57,14 +71,6 @@ const FIELD_BY_ACTIVITY_CATEGORY = Object.fromEntries(
   Object.entries(ACTIVITY_CATEGORY_BY_FIELD).map(([field, category]) => [category, field]),
 ) as Record<ActivityCategory, OrganizationField>
 
-const HTTP_URL_PATTERN = /^https?:\/\//i
-
-// 서버는 http·https 링크만 받아 프로토콜 없이 입력한 주소는 https로 보냄
-function toHttpUrl(url: string) {
-  const trimmedUrl = url.trim()
-  return HTTP_URL_PATTERN.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`
-}
-
 function isStudentCouncil({ type }: Pick<OrganizationProfileFieldsFragment, 'type'>) {
   return type === 'STUDENT_COUNCIL'
 }
@@ -86,46 +92,56 @@ function toOrganizationProfileValues(
   }
 }
 
-// 서버는 logoUrl을 그대로 덮어써 기존 로고도 그 주소를 다시 보냄, 새 로고는 업로드 후 주소로 교체
+// 서버는 보낸 값으로 전체 교체해 화면에 없는 소개·메일은 조회한 값을 그대로 보냄
 function toUpdateOrganizationInput(
   values: OrganizationProfileValues,
-  isStudentCouncilOrganization: boolean,
-  logoUrl: string | null,
+  organization: Pick<OrganizationProfileFieldsFragment, 'type' | 'description' | 'email'>,
 ): UpdateOrganizationInput {
   return {
-    logoUrl,
     tagline: values.introduction.trim(),
+    description: organization.description,
+    email: organization.email,
     // 학생회는 화면에 활동 분야가 없어 빈 배열
-    fields: isStudentCouncilOrganization
+    fields: isStudentCouncil(organization)
       ? []
       : values.categories.map((category) => FIELD_BY_ACTIVITY_CATEGORY[category]),
     keywords: values.keywords,
-    links: values.links.map(({ url }) => ({ url: toHttpUrl(url) })),
+    // 프로토콜 없는 주소는 서버가 https://를 붙임
+    links: values.links.map(({ url }) => url.trim()),
   }
 }
 
-type ProfileFieldPath = 'introduction' | 'categories' | 'keywords' | 'links.0.url'
+type ProfileFieldPath = 'introduction' | 'categories' | 'keywords'
 
-// 서버 입력 필드 이름 → 폼 입력 위치, 링크는 어느 칸인지 알 수 없어 첫 칸에 표시
+// 서버 입력 필드 이름 → 폼 입력 위치
 const PROFILE_FIELD_BY_SERVER_FIELD: Record<string, ProfileFieldPath> = {
   tagline: 'introduction',
   fields: 'categories',
   keywords: 'keywords',
-  links: 'links.0.url',
 }
 
-function toProfileFieldErrors(fieldErrors: readonly { field: string; message: string }[]) {
+// 서버 안내가 "잘못된 요청입니다."뿐이라 원인별 문구로 대체, 링크는 몇 번째인지 오지 않아 토스트로 안내
+const SAVE_ERROR_MESSAGE_BY_REASON: Record<string, string> = {
+  FIELDS_REQUIRED: '활동 분야를 선택해 주세요',
+  LINK_URL_INVALID: '링크 주소를 확인해 주세요',
+}
+
+function toProfileFieldErrors(fieldErrors: ApiError['fieldErrors']) {
   return fieldErrors.flatMap(({ field, message }) => {
-    // links[0].url처럼 와도 앞부분 이름으로 판단
-    const serverField = field.split(/[.[]/)[0] ?? field
-    const path = PROFILE_FIELD_BY_SERVER_FIELD[serverField]
+    const path = PROFILE_FIELD_BY_SERVER_FIELD[field]
     return path ? [{ path, message }] : []
   })
+}
+
+function getSaveErrorMessage({ reason, message }: Pick<ApiError, 'reason' | 'message'>) {
+  const reasonMessage = reason ? SAVE_ERROR_MESSAGE_BY_REASON[reason] : undefined
+  return reasonMessage ?? message
 }
 
 export {
   ACTIVITY_CATEGORY_BY_FIELD,
   ORGANIZATION_TYPE_LABEL,
+  getSaveErrorMessage,
   isStudentCouncil,
   toOrganizationProfileValues,
   toOrganizationSummary,

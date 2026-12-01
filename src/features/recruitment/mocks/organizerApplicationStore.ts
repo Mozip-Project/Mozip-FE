@@ -333,7 +333,6 @@ function getDocResult(
 // 운영진 의견 페이지용, 나(member-1)와 다른 운영진 두 명. 단체 운영진 목록 순서와 무관하게 취합 계산과 같은 세 명
 const MY_MEMBER_ID = 'member-1'
 const OTHER_MEMBER_IDS = ['member-2', 'member-3'] as const
-const EVALUATOR_MEMBER_IDS = [MY_MEMBER_ID, ...OTHER_MEMBER_IDS]
 
 const OTHER_MEMO = {
   pass: '지원 동기가 분명하고 경험 설명이 구체적이에요.',
@@ -423,7 +422,6 @@ function getApplicationEvaluations(
 }
 
 export {
-  EVALUATOR_MEMBER_IDS,
   findApplication,
   getApplicationEvaluations,
   getEvaluationSummary,

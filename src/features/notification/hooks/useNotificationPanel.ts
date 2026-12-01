@@ -1,7 +1,7 @@
 import {
   useMarkNotificationsReadMutation,
   useNotificationsInfiniteQuery,
-  useNotificationUnreadCountQuery,
+  useNotificationUnreadCountsQuery,
 } from '@/features/notification/api/queries'
 import type { NotificationEntry } from '@/features/notification/types'
 import type { Role } from '@/gql/graphql'
@@ -17,7 +17,7 @@ function useNotificationPanel(role: Role | undefined) {
     fetchNextPage,
     refetch,
   } = useNotificationsInfiniteQuery(role)
-  const { data: unreadCount } = useNotificationUnreadCountQuery()
+  const { data: unreadCounts } = useNotificationUnreadCountsQuery()
   const { mutate: markNotificationsRead } = useMarkNotificationsReadMutation()
 
   // 다시 조회에 실패해도 이전 목록은 유지되므로 목록이 없을 때만 오류 표시
@@ -45,7 +45,7 @@ function useNotificationPanel(role: Role | undefined) {
 
   return {
     notifications,
-    unreadCount,
+    unreadCounts,
     isLoading,
     hasLoadError,
     canLoadMore,

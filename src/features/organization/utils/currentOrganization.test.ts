@@ -12,19 +12,16 @@ const memberships = [createMembership('1'), createMembership('2')]
 
 describe('resolveCurrentOrganizationId', () => {
   it('저장한 단체가 소속에 있으면 저장한 단체', () => {
-    expect(resolveCurrentOrganizationId('2', memberships)).toBe('2')
+    expect(resolveCurrentOrganizationId('2', { memberships })).toBe('2')
   })
 
-  it('저장한 단체가 없으면 첫 번째 소속 단체', () => {
-    expect(resolveCurrentOrganizationId(undefined, memberships)).toBe('1')
-  })
-
-  it('저장한 단체가 소속에 없으면 첫 번째 소속 단체', () => {
-    expect(resolveCurrentOrganizationId('9', memberships)).toBe('1')
+  it('저장한 단체가 없거나 소속에 없으면 첫 번째 소속 단체', () => {
+    expect(resolveCurrentOrganizationId(undefined, { memberships })).toBe('1')
+    expect(resolveCurrentOrganizationId('9', { memberships })).toBe('1')
   })
 
   it('소속 단체가 없으면 null', () => {
-    expect(resolveCurrentOrganizationId('1', [])).toBeNull()
+    expect(resolveCurrentOrganizationId('1', { memberships: [] })).toBeNull()
   })
 })
 

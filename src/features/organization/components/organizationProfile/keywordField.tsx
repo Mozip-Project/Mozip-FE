@@ -1,92 +1,36 @@
 'use client'
 
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId } from 'react'
 import { RemovableChip } from '@/components/ui/Chip/removableChip'
+import { useKeywordInput } from '@/features/organization/hooks/useKeywordInput'
 import { KEYWORD_MAX_COUNT } from '@/features/organization/schemas/organizationProfileSchema'
-import { addKeyword } from '@/features/organization/utils/keywords'
 import { cn } from '@/lib/utils'
 import { KeywordMenu } from './keywordMenu'
 
 type KeywordFieldProps = {
   value: string[]
   onChange: (keywords: string[]) => void
-  suggestions: readonly string[]
-  // 추천 목록을 조회하는 쪽에 입력어 전달
-  onQueryChange?: (query: string) => void
 }
 
-function KeywordField({
-  value: keywords,
-  onChange,
-  suggestions,
-  onQueryChange,
-}: KeywordFieldProps) {
+function KeywordField({ value: keywords, onChange }: KeywordFieldProps) {
   const inputId = useId()
   const listboxId = useId()
   const maxHelperId = useId()
-  const [query, setQuery] = useState('')
-  const [isFocused, setIsFocused] = useState(false)
-  const [isMenuDismissed, setIsMenuDismissed] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(-1)
-
-  const trimmedQuery = query.trim()
-  const visibleSuggestions = suggestions.filter((suggestion) => !keywords.includes(suggestion))
-  const directAddIndex = visibleSuggestions.length
-  const isAtMaxCount = keywords.length >= KEYWORD_MAX_COUNT
-  const isMenuOpen = isFocused && !isMenuDismissed && !isAtMaxCount && trimmedQuery !== ''
+  const {
+    query,
+    trimmedQuery,
+    suggestions,
+    activeIndex,
+    isMenuOpen,
+    isAtMaxCount,
+    selectKeyword,
+    removeKeyword,
+    handleQueryChange,
+    handleKeyDown,
+    handleFocus,
+    handleBlur,
+  } = useKeywordInput({ keywords, onChange })
   const getOptionId = (index: number) => `${listboxId}-${index}`
-
-  function selectKeyword(keyword: string) {
-    onChange(addKeyword(keywords, keyword, KEYWORD_MAX_COUNT))
-    setQuery('')
-    onQueryChange?.('')
-    setActiveIndex(-1)
-  }
-
-  function removeKeyword(keyword: string) {
-    onChange(keywords.filter((item) => item !== keyword))
-  }
-
-  function handleQueryChange(value: string) {
-    setQuery(value)
-    onQueryChange?.(value)
-    setIsMenuDismissed(false)
-    setActiveIndex(-1)
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    // 한글 조합 중 Enter의 중복 추가 방지
-    if (event.nativeEvent.isComposing) {
-      return
-    }
-
-    // 메뉴가 닫혀 있어도 Enter는 폼 제출 대신 키워드 추가
-    if (event.key === 'Enter') {
-      event.preventDefault()
-      const activeSuggestion = isMenuOpen ? visibleSuggestions[activeIndex] : undefined
-      selectKeyword(activeSuggestion ?? trimmedQuery)
-      return
-    }
-
-    if (!isMenuOpen) {
-      return
-    }
-
-    switch (event.key) {
-      case 'ArrowDown':
-        event.preventDefault()
-        setActiveIndex((index) => (index >= directAddIndex ? 0 : index + 1))
-        break
-      case 'ArrowUp':
-        event.preventDefault()
-        setActiveIndex((index) => (index <= 0 ? directAddIndex : index - 1))
-        break
-      case 'Escape':
-        setIsMenuDismissed(true)
-        setActiveIndex(-1)
-        break
-    }
-  }
 
   return (
     <div className="flex flex-col gap-gap-s">
@@ -129,8 +73,8 @@ function KeywordField({
           }
           onChange={(event) => handleQueryChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           className="h-5.5 w-0 min-w-12 flex-1 bg-transparent text-body2 text-neutral outline-none placeholder:text-placeholder"
         />
       </div>
@@ -142,7 +86,7 @@ function KeywordField({
       {isMenuOpen && (
         <KeywordMenu
           id={listboxId}
-          suggestions={visibleSuggestions}
+          suggestions={suggestions}
           query={trimmedQuery}
           activeIndex={activeIndex}
           getOptionId={getOptionId}

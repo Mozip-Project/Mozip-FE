@@ -12,9 +12,7 @@ function useCurrentOrganization(savedOrganizationId: string | undefined) {
     meQuery,
     myUserId: me?.id,
     organizations: me ? toUniqueOrganizations(me.memberships) : [],
-    currentOrganizationId: me
-      ? resolveCurrentOrganizationId(savedOrganizationId, me.memberships)
-      : null,
+    currentOrganizationId: me ? resolveCurrentOrganizationId(savedOrganizationId, me) : null,
   }
 }
 

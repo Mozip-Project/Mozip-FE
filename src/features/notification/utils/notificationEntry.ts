@@ -1,4 +1,4 @@
-import type { NotificationEntry } from '@/features/notification/types'
+import type { NotificationAudience, NotificationEntry } from '@/features/notification/types'
 import type { NotificationsQuery, NotificationType } from '@/gql/graphql'
 import { formatRelativeTime } from '@/utils/date'
 import type { Route } from 'next'
@@ -17,7 +17,7 @@ const AUDIENCE_BY_TYPE = {
   TRANSFER_REJECTED: 'organizer',
   EVALUATION_REQUEST: 'organizer',
   EVALUATION_DEADLINE: 'organizer',
-} satisfies Record<NotificationType, NotificationEntry['audience']>
+} satisfies Record<NotificationType, NotificationAudience>
 
 function getNotificationAudience(type: NotificationType) {
   return AUDIENCE_BY_TYPE[type]
@@ -43,7 +43,6 @@ function isInternalPath(link: string | null): link is Route {
 function toNotificationEntries(items: NotificationItems, now: Date): NotificationEntry[] {
   return items.map((item) => ({
     id: item.id,
-    audience: getNotificationAudience(item.type),
     href: isInternalPath(item.linkUrl) ? item.linkUrl : null,
     isRead: item.isRead,
     source: item.organization?.name ?? null,

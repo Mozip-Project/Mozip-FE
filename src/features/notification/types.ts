@@ -4,7 +4,6 @@ type NotificationAudience = 'organizer' | 'applicant'
 
 type NotificationEntry = {
   id: string
-  audience: NotificationAudience
   href: Route | null
   isRead: boolean
   source: string | null
@@ -12,4 +11,6 @@ type NotificationEntry = {
   meta: string
 }
 
-export type { NotificationAudience, NotificationEntry }
+type NotificationUnreadCounts = Record<NotificationAudience, number>
+
+export type { NotificationAudience, NotificationEntry, NotificationUnreadCounts }

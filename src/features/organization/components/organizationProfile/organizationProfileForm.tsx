@@ -1,12 +1,14 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useRef } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/Button/button'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
+import { StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { TextField } from '@/components/ui/TextField/textField'
-import { useUpdateOrganizationMutation } from '@/features/organization/api/organizer/queries'
+import { useOrganizationProfileSave } from '@/features/organization/hooks/useOrganizationProfileSave'
 import {
   INTRODUCTION_MAX_LENGTH,
   createOrganizationProfileSchema,
@@ -16,22 +18,17 @@ import {
   isStudentCouncil,
   toOrganizationProfileValues,
   toOrganizationSummary,
-  toProfileFieldErrors,
-  toUpdateOrganizationInput,
-  type ProfileFieldPath,
 } from '@/features/organization/utils/organizationProfile'
 import type { OrganizationProfileFieldsFragment } from '@/gql/graphql'
-import { ApiError } from '@/lib/apiError'
-import { FileUploadError } from '@/lib/fileUpload'
-import { useToast } from '@/providers/toastProvider'
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm'
+import { useStickyTopBarHeight } from '@/hooks/useStickyTopBarHeight'
 import { ActivityCategoryField } from './activityCategoryField'
-import { KeywordSuggestionField } from './keywordSuggestionField'
+import { KeywordField } from './keywordField'
 import { LinkField } from './linkField'
 import { LogoField } from './logoField'
+import { OrganizationProfileLeaveDialog } from './organizationProfileLeaveDialog'
 import { OrganizationSummary } from './organizationSummary'
-
-// 오류 문구 자리가 있는 입력, 나머지 서버 오류는 토스트로 안내
-const INLINE_ERROR_PATHS: readonly ProfileFieldPath[] = ['introduction', 'links.0.url']
+import type { Route } from 'next'
 
 type OrganizationProfileFormProps = {
   // 단체가 바뀌면 호출부에서 key로 폼을 새로 만듦
@@ -40,17 +37,7 @@ type OrganizationProfileFormProps = {
 
 function OrganizationProfileForm({ organization }: OrganizationProfileFormProps) {
   const isStudentCouncilOrganization = isStudentCouncil(organization)
-  const { showToast } = useToast()
-  const updateOrganization = useUpdateOrganizationMutation(organization.id)
-  const {
-    control,
-    register,
-    handleSubmit,
-    reset,
-    setError,
-    setFocus,
-    formState: { isValid, isDirty, isSubmitting, errors },
-  } = useForm<OrganizationProfileValues>({
+  const form = useForm<OrganizationProfileValues>({
     mode: 'onChange',
     resolver: zodResolver(
       createOrganizationProfileSchema({
@@ -60,15 +47,20 @@ function OrganizationProfileForm({ organization }: OrganizationProfileFormProps)
     ),
     defaultValues: toOrganizationProfileValues(organization),
   })
-  // 저장 중에는 입력이 잠겨 포커스를 줄 수 없어, 잠금이 풀린 뒤 첫 오류 칸으로 이동
-  const [errorFocusPath, setErrorFocusPath] = useState<ProfileFieldPath | null>(null)
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState: { isValid, isDirty, isSubmitting, errors },
+  } = form
+  const { save } = useOrganizationProfileSave({ form, organization })
   const canSave = isValid && isDirty && !isSubmitting
+  const router = useRouter()
+  // 저장한 값에서 바뀐 입력이 있을 때만 이탈 확인
+  const { pendingHref, cancelLeave } = useLeaveConfirm(isDirty)
+  const stickyHeaderRef = useRef<HTMLDivElement>(null)
+  useStickyTopBarHeight(stickyHeaderRef)
 
-  useEffect(() => {
-    if (!isSubmitting && errorFocusPath) {
-      setFocus(errorFocusPath)
-    }
-  }, [isSubmitting, errorFocusPath, setFocus])
   // 최대 글자수에 도달하면 더 입력되지 않으므로 안내만 표시
   const isIntroductionAtMax =
     useWatch({ control, name: 'introduction' }).length >= INTRODUCTION_MAX_LENGTH
@@ -78,68 +70,30 @@ function OrganizationProfileForm({ organization }: OrganizationProfileFormProps)
     introductionServerError ??
     (isIntroductionAtMax ? `최대 ${INTRODUCTION_MAX_LENGTH}자까지 입력할 수 있어요` : undefined)
 
-  async function handleSave(values: OrganizationProfileValues) {
-    // 이전 저장의 오류 칸으로 다시 포커스가 가지 않도록 초기화
-    setErrorFocusPath(null)
-    try {
-      const saved = await updateOrganization.mutateAsync({
-        input: toUpdateOrganizationInput(
-          values,
-          isStudentCouncilOrganization,
-          organization.logoUrl,
-        ),
-        newLogo: values.logo,
-      })
-      // 서버가 정리한 값(https 링크 등)을 새 기준으로 삼아 다시 바꿀 때까지 저장 비활성
-      reset(toOrganizationProfileValues(saved))
-      showToast({ title: '단체 프로필을 저장했어요' })
-    } catch (error) {
-      showSaveError(error)
-    }
-  }
-
-  function showSaveError(error: unknown) {
-    // 업로드가 실패하면 저장 요청을 보내지 않아 다른 입력값은 그대로 다시 저장 가능
-    if (error instanceof FileUploadError) {
-      showToast({
-        title: '로고를 업로드하지 못했어요',
-        description:
-          error.cause instanceof ApiError ? error.cause.message : '잠시 후 다시 시도해 주세요',
-        icon: 'error',
-      })
+  function handleLeave() {
+    if (!pendingHref) {
       return
     }
-
-    const fieldErrors = error instanceof ApiError ? toProfileFieldErrors(error.fieldErrors) : []
-    const inlineErrors = fieldErrors.filter(({ path }) => INLINE_ERROR_PATHS.includes(path))
-    const otherError = fieldErrors.find(({ path }) => !INLINE_ERROR_PATHS.includes(path))
-
-    inlineErrors.forEach(({ path, message }) => {
-      setError(path, { type: 'server', message })
-    })
-    setErrorFocusPath(inlineErrors[0]?.path ?? null)
-
-    if (inlineErrors.length > 0 && !otherError) {
-      return
-    }
-    showToast({
-      title: '단체 프로필을 저장하지 못했어요',
-      description: otherError?.message ?? '잠시 후 다시 시도해 주세요',
-      icon: 'error',
-    })
+    cancelLeave()
+    router.push(pendingHref as Route)
   }
 
   return (
     // 검증은 zod가 맡고, 브라우저 기본 검증(https 없는 링크 거부 등) 비활성
-    <form noValidate onSubmit={handleSubmit(handleSave)} className="flex flex-col gap-gap-xl">
-      <PageHeader
-        title="단체 프로필"
-        actions={
-          <Button type="submit" size="m" disabled={!canSave}>
-            저장
-          </Button>
-        }
-      />
+    <form noValidate onSubmit={handleSubmit(save)} className="flex flex-col gap-gap-xl">
+      {/* 긴 폼에서도 저장 버튼이 보이도록 헤더 고정, 위에 다른 내용이 없어 위 가림막은 항상 켬 */}
+      <StickyTopBar className="-mb-gap-xl after:opacity-100 after:transition-none">
+        <div ref={stickyHeaderRef} className="pb-gap-xl">
+          <PageHeader
+            title="단체 프로필"
+            actions={
+              <Button type="submit" size="m" disabled={!canSave}>
+                저장
+              </Button>
+            }
+          />
+        </div>
+      </StickyTopBar>
       <div className="flex flex-col gap-gap-s">
         <OrganizationSummary summary={toOrganizationSummary(organization)} />
         {/* 저장 중 입력이 응답 후 reset으로 덮어써지지 않도록 모든 입력 잠금 */}
@@ -185,13 +139,16 @@ function OrganizationProfileForm({ organization }: OrganizationProfileFormProps)
           <Controller
             name="keywords"
             control={control}
-            render={({ field }) => (
-              <KeywordSuggestionField value={field.value} onChange={field.onChange} />
-            )}
+            render={({ field }) => <KeywordField value={field.value} onChange={field.onChange} />}
           />
           <LinkField control={control} />
         </fieldset>
       </div>
+      <OrganizationProfileLeaveDialog
+        open={pendingHref !== null}
+        onStay={cancelLeave}
+        onLeave={handleLeave}
+      />
     </form>
   )
 }

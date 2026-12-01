@@ -152,8 +152,7 @@ src/app/globals.css      # 진입점. Tailwind와 아래 파일을 import
 src/styles/
 ├── tokens.css           # Figma 디자인 토큰(색상·간격·반경·텍스트·layout)
 ├── utilities.css        # 커스텀 Tailwind 유틸리티
-├── fonts.ts             # next/font/local로 Pretendard 로드
-└── fonts/               # 폰트 파일과 라이선스
+└── fonts/               # Pretendard 동적 subset CSS·파일과 라이선스(결정 기록 020)
 ```
 
 Figma 디자인 시스템이 바뀌면 `tokens.css`, 화면 구현에 필요한 유틸리티가 생기면 `utilities.css`를 수정합니다. 컴포넌트 전용 스타일은 이 폴더에 두지 않고 Tailwind 클래스로 작성합니다.

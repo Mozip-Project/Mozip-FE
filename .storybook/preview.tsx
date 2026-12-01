@@ -1,5 +1,4 @@
 import '../src/app/globals.css'
-import { pretendard } from '../src/styles/fonts'
 import type { Preview } from '@storybook/nextjs-vite'
 
 const preview: Preview = {
@@ -12,10 +11,10 @@ const preview: Preview = {
       },
     },
   },
-  // 스토리는 root layout을 거치지 않아 폰트 변수를 직접 적용
+  // 스토리는 root layout을 거치지 않아 html의 글꼴 class를 직접 적용
   decorators: [
     (Story) => (
-      <div className={`${pretendard.variable} font-sans antialiased`}>
+      <div className="font-sans antialiased">
         <Story />
       </div>
     ),

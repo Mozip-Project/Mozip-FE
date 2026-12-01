@@ -1,7 +1,9 @@
 import { z } from 'zod'
+import { isValidLinkInput } from '@/features/organization/utils/organizationLink'
 
 const INTRODUCTION_MAX_LENGTH = 40
 const KEYWORD_MAX_COUNT = 10
+const LINK_MAX_COUNT = 10
 
 const ACTIVITY_CATEGORIES = [
   '학술 · 스터디',
@@ -22,7 +24,18 @@ const organizationProfileSchema = z.object({
   introduction: z.string().trim().min(1).max(INTRODUCTION_MAX_LENGTH),
   categories: z.array(z.enum(ACTIVITY_CATEGORIES)),
   keywords: z.array(z.string()).min(1).max(KEYWORD_MAX_COUNT),
-  links: z.array(z.object({ url: z.string().trim().min(1) })).min(1),
+  links: z
+    .array(
+      z.object({
+        url: z
+          .string()
+          .trim()
+          .min(1)
+          .refine(isValidLinkInput, { message: '올바른 링크를 입력해 주세요' }),
+      }),
+    )
+    .min(1)
+    .max(LINK_MAX_COUNT),
 })
 
 type OrganizationProfileSchemaOptions = {
@@ -57,6 +70,7 @@ export {
   ACTIVITY_CATEGORIES,
   INTRODUCTION_MAX_LENGTH,
   KEYWORD_MAX_COUNT,
+  LINK_MAX_COUNT,
   createOrganizationProfileSchema,
 }
 export type { ActivityCategory, OrganizationProfileValues }

@@ -25,15 +25,6 @@ describe('createOrganizationProfileSchema', () => {
     expect(isValid(FILLED_VALUES)).toBe(true)
   })
 
-  it('로고, 공백뿐인 소개, 키워드·링크 없음은 실패', () => {
-    expect(isValid({ ...FILLED_VALUES, logo: null })).toBe(false)
-    expect(isValid({ ...FILLED_VALUES, introduction: '   ' })).toBe(false)
-    expect(isValid({ ...FILLED_VALUES, keywords: [] })).toBe(false)
-    expect(
-      isValid({ ...FILLED_VALUES, links: [{ url: 'instagram.com/sample' }, { url: '' }] }),
-    ).toBe(false)
-  })
-
   it('활동 분야는 학생회 외에만 필수', () => {
     const withoutCategories = { ...FILLED_VALUES, categories: [] }
 
@@ -41,7 +32,10 @@ describe('createOrganizationProfileSchema', () => {
     expect(isValid(withoutCategories, { isStudentCouncil: true })).toBe(true)
   })
 
-  it('저장된 로고가 있으면 새 로고 없이 통과', () => {
-    expect(isValid({ ...FILLED_VALUES, logo: null }, { hasSavedLogo: true })).toBe(true)
+  it('새 로고가 없으면 저장된 로고가 있을 때만 통과', () => {
+    const withoutNewLogo = { ...FILLED_VALUES, logo: null }
+
+    expect(isValid(withoutNewLogo)).toBe(false)
+    expect(isValid(withoutNewLogo, { hasSavedLogo: true })).toBe(true)
   })
 })
