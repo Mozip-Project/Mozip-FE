@@ -97,6 +97,7 @@ query MyOrganizationReviews {
         scope
         email
         reviewStatus
+        createdAt
         school {
           name
         }

@@ -11,6 +11,7 @@ const CAMPUS_ORGANIZATION = {
   scope: 'CAMPUS',
   email: null,
   reviewStatus: 'PENDING',
+  createdAt: '2026-12-01T09:00:00Z',
   school: { name: '모집대학교' },
 } satisfies Membership['organization']
 
@@ -30,6 +31,16 @@ describe('findPendingOrganization', () => {
         createMembership({ id: 'pending' }, 'REPRESENTATIVE'),
       ])?.id,
     ).toBe('pending')
+  })
+
+  it('심사 중인 단체가 여러 개면 가장 최근에 만든 단체', () => {
+    expect(
+      findPendingOrganization([
+        createMembership({ id: 'old', createdAt: '2026-12-01T09:00:00Z' }, 'REPRESENTATIVE'),
+        createMembership({ id: 'latest', createdAt: '2026-12-02T09:00:00Z' }, 'REPRESENTATIVE'),
+        createMembership({ id: 'middle', createdAt: '2026-12-01T18:00:00Z' }, 'REPRESENTATIVE'),
+      ])?.id,
+    ).toBe('latest')
   })
 
   it('없으면 null', () => {

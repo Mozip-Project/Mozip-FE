@@ -13,13 +13,21 @@ type ReviewSummaryRow = {
   isPositive?: boolean
 }
 
-// 내가 대표자로 등록해 심사를 기다리는 단체, 여러 개면 먼저 온 단체
+// 내가 대표자로 등록해 심사를 기다리는 단체, 여러 개면 가장 최근에 만든 단체
 function findPendingOrganization(memberships: readonly ReviewMembership[]) {
-  const pending = memberships.find(
-    ({ role, organization }) =>
-      role === 'REPRESENTATIVE' && organization.reviewStatus === 'PENDING',
+  const pendingOrganizations = memberships
+    .filter(
+      ({ role, organization }) =>
+        role === 'REPRESENTATIVE' && organization.reviewStatus === 'PENDING',
+    )
+    .map(({ organization }) => organization)
+  return pendingOrganizations.reduce<ReviewOrganization | null>(
+    (latest, organization) =>
+      latest === null || Date.parse(organization.createdAt) > Date.parse(latest.createdAt)
+        ? organization
+        : latest,
+    null,
   )
-  return pending?.organization ?? null
 }
 
 // 연합은 학교가 없어 학교 줄을 빼고, 단체 메일은 서버에 저장될 때만 보여 줌

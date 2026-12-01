@@ -23,6 +23,7 @@ const PENDING_MEMBERSHIP = {
     scope: 'CAMPUS',
     email: null,
     reviewStatus: 'PENDING',
+    createdAt: '2026-12-01T09:00:00Z',
     school: { name: '모집대학교' },
   },
 } satisfies Membership
