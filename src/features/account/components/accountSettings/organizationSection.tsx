@@ -1,11 +1,13 @@
 'use client'
 
+import Link from 'next/link'
 import PlusIcon from '@/assets/icons/plus.svg'
 import RefreshIcon from '@/assets/icons/refresh.svg'
 import { Badge } from '@/components/ui/Badge/badge'
 import { Button } from '@/components/ui/Button/button'
 import { OrganizationLogo } from '@/components/ui/OrganizationLogo/organizationLogo'
 import type { AffiliatedOrganization } from '@/features/account/types'
+import { ORGANIZATION_NEW_PATH } from '@/features/organization/routes'
 import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 
 type OrganizationSectionProps = {
@@ -37,11 +39,13 @@ function OrganizationSection({ organizations }: OrganizationSectionProps) {
         ))}
       </ul>
       <hr className="border-neutral-subtle" />
-      {/* TODO: 새 단체 등록, 기존 단체 대표 인수 화면 확정 후 연결 */}
       <div className="flex flex-wrap gap-gap-s">
-        <Button variant="tertiary" size="s" onClick={() => showToast(COMING_SOON_TOAST)}>
-          <PlusIcon aria-hidden />새 단체 등록
+        <Button asChild variant="tertiary" size="s">
+          <Link href={ORGANIZATION_NEW_PATH}>
+            <PlusIcon aria-hidden />새 단체 등록
+          </Link>
         </Button>
+        {/* TODO: 기존 단체 대표 인수는 MVP 범위 밖 */}
         <Button variant="tertiary" size="s" onClick={() => showToast(COMING_SOON_TOAST)}>
           <RefreshIcon aria-hidden />
           기존 단체 대표 인수

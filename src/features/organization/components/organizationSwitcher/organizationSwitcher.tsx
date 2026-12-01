@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useTransition } from 'react'
 import { OrganizationSelector } from '@/components/ui/Gnb/organizationSelector'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
+import { ORGANIZATION_NEW_PATH } from '@/features/organization/routes'
 import { saveCurrentOrganization } from '@/features/organization/server/saveCurrentOrganization'
 import { getNoApprovedOrganizationPath } from '@/features/organization/utils/currentOrganization'
 import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
@@ -47,7 +48,11 @@ function OrganizationSwitcher({ savedOrganizationId }: OrganizationSwitcherProps
     })
   }
 
-  // TODO: 새 단체 등록은 createOrganization, 대표 인수는 화면 확정 후 연결
+  function handleCreateOrganization() {
+    router.push(ORGANIZATION_NEW_PATH)
+  }
+
+  // TODO: 기존 단체 대표 인수는 MVP 범위 밖
   function showComingSoon() {
     showToast(COMING_SOON_TOAST)
   }
@@ -61,7 +66,7 @@ function OrganizationSwitcher({ savedOrganizationId }: OrganizationSwitcherProps
       organizations={organizations}
       currentOrganizationId={currentOrganizationId}
       onOrganizationChange={handleOrganizationChange}
-      onCreateOrganization={showComingSoon}
+      onCreateOrganization={handleCreateOrganization}
       onTakeOverRepresentative={showComingSoon}
     />
   )
