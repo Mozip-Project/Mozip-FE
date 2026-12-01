@@ -4,12 +4,12 @@ import CloseIcon from '@/assets/icons/close.svg'
 import PlusIcon from '@/assets/icons/plus.svg'
 import { Avatar } from '@/components/ui/Avatar/avatar'
 import { Badge } from '@/components/ui/Badge/badge'
+import { FOCUS_RING_CLASS } from '@/features/recruitment/components/organizer/interviewTimetable/timetableShared'
 import type {
   TimetableApplicant,
   TimetableInterviewer,
 } from '@/features/recruitment/types/interviewTimetable'
 import { cn } from '@/lib/utils'
-import { FOCUS_RING_CLASS } from './timetableStyles'
 
 type InterviewerOption = {
   interviewer: TimetableInterviewer

@@ -6,6 +6,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/Popover/popover'
+import { TimetableApplicantName } from '@/features/recruitment/components/organizer/interviewTimetable/timetableApplicantName'
+import { TimetableDragHandle } from '@/features/recruitment/components/organizer/interviewTimetable/timetableDrag'
+import {
+  FOCUS_RING_CLASS,
+  POPOVER_BELOW_OFFSET_PX,
+  SELECTED_BORDER_CLASS,
+  type TimetableMoveActions,
+} from '@/features/recruitment/components/organizer/interviewTimetable/timetableShared'
 import type { TimetableMode } from '@/features/recruitment/hooks/useInterviewTimetable'
 import type {
   TimetableApplicant,
@@ -15,10 +23,6 @@ import type {
 import { cn } from '@/lib/utils'
 import { InterviewerPopoverContent, type InterviewerOption } from './interviewerPopoverContent'
 import { LocationPopoverContent } from './locationPopoverContent'
-import { TimetableApplicantName } from './timetableApplicantName'
-import { TimetableDragHandle } from './timetableDragHandle'
-import { FOCUS_RING_CLASS, POPOVER_BELOW_OFFSET_PX, SELECTED_BORDER_CLASS } from './timetableStyles'
-import type { TimetableMoveActions } from './timetableMoveActions'
 
 const DASHED_CHIP_CLASS =
   'rounded-full border border-dashed border-neutral-muted px-padding-xs py-padding-xxs'

@@ -11,7 +11,7 @@ import type {
   OpinionEvaluatorsQuery,
   PostingQuestionsQuery,
 } from '@/gql/graphql'
-import { getNumberedQuestions } from './applicationAnswerCard'
+import { getNumberedQuestions } from './submittedAnswerCard'
 
 type OpinionsApplication = ApplicantOpinionsQuery['application']
 type DocEvaluation = OpinionsApplication['docEvaluations'][number]

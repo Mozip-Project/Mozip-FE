@@ -11,7 +11,7 @@ import {
 import {
   getNumberedQuestions,
   toQuestionCard,
-} from '@/features/recruitment/utils/applicationAnswerCard'
+} from '@/features/recruitment/utils/submittedAnswerCard'
 import type { DocEvaluationApplicationDetailQuery, PostingQuestionsQuery } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
 import { formatSeoulDateTime } from '@/utils/date'
