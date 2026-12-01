@@ -16,7 +16,7 @@ import {
   type DocumentResultApplicantPage,
   type DocumentResultSort,
   type DocumentResultStatus,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import { getBoardSortOptions, getBoardStatusTabs } from '@/features/recruitment/utils/boardQuery'
 import {
   getDocumentResultHref,

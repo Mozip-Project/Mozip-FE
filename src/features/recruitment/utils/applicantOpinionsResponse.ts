@@ -3,7 +3,7 @@ import type {
   EvaluatorEvaluation,
   EvaluatorOpinion,
   OpinionQuestion,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import type {
   ApplicantOpinionsQuery,
   DocResult,

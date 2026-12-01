@@ -1,4 +1,4 @@
-import type { QuestionCard } from '@/features/recruitment/components/applicationAnswerCards/applicationAnswerCards'
+import type { QuestionCard } from '@/features/recruitment/types'
 import { toQuestionCard } from '@/features/recruitment/utils/applicationAnswerCard'
 import type { SubmittedApplicationQuery } from '@/gql/graphql'
 import { formatSeoulDateTime } from '@/utils/date'

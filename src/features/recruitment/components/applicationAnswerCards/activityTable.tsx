@@ -1,9 +1,5 @@
+import type { Activity, ActivityColumn } from '@/features/recruitment/types'
 import { cn } from '@/lib/utils'
-
-type ActivityColumn = 'name' | 'period' | 'role' | 'achievement'
-
-// 지원자가 끈 항목이나 비운 칸은 값 없음
-type Activity = Partial<Record<ActivityColumn, string>>
 
 // 주요 성과는 남은 폭 사용
 const ACTIVITY_COLUMN_CONTENT = {
@@ -70,4 +66,3 @@ function ActivityTable({ columns, activities }: ActivityTableProps) {
 }
 
 export { ActivityTable }
-export type { Activity, ActivityColumn }

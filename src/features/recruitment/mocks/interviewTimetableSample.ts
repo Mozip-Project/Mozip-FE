@@ -3,7 +3,7 @@ import type {
   TimetableApplicant,
   TimetableInterview,
   TimetableInterviewer,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 
 const DAY_1 = '2026-10-21'
 const DAY_2 = '2026-10-22'

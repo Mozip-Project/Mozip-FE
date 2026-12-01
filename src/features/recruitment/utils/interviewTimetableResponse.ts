@@ -4,7 +4,7 @@ import type {
   TimetableInterview,
   TimetableInterviewer,
   TimetableSlotTime,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import type {
   InterviewTimetableFieldsFragment,
   TimetableApplicationFieldsFragment,

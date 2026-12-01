@@ -22,7 +22,7 @@ import {
   RESULT_NOTICE_SEND_SUBJECT,
   type ResultNoticeKind,
   type ResultNoticeTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import { ResultNoticeSendConfirm } from './resultNoticeSendConfirm'
 import { ResultNoticeSendResult } from './resultNoticeSendResult'
 

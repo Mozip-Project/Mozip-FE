@@ -1,9 +1,5 @@
 import { AttachmentItem } from '@/components/ui/AttachmentItem/attachmentItem'
-import type { ComponentProps } from 'react'
-
-type FileLinkAttachment = Omit<ComponentProps<typeof AttachmentItem>, 'className'> & {
-  id: string
-}
+import type { FileLinkAttachment } from '@/features/recruitment/types'
 
 type FileLinkListProps = {
   attachments: readonly FileLinkAttachment[]
@@ -28,4 +24,3 @@ function FileLinkList({ attachments }: FileLinkListProps) {
 }
 
 export { FileLinkList }
-export type { FileLinkAttachment }

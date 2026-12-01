@@ -3,7 +3,7 @@ import type {
   ResultNoticeMessage,
   ResultNoticeRecipient,
   ResultNoticeTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import { getPendingTargets, getResultNoticeSendState } from './resultNoticeSendState'
 
 const FILLED: ResultNoticeMessage = { subject: '서류 결과 안내', body: '안녕하세요.' }

@@ -7,7 +7,7 @@ import {
   DOCUMENT_RESULTS,
   type DocumentResult,
   type DocumentResultApplicant,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import { cn } from '@/lib/utils'
 import { DocumentResultBadge, DocumentResultSelector } from './documentResultControls'
 import { OpinionBar } from './opinionBar'

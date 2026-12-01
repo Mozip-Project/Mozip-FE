@@ -6,7 +6,7 @@ import type {
   TimetableInterview,
   TimetableInterviewer,
   TimetableSlot,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import { cn } from '@/lib/utils'
 import { TimetableSlotCard } from './timetableSlotCard'
 import { FOCUS_RING_CLASS, SELECTED_BORDER_CLASS } from './timetableStyles'

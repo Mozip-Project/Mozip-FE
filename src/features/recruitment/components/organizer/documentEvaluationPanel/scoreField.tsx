@@ -1,13 +1,7 @@
 import { Controller, type Control } from 'react-hook-form'
 import { ScoreRow } from '@/components/ui/ScoreRow/scoreRow'
 import type { DocumentEvaluationValues } from '@/features/recruitment/schemas/documentEvaluationSchema'
-
-type ScoreQuestion = {
-  id: string
-  // 지원서 카드와 같은 문항 번호
-  number: number
-  label: string
-}
+import type { ScoreQuestion } from '@/features/recruitment/types'
 
 type ScoreFieldProps = {
   questions: readonly ScoreQuestion[]
@@ -42,4 +36,3 @@ function ScoreField({ questions, control, disabled }: ScoreFieldProps) {
 }
 
 export { ScoreField }
-export type { ScoreQuestion }

@@ -1,36 +1,8 @@
 import { Badge } from '@/components/ui/Badge/badge'
-import { ActivityTable, type Activity, type ActivityColumn } from './activityTable'
+import type { QuestionCard } from '@/features/recruitment/types'
+import { ActivityTable } from './activityTable'
 import { AnswerContent } from './answerContent'
-import { FileLinkList, type FileLinkAttachment } from './fileLinkList'
-
-type QuestionHeaderContent = {
-  number: number
-  title: string
-  required: boolean
-  description: string | null
-}
-
-type QuestionCard =
-  | {
-      type: 'text'
-      id: string
-      header: QuestionHeaderContent
-      answer: string
-      maxLength: number
-    }
-  | {
-      type: 'activity'
-      id: string
-      header: QuestionHeaderContent
-      columns: ActivityColumn[]
-      activities: Activity[]
-    }
-  | {
-      type: 'fileLink'
-      id: string
-      header: QuestionHeaderContent
-      attachments: FileLinkAttachment[]
-    }
+import { FileLinkList } from './fileLinkList'
 
 type ApplicationAnswerCardsProps = {
   questionCards: readonly QuestionCard[]
@@ -92,4 +64,3 @@ function ApplicationAnswerCards({ questionCards }: ApplicationAnswerCardsProps) 
 }
 
 export { ApplicationAnswerCards }
-export type { QuestionCard }

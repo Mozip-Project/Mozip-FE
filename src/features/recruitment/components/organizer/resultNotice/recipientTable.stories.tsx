@@ -1,4 +1,7 @@
-import type { RecipientDelivery, ResultNoticeRecipient } from '@/features/recruitment/types'
+import type {
+  RecipientDelivery,
+  ResultNoticeRecipient,
+} from '@/features/recruitment/types/resultNotice'
 import { RecipientTable } from './recipientTable'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import type { ReactNode } from 'react'

@@ -1,7 +1,10 @@
 import { useRef } from 'react'
 import GripVerticalIcon from '@/assets/icons/gripVertical.svg'
 import { setTimetableDragData } from '@/features/recruitment/hooks/useTimetableDrag'
-import type { TimetableApplicant, TimetableMoveItem } from '@/features/recruitment/types'
+import type {
+  TimetableApplicant,
+  TimetableMoveItem,
+} from '@/features/recruitment/types/interviewTimetable'
 import { TimetableDragGhost } from './timetableDragGhost'
 import type { TimetableMoveActions } from './timetableMoveActions'
 

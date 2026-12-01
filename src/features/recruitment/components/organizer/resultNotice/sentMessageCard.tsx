@@ -10,7 +10,7 @@ import type {
   ResultNoticeMessage,
   ResultNoticeTarget,
   ResultNoticeVariableValues,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import { cn } from '@/lib/utils'
 
 const ICON_TILE_CLASS = {

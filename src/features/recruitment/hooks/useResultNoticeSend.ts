@@ -9,7 +9,7 @@ import {
   type ResultNoticeRecipient,
   type ResultNoticeTarget,
   type ResultNoticeTargetSendResult,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import { getDeliverySummary } from '@/features/recruitment/utils/resultNoticeRecipient'
 import type { ResultMessagesFieldsFragment } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'

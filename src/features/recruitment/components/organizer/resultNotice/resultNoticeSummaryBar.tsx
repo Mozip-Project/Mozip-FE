@@ -3,8 +3,8 @@
 import { Button } from '@/components/ui/Button/button'
 import { InfoPopover } from '@/components/ui/InfoPopover/infoPopover'
 import { SummaryBar, type SummaryBarStatus } from '@/components/ui/SummaryBar/summaryBar'
+import { DOCUMENT_RESULT_STATUS_LABEL } from '@/features/recruitment/types/documentResult'
 import {
-  DOCUMENT_RESULT_STATUS_LABEL,
   RESULT_NOTICE_SEND_SUBJECT,
   RESULT_NOTICE_TARGET_LABEL,
   RESULT_NOTICE_TARGETS,
@@ -12,7 +12,7 @@ import {
   type ResultNoticeMissingField,
   type ResultNoticeSendState,
   type ResultNoticeTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import type { ReactNode } from 'react'
 
 type VisibleSendState = Exclude<ResultNoticeSendState, { type: 'allSent' }>
