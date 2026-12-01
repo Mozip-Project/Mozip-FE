@@ -6,14 +6,14 @@ import {
   usePostingQuestionsQuery,
   useRecruitmentPostingQuery,
 } from '@/features/recruitment/api/organizer/queries'
+import { APPLICATION_NOT_FOUND_CODE } from '@/features/recruitment/types'
 import {
-  APPLICATION_NOT_FOUND_CODE,
   DOCUMENT_RESULT_PAGE_SIZE,
   type ApplicantOpinions,
   type DocumentResult,
   type DocumentResultQuery,
   type EvaluatorOpinion,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import {
   getAdjacentPagesToLoad,
   getApplicantListPosition,

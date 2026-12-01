@@ -1,4 +1,5 @@
-import type { DocumentResult, DocumentReviewPosition } from '@/features/recruitment/types'
+import type { DocumentReviewPosition } from '@/features/recruitment/types'
+import type { DocumentResult } from '@/features/recruitment/types/documentResult'
 
 type DocumentResultSampleApplicant = {
   id: string

@@ -6,7 +6,11 @@ import CheckIcon from '@/assets/icons/check.svg'
 import ChevronDownIcon from '@/assets/icons/chevronDown.svg'
 import { Button } from '@/components/ui/Button/button'
 import { TableCell, TableHeadCell } from '@/components/ui/Table/table'
-import type { RecipientDelivery, ResultNoticeRecipient } from '@/features/recruitment/types'
+import type {
+  RecipientDelivery,
+  RecipientFocusRequest,
+  ResultNoticeRecipient,
+} from '@/features/recruitment/types/resultNotice'
 import { scrollWithoutRevealing } from '@/hooks/useHideOnScrollDown'
 import { cn } from '@/lib/utils'
 
@@ -30,11 +34,6 @@ const DELIVERY_ROW_CLASS = {
 } satisfies Record<RecipientDelivery['status'], string>
 
 const SKELETON_ROW_KEYS = Array.from({ length: COLLAPSED_ROW_COUNT }, (_, index) => index)
-
-// 같은 행으로 다시 이동해도 스크롤하도록 요청마다 새 객체로 전달
-type RecipientFocusRequest = {
-  recipientId: string
-}
 
 type RecipientTableProps = {
   label: string
@@ -221,4 +220,3 @@ function RecipientSkeletonTable({ label }: Pick<RecipientTableProps, 'label'>) {
 }
 
 export { RecipientSkeletonTable, RecipientTable }
-export type { RecipientFocusRequest }

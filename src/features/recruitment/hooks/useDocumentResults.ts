@@ -10,7 +10,7 @@ import type {
   DocumentResultQuery,
   DocumentResultSort,
   DocumentResultStatus,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import { applyDocResultChange } from '@/features/recruitment/utils/documentResult'
 import type {
   DocEvaluationSummaryQuery,

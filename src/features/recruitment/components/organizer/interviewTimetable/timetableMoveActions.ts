@@ -1,4 +1,7 @@
-import type { TimetableMoveItem, TimetableMoveTarget } from '@/features/recruitment/types'
+import type {
+  TimetableMoveItem,
+  TimetableMoveTarget,
+} from '@/features/recruitment/types/interviewTimetable'
 
 type TimetableMoveActions = {
   isMoving: (item: TimetableMoveItem) => boolean

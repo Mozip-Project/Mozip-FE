@@ -3,9 +3,11 @@ import {
   useDocEvaluationApplicationDetailQuery,
   usePostingQuestionsQuery,
 } from '@/features/recruitment/api/organizer/queries'
-import type { QuestionCard } from '@/features/recruitment/components/applicationAnswerCards/applicationAnswerCards'
-import type { ScoreQuestion } from '@/features/recruitment/components/organizer/documentEvaluationPanel/scoreField'
-import { APPLICATION_NOT_FOUND_CODE } from '@/features/recruitment/types'
+import {
+  type QuestionCard,
+  type ScoreQuestion,
+  APPLICATION_NOT_FOUND_CODE,
+} from '@/features/recruitment/types'
 import {
   getNumberedQuestions,
   toQuestionCard,

@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import type { ScoreQuestion } from '@/features/recruitment/components/organizer/documentEvaluationPanel/scoreField'
 import {
   useApplicantNavigation,
   useDocumentEvaluationChips,
@@ -13,6 +12,7 @@ import {
   createSubmitSchema,
   type DocumentEvaluationValues,
 } from '@/features/recruitment/schemas/documentEvaluationSchema'
+import type { ScoreQuestion } from '@/features/recruitment/types'
 import { toDocumentEvaluationValues } from '@/features/recruitment/utils/documentEvaluation'
 import { findNextApplicantToEvaluate } from '@/features/recruitment/utils/nextApplicant'
 import type { MyDocEvaluationFieldsFragment } from '@/gql/graphql'

@@ -6,7 +6,7 @@ import {
   DOCUMENT_RESULT_STATUS_LABEL,
   DOCUMENT_RESULTS,
   type DocumentResult,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import { cn } from '@/lib/utils'
 
 const OPINIONS = [...DOCUMENT_RESULTS, 'pending'] as const

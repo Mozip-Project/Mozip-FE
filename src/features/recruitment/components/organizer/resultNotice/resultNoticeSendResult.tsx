@@ -12,15 +12,15 @@ import type {
   ResultNoticeRecipients,
   ResultNoticeSendResults,
 } from '@/features/recruitment/hooks/useResultNoticeSend'
+import { DOCUMENT_RESULT_STATUS_LABEL } from '@/features/recruitment/types/documentResult'
 import {
-  DOCUMENT_RESULT_STATUS_LABEL,
   RESULT_NOTICE_SEND_SUBJECT,
   RESULT_NOTICE_TARGET_LABEL,
   RESULT_NOTICE_TARGETS,
   type ResultNoticeTargetSendResult,
   type ResultNoticeKind,
   type ResultNoticeTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import {
   formatRecipients,
   getDeliverySummary,

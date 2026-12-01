@@ -1,4 +1,7 @@
-import type { InterviewTimetable, TimetableInterview } from '@/features/recruitment/types'
+import type {
+  InterviewTimetable,
+  TimetableInterview,
+} from '@/features/recruitment/types/interviewTimetable'
 import type { InterviewInput } from '@/gql/graphql'
 import { toSeoulDateTime } from '@/utils/date'
 

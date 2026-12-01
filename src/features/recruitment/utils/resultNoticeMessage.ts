@@ -1,4 +1,4 @@
-import type { ResultNoticeVariable } from '@/features/recruitment/types'
+import type { ResultNoticeVariable } from '@/features/recruitment/types/resultNotice'
 import type { MessageVariable } from '@/gql/graphql'
 import { formatMonthDayWithWeekday } from '@/utils/date'
 

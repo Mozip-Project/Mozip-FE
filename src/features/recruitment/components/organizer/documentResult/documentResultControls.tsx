@@ -5,7 +5,7 @@ import {
   DOCUMENT_RESULT_STATUS_LABEL,
   DOCUMENT_RESULTS,
   type DocumentResult,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import { cn } from '@/lib/utils'
 import { isOneOf } from '@/utils/isOneOf'
 import type { ComponentProps } from 'react'

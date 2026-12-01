@@ -1,5 +1,7 @@
+import type { AttachmentItem } from '@/components/ui/AttachmentItem/attachmentItem'
 import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
 import type { DocResult, FinalResult } from '@/gql/graphql'
+import type { ComponentProps } from 'react'
 
 const DOCUMENT_REVIEW_PAGE_SIZE = 10
 
@@ -77,218 +79,12 @@ type DocumentReviewApplicantPage = {
   hasPositions: boolean
 }
 
-const DOCUMENT_RESULT_PAGE_SIZE = 10
-
-const DOCUMENT_RESULTS = ['pass', 'hold', 'fail'] as const
-const DOCUMENT_RESULT_STATUSES = ['all', ...DOCUMENT_RESULTS] as const
-// 순위 기준(평균 점수)은 서버 담당
-const DOCUMENT_RESULT_SORTS = ['rankDesc', 'rankAsc', 'nameAsc', 'nameDesc'] as const
-
-type DocumentResult = (typeof DOCUMENT_RESULTS)[number]
-type DocumentResultStatus = (typeof DOCUMENT_RESULT_STATUSES)[number]
-type DocumentResultSort = (typeof DOCUMENT_RESULT_SORTS)[number]
-
-const DOCUMENT_RESULT_STATUS_LABEL = {
-  all: '전체',
-  pass: '합격',
-  hold: '보류',
-  fail: '불합격',
-} satisfies Record<DocumentResultStatus, string>
-
-const DOCUMENT_RESULT_SORT_LABEL = {
-  rankDesc: '점수 높은순',
-  rankAsc: '점수 낮은순',
-  nameAsc: '이름 가나다순',
-  nameDesc: '이름 역순',
-} satisfies Record<DocumentResultSort, string>
-
-type DocumentResultApplicant = {
+type ScoreQuestion = {
   id: string
-  name: string
-  // 포지션 없는 모집은 null
-  positionName: string | null
-  // 평가 완료 전에는 null
-  rank: number | null
-  // pending은 아직 평가를 저장하지 않은 운영진 수
-  opinionCounts: Record<DocumentResult | 'pending', number>
-  // 점수 안 쓰는 공고이거나 저장된 평가가 없으면 null
-  averageScore: number | null
-  // 아직 고르지 않았으면 null
-  result: DocumentResult | null
-  // 운영진 전원이 평가를 저장했을 때만 결과 선택 가능
-  isEvaluationComplete: boolean
+  // 지원서 카드와 같은 문항 번호
+  number: number
+  label: string
 }
-
-// 포지션은 서버 포지션 ID, 빈 목록은 전체 포지션
-type DocumentResultQuery = RecruitmentBoardQuery<DocumentResultStatus, DocumentResultSort, string>
-
-// 확정 버튼·확정 팝업·하단 바용, 필터·검색과 무관한 공고 전체 기준
-type DocumentResultTotals = {
-  totalCount: number
-  evaluatedCount: number
-  isAllEvaluated: boolean
-  passCount: number
-  holdCount: number
-  failCount: number
-  // 결과를 아직 고르지 않은 인원
-  pendingCount: number
-  canConfirm: boolean
-}
-
-type DocumentResultApplicantPage = {
-  applicants: DocumentResultApplicant[]
-  statusCounts: Record<DocumentResultStatus, number>
-  // 포지션 없는 모집은 빈 목록
-  positionOptions: DocumentReviewPositionOption[]
-  currentPage: number
-  totalPages: number
-  hasPositions: boolean
-  hasInterview: boolean
-  // 공고의 결과 확정 시각, null은 확정 전
-  confirmedAt: string | null
-  totals: DocumentResultTotals
-}
-
-type EvaluatorEvaluation = {
-  // 문항 순서와 같은 순서, 그 문항 점수가 없으면 null
-  scores: (number | null)[]
-  // 점수를 쓰지 않는 공고면 null
-  averageScore: number | null
-  opinion: DocumentResult
-  memo: string | null
-  evaluatedAt: string | null
-}
-
-// 이전·다음 지원자, 취합 목록 앞뒤 페이지에 있으면 그 페이지
-type AdjacentApplicant = { applicantId: string; page: number }
-
-// number는 지원서 탭과 같은 문항 번호
-type OpinionQuestion = { id: string; number: number; title: string }
-
-type EvaluatorOpinion = {
-  id: string
-  name: string
-  teamName: string | null
-  // 아직 평가를 저장하지 않았으면 null
-  evaluation: EvaluatorEvaluation | null
-}
-
-type ApplicantOpinions = {
-  applicantId: string
-  name: string
-  positionName: string | null
-  // 운영진 전원이 평가하기 전에는 null
-  rank: number | null
-  // 순위 기준인 공고 전체 제출 인원
-  applicantCount: number
-  // 이전·다음 기준인 취합 목록(탭·필터·검색 적용) 인원
-  totalCount: number
-  // 평가한 운영진이 없으면 null
-  averageScore: number | null
-  result: DocumentResult | null
-  questions: OpinionQuestion[]
-  evaluators: EvaluatorOpinion[]
-  // 서류 평가 취합 순서상 위치, 1부터. 보던 목록에 없으면 null
-  order: number | null
-  previousApplicant: AdjacentApplicant | null
-  nextApplicant: AdjacentApplicant | null
-}
-
-// 결과 안내 메시지는 합격·불합격 두 종류만 발송
-type ResultNoticeTarget = Extract<DocumentResult, 'pass' | 'fail'>
-
-const RESULT_NOTICE_TARGETS = ['pass', 'fail'] as const satisfies readonly ResultNoticeTarget[]
-
-const RESULT_NOTICE_TARGET_LABEL = {
-  pass: '합격자',
-  fail: '불합격자',
-} satisfies Record<ResultNoticeTarget, string>
-
-// TODO: 결과 안내 API 명세 확정 후 서버 변수명과 맞추기
-type ResultNoticeVariable = '이름' | '공고명' | '포지션' | '면접 기간' | '면접 일시' | '면접 장소'
-
-// 값이 없는 변수는 미리보기에 `{변수}` 그대로 표시
-type ResultNoticeVariableValues = Partial<Record<ResultNoticeVariable, string>>
-
-type ResultNoticeMessage = {
-  subject: string
-  body: string
-}
-
-type RecipientDelivery =
-  | { status: 'pending' }
-  | { status: 'delivered' }
-  | { status: 'failed'; message: string }
-  | { status: 'emailCheck'; message: string }
-
-// 면접 정보 안내에서만 있음, 확정한 타임테이블 값
-type ResultNoticeInterviewSchedule = {
-  dateTime: string
-  // 장소를 정하지 않은 면접 칸은 null
-  place: string | null
-}
-
-type ResultNoticeRecipient = {
-  id: string
-  name: string
-  // 서버 포지션 이름, 포지션 없는 모집은 null
-  position: string | null
-  // 연락 이메일이 없으면 null
-  email: string | null
-  delivery: RecipientDelivery
-  interviewSchedule?: ResultNoticeInterviewSchedule
-}
-
-// 발송 중 재조회 간격, 진행 막대 전환 시간과 같음
-const RESULT_NOTICE_POLL_INTERVAL_MS = 2000
-
-// 이미 발송했거나 발송 중인 메시지에 저장·발송 요청
-const MESSAGE_ALREADY_SENT_CODE = 'MESSAGE_409'
-
-// 서류 결과만 안내(취합에서 진입)와 면접 정보까지 안내(타임테이블 확정 후 진입)
-type ResultNoticeKind = 'document' | 'interview'
-
-// 발송 창·하단 바 문구의 발송 대상
-const RESULT_NOTICE_SEND_SUBJECT = {
-  document: '서류 결과를',
-  interview: '서류 결과와 면접 일정을',
-} satisfies Record<ResultNoticeKind, string>
-
-// 대상 하나의 발송 결과, 받는 사람별 전달 상태 포함
-type ResultNoticeTargetSendResult = {
-  message: ResultNoticeMessage
-  recipients: ResultNoticeRecipient[]
-  // 발송 중이면 받는 사람별 결과 대신 진행률 조회의 전달 수
-  sendingDeliveredCount?: number
-}
-
-// 이메일 확인 필요 인원은 발송 인원에서 제외
-type ResultNoticeDeliverySummary = {
-  totalCount: number
-  sentCount: number
-  deliveredCount: number
-  failedRecipients: ResultNoticeRecipient[]
-}
-
-type ResultNoticeMissingField = 'subject' | 'body' | 'both'
-
-// 결과 안내 하단 바 상태
-type ResultNoticeSendState =
-  // 한쪽 탭 받는 사람 0명, target 메시지만 확인. 빈 칸이 없으면 missingField는 null
-  | {
-      type: 'singleTarget'
-      target: ResultNoticeTarget
-      missingField: ResultNoticeMissingField | null
-    }
-  // 불합격자 탭에 들어가기 전(지금 탭은 합격자), 불합격자 탭 진입 시 확인 처리
-  | { type: 'reviewPending'; canSendCurrent: boolean }
-  // target은 빈 칸이 있는 탭, 지금 탭이 아니면 지금 탭만 발송 가능
-  | { type: 'missingInput'; target: ResultNoticeTarget; missingField: ResultNoticeMissingField }
-  | { type: 'ready' }
-  | { type: 'sending' }
-  // 한쪽만 발송, 남은 탭 메시지가 비어 있으면 발송 불가
-  | { type: 'partiallySent'; unsentTarget: ResultNoticeTarget; canSendUnsent: boolean }
-  | { type: 'allSent' }
 
 const APPLICANT_MANAGEMENT_PAGE_SIZE = 10
 
@@ -320,6 +116,7 @@ type ApplicantManagementPage = {
   hasPositions: boolean
   resultPhase: DocumentResultPhase
 }
+
 // 지원서 작성 화면·공고 미리보기가 쓰는 지원서 양식
 type ApplicationFormPosting = {
   title: string
@@ -329,6 +126,44 @@ type ApplicationFormPosting = {
   questions: PostingQuestion[]
   requiresProfilePhoto: boolean
 }
+
+type ActivityColumn = 'name' | 'period' | 'role' | 'achievement'
+
+// 지원자가 끈 항목이나 비운 칸은 값 없음
+type Activity = Partial<Record<ActivityColumn, string>>
+
+type FileLinkAttachment = Omit<ComponentProps<typeof AttachmentItem>, 'className'> & {
+  id: string
+}
+
+type QuestionHeaderContent = {
+  number: number
+  title: string
+  required: boolean
+  description: string | null
+}
+
+type QuestionCard =
+  | {
+      type: 'text'
+      id: string
+      header: QuestionHeaderContent
+      answer: string
+      maxLength: number
+    }
+  | {
+      type: 'activity'
+      id: string
+      header: QuestionHeaderContent
+      columns: ActivityColumn[]
+      activities: Activity[]
+    }
+  | {
+      type: 'fileLink'
+      id: string
+      header: QuestionHeaderContent
+      attachments: FileLinkAttachment[]
+    }
 
 // 지원서 작성 화면의 지원자 프로필, 휴대폰 번호는 가운데를 가린 값
 type ApplicantProfile = {
@@ -357,68 +192,10 @@ type MyApplication = {
   interviewAt: string | null
 }
 
-type TimetableSlotTime = {
-  date: string
-  time: string
-}
-
-type TimetableSlot = TimetableSlotTime & {
-  // 같은 시간에 동시에 진행하는 면접 열, 1부터
-  track: number
-}
-
-type TimetableApplicant = {
-  id: string
-  name: string
-  positionName: string | null
-  availableTimes: TimetableSlotTime[]
-}
-
-type TimetableInterviewer = {
-  id: string
-  name: string
-  teamName: string | null
-  isRepresentative: boolean
-}
-
-type TimetableInterview = TimetableSlot & {
-  id: string
-  applicantIds: string[]
-  interviewerIds: string[]
-  // 확정 후 입력, 그룹 면접은 칸 하나로 공유
-  location: string | null
-}
-
-type TimetableDay = {
-  date: string
-  times: string[]
-  trackCount: number
-}
-
-type InterviewTimetable = {
-  days: TimetableDay[]
-  interviews: TimetableInterview[]
-  unassignedApplicantIds: string[]
-}
-
-// 옮길 지원자와 출발 면접, 미배정 바에서 출발하면 null
-type TimetableMoveItem = {
-  applicantIds: string[]
-  fromInterviewId: string | null
-}
-
-type TimetableMoveTarget = { type: 'slot'; slot: TimetableSlot } | { type: 'unassigned' }
-
 export {
   APPLICANT_ALL_POSITIONS_TAB,
-  APPLICATION_NOT_FOUND_CODE,
   APPLICANT_MANAGEMENT_PAGE_SIZE,
-  DOCUMENT_RESULT_PAGE_SIZE,
-  DOCUMENT_RESULT_SORT_LABEL,
-  DOCUMENT_RESULT_SORTS,
-  DOCUMENT_RESULT_STATUS_LABEL,
-  DOCUMENT_RESULT_STATUSES,
-  DOCUMENT_RESULTS,
+  APPLICATION_NOT_FOUND_CODE,
   DOCUMENT_REVIEW_PAGE_SIZE,
   DOCUMENT_REVIEW_POSITION_LABEL,
   DOCUMENT_REVIEW_POSITIONS,
@@ -426,60 +203,29 @@ export {
   DOCUMENT_REVIEW_SORTS,
   DOCUMENT_REVIEW_STATUS_LABEL,
   DOCUMENT_REVIEW_STATUSES,
-  RESULT_NOTICE_SEND_SUBJECT,
-  RESULT_NOTICE_TARGET_LABEL,
-  MESSAGE_ALREADY_SENT_CODE,
-  RESULT_NOTICE_POLL_INTERVAL_MS,
-  RESULT_NOTICE_TARGETS,
 }
 export type {
-  ApplicationFormPosting,
-  AdjacentApplicant,
-  ApplicantOpinions,
-  ApplicantProfile,
+  Activity,
+  ActivityColumn,
   ApplicantManagementPage,
   ApplicantManagementQuery,
   ApplicantPositionTab,
-  DocumentResult,
-  DocumentResultApplicant,
-  DocumentResultApplicantPage,
-  DocumentResultQuery,
-  DocumentResultSort,
-  DocumentResultTotals,
+  ApplicantProfile,
+  ApplicationFormPosting,
   DocumentResultPhase,
-  DocumentResultStatus,
-  DocumentReviewApplicant,
   DocumentReviewAction,
-  EvaluatorEvaluation,
-  EvaluatorOpinion,
-  OpinionQuestion,
+  DocumentReviewApplicant,
   DocumentReviewApplicantPage,
   DocumentReviewPosition,
+  DocumentReviewPositionOption,
   DocumentReviewQuery,
   DocumentReviewSort,
   DocumentReviewStatus,
-  InterviewTimetable,
+  FileLinkAttachment,
   ManagedApplicant,
   MyApplication,
   MyApplicationStage,
-  RecipientDelivery,
+  QuestionCard,
   RecruitmentBoardQuery,
-  ResultNoticeDeliverySummary,
-  ResultNoticeKind,
-  ResultNoticeMessage,
-  ResultNoticeMissingField,
-  ResultNoticeRecipient,
-  ResultNoticeTargetSendResult,
-  ResultNoticeSendState,
-  ResultNoticeTarget,
-  ResultNoticeVariable,
-  ResultNoticeVariableValues,
-  TimetableApplicant,
-  TimetableDay,
-  TimetableInterview,
-  TimetableInterviewer,
-  TimetableMoveItem,
-  TimetableMoveTarget,
-  TimetableSlot,
-  TimetableSlotTime,
+  ScoreQuestion,
 }

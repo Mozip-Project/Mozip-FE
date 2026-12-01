@@ -13,7 +13,7 @@ import {
   RESULT_NOTICE_TARGET_LABEL,
   type ResultNoticeKind,
   type ResultNoticeTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import {
   formatRecipients,
   getEmailCheckRecipients,

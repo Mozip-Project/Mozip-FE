@@ -18,11 +18,12 @@ import { useDocumentEvaluationApplication } from '@/features/recruitment/hooks/u
 import { useDocumentEvaluationChips } from '@/features/recruitment/hooks/useDocumentEvaluationChips'
 import { useDocumentEvaluationForm } from '@/features/recruitment/hooks/useDocumentEvaluationForm'
 import { OPINIONS, type Opinion } from '@/features/recruitment/schemas/documentEvaluationSchema'
+import type { ScoreQuestion } from '@/features/recruitment/types'
 import type { MyDocEvaluationFieldsFragment } from '@/gql/graphql'
 import { DocumentEvaluationDoneDialog } from './documentEvaluationDoneDialog'
 import { EvaluationPanelFooter } from './evaluationPanelFooter'
 import { EvaluationPanelHeader } from './evaluationPanelHeader'
-import { ScoreField, type ScoreQuestion } from './scoreField'
+import { ScoreField } from './scoreField'
 
 const MEMO_MAX_LENGTH = 300
 const MEMO_PLACEHOLDER =

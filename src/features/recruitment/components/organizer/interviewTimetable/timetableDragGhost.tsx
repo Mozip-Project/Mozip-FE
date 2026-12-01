@@ -1,5 +1,5 @@
 import GripVerticalIcon from '@/assets/icons/gripVertical.svg'
-import type { TimetableApplicant } from '@/features/recruitment/types'
+import type { TimetableApplicant } from '@/features/recruitment/types/interviewTimetable'
 import { formatAvailability } from '@/features/recruitment/utils/interviewTimetable'
 import { TimetableApplicantName } from './timetableApplicantName'
 import type { Ref } from 'react'

@@ -3,7 +3,7 @@ import {
   MESSAGE_ALREADY_SENT_CODE,
   RESULT_NOTICE_POLL_INTERVAL_MS,
   type ResultNoticeTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import type {
   DocEvaluationApplicationsQueryVariables,
   DocEvaluationSummaryQueryVariables,

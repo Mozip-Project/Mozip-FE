@@ -5,7 +5,7 @@ import {
   type ResultNoticeRecipient,
   type ResultNoticeSendState,
   type ResultNoticeTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import { isFilled } from '@/utils/text'
 
 const OTHER_TARGET = {

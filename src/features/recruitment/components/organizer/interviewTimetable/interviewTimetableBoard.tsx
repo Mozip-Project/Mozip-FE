@@ -6,7 +6,7 @@ import type {
   InterviewTimetable,
   TimetableApplicant,
   TimetableInterviewer,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import {
   formatTimetableSummary,
   getAssignedCount,

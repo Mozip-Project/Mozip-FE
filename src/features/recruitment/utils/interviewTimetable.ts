@@ -6,7 +6,7 @@ import type {
   TimetableMoveTarget,
   TimetableSlot,
   TimetableSlotTime,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import { formatMonthDay, formatMonthDayWithWeekday } from '@/utils/date'
 
 function isSameTime(a: TimetableSlotTime, b: TimetableSlotTime) {

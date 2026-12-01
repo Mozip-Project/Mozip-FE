@@ -4,7 +4,7 @@ import type {
   TimetableApplicant,
   TimetableMoveItem,
   TimetableMoveTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import {
   addTrack,
   getAvailableEmptySlotKeys,

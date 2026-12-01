@@ -11,7 +11,7 @@ import type {
   TimetableApplicant,
   TimetableInterview,
   TimetableInterviewer,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import { cn } from '@/lib/utils'
 import { InterviewerPopoverContent, type InterviewerOption } from './interviewerPopoverContent'
 import { LocationPopoverContent } from './locationPopoverContent'

@@ -16,14 +16,15 @@ import {
   type ResultNoticeTarget,
   type ResultNoticeTargetSendResult,
   type ResultNoticeVariable,
-} from '@/features/recruitment/types'
+  type RecipientFocusRequest,
+} from '@/features/recruitment/types/resultNotice'
 import {
   countEmailCheckRecipients,
   getDeliverySummary,
   getRecipientVariableValues,
 } from '@/features/recruitment/utils/resultNoticeRecipient'
 import { cn } from '@/lib/utils'
-import { RecipientTable, type RecipientFocusRequest } from './recipientTable'
+import { RecipientTable } from './recipientTable'
 import { SentMessageCard } from './sentMessageCard'
 
 const MESSAGE_TITLE = {

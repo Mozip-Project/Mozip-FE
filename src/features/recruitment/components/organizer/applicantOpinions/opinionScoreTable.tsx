@@ -5,7 +5,7 @@ import {
   type DocumentResult,
   type EvaluatorOpinion,
   type OpinionQuestion,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import {
   countEvaluated,
   countOpinions,

@@ -7,7 +7,7 @@ import type {
   TimetableDay,
   TimetableInterview,
   TimetableInterviewer,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import {
   findInterviewAt,
   getBusyInterviewers,

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { RecipientDelivery, ResultNoticeRecipient } from '@/features/recruitment/types'
+import type {
+  RecipientDelivery,
+  ResultNoticeRecipient,
+} from '@/features/recruitment/types/resultNotice'
 import type { ResultMessageRecipientFieldsFragment } from '@/gql/graphql'
 import {
   countEmailCheckRecipients,

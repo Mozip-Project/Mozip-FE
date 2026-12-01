@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { DocumentResultTotals } from '@/features/recruitment/types'
+import type { DocumentResultTotals } from '@/features/recruitment/types/documentResult'
 import type { DocEvaluationSummaryQuery, DocResult } from '@/gql/graphql'
 import {
   applyDocResultChange,

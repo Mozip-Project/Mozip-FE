@@ -5,7 +5,7 @@ import {
   type DocumentResultQuery,
   type DocumentResultSort,
   type DocumentResultStatus,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import type { SearchParamsSource } from '@/utils/searchParams'
 import {
   getBoardHref,

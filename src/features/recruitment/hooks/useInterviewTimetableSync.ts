@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useInterviewTimetableMutations } from '@/features/recruitment/api/organizer/queries'
-import type { InterviewTimetable } from '@/features/recruitment/types'
+import type { InterviewTimetable } from '@/features/recruitment/types/interviewTimetable'
 import {
   toInterviewTimetable,
   type TimetableStatus,

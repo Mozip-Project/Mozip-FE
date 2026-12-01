@@ -15,7 +15,7 @@ import {
   RESULT_NOTICE_TARGETS,
   type ResultNoticeKind,
   type ResultNoticeTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import {
   formatInterviewPeriod,
   toNoticeVariables,
