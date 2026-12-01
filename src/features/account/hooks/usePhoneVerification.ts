@@ -13,7 +13,8 @@ import { useCountdown } from '@/hooks/useCountdown'
 import { formatRemainingTime } from '@/utils/date'
 import { formatPhoneNumber, toPhoneDigits } from '@/utils/phone'
 
-const VERIFICATION_DURATION_SECONDS = 180
+// 서버 requestPhoneChange 설명의 인증번호 유효 시간(5분)
+const VERIFICATION_DURATION_SECONDS = 300
 const PHONE_PATTERN = /^01[016789]-\d{3,4}-\d{4}$/
 const CODE_SENT_MESSAGE = '인증번호가 발송되었습니다.'
 const VERIFIED_MESSAGE = '인증이 완료되었습니다.'
