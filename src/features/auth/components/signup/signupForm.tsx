@@ -1,0 +1,63 @@
+'use client'
+
+import { useLayoutEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { StepList } from '@/components/ui/StepList/stepList'
+import type { SignupValues } from '@/features/auth/types'
+import { PhoneStep, isPhoneStepComplete } from './phoneStep'
+
+const SIGNUP_STEPS = [
+  { id: 'phone', label: '휴대폰 인증' },
+  { id: 'school', label: '학교 인증' },
+  { id: 'profile', label: '기본정보' },
+] as const
+
+const DEFAULT_VALUES = {
+  phone: '',
+  verificationCode: '',
+  verifiedPhone: null,
+  isServiceTermsAgreed: false,
+  isPrivacyTermsAgreed: false,
+  isMarketingAgreed: false,
+} satisfies SignupValues
+
+// 다른 화면으로 이동해도 상태가 남으므로(Activity) 숨겨질 때 새 폼으로 교체해 처음부터 시작
+function SignupForm() {
+  const [formKey, setFormKey] = useState(0)
+
+  useLayoutEffect(() => () => setFormKey((previous) => previous + 1), [])
+
+  return <SignupSteps key={formKey} />
+}
+
+// 단계를 오가도 입력값·인증 상태가 남도록 폼 하나로 관리
+function SignupSteps() {
+  const { control, getValues } = useForm<SignupValues>({ defaultValues: DEFAULT_VALUES })
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [furthestIndex, setFurthestIndex] = useState(0)
+
+  // TODO: 학교 인증·기본정보 단계 완료 조건 추가
+  function isStepComplete(index: number) {
+    return index === 0 && isPhoneStepComplete(getValues())
+  }
+
+  function moveToStep(index: number) {
+    setCurrentIndex(index)
+    setFurthestIndex((previous) => Math.max(previous, index))
+  }
+
+  return (
+    <div className="flex flex-col gap-gap-xl">
+      <StepList
+        label="회원가입 단계"
+        steps={SIGNUP_STEPS}
+        currentIndex={currentIndex}
+        stepSelection={{ furthestIndex, isStepComplete, onSelect: moveToStep }}
+      />
+      {/* TODO: 학교 인증·기본정보 단계 화면 연결 */}
+      {currentIndex === 0 && <PhoneStep control={control} onNext={() => moveToStep(1)} />}
+    </div>
+  )
+}
+
+export { SignupForm }

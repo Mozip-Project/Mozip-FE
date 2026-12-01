@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button/button'
+import { SIGNUP_PATH } from '@/features/auth/routes'
 import { AccountHelpButtons } from './accountHelpButtons'
 import { LoginForm } from './loginForm'
 
@@ -12,9 +13,8 @@ function LoginContent() {
       <hr className="border-neutral-subtle" />
       <div className="flex items-center justify-center gap-gap-xs">
         <p className="text-label1 text-neutral-muted">아직 회원이 아니신가요?</p>
-        {/* TODO: 회원가입 경로 연결 */}
         <Button asChild variant="tertiary" size="s">
-          <Link href="/">회원가입하기</Link>
+          <Link href={SIGNUP_PATH}>회원가입하기</Link>
         </Button>
       </div>
     </section>
