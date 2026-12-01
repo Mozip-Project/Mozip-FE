@@ -1,6 +1,6 @@
 import { delay, HttpResponse } from 'msw'
-import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingDetailHandlers'
-import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types'
+import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingSample'
+import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types/documentResult'
 import type {
   ConfirmDocResultMutation,
   ConfirmDocResultMutationVariables,

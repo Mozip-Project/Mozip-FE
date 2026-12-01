@@ -1,5 +1,5 @@
 import { delay, HttpResponse } from 'msw'
-import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingDetailHandlers'
+import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingSample'
 import type {
   MessageDeliveryStatus,
   MessageTarget,
