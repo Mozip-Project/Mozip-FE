@@ -19,6 +19,7 @@ function PhoneVerificationFields({ control }: PhoneVerificationFieldsProps) {
     codeField,
     isVerified,
     isCodeSent,
+    isPhoneLocked,
     isVerifying,
     canSendCode,
     canEnterCode,
@@ -47,7 +48,7 @@ function PhoneVerificationFields({ control }: PhoneVerificationFieldsProps) {
           autoComplete="tel"
           placeholder="휴대폰 번호를 입력해 주세요"
           required
-          readOnly={isVerified || isVerifying}
+          readOnly={isPhoneLocked}
           trailing={isVerified && <VerifiedBadge />}
           className="min-w-0 flex-1"
         />

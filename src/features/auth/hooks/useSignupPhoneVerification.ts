@@ -87,6 +87,8 @@ function useSignupPhoneVerification(control: Control<SignupValues>) {
     codeField,
     isVerified,
     isCodeSent: verification.isCodeSent,
+    // 발송 중 번호를 바꾸면 늦게 온 결과가 바뀐 번호에 적용되므로 잠금
+    isPhoneLocked: isVerified || verification.isSending || verification.isVerifying,
     isVerifying: verification.isVerifying,
     canSendCode,
     canEnterCode: verification.canEnterCode,

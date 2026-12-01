@@ -101,6 +101,7 @@ function useCodeVerification<TSendVariables, TVerifyVariables>({
   return {
     isCodeSent,
     sendCount,
+    isSending,
     isVerifying,
     canSendCode,
     canEnterCode,

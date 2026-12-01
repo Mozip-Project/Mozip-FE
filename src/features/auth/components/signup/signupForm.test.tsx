@@ -59,6 +59,28 @@ afterAll(() => {
 })
 
 describe('SignupForm 휴대폰 인증 단계', () => {
+  it('인증번호를 보내는 동안 번호를 고칠 수 없음', async () => {
+    let releaseRequest = () => {}
+    server.use(
+      graphqlApi.mutation('RequestPhoneChange', async () => {
+        await new Promise<void>((resolve) => {
+          releaseRequest = resolve
+        })
+        return HttpResponse.json({ data: { requestPhoneChange: true } })
+      }),
+    )
+    const user = userEvent.setup()
+    renderSignupForm()
+    const phoneInput = screen.getByLabelText(/휴대폰 번호/)
+
+    await sendCode(user, NEW_PHONE)
+    await waitFor(() => expect(phoneInput).toHaveAttribute('readonly'))
+
+    act(() => releaseRequest())
+    expect(await screen.findByRole('button', { name: '다시 받기' })).toBeEnabled()
+    expect(phoneInput).not.toHaveAttribute('readonly')
+  })
+
   it('번호를 입력해야 인증번호 받기가 활성', async () => {
     const user = userEvent.setup()
     renderSignupForm()
