@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPhoneNumber, maskPhoneNumber, toPhoneDigits } from './phone'
+import { formatPhoneNumber, isFormattedPhoneNumber, maskPhoneNumber, toPhoneDigits } from './phone'
 
 describe('formatPhoneNumber', () => {
   it('숫자가 아닌 글자는 지움', () => {
@@ -51,5 +51,15 @@ describe('toPhoneDigits', () => {
   it('하이픈 등 숫자가 아닌 글자를 지우고 숫자만 남김', () => {
     expect(toPhoneDigits('010-9876-5432')).toBe('01098765432')
     expect(toPhoneDigits('01098765432')).toBe('01098765432')
+  })
+})
+
+describe('isFormattedPhoneNumber', () => {
+  it('하이픈을 넣은 휴대폰 번호만 통과', () => {
+    expect(isFormattedPhoneNumber('010-1234-5678')).toBe(true)
+    expect(isFormattedPhoneNumber('011-123-4567')).toBe(true)
+    expect(isFormattedPhoneNumber('01012345678')).toBe(false)
+    expect(isFormattedPhoneNumber('010-1234-567')).toBe(false)
+    expect(isFormattedPhoneNumber('012-1234-5678')).toBe(false)
   })
 })

@@ -17,3 +17,11 @@ mutation RequestSchoolEmailVerification($email: String!) {
 mutation VerifySchoolEmail($email: String!, $code: String!) {
   verifySchoolEmail(email: $email, code: $code)
 }
+
+mutation RequestPhoneVerification($phone: String!) {
+  requestPhoneVerification(phone: $phone)
+}
+
+mutation VerifyPhone($phone: String!, $code: String!) {
+  verifyPhone(phone: $phone, code: $code)
+}

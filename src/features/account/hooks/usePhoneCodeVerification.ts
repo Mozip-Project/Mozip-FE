@@ -3,9 +3,7 @@ import {
   useVerifyPhoneChangeMutation,
 } from '@/features/account/api/queries'
 import { useCodeVerification } from '@/hooks/useCodeVerification'
-import { toPhoneDigits } from '@/utils/phone'
-
-const PHONE_PATTERN = /^01[016789]-\d{3,4}-\d{4}$/
+import { isFormattedPhoneNumber, toPhoneDigits } from '@/utils/phone'
 
 type UsePhoneCodeVerificationOptions = {
   // 화면 형식(010-0000-0000) 번호
@@ -23,7 +21,7 @@ function usePhoneCodeVerification({ phone, ...options }: UsePhoneCodeVerificatio
   return useCodeVerification({
     ...options,
     target: phone,
-    isTargetValid: PHONE_PATTERN.test(phone),
+    isTargetValid: isFormattedPhoneNumber(phone),
     sendMutation: useRequestPhoneChangeMutation(),
     toSendVariables: toPhoneDigits,
     verifyMutation: useVerifyPhoneChangeMutation(),

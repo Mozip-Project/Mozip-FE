@@ -1,3 +1,5 @@
+const PHONE_PATTERN = /^01[016789]-\d{3,4}-\d{4}$/
+
 const PHONE_MAX_DIGITS = 11
 const AREA_CODE_LENGTH = 3
 
@@ -34,8 +36,13 @@ function maskPhoneNumber(value: string) {
 }
 
 // 서버 로그인 ID처럼 숫자만 남김
+// 화면 형식(010-0000-0000) 휴대폰 번호인지
+function isFormattedPhoneNumber(value: string) {
+  return PHONE_PATTERN.test(value)
+}
+
 function toPhoneDigits(value: string) {
   return value.replace(/\D/g, '')
 }
 
-export { formatPhoneNumber, maskPhoneNumber, toPhoneDigits }
+export { formatPhoneNumber, isFormattedPhoneNumber, maskPhoneNumber, toPhoneDigits }

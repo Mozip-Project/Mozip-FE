@@ -1,7 +1,9 @@
 import {
+  RequestPhoneVerificationDocument,
   RequestSchoolEmailVerificationDocument,
   SchoolEmailVerificationStatusDocument,
   SchoolsDocument,
+  VerifyPhoneDocument,
   VerifySchoolEmailDocument,
 } from '@/gql/graphql'
 import { requestGraphQL } from '@/lib/graphqlClient'
@@ -40,6 +42,18 @@ async function signup(input: SignupInput) {
   await postRest('/auth/signup', input)
 }
 
+// phone은 숫자만
+async function requestPhoneVerification(phone: string) {
+  const data = await requestGraphQL(RequestPhoneVerificationDocument, { phone })
+  return data.requestPhoneVerification
+}
+
+// 불일치·만료는 false
+async function verifyPhone(phone: string, code: string) {
+  const data = await requestGraphQL(VerifyPhoneDocument, { phone, code })
+  return data.verifyPhone
+}
+
 async function getSchools(keyword: string) {
   const data = await requestGraphQL(SchoolsDocument, { keyword })
   return data.schools
@@ -65,8 +79,10 @@ export {
   getSchools,
   login,
   logout,
+  requestPhoneVerification,
   requestSchoolEmailVerification,
   signup,
+  verifyPhone,
   verifySchoolEmail,
 }
 export type { LoginInput, SignupInput }

@@ -5,8 +5,10 @@ import {
   getSchools,
   login,
   logout,
+  requestPhoneVerification,
   requestSchoolEmailVerification,
   signup,
+  verifyPhone,
   verifySchoolEmail,
 } from './api'
 import { authKeys } from './keys'
@@ -25,6 +27,16 @@ function useLogoutMutation() {
 
 function useSignupMutation() {
   return useMutation({ mutationFn: signup })
+}
+
+function useRequestPhoneVerificationMutation() {
+  return useMutation({ mutationFn: requestPhoneVerification })
+}
+
+function useVerifyPhoneMutation() {
+  return useMutation({
+    mutationFn: ({ phone, code }: { phone: string; code: string }) => verifyPhone(phone, code),
+  })
 }
 
 // 빈 검색어는 요청 보류, 입력 중 목록이 깜박이지 않도록 이전 결과 유지
@@ -77,9 +89,11 @@ function useVerifySchoolEmailMutation() {
 export {
   useLoginMutation,
   useLogoutMutation,
+  useRequestPhoneVerificationMutation,
   useRequestSchoolEmailVerificationMutation,
   useSchoolEmailStatusQuery,
   useSchoolsQuery,
   useSignupMutation,
+  useVerifyPhoneMutation,
   useVerifySchoolEmailMutation,
 }

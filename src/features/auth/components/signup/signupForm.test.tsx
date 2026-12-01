@@ -3,18 +3,18 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { Activity } from 'react'
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  MOCK_VERIFICATION_CODE,
-  resetAccountEdit,
-} from '@/features/account/mocks/accountEditHandlers'
+  MOCK_PHONE_VERIFICATION_CODE,
+  signupPhoneHandlers,
+} from '@/features/auth/mocks/signupPhoneHandlers'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { server } from '@/mocks/server'
 import { ToastProvider } from '@/providers/toastProvider'
 import { SignupForm } from './signupForm'
 
 const NEW_PHONE = '01098765432'
-// MSW 개발용 회원 번호
+// 개발 서버 개발용 회원 번호
 const REGISTERED_PHONE = '01000000001'
 const VERIFICATION_DURATION_MS = 300_000
 
@@ -49,8 +49,11 @@ beforeAll(() => {
   vi.stubEnv('NEXT_PUBLIC_GRAPHQL_ENDPOINT', 'https://api.test/graphql')
 })
 
+beforeEach(() => {
+  server.use(...signupPhoneHandlers)
+})
+
 afterEach(() => {
-  resetAccountEdit()
   vi.useRealTimers()
 })
 
@@ -62,11 +65,11 @@ describe('SignupForm 휴대폰 인증 단계', () => {
   it('인증번호를 보내는 동안 번호를 고칠 수 없음', async () => {
     let releaseRequest = () => {}
     server.use(
-      graphqlApi.mutation('RequestPhoneChange', async () => {
+      graphqlApi.mutation('RequestPhoneVerification', async () => {
         await new Promise<void>((resolve) => {
           releaseRequest = resolve
         })
-        return HttpResponse.json({ data: { requestPhoneChange: true } })
+        return HttpResponse.json({ data: { requestPhoneVerification: true } })
       }),
     )
     const user = userEvent.setup()
@@ -101,7 +104,7 @@ describe('SignupForm 휴대폰 인증 단계', () => {
 
     const confirmButton = screen.getByRole('button', { name: '확인' })
     expect(confirmButton).toBeDisabled()
-    await user.type(screen.getByLabelText(/인증번호/), MOCK_VERIFICATION_CODE)
+    await user.type(screen.getByLabelText(/인증번호/), MOCK_PHONE_VERIFICATION_CODE)
     await user.click(confirmButton)
 
     expect(await screen.findByText('인증 완료')).toBeInTheDocument()
@@ -115,13 +118,32 @@ describe('SignupForm 휴대폰 인증 단계', () => {
     expect(nextButton).toBeEnabled()
   })
 
+  it('인증번호가 틀리면 안내하고 인증되지 않음, 고쳐 입력하면 안내 해제', async () => {
+    const user = userEvent.setup()
+    renderSignupForm()
+
+    await sendCode(user, NEW_PHONE)
+    const codeInput = await screen.findByLabelText(/인증번호/)
+    await user.type(codeInput, '000000')
+    await user.click(screen.getByRole('button', { name: '확인' }))
+
+    expect(
+      await screen.findByText('인증번호가 맞지 않아요. 다시 확인해 주세요.'),
+    ).toBeInTheDocument()
+    expect(codeInput).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText('인증 완료')).not.toBeInTheDocument()
+
+    await user.type(codeInput, '{Backspace}')
+    expect(codeInput).toHaveAttribute('aria-invalid', 'false')
+  })
+
   it('입력 시간이 지나면 확인을 막고 다시 받기 안내', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderSignupForm()
 
     await sendCode(user, NEW_PHONE)
-    await user.type(await screen.findByLabelText(/인증번호/), MOCK_VERIFICATION_CODE)
+    await user.type(await screen.findByLabelText(/인증번호/), MOCK_PHONE_VERIFICATION_CODE)
     act(() => {
       vi.advanceTimersByTime(VERIFICATION_DURATION_MS)
     })
@@ -167,7 +189,7 @@ describe('SignupForm 휴대폰 인증 단계', () => {
 
   it('발송에 실패하면 안내 토스트, 다시 누를 수 있음', async () => {
     server.use(
-      graphqlApi.mutation('RequestPhoneChange', () =>
+      graphqlApi.mutation('RequestPhoneVerification', () =>
         HttpResponse.json({
           errors: [{ message: '서버 오류', extensions: { code: 'COMMON_500' } }],
         }),

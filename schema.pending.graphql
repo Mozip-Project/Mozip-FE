@@ -361,6 +361,10 @@ type Mutation {
   verifyPhoneChange(phone: String!, code: String!): Boolean!
   "현재 비밀번호 불일치는 AUTH_001, 성공하면 다른 기기 로그인 끊김"
   changePassword(input: ChangePasswordInput!): Boolean!
+  "개발 서버에 있음. 로그인 없이 호출, 인증번호 5분 유효. 가입된 번호면 USER_001, 반복 요청 USER_429"
+  requestPhoneVerification(phone: String!): Boolean! @public
+  "개발 서버에 있음. 불일치·만료는 false, 성공하면 10분 안에 같은 번호로 가입"
+  verifyPhone(phone: String!, code: String!): Boolean! @public
   "개발 서버에 있음. 메일 도메인으로 학교를 찾아 인증번호 발송(5분 유효), 못 찾으면 SCHOOL_404, 이미 쓰인 메일 SCHOOL_409(EMAIL_ALREADY_VERIFIED), 반복 요청 SCHOOL_429"
   requestSchoolEmailVerification(email: String!): Boolean! @public
   "개발 서버에 있음. 성공하면 10분 안에 같은 메일로 가입, 불일치·만료는 false"

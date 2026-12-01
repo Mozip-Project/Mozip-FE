@@ -490,6 +490,21 @@ export type VerifySchoolEmailMutationVariables = Exact<{
 
 export type VerifySchoolEmailMutation = { verifySchoolEmail: boolean };
 
+export type RequestPhoneVerificationMutationVariables = Exact<{
+  phone: string;
+}>;
+
+
+export type RequestPhoneVerificationMutation = { requestPhoneVerification: boolean };
+
+export type VerifyPhoneMutationVariables = Exact<{
+  phone: string;
+  code: string;
+}>;
+
+
+export type VerifyPhoneMutation = { verifyPhone: boolean };
+
 export type NotificationsQueryVariables = Exact<{
   role?: Role | null | undefined;
   page?: number | null | undefined;
@@ -1546,6 +1561,16 @@ export const VerifySchoolEmailDocument = new TypedDocumentString(`
   verifySchoolEmail(email: $email, code: $code)
 }
     `) as unknown as TypedDocumentString<VerifySchoolEmailMutation, VerifySchoolEmailMutationVariables>;
+export const RequestPhoneVerificationDocument = new TypedDocumentString(`
+    mutation RequestPhoneVerification($phone: String!) {
+  requestPhoneVerification(phone: $phone)
+}
+    `) as unknown as TypedDocumentString<RequestPhoneVerificationMutation, RequestPhoneVerificationMutationVariables>;
+export const VerifyPhoneDocument = new TypedDocumentString(`
+    mutation VerifyPhone($phone: String!, $code: String!) {
+  verifyPhone(phone: $phone, code: $code)
+}
+    `) as unknown as TypedDocumentString<VerifyPhoneMutation, VerifyPhoneMutationVariables>;
 export const NotificationsDocument = new TypedDocumentString(`
     query Notifications($role: Role, $page: Int, $size: Int) {
   notifications(role: $role, page: $page, size: $size) {
