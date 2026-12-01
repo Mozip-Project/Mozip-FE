@@ -59,7 +59,7 @@ function usePhoneVerification({ control, isVerified, onVerified }: UsePhoneVerif
   }
 
   function handleCodeChange(event: ChangeEvent<HTMLInputElement>) {
-    verification.clearVerifyError()
+    verification.clearVerifyResult()
     codeField.onChange(event.target.value.replace(/\D/g, ''))
   }
 

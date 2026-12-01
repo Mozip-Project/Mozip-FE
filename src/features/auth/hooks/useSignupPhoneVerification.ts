@@ -23,14 +23,6 @@ function isRegisteredPhoneError(error: Error | null) {
   return error instanceof ApiError && error.code === REGISTERED_PHONE_ERROR_CODE
 }
 
-// 남은 시간 00:00 형식
-function formatTimer(totalSeconds: number) {
-  const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0')
-  const seconds = String(totalSeconds % 60).padStart(2, '0')
-
-  return `${minutes}:${seconds}`
-}
-
 function getCodeHelper(isExpired: boolean, verifyError: Error | null) {
   if (isExpired) {
     return CODE_EXPIRED_MESSAGE
@@ -86,7 +78,7 @@ function useSignupPhoneVerification(control: Control<SignupValues>) {
   }
 
   function handleCodeChange(event: ChangeEvent<HTMLInputElement>) {
-    verification.clearVerifyError()
+    verification.clearVerifyResult()
     codeField.onChange(event.target.value.replace(/\D/g, ''))
   }
 
@@ -99,7 +91,7 @@ function useSignupPhoneVerification(control: Control<SignupValues>) {
     canSendCode,
     canEnterCode: verification.canEnterCode,
     canConfirmCode: verification.canConfirmCode,
-    timer: formatTimer(verification.remainingSeconds),
+    remainingSeconds: verification.remainingSeconds,
     codeHelper: getCodeHelper(verification.isExpired, verification.verifyError),
     isCodeInvalid: verification.isExpired || verification.verifyError !== null,
     verificationStatus,

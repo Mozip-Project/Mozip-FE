@@ -1,11 +1,12 @@
 'use client'
 
-import CheckIcon from '@/assets/icons/check.svg'
 import { Button } from '@/components/ui/Button/button'
 import { TextField } from '@/components/ui/TextField/textField'
 import { useSignupPhoneVerification } from '@/features/auth/hooks/useSignupPhoneVerification'
 import type { SignupValues } from '@/features/auth/types'
 import { RegisteredPhoneDialog } from './registeredPhoneDialog'
+import { VerificationCodeField } from './verificationCodeField'
+import { VerifiedBadge } from './verifiedBadge'
 import type { Control } from 'react-hook-form'
 
 type PhoneVerificationFieldsProps = {
@@ -22,7 +23,7 @@ function PhoneVerificationFields({ control }: PhoneVerificationFieldsProps) {
     canSendCode,
     canEnterCode,
     canConfirmCode,
-    timer,
+    remainingSeconds,
     codeHelper,
     isCodeInvalid,
     verificationStatus,
@@ -47,14 +48,7 @@ function PhoneVerificationFields({ control }: PhoneVerificationFieldsProps) {
           placeholder="휴대폰 번호를 입력해 주세요"
           required
           readOnly={isVerified || isVerifying}
-          trailing={
-            isVerified && (
-              <span className="flex items-center gap-gap-xs text-label1 font-semibold text-positive">
-                <CheckIcon aria-hidden className="size-4" />
-                인증 완료
-              </span>
-            )
-          }
+          trailing={isVerified && <VerifiedBadge />}
           className="min-w-0 flex-1"
         />
         {!isVerified && (
@@ -69,31 +63,17 @@ function PhoneVerificationFields({ control }: PhoneVerificationFieldsProps) {
         )}
       </div>
       {canEnterCode && (
-        <div className="flex items-start gap-gap-s">
-          <TextField
-            {...codeField}
-            onChange={handleCodeChange}
-            label="인증번호"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            placeholder="6자리 숫자를 입력해 주세요"
-            maxLength={6}
-            required
-            readOnly={isVerifying}
-            aria-invalid={isCodeInvalid}
-            helper={codeHelper}
-            trailing={
-              <span className="text-body2 font-medium text-critical">
-                <span className="sr-only">남은 시간 </span>
-                {timer}
-              </span>
-            }
-            className="min-w-0 flex-1"
-          />
-          <Button disabled={!canConfirmCode} onClick={handleConfirmCode} className="mt-7 w-27">
-            확인
-          </Button>
-        </div>
+        <VerificationCodeField
+          {...codeField}
+          onChange={handleCodeChange}
+          label="인증번호"
+          remainingSeconds={remainingSeconds}
+          helper={codeHelper}
+          isInvalid={isCodeInvalid}
+          isVerifying={isVerifying}
+          canConfirm={canConfirmCode}
+          onConfirm={handleConfirmCode}
+        />
       )}
       <p role="status" className="sr-only">
         {verificationStatus}
