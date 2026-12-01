@@ -1,6 +1,5 @@
 import { accountEditHandlers } from '@/features/account/mocks/accountEditHandlers'
 import { accountHandlers } from '@/features/account/mocks/accountHandlers'
-import { authHandlers } from '@/features/auth/mocks/authHandlers'
 import { notificationHandlers } from '@/features/notification/mocks/notificationHandlers'
 import { organizationMemberHandlers } from '@/features/organization/mocks/organizationMemberHandlers'
 import { organizationProfileHandlers } from '@/features/organization/mocks/organizationProfileHandlers'
@@ -30,7 +29,6 @@ const handlers: AnyHandler[] = [
   ...postingDetailHandlers,
   ...postingReportHandlers,
   ...applicationFormHandlers,
-  ...authHandlers,
   ...accountHandlers,
   ...accountEditHandlers,
   ...organizationMemberHandlers,
