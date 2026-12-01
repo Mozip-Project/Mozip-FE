@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button/button'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { Tabs, TabsContent } from '@/components/ui/Tabs/tabs'
+import { TimetableGrid } from '@/features/recruitment/components/organizer/interviewTimetable/timetableGrid/timetableGrid'
 import { useInterviewTimetable } from '@/features/recruitment/hooks/useInterviewTimetable'
 import type {
   InterviewTimetable,
@@ -12,12 +13,11 @@ import {
   getAssignedCount,
 } from '@/features/recruitment/utils/interviewTimetable'
 import type { TimetableStatus } from '@/features/recruitment/utils/interviewTimetableResponse'
-import { RegenerateTimetableDialog } from './regenerateTimetableDialog'
 import { TimetableDateTabList, type TimetableDateStatus } from './timetableDateTabList'
-import { TimetableGrid } from './timetableGrid'
+import { RegenerateTimetableDialog } from './timetableDialogs'
 import { TimetableSummaryBar } from './timetableSummaryBar'
 import { UnassignedBar } from './unassignedBar'
-import type { TimetableMoveActions } from './timetableMoveActions'
+import type { TimetableMoveActions } from './timetableShared'
 
 type InterviewTimetableBoardProps = {
   postingId: string

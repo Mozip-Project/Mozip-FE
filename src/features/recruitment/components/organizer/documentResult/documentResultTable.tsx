@@ -3,13 +3,16 @@ import ChevronRightIcon from '@/assets/icons/chevronRight.svg'
 import { InfoPopover } from '@/components/ui/InfoPopover/infoPopover'
 import { TableCell, TableHeadAction, TableHeadCell } from '@/components/ui/Table/table'
 import {
+  DocumentResultBadge,
+  DocumentResultSelector,
+} from '@/features/recruitment/components/organizer/documentResultControls'
+import {
   DOCUMENT_RESULT_PAGE_SIZE,
   DOCUMENT_RESULTS,
   type DocumentResult,
   type DocumentResultApplicant,
 } from '@/features/recruitment/types/documentResult'
 import { cn } from '@/lib/utils'
-import { DocumentResultBadge, DocumentResultSelector } from './documentResultControls'
 import { OpinionBar } from './opinionBar'
 import type { Route } from 'next'
 import type { ReactNode } from 'react'

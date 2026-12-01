@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { CHIP_SHAPE_CLASS } from '@/components/ui/Chip/chip'
 import { TextField } from '@/components/ui/TextField/textField'
+import { FOCUS_RING_CLASS } from '@/features/recruitment/components/organizer/interviewTimetable/timetableShared'
 import { cn } from '@/lib/utils'
-import { FOCUS_RING_CLASS } from './timetableStyles'
 
 type LocationPopoverContentProps = {
   title: string

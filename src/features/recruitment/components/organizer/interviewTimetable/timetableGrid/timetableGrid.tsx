@@ -1,5 +1,6 @@
 import PlusIcon from '@/assets/icons/plus.svg'
 import { Button } from '@/components/ui/Button/button'
+import type { TimetableMoveActions } from '@/features/recruitment/components/organizer/interviewTimetable/timetableShared'
 import type { ActiveMove, TimetableMode } from '@/features/recruitment/hooks/useInterviewTimetable'
 import type {
   InterviewTimetable,
@@ -18,7 +19,6 @@ import {
 import { TimetableSlotCell } from './timetableSlotCell'
 import { TimetableTrackHeader } from './timetableTrackHeader'
 import type { InterviewerOption } from './interviewerPopoverContent'
-import type { TimetableMoveActions } from './timetableMoveActions'
 
 const TIME_COLUMN_CLASS = 'w-14 shrink-0'
 const ADD_COLUMN_CLASS = 'flex w-23.75 shrink-0 justify-end'

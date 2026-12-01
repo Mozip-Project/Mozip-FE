@@ -4,7 +4,7 @@ import { ActivityTable } from './activityTable'
 import { AnswerContent } from './answerContent'
 import { FileLinkList } from './fileLinkList'
 
-type ApplicationAnswerCardsProps = {
+type SubmittedAnswerCardsProps = {
   questionCards: readonly QuestionCard[]
 }
 
@@ -17,7 +17,7 @@ function isUnansweredListCard(card: QuestionCard) {
 }
 
 // 지원서 문항·답변 카드, 운영진 서류 평가와 지원자의 제출한 지원서가 함께 사용
-function ApplicationAnswerCards({ questionCards }: ApplicationAnswerCardsProps) {
+function SubmittedAnswerCards({ questionCards }: SubmittedAnswerCardsProps) {
   return (
     <>
       {questionCards.map((card) => (
@@ -63,4 +63,4 @@ function ApplicationAnswerCards({ questionCards }: ApplicationAnswerCardsProps) 
   )
 }
 
-export { ApplicationAnswerCards }
+export { SubmittedAnswerCards }

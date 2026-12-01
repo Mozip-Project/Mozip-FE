@@ -6,10 +6,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/Popover/popover'
+import {
+  FOCUS_RING_CLASS,
+  POPOVER_BELOW_OFFSET_PX,
+} from '@/features/recruitment/components/organizer/interviewTimetable/timetableShared'
 import type { TimetableMode } from '@/features/recruitment/hooks/useInterviewTimetable'
 import { cn } from '@/lib/utils'
 import { LocationPopoverContent } from './locationPopoverContent'
-import { FOCUS_RING_CLASS, POPOVER_BELOW_OFFSET_PX } from './timetableStyles'
 
 type TimetableTrackHeaderProps = {
   trackLabel: string

@@ -1,11 +1,11 @@
 import { Avatar } from '@/components/ui/Avatar/avatar'
 import { BackLink } from '@/components/ui/BackLink/backLink'
 import { Badge } from '@/components/ui/Badge/badge'
-import type { DocumentResult } from '@/features/recruitment/types/documentResult'
 import {
   DocumentResultBadge,
   DocumentResultSelector,
-} from '../documentResult/documentResultControls'
+} from '@/features/recruitment/components/organizer/documentResultControls'
+import type { DocumentResult } from '@/features/recruitment/types/documentResult'
 import type { Route } from 'next'
 
 type ApplicantOpinionsHeaderProps = {

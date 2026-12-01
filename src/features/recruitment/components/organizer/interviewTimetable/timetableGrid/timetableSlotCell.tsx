@@ -1,4 +1,9 @@
 import PlusIcon from '@/assets/icons/plus.svg'
+import {
+  FOCUS_RING_CLASS,
+  SELECTED_BORDER_CLASS,
+  type TimetableMoveActions,
+} from '@/features/recruitment/components/organizer/interviewTimetable/timetableShared'
 import type { ActiveMove, TimetableMode } from '@/features/recruitment/hooks/useInterviewTimetable'
 import { useTimetableDropTarget } from '@/features/recruitment/hooks/useTimetableDrag'
 import type {
@@ -9,9 +14,7 @@ import type {
 } from '@/features/recruitment/types/interviewTimetable'
 import { cn } from '@/lib/utils'
 import { TimetableSlotCard } from './timetableSlotCard'
-import { FOCUS_RING_CLASS, SELECTED_BORDER_CLASS } from './timetableStyles'
 import type { InterviewerOption } from './interviewerPopoverContent'
-import type { TimetableMoveActions } from './timetableMoveActions'
 
 type TimetableSlotCellProps = {
   slot: TimetableSlot
