@@ -1,22 +1,40 @@
 'use client'
 
-import { useId } from 'react'
-import { INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
+import { Toggle as TogglePrimitive } from 'radix-ui'
+import { useId, type ComponentProps } from 'react'
+import { cn } from '@/lib/utils'
 import { formatMonthDayWithWeekday } from '@/utils/date'
 import { getSlotEndTime, groupSlotKeysByDate } from '@/utils/timeSlot'
 import { toggleInOrder } from '@/utils/toggleInOrder'
-import { TimeChip } from './timeChip'
 
 type AvailabilityAnswerFieldProps = {
-  // 운영진이 연 30분 칸 시작 시각('YYYY-MM-DDTHH:mm')
+  // 운영진이 연 면접 칸 시작 시각('YYYY-MM-DDTHH:mm')
   interviewSlots: readonly string[]
+  // 칸 하나의 면접 시간, 칩의 끝 시각에 사용
+  interviewMinutes: number
   // 고른 칸, interviewSlots와 같은 형식
   value: readonly string[]
   onChange: (value: string[]) => void
 }
 
+function TimeChip({ className, ...props }: ComponentProps<typeof TogglePrimitive.Root>) {
+  return (
+    <TogglePrimitive.Root
+      data-slot="time-chip"
+      className={cn(
+        'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-m border border-neutral-muted bg-layer-default px-3.5 py-2 text-label1 font-medium whitespace-nowrap text-neutral-subtle select-none',
+        'aria-pressed:border-brand-solid aria-pressed:bg-brand-weak aria-pressed:font-semibold aria-pressed:text-brand',
+        'transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:outline-solid motion-reduce:transition-none',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
 function AvailabilityAnswerField({
   interviewSlots,
+  interviewMinutes,
   value,
   onChange,
 }: AvailabilityAnswerFieldProps) {
@@ -53,7 +71,7 @@ function AvailabilityAnswerField({
                     pressed={value.includes(slotKey)}
                     onPressedChange={(isSelected) => handleSlotToggle(slotKey, isSelected)}
                   >
-                    {startTime} ~ {getSlotEndTime(startTime, INTERVIEW_SLOT_MINUTES)}
+                    {startTime} ~ {getSlotEndTime(startTime, interviewMinutes)}
                   </TimeChip>
                 )
               })}
