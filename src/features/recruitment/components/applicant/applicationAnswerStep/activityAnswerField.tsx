@@ -4,7 +4,7 @@ import { useState, type FocusEvent } from 'react'
 import PlusIcon from '@/assets/icons/plus.svg'
 import { ActivityItem } from '@/components/ui/ActivityItem/activityItem'
 import { TextField } from '@/components/ui/TextField/textField'
-import type { PostingActivityField } from '@/features/posting/schemas/postingFormSchema'
+import type { PostingQuestionActivityField } from '@/features/posting/types'
 import {
   createEmptyActivityAnswer,
   type ActivityAnswer,
@@ -26,7 +26,7 @@ function getInputKey(id: string, name: ActivityInputName) {
 type ActivityAnswerFieldProps = {
   value: readonly ActivityAnswer[]
   onChange: (value: ActivityAnswer[]) => void
-  fields: readonly PostingActivityField[]
+  fields: readonly PostingQuestionActivityField[]
   maxCount: number
   // value 순서 기준 항목별 입력 오류
   getInputError?: (index: number, name: ActivityInputName) => string | undefined

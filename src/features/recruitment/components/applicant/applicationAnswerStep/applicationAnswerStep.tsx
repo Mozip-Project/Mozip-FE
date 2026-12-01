@@ -2,8 +2,7 @@
 
 import { useId, type FocusEvent, type ReactNode } from 'react'
 import { Controller, useFormState, type Control, type FieldErrors } from 'react-hook-form'
-import type { PostingFileType } from '@/features/posting/schemas/postingFormSchema'
-import type { PostingQuestion } from '@/features/posting/types'
+import { type PostingFileType, type PostingQuestion } from '@/features/posting/types'
 import type { ApplicationAnswerValues } from '@/features/recruitment/schemas/applicationAnswerSchema'
 import { ActivityAnswerField } from './activityAnswerField'
 import { ApplyQuestionCard } from './applyQuestionCard'

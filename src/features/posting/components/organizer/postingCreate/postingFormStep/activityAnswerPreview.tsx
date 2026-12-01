@@ -5,13 +5,13 @@ import { ActivityItem } from '@/components/ui/ActivityItem/activityItem'
 import { TextField } from '@/components/ui/TextField/textField'
 import {
   ACTIVITY_FIELDS,
-  type PostingActivityField,
+  type PostingQuestionActivityField,
 } from '@/features/posting/schemas/postingFormSchema'
 
 function ignoreRemove() {}
 
 type ActivityAnswerPreviewProps = {
-  fields?: readonly PostingActivityField[]
+  fields?: readonly PostingQuestionActivityField[]
 }
 
 function ActivityAnswerPreview({ fields = ACTIVITY_FIELDS }: ActivityAnswerPreviewProps) {

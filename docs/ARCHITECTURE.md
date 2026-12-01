@@ -116,7 +116,7 @@ src/features/recruitment/
 
 공고와 모집은 다른 도메인입니다. 공고 탐색·스크랩·UP·공고 등록처럼 공고 데이터와 노출은 `features/posting/`, 지원 이후의 지원자 관리·평가·면접·선발은 `features/recruitment/`에 둡니다.
 
-도메인의 컴포넌트·`utils/`·`schemas/`는 다른 도메인에서 import하지 않습니다. 공고와 지원서처럼 데이터가 이어져 있으므로 다른 도메인의 `api/`·`types.ts`·`routes.ts`·`hooks/`·`server/`·`mocks/`는 import할 수 있습니다. 두 도메인이 같이 쓰는 컴포넌트가 도메인 값을 몇 개만 알면 그 값을 props로 받게 바꿔 `components/ui/`로 올립니다. 예외는 GNB·운영진 LNB처럼 여러 도메인을 조립하는 화면 틀과 recruitment의 `ApplicationAnswerStep`(posting 공고 미리보기에서 사용)뿐입니다.
+도메인의 컴포넌트·`utils/`·`schemas/`는 다른 도메인에서 import하지 않습니다. 공고와 지원서처럼 데이터가 이어져 있으므로 다른 도메인의 `api/`·`types.ts`·`routes.ts`·`hooks/`·`server/`·`mocks/`는 import할 수 있습니다. 두 도메인이 같이 쓰는 컴포넌트가 도메인 값을 몇 개만 알면 그 값을 props로 받게 바꿔 `components/ui/`로 올립니다. 예외는 GNB·운영진 LNB처럼 여러 도메인을 조립하는 화면 틀과 recruitment의 `ApplicationAnswerStep`과 그 폼 값(`applicationAnswerSchema`, posting 공고 미리보기에서 사용)뿐입니다.
 
 지원자·운영진 구분은 `api/`와 `components/` 안에서만 합니다. 위 구조는 양쪽 코드가 모두 있을 때의 모습입니다. 폴더와 파일은 실제 코드가 생길 때 만들고, 한쪽 역할의 코드만 있는 동안은 `applicant/`·`organizer/` 없이 `api/`·`components/` 바로 아래에 둡니다.
 

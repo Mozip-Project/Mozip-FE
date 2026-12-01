@@ -10,10 +10,10 @@ import {
   parsePostingEditPath,
   POSTING_CREATE_PATH,
 } from '@/features/posting/routes'
-import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/utils/managedPosting'
-import { getRecruitmentDday } from '@/features/posting/utils/recruitmentDday'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types'
 import { useRecruitmentPostingQuery } from '@/features/recruitment/api/organizer/queries'
 import { getDocumentReviewPath, getInterviewTimetablePath } from '@/features/recruitment/routes'
+import { getRecruitmentDday } from '@/features/recruitment/utils/recruitmentDday'
 import { useIsHydrated } from '@/hooks/useIsHydrated'
 import { getActivePathMatch } from '@/utils/activePath'
 import { EmptyRecruitmentNavView, RecruitmentNavView, type LnbSection } from './recruitmentNavView'

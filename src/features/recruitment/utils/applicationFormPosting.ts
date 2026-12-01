@@ -1,8 +1,11 @@
-import type {
-  PostingActivityField,
-  PostingFileType,
-} from '@/features/posting/schemas/postingFormSchema'
-import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
+import {
+  INTERVIEW_SLOT_MINUTES,
+  type PostingFileType,
+  type PostingPosition,
+  type PostingQuestion,
+  type PostingQuestionActivityField,
+} from '@/features/posting/types'
+import type { ApplicationFormPosting } from '@/features/recruitment/types'
 import type {
   ActivityField,
   FileType,
@@ -15,20 +18,9 @@ type QuestionResponse = ApplicationFormPostingResponse['questions'][number]
 type InterviewTimeRangeResponse = ApplicationFormPostingResponse['interviewTimeRanges'][number]
 type MyApplicationResponse = PostingMyApplicationsQuery['posting']['myApplications'][number]
 
-type ApplicationFormPosting = {
-  title: string
-  // null은 포지션 없는 모집
-  positions: PostingPosition[] | null
-  // 포지션 없는 모집의 문항, 포지션별 모집은 positions 안에 있음
-  questions: PostingQuestion[]
-  requiresProfilePhoto: boolean
-}
-
 // 공고 작성 명세 기본값
 const DEFAULT_TEXT_MAX_LENGTH = 500
 const DEFAULT_MAX_ACTIVITY_COUNT = 3
-// 공고 작성 명세의 면접 블록 단위
-const INTERVIEW_SLOT_MINUTES = 30
 const MINUTES_PER_HOUR = 60
 const INTERVIEW_AVAILABILITY_QUESTION_ID = 'interview-time'
 
@@ -37,7 +29,7 @@ const ACTIVITY_FIELD = {
   PERIOD: 'period',
   ROLE: 'role',
   ACHIEVEMENT: 'achievement',
-} satisfies Record<Exclude<ActivityField, 'NAME'>, PostingActivityField>
+} satisfies Record<Exclude<ActivityField, 'NAME'>, PostingQuestionActivityField>
 
 const FILE_TYPE = {
   PDF: 'pdf',
@@ -185,4 +177,3 @@ function markAppliedPositions(
 }
 
 export { DEFAULT_TEXT_MAX_LENGTH, markAppliedPositions, toApplicationFormPosting }
-export type { ApplicationFormPosting }

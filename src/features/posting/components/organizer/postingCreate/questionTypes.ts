@@ -2,7 +2,7 @@ import ClipIcon from '@/assets/icons/clip.svg'
 import RowsIcon from '@/assets/icons/rows.svg'
 import TextLongIcon from '@/assets/icons/textLong.svg'
 import type {
-  PostingActivityField,
+  PostingQuestionActivityField,
   PostingFileType,
   PostingQuestionType,
 } from '@/features/posting/schemas/postingFormSchema'
@@ -30,6 +30,6 @@ const ACTIVITY_FIELD_LABEL = {
   period: '활동 기간',
   role: '역할',
   achievement: '주요 성과',
-} satisfies Record<PostingActivityField, string>
+} satisfies Record<PostingQuestionActivityField, string>
 
 export { ACTIVITY_FIELD_LABEL, FILE_TYPE_LABEL, QUESTION_TYPE_META }

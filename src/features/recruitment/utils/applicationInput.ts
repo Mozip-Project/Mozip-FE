@@ -1,5 +1,4 @@
-import type { PostingActivityField } from '@/features/posting/schemas/postingFormSchema'
-import type { PostingQuestion } from '@/features/posting/types'
+import { type PostingQuestionActivityField, type PostingQuestion } from '@/features/posting/types'
 import type {
   ActivityAnswer,
   ApplicationAnswerValues,
@@ -21,7 +20,7 @@ const SEOUL_UTC_OFFSET = '+09:00'
 // TODO: 활동 경험 JSON 모양 백엔드 확인, 지금은 활동명과 문항에서 켠 항목만 담은 배열
 function toActivityContent(
   entries: readonly ActivityAnswer[],
-  fields: readonly PostingActivityField[],
+  fields: readonly PostingQuestionActivityField[],
 ) {
   const rows = entries
     .map((entry) => ({

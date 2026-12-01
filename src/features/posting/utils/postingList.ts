@@ -1,4 +1,4 @@
-import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/utils/organizationProfile'
+import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/types'
 import { getPostingDetailPath } from '@/features/posting/routes'
 import {
   POSTING_ACTIVITY_FIELDS,

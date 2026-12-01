@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { toApplicationFormPosting } from '@/features/recruitment/utils/applicationFormPosting'
 import {
   getApplicantProfile,
   getMyApplications,
@@ -22,6 +23,7 @@ function usePostingApplicationFormQuery(postingId: string) {
   return useQuery({
     queryKey: applicantApplicationKeys.form(postingId),
     queryFn: () => getPostingApplicationForm(postingId),
+    select: toApplicationFormPosting,
   })
 }
 
