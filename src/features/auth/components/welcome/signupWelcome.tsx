@@ -3,14 +3,14 @@
 import { useState } from 'react'
 import stickerApplicant from '@/assets/images/stickerApplicant.svg'
 import stickerOrganizer from '@/assets/images/stickerOrganizer.svg'
+import { StartOptionCardLink } from '@/components/ui/StartOptionCard/startOptionCard'
 import { useMeQuery } from '@/features/account/api/queries'
-import { RoleStartCard } from './roleStartCard'
+import { ORGANIZATION_START_PATH } from '@/features/organization/routes'
 import type { Route } from 'next'
 
 const APPLICANT_HOME_PATH = '/' satisfies Route
-const ORGANIZER_HOME_PATH = '/manage' satisfies Route
 
-// TODO: 시작 모드 저장·운영진 시작(단체 없을 때) 흐름은 별도 이슈에서 정함
+// TODO: 시작 모드 저장은 별도 이슈에서 정함
 function SignupWelcome() {
   const { data: me } = useMeQuery()
   // 이동 중 다른 카드까지 중복으로 누르지 않도록 막음
@@ -36,7 +36,7 @@ function SignupWelcome() {
         </p>
       </div>
       <div className="flex gap-gap-m">
-        <RoleStartCard
+        <StartOptionCardLink
           href={APPLICANT_HOME_PATH}
           title="지원자로 시작"
           description="공고 탐색 · 지원 · 결과 확인"
@@ -45,14 +45,14 @@ function SignupWelcome() {
           isPending={pendingPath === APPLICANT_HOME_PATH}
           onNavigate={() => setPendingPath(APPLICANT_HOME_PATH)}
         />
-        <RoleStartCard
-          href={ORGANIZER_HOME_PATH}
+        <StartOptionCardLink
+          href={ORGANIZATION_START_PATH}
           title="운영진으로 시작"
           description="단체 등록 · 모집 · 지원자 관리"
           sticker={stickerOrganizer}
           isDisabled={isNavigating}
-          isPending={pendingPath === ORGANIZER_HOME_PATH}
-          onNavigate={() => setPendingPath(ORGANIZER_HOME_PATH)}
+          isPending={pendingPath === ORGANIZATION_START_PATH}
+          onNavigate={() => setPendingPath(ORGANIZATION_START_PATH)}
         />
       </div>
     </section>
