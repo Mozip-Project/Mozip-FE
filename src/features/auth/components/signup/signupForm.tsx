@@ -1,10 +1,14 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useLayoutEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { StepList } from '@/components/ui/StepList/stepList'
+import { useSignup } from '@/features/auth/hooks/useSignup'
+import { signupSchema } from '@/features/auth/schemas/signupSchema'
 import type { SignupValues } from '@/features/auth/types'
 import { PhoneStep, isPhoneStepComplete } from './phoneStep'
+import { ProfileStep } from './profileStep'
 import { SchoolStep, isSchoolStepComplete } from './schoolStep'
 
 const SIGNUP_STEPS = [
@@ -25,8 +29,13 @@ const DEFAULT_VALUES = {
   schoolEmail: '',
   schoolEmailCode: '',
   verifiedSchoolEmail: null,
+  profileImage: null,
+  name: '',
+  password: '',
+  passwordConfirm: '',
 } satisfies SignupValues
 
+// 마지막 기본정보 단계는 가입으로 끝나 이동 조건이 필요 없음
 const STEP_COMPLETE_CHECKS = [isPhoneStepComplete, isSchoolStepComplete] as const
 
 // 다른 화면으로 이동해도 상태가 남으므로(Activity) 숨겨질 때 새 폼으로 교체해 처음부터 시작
@@ -40,11 +49,16 @@ function SignupForm() {
 
 // 단계를 오가도 입력값·인증 상태가 남도록 폼 하나로 관리
 function SignupSteps() {
-  const { control, getValues } = useForm<SignupValues>({ defaultValues: DEFAULT_VALUES })
+  const { control, getValues, trigger, handleSubmit } = useForm<SignupValues>({
+    // 기본정보 칸은 포커스가 빠질 때 검사
+    mode: 'onBlur',
+    resolver: zodResolver(signupSchema),
+    defaultValues: DEFAULT_VALUES,
+  })
+  const { submitSignup, isSigningUp } = useSignup()
   const [currentIndex, setCurrentIndex] = useState(0)
   const [furthestIndex, setFurthestIndex] = useState(0)
 
-  // TODO: 기본정보 단계 완료 조건 추가
   function isStepComplete(index: number) {
     const isComplete = STEP_COMPLETE_CHECKS[index]
     return isComplete ? isComplete(getValues()) : false
@@ -65,7 +79,14 @@ function SignupSteps() {
       />
       {currentIndex === 0 && <PhoneStep control={control} onNext={() => moveToStep(1)} />}
       {currentIndex === 1 && <SchoolStep control={control} onNext={() => moveToStep(2)} />}
-      {/* TODO: 기본정보 단계 화면 연결 */}
+      {currentIndex === 2 && (
+        <ProfileStep
+          control={control}
+          trigger={trigger}
+          isSubmitting={isSigningUp}
+          onSubmit={(event) => void handleSubmit(submitSignup)(event)}
+        />
+      )}
     </div>
   )
 }

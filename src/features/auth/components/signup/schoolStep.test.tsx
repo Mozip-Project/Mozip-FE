@@ -37,6 +37,10 @@ const DEFAULT_VALUES = {
   schoolEmail: '',
   schoolEmailCode: '',
   verifiedSchoolEmail: null,
+  profileImage: null,
+  name: '',
+  password: '',
+  passwordConfirm: '',
 } satisfies SignupValues
 
 // 학교 API는 실서버로 보내므로 테스트에서만 쓰는 응답
