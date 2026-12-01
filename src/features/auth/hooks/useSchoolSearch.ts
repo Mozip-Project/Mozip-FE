@@ -14,7 +14,7 @@ function useSchoolSearch(control: Control<SignupValues>) {
   const [isFocused, setIsFocused] = useState(false)
   const [isMenuDismissed, setIsMenuDismissed] = useState(false)
   // 0부터 검색 결과, 결과가 없으면 0이 직접 입력
-  const [activeIndex, setActiveIndex] = useState(-1)
+  const [storedActiveIndex, setActiveIndex] = useState(-1)
   const queryDebounce = useDebounce()
   // 입력을 멈춘 뒤 조회해 입력할 때마다 요청하지 않음
   const schoolsQuery = useSchoolsQuery(debouncedQuery)
@@ -29,6 +29,8 @@ function useSchoolSearch(control: Control<SignupValues>) {
     !schoolsQuery.isPlaceholderData
   const canEnterManually = isSearchSettled && schools.length === 0
   const optionCount = canEnterManually ? 1 : schools.length
+  // 늦게 온 검색 결과로 목록이 줄면 범위 밖 위치는 선택 없음으로 처리
+  const activeIndex = storedActiveIndex < optionCount ? storedActiveIndex : -1
   const isMenuOpen =
     isFocused && !isMenuDismissed && !isSchoolSelected && trimmedQuery !== '' && optionCount > 0
 
@@ -78,11 +80,11 @@ function useSchoolSearch(control: Control<SignupValues>) {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault()
-        setActiveIndex((index) => (index >= optionCount - 1 ? 0 : index + 1))
+        setActiveIndex(activeIndex >= optionCount - 1 ? 0 : activeIndex + 1)
         break
       case 'ArrowUp':
         event.preventDefault()
-        setActiveIndex((index) => (index <= 0 ? optionCount - 1 : index - 1))
+        setActiveIndex(activeIndex <= 0 ? optionCount - 1 : activeIndex - 1)
         break
       case 'Enter':
         if (activeIndex >= 0) {

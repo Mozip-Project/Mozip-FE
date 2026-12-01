@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse } from 'msw'
+import { delay, HttpResponse } from 'msw'
 import { useForm } from 'react-hook-form'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SignupValues } from '@/features/auth/types'
@@ -23,6 +23,7 @@ import { SchoolStep } from './schoolStep'
 
 const SCHOOL = { id: '97', name: '성균관대학교', emailDomain: 'g.skku.edu' }
 const VALID_CODE = '123456'
+const SLOW_SEARCH_MS = 600
 const TAKEN_EMAIL = 'taken@g.skku.edu'
 
 const DEFAULT_VALUES = {
@@ -121,6 +122,39 @@ afterAll(() => {
 })
 
 describe('SchoolStep 학교 메일 인증', () => {
+  it('방향키로 고른 뒤 새 검색 결과가 짧게 오면 선택 위치를 비움', async () => {
+    const seoulSchools = ['서울대학교', '서울시립대학교', '서강대학교'].map((name, index) => ({
+      id: String(index),
+      name,
+      emailDomain: 'example.ac.kr',
+    }))
+    server.use(
+      graphqlApi.query<SchoolsQuery, SchoolsQueryVariables>('Schools', async ({ variables }) => {
+        // 두 번째 검색어 결과는 방향키를 누를 시간을 두고 늦게 응답
+        if (variables.keyword === '서울') {
+          await delay(SLOW_SEARCH_MS)
+          return HttpResponse.json({ data: { schools: [seoulSchools[0]] } })
+        }
+        return HttpResponse.json({ data: { schools: seoulSchools } })
+      }),
+    )
+    const user = userEvent.setup()
+    renderSchoolStep()
+    const combobox = screen.getByRole('combobox', { name: /학교/ })
+
+    await user.type(combobox, '서')
+    await screen.findByRole('option', { name: '서강대학교' })
+    // 이전 결과 중 '서울'을 포함한 두 개가 보이는 동안 두 번째까지 이동
+    await user.type(combobox, '울')
+    await user.keyboard('{ArrowDown}{ArrowDown}')
+    expect(combobox).toHaveAttribute('aria-activedescendant')
+
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1))
+    expect(combobox).not.toHaveAttribute('aria-activedescendant')
+    await user.keyboard('{Enter}')
+    expect(screen.queryByLabelText(/대학교 이메일/)).not.toBeInTheDocument()
+  })
+
   it('학교를 고르면 그 학교 도메인 안내와 함께 이메일 칸 표시', async () => {
     const user = userEvent.setup()
     renderSchoolStep()
