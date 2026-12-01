@@ -12,7 +12,9 @@ fragment ManagedPostingFields on Posting {
 
 query OrganizationPostings($organizationId: ID!, $status: [PostingStatus!]) {
   organizationPostings(organizationId: $organizationId, status: $status) {
-    ...ManagedPostingFields
+    postings {
+      ...ManagedPostingFields
+    }
   }
 }
 
