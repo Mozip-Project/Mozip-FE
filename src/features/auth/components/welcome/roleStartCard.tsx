@@ -9,6 +9,7 @@ type RoleStartCardProps = {
   description: string
   sticker: StaticImageData
   isDisabled: boolean
+  isPending: boolean
   onNavigate: () => void
 }
 
@@ -19,6 +20,7 @@ function RoleStartCard({
   description,
   sticker,
   isDisabled,
+  isPending,
   onNavigate,
 }: RoleStartCardProps) {
   return (
@@ -33,13 +35,16 @@ function RoleStartCard({
         onNavigate()
       }}
       aria-disabled={isDisabled}
+      // 이동하는 동안 누른 카드의 눌림 모양 유지
+      data-pending={isPending || undefined}
       className={cn(
-        'flex min-w-0 flex-1 flex-col overflow-hidden rounded-l border border-neutral-subtle bg-layer-default',
+        'group flex min-w-0 flex-1 flex-col overflow-hidden rounded-l border border-neutral-subtle bg-layer-default',
+        'hover:border-neutral-muted focus-visible:border-neutral-muted active:border-brand-solid data-pending:border-brand-solid',
         'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:outline-solid',
         isDisabled && 'pointer-events-none',
       )}
     >
-      <div className="relative h-39 bg-neutral-weak">
+      <div className="relative h-39 bg-neutral-weak group-hover:bg-brand-weak group-focus-visible:bg-brand-weak group-active:bg-brand-weak-pressed group-data-pending:bg-brand-weak-pressed">
         {/* Figma 스티커 120 상자 기준, 원본 SVG가 테두리만큼 왼쪽으로 넓어 그 위치 그대로 배치 */}
         <div className="absolute top-1/2 left-1/2 size-30 -translate-1/2">
           <Image

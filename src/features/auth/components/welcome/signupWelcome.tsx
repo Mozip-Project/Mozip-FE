@@ -14,13 +14,23 @@ const ORGANIZER_HOME_PATH = '/manage' satisfies Route
 function SignupWelcome() {
   const { data: me } = useMeQuery()
   // 이동 중 다른 카드까지 중복으로 누르지 않도록 막음
-  const [isNavigating, setIsNavigating] = useState(false)
-  const title = me ? `가입을 환영해요, ${me.name}님!` : '가입을 환영해요!'
+  const [pendingPath, setPendingPath] = useState<Route | null>(null)
+  const isNavigating = pendingPath !== null
 
   return (
     <section className="mx-auto flex w-full max-w-form flex-col gap-gap-xl">
       <div className="flex flex-col gap-gap-s">
-        <h1 className="text-title3 font-bold text-neutral">{title}</h1>
+        <h1 className="text-title3 font-bold text-neutral">
+          {me ? (
+            <>
+              가입을 환영해요,{' '}
+              {/* 한 줄에 안 들어가면 쉼표 뒤에서 이름째 내려 쓰고, 이름이 길면 말줄임 없이 이어서 줄바꿈 */}
+              <span className="inline-block wrap-anywhere">{me.name}님!</span>
+            </>
+          ) : (
+            '가입을 환영해요!'
+          )}
+        </h1>
         <p className="text-body2 text-neutral-muted">
           어떻게 시작할까요? 모드는 오른쪽 위 프로필 메뉴에서 언제든 바꿀 수 있어요.
         </p>
@@ -32,7 +42,8 @@ function SignupWelcome() {
           description="공고 탐색 · 지원 · 결과 확인"
           sticker={stickerApplicant}
           isDisabled={isNavigating}
-          onNavigate={() => setIsNavigating(true)}
+          isPending={pendingPath === APPLICANT_HOME_PATH}
+          onNavigate={() => setPendingPath(APPLICANT_HOME_PATH)}
         />
         <RoleStartCard
           href={ORGANIZER_HOME_PATH}
@@ -40,7 +51,8 @@ function SignupWelcome() {
           description="단체 등록 · 모집 · 지원자 관리"
           sticker={stickerOrganizer}
           isDisabled={isNavigating}
-          onNavigate={() => setIsNavigating(true)}
+          isPending={pendingPath === ORGANIZER_HOME_PATH}
+          onNavigate={() => setPendingPath(ORGANIZER_HOME_PATH)}
         />
       </div>
     </section>
