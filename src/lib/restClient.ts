@@ -46,8 +46,8 @@ function requestRest(path: string, options: RestRequestOptions = {}): Promise<un
 }
 
 // 로그인 없이 호출하는 /auth/* 용도라 토큰 재발급(AUTH_002) 미처리
-function postRest(path: `/${string}`): Promise<unknown> {
-  return sendRest(path, { method: 'POST' })
+function postRest(path: `/${string}`, body?: unknown): Promise<unknown> {
+  return sendRest(path, { method: 'POST', body })
 }
 
 export { postRest, requestRest }

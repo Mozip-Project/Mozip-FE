@@ -19,6 +19,7 @@
 - 브라우저에서 직접 읽어야 하는 값만 `NEXT_PUBLIC_` 접두사를 붙입니다. 비밀 키(AI API 키 등)는 절대 `NEXT_PUBLIC_`으로 노출하지 않습니다.
 - GraphQL 엔드포인트는 `NEXT_PUBLIC_GRAPHQL_ENDPOINT`에 절대 주소로 둡니다. 토큰 재발급 등 REST 인증 주소는 이 값의 origin에서 만듭니다.
 - MSW 켜기는 `NEXT_PUBLIC_API_MOCKING` 하나로 서버·브라우저가 함께 읽습니다. 서버 전용 변수를 따로 만들지 않습니다.
+- `NEXT_PUBLIC_API_PROXY=enabled`는 로컬 전용입니다. 실서버 쿠키(`SameSite=Lax`)를 받으려고 브라우저 요청만 같은 주소로 보내 `next.config.ts` rewrites로 전달합니다. 배포 환경에는 두지 않습니다.
 - 스키마를 받을 개발 서버 주소는 `GRAPHQL_SCHEMA_ENDPOINT`에 두고 `pnpm schema:pull`에서만 읽습니다. 앱 코드에서 쓰지 않습니다.
 
 ## 사용 방식

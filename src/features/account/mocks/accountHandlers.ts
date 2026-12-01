@@ -1,7 +1,5 @@
-import { delay, http, HttpResponse } from 'msw'
+import { delay, HttpResponse } from 'msw'
 import type {
-  MeQuery,
-  MeQueryVariables,
   MyAccountFieldsFragment,
   MyAccountQuery,
   MyAccountQueryVariables,
@@ -18,29 +16,11 @@ import {
   MOCK_ORGANIZATION_NAME,
 } from '@/mocks/mockOrganization'
 import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
-import { isMockLoggedIn, setMockLoggedIn } from './mockLogin'
-import type { GraphQLResponseBody } from 'msw/graphql'
 
 // 이름은 모두 가상, 단체 1은 대표자·단체 2는 운영진으로 소속
 const MY_NAME = '김모집'
 
-const ME_SAMPLE = {
-  id: 'user-1',
-  name: MY_NAME,
-  memberships: [
-    {
-      role: 'REPRESENTATIVE',
-      organization: {
-        id: MOCK_ORGANIZATION_ID,
-        name: MOCK_ORGANIZATION_NAME,
-        logoUrl: MOCK_ORGANIZATION_LOGO_URL,
-      },
-    },
-    { role: 'OPERATOR', organization: { id: '2', name: '멋쟁이개발자', logoUrl: null } },
-  ],
-} satisfies MeQuery['me']
-
-// ME_SAMPLE과 같은 회원·소속, 학교·이메일·전화번호는 가상
+// 학교·이메일·전화번호는 가상
 function createInitialAccount(): MyAccountFieldsFragment {
   return {
     id: 'user-1',
@@ -106,19 +86,6 @@ function applyNotificationSettings(input: UpdateNotificationSettingsInput) {
 }
 
 const accountHandlers = [
-  graphqlApi.query<MeQuery, MeQueryVariables>('Me', async () => {
-    await delay(MOCK_RESPONSE_DELAY_MS)
-    if (!isMockLoggedIn()) {
-      // 명세: 쿠키 없이 보호 필드를 부르면 COMMON_401
-      return HttpResponse.json<GraphQLResponseBody<never>>({
-        errors: [{ message: '인증이 필요합니다.', extensions: { code: 'COMMON_401' } }],
-        data: null,
-      })
-    }
-    // 정보 수정으로 바뀐 이름 반영
-    return HttpResponse.json({ data: { me: { ...ME_SAMPLE, name: account.name } } })
-  }),
-
   graphqlApi.query<MyAccountQuery, MyAccountQueryVariables>('MyAccount', async () => {
     await delay(MOCK_RESPONSE_DELAY_MS)
     return HttpResponse.json({ data: { me: account } })
@@ -138,18 +105,6 @@ const accountHandlers = [
   graphqlApi.mutation<WithdrawMutation, WithdrawMutationVariables>('Withdraw', async () => {
     await delay(MOCK_RESPONSE_DELAY_MS)
     return HttpResponse.json({ data: { withdraw: true } })
-  }),
-
-  // 엔드포인트 origin과 관계없이 처리, 실제 쿠키는 지우지 않음
-  http.post('*/auth/logout', async () => {
-    await delay(MOCK_RESPONSE_DELAY_MS)
-    setMockLoggedIn(false)
-    return HttpResponse.json({
-      success: true,
-      code: 'OK',
-      message: '요청이 성공했습니다.',
-      data: null,
-    })
   }),
 ]
 

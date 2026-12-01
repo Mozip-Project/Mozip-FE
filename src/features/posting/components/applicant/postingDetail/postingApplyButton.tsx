@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { Button } from '@/components/ui/Button/button'
 import {
   Dialog,
@@ -10,7 +11,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/Dialog/dialog'
 import { useMeQuery } from '@/features/account/api/queries'
-import { useMockLogin } from '@/features/account/hooks/useMockLogin'
+import { LOGIN_PATH } from '@/features/auth/routes'
 import { ComingSoonButton } from '@/features/posting/components/comingSoonButton'
 import type { ComponentProps } from 'react'
 
@@ -21,7 +22,6 @@ type PostingApplyButtonProps = Pick<ComponentProps<typeof Button>, 'size' | 'cla
 
 function PostingApplyButton({ size = 'm', className }: PostingApplyButtonProps) {
   const { isSuccess: isLoggedIn } = useMeQuery()
-  const loginAsMockUser = useMockLogin()
 
   if (isLoggedIn) {
     // TODO: 지원서 작성(recruitment) 실서버 연결 후 getPostingApplyPath(postingId) 링크로 교체
@@ -51,8 +51,9 @@ function PostingApplyButton({ size = 'm', className }: PostingApplyButtonProps) 
             <Button variant="secondary">취소</Button>
           </DialogClose>
 
-          {/* TODO: 로그인 화면 생기면 로그인 경로로 연결, 임시로 MSW me 응답만 성공으로 전환 */}
-          <Button onClick={loginAsMockUser}>로그인</Button>
+          <Button asChild>
+            <Link href={LOGIN_PATH}>로그인</Link>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

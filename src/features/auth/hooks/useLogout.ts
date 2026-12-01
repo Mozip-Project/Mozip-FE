@@ -1,4 +1,4 @@
-import { useLogoutMutation } from '@/features/account/api/queries'
+import { useLogoutMutation } from '@/features/auth/api/queries'
 import { ApiError } from '@/lib/apiError'
 import { useToast } from '@/providers/toastProvider'
 

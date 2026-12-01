@@ -1,7 +1,7 @@
 import { useWithdrawMutation } from '@/features/account/api/queries'
+import { moveToLoggedOutHome } from '@/features/auth/hooks/useLogout'
 import { ApiError } from '@/lib/apiError'
 import { useToast } from '@/providers/toastProvider'
-import { moveToLoggedOutHome } from './useLogout'
 
 const WITHDRAW_FAILED_DESCRIPTION = '잠시 후 다시 시도해 주세요'
 // 대표자로 있는 단체가 남은 경우

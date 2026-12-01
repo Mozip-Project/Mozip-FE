@@ -1,7 +1,13 @@
+// 로컬에서 실서버 쿠키(SameSite=Lax)를 받도록 브라우저 요청만 같은 주소로 보내 next.config rewrites로 전달
+const isApiProxyEnabled = process.env.NEXT_PUBLIC_API_PROXY === 'enabled'
+
 function getGraphQLEndpoint() {
   const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT
   if (!endpoint) {
     throw new Error('NEXT_PUBLIC_GRAPHQL_ENDPOINT 환경 변수가 없습니다.')
+  }
+  if (isApiProxyEnabled && typeof window !== 'undefined') {
+    return new URL(new URL(endpoint).pathname, window.location.origin).toString()
   }
   return endpoint
 }
