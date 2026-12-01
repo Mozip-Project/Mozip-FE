@@ -20,7 +20,7 @@ type PostingDraftEditContentProps = {
   savedOrganizationId: string | undefined
 }
 
-// 저장된 작성 중 공고를 불러와 1단계부터 이어서 작성
+// 저장된 작성 중 공고를 불러와 입력을 마치지 못한 첫 단계부터 이어서 작성
 function PostingDraftEditContent({ postingId, savedOrganizationId }: PostingDraftEditContentProps) {
   const { meQuery, currentOrganizationId } = useCurrentOrganization(savedOrganizationId)
   const draftQuery = usePostingDraftQuery(postingId)

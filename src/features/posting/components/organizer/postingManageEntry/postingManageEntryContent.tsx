@@ -35,10 +35,7 @@ function PostingManageEntryContent({ savedOrganizationId }: PostingManageEntryCo
     }
   }, [firstPostingId, router])
 
-  if (meQuery.isError) {
-    return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
-  }
-  if (publishedQuery.isError) {
+  if (meQuery.isError || publishedQuery.isError) {
     return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
   if (!publishedQuery.data || firstPostingId) {
