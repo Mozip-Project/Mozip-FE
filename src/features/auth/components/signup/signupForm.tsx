@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { StepList } from '@/components/ui/StepList/stepList'
 import type { SignupValues } from '@/features/auth/types'
 import { PhoneStep, isPhoneStepComplete } from './phoneStep'
+import { SchoolStep, isSchoolStepComplete } from './schoolStep'
 
 const SIGNUP_STEPS = [
   { id: 'phone', label: '휴대폰 인증' },
@@ -19,7 +20,14 @@ const DEFAULT_VALUES = {
   isServiceTermsAgreed: false,
   isPrivacyTermsAgreed: false,
   isMarketingAgreed: false,
+  schoolQuery: '',
+  school: null,
+  schoolEmail: '',
+  schoolEmailCode: '',
+  verifiedSchoolEmail: null,
 } satisfies SignupValues
+
+const STEP_COMPLETE_CHECKS = [isPhoneStepComplete, isSchoolStepComplete] as const
 
 // 다른 화면으로 이동해도 상태가 남으므로(Activity) 숨겨질 때 새 폼으로 교체해 처음부터 시작
 function SignupForm() {
@@ -36,9 +44,10 @@ function SignupSteps() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [furthestIndex, setFurthestIndex] = useState(0)
 
-  // TODO: 학교 인증·기본정보 단계 완료 조건 추가
+  // TODO: 기본정보 단계 완료 조건 추가
   function isStepComplete(index: number) {
-    return index === 0 && isPhoneStepComplete(getValues())
+    const isComplete = STEP_COMPLETE_CHECKS[index]
+    return isComplete ? isComplete(getValues()) : false
   }
 
   function moveToStep(index: number) {
@@ -54,8 +63,9 @@ function SignupSteps() {
         currentIndex={currentIndex}
         stepSelection={{ furthestIndex, isStepComplete, onSelect: moveToStep }}
       />
-      {/* TODO: 학교 인증·기본정보 단계 화면 연결 */}
       {currentIndex === 0 && <PhoneStep control={control} onNext={() => moveToStep(1)} />}
+      {currentIndex === 1 && <SchoolStep control={control} onNext={() => moveToStep(2)} />}
+      {/* TODO: 기본정보 단계 화면 연결 */}
     </div>
   )
 }
