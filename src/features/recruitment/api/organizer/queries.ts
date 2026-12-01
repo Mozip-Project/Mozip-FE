@@ -186,22 +186,22 @@ function refreshDocResultLists(queryClient: QueryClient, postingId: string) {
   return queryClient.invalidateQueries({ queryKey: listsKey })
 }
 
-// 서버는 한 요청에 지원서 하나라 지원서마다 저장
-// 일부가 실패해도 전부 끝난 뒤 재조회하도록 모든 요청 완료 대기
+// 서버는 한 요청에 지원서 하나라 지원서마다 저장하고 저장된 지원서 id를 반환
+// 일부만 실패해도 성공한 결과를 반영하도록 에러로 던지지 않고, 전부 끝난 뒤 재조회
 function useSetDocResultsMutation(postingId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async (changes: ReadonlyMap<string, DocResult>) => {
+      const entries = [...changes]
       const outcomes = await Promise.allSettled(
-        [...changes].map(([applicationId, result]) => setDocResult({ applicationId, result })),
+        entries.map(([applicationId, result]) => setDocResult({ applicationId, result })),
       )
-      const failed = outcomes.find(
-        (outcome): outcome is PromiseRejectedResult => outcome.status === 'rejected',
+      return new Set(
+        entries.flatMap(([applicationId], index) =>
+          outcomes[index]?.status === 'fulfilled' ? [applicationId] : [],
+        ),
       )
-      if (failed) {
-        throw failed.reason
-      }
     },
     onSettled: () =>
       Promise.all([
