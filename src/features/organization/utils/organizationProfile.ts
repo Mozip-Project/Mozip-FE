@@ -140,6 +140,7 @@ function getSaveErrorMessage({ reason, message }: Pick<ApiError, 'reason' | 'mes
 
 export {
   ACTIVITY_CATEGORY_BY_FIELD,
+  ORGANIZATION_SCOPE_LABEL,
   ORGANIZATION_TYPE_LABEL,
   getSaveErrorMessage,
   isStudentCouncil,

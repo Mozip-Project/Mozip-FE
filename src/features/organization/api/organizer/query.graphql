@@ -55,3 +55,13 @@ mutation UpdateOrganizationLogo($input: UpdateOrganizationLogoInput!) {
 query KeywordSuggestions($prefix: String!) {
   keywordSuggestions(prefix: $prefix)
 }
+
+# 새 단체 등록에서 교내 단체의 학교를 학교 인증 정보로 채움
+query RegisterOrganizationSchool {
+  me {
+    school {
+      id
+      name
+    }
+  }
+}

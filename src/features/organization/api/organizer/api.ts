@@ -2,6 +2,7 @@ import {
   KeywordSuggestionsDocument,
   OrganizationMembersDocument,
   OrganizationProfileDocument,
+  RegisterOrganizationSchoolDocument,
   UpdateOrganizationDocument,
   UpdateOrganizationLogoDocument,
   type UpdateOrganizationInput,
@@ -38,10 +39,16 @@ async function getKeywordSuggestions(prefix: string) {
   return data.keywordSuggestions
 }
 
+async function getRegisterOrganizationSchool() {
+  const data = await requestGraphQL(RegisterOrganizationSchoolDocument)
+  return data.me.school
+}
+
 export {
   getKeywordSuggestions,
   getOrganization,
   getOrganizationMembers,
+  getRegisterOrganizationSchool,
   updateOrganization,
   updateOrganizationLogo,
 }

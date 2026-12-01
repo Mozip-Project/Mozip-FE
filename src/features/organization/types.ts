@@ -1,3 +1,5 @@
+import type { OrganizationScope, OrganizationType } from '@/gql/graphql'
+
 type MemberRole = 'owner' | 'member'
 
 type OrganizationMember = {
@@ -15,4 +17,11 @@ type OrganizationPlan =
   | { status: 'trialEnded' }
   | { status: 'package'; name: string }
 
-export type { MemberRole, OrganizationMember, OrganizationPlan }
+// 새 단체 등록 입력값, 유형·범위는 고르기 전 null
+type OrganizationRegisterValues = {
+  name: string
+  type: OrganizationType | null
+  scope: OrganizationScope | null
+}
+
+export type { MemberRole, OrganizationMember, OrganizationPlan, OrganizationRegisterValues }

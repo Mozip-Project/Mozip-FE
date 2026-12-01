@@ -12,6 +12,7 @@ import {
   getKeywordSuggestions,
   getOrganization,
   getOrganizationMembers,
+  getRegisterOrganizationSchool,
   updateOrganization,
   updateOrganizationLogo,
 } from './api'
@@ -75,10 +76,18 @@ function useKeywordSuggestionsQuery(prefix: string) {
   })
 }
 
+function useRegisterOrganizationSchoolQuery() {
+  return useQuery({
+    queryKey: organizationKeys.registerSchool,
+    queryFn: getRegisterOrganizationSchool,
+  })
+}
+
 export {
   useKeywordSuggestionsQuery,
   useOrganizationMembersQuery,
   useOrganizationQuery,
+  useRegisterOrganizationSchoolQuery,
   useUpdateOrganizationLogoMutation,
   useUpdateOrganizationMutation,
 }

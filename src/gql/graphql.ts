@@ -564,6 +564,11 @@ export type KeywordSuggestionsQueryVariables = Exact<{
 
 export type KeywordSuggestionsQuery = { keywordSuggestions: Array<string> };
 
+export type RegisterOrganizationSchoolQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RegisterOrganizationSchoolQuery = { me: { school: { id: string, name: string } | null } };
+
 export type ReportPostingMutationVariables = Exact<{
   postingId: string | number;
   reason: ReportReason;
@@ -1702,6 +1707,16 @@ export const KeywordSuggestionsDocument = new TypedDocumentString(`
   keywordSuggestions(prefix: $prefix)
 }
     `) as unknown as TypedDocumentString<KeywordSuggestionsQuery, KeywordSuggestionsQueryVariables>;
+export const RegisterOrganizationSchoolDocument = new TypedDocumentString(`
+    query RegisterOrganizationSchool {
+  me {
+    school {
+      id
+      name
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RegisterOrganizationSchoolQuery, RegisterOrganizationSchoolQueryVariables>;
 export const ReportPostingDocument = new TypedDocumentString(`
     mutation ReportPosting($postingId: ID!, $reason: ReportReason!, $detail: String) {
   reportPosting(postingId: $postingId, reason: $reason, detail: $detail)
