@@ -54,7 +54,7 @@ function TimetableGrid({
   onInterviewLocationChange,
   onTrackLocationChange,
 }: TimetableGridProps) {
-  const tracks = Array.from({ length: day.trackCount }, (_, index) => index + 1)
+  const tracks = Array.from({ length: timetable.trackCount }, (_, index) => index + 1)
 
   function getInterviewerOptions(interview: TimetableInterview): InterviewerOption[] {
     const busyInterviewers = getBusyInterviewers(timetable, interview)

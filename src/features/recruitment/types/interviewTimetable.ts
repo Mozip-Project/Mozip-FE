@@ -33,10 +33,11 @@ type TimetableInterview = TimetableSlot & {
 type TimetableDay = {
   date: string
   times: string[]
-  trackCount: number
 }
 
 type InterviewTimetable = {
+  // 면접실 열 수, 모든 날짜에 같이 적용
+  trackCount: number
   days: TimetableDay[]
   interviews: TimetableInterview[]
   unassignedApplicantIds: string[]

@@ -43,7 +43,7 @@ type MockInterview = {
 }
 
 type MockLayout = {
-  trackCounts: Record<string, number>
+  trackCount: number
   interviews: MockInterview[]
 }
 
@@ -55,9 +55,6 @@ type MockTimetable = MockLayout & {
 
 // 면접관 후보 조회용, 샘플 운영진은 단체와 관계없이 같음
 const SAMPLE_ORGANIZATION_ID = 'timetable-sample-organization'
-
-// 공고 설정 maxApplicantsPerInterview 대신 쓰는 값, 그룹 면접 인원 초과 에러 확인용
-const MAX_APPLICANTS_PER_INTERVIEW = 3
 
 function toDateTime(date: string, time: string) {
   return `${date}T${time}:00+09:00`
@@ -83,11 +80,9 @@ const GENERATED_INTERVIEWS: MockInterview[] = SAMPLE_INTERVIEW_TIMETABLE.intervi
   }),
 )
 
-function getInitialTrackCounts() {
-  return Object.fromEntries(
-    SAMPLE_INTERVIEW_TIMETABLE.days.map(({ date, trackCount }) => [date, trackCount]),
-  )
-}
+const SLOTS = SAMPLE_INTERVIEW_TIMETABLE.days.flatMap(({ date, times }) =>
+  times.map((time) => ({ startAt: toDateTime(date, time) })),
+)
 
 const timetables = new Map<string, MockTimetable>()
 
@@ -100,7 +95,7 @@ function getTimetable(postingId: string) {
   const created: MockTimetable = {
     confirmedAt: null,
     editSnapshot: null,
-    trackCounts: getInitialTrackCounts(),
+    trackCount: SAMPLE_INTERVIEW_TIMETABLE.trackCount,
     interviews: [],
   }
   timetables.set(postingId, created)
@@ -115,8 +110,8 @@ function cloneInterviews(interviews: MockInterview[]) {
   }))
 }
 
-function cloneLayout({ trackCounts, interviews }: MockLayout): MockLayout {
-  return { trackCounts: { ...trackCounts }, interviews: cloneInterviews(interviews) }
+function cloneLayout({ trackCount, interviews }: MockLayout): MockLayout {
+  return { trackCount, interviews: cloneInterviews(interviews) }
 }
 
 function isLocked(timetable: MockTimetable) {
@@ -134,26 +129,19 @@ function toInterviewFields(interview: MockInterview): TimetableInterviewFieldsFr
   }
 }
 
+// 서버처럼 면접 칸은 시작 시각·열 순
 function toTimetableFields(timetable: MockTimetable): InterviewTimetableFieldsFragment {
   const assignedIds = new Set(timetable.interviews.flatMap(({ applicantIds }) => applicantIds))
 
   return {
     confirmedAt: timetable.confirmedAt,
-    isEditing: timetable.editSnapshot !== null,
-    days: SAMPLE_INTERVIEW_TIMETABLE.days.map(({ date, times }) => ({
-      date,
-      trackCount: timetable.trackCounts[date] ?? 1,
-      slots: times.map((time) => {
-        const startAt = toDateTime(date, time)
-        return {
-          startAt,
-          interviews: timetable.interviews
-            .filter((interview) => interview.startAt === startAt)
-            .map(toInterviewFields),
-        }
-      }),
-    })),
-    unassigned: APPLICATIONS.filter(({ id }) => !assignedIds.has(id)),
+    editing: timetable.editSnapshot !== null,
+    trackCount: timetable.trackCount,
+    slots: SLOTS,
+    interviews: timetable.interviews
+      .toSorted((a, b) => a.startAt.localeCompare(b.startAt) || a.track - b.track)
+      .map(toInterviewFields),
+    unassignedApplicants: APPLICATIONS.filter(({ id }) => !assignedIds.has(id)),
   }
 }
 
@@ -232,7 +220,7 @@ const interviewTimetableHandlers = [
     const timetable = getTimetable(String(variables.postingId))
     if (timetable.confirmedAt) {
       return HttpResponse.json(
-        errorBody('TIMETABLE_CONFIRMED', '확정된 타임테이블은 다시 생성할 수 없습니다.'),
+        errorBody('INTERVIEW_409', '확정된 타임테이블은 다시 생성할 수 없습니다.'),
       )
     }
     // 배정·면접관·장소는 새로 만들고 늘린 열은 유지
@@ -252,8 +240,7 @@ const interviewTimetableHandlers = [
           errorBody('INTERVIEW_409', '확정된 타임테이블은 수정 모드에서만 바꿀 수 있습니다.'),
         )
       }
-      const { date } = variables
-      timetable.trackCounts[date] = (timetable.trackCounts[date] ?? 1) + 1
+      timetable.trackCount += 1
       return HttpResponse.json({ data: { addInterviewTrack: toTimetableFields(timetable) } })
     },
   ),
@@ -264,7 +251,6 @@ const interviewTimetableHandlers = [
       await delay(MOCK_RESPONSE_DELAY_MS)
       const timetable = getTimetable(String(variables.postingId))
       const { input } = variables
-      const interviewId = variables.interviewId == null ? null : String(variables.interviewId)
       const applicationIds = input.applicationIds?.map(String)
       const interviewerIds = input.interviewerMemberIds?.map(String)
       const changesAssignment = applicationIds !== undefined || interviewerIds !== undefined
@@ -272,34 +258,35 @@ const interviewTimetableHandlers = [
       if (isLocked(timetable) && changesAssignment) {
         return HttpResponse.json(errorBody('INTERVIEW_409', '확정 후에는 장소만 바꿀 수 있습니다.'))
       }
-      if (applicationIds && applicationIds.length > MAX_APPLICANTS_PER_INTERVIEW) {
-        return HttpResponse.json(
-          errorBody(
-            'INTERVIEW_409',
-            `면접 하나에 최대 ${MAX_APPLICANTS_PER_INTERVIEW}명까지 배정할 수 있습니다.`,
-          ),
-        )
-      }
-      if (interviewId === null) {
-        if (!applicationIds?.length || !input.startAt || input.track == null) {
+      // 서버 설명: id가 없으면 startAt·track 자리의 칸, 없으면 새로 만듦
+      const interviewAtSlot =
+        input.id == null
+          ? timetable.interviews.find(
+              ({ startAt, track }) => startAt === input.startAt && track === input.track,
+            )
+          : timetable.interviews.find(({ id }) => id === String(input.id))
+      if (input.id == null && !interviewAtSlot) {
+        if (!input.startAt || input.track == null) {
+          return HttpResponse.json(errorBody('COMMON_400', '칸의 시작 시각과 열이 필요합니다.'))
+        }
+        if (!applicationIds?.length) {
           return HttpResponse.json(
-            errorBody('APPLICANTS_REQUIRED', '빈 칸에는 지원자를 함께 보내야 합니다.'),
+            errorBody('COMMON_400', '빈 칸에는 지원자를 함께 보내야 합니다.'),
           )
         }
         takeFromOtherInterviews(timetable, applicationIds, null)
-        const created: MockInterview = {
+        timetable.interviews.push({
           id: `interview-${crypto.randomUUID()}`,
           startAt: input.startAt,
           track: input.track,
           location: input.location ?? null,
           applicantIds: applicationIds,
           interviewerIds: interviewerIds ?? [],
-        }
-        timetable.interviews.push(created)
-        return HttpResponse.json({ data: { updateInterview: toInterviewFields(created) } })
+        })
+        return HttpResponse.json({ data: { updateInterview: toTimetableFields(timetable) } })
       }
 
-      const interview = timetable.interviews.find(({ id }) => id === interviewId)
+      const interview = interviewAtSlot
       if (!interview) {
         return HttpResponse.json(errorBody('INTERVIEW_404', '면접을 찾을 수 없습니다.'))
       }
@@ -313,11 +300,11 @@ const interviewTimetableHandlers = [
       if (input.location !== undefined) {
         interview.location = input.location
       }
-      // 빈 배열이면 칸 삭제, 지원자는 미배정
+      // 지원자가 없어진 칸은 면접관과 함께 삭제
       if (interview.applicantIds.length === 0) {
-        timetable.interviews = timetable.interviews.filter(({ id }) => id !== interviewId)
+        timetable.interviews = timetable.interviews.filter(({ id }) => id !== interview.id)
       }
-      return HttpResponse.json({ data: { updateInterview: toInterviewFields(interview) } })
+      return HttpResponse.json({ data: { updateInterview: toTimetableFields(timetable) } })
     },
   ),
 
@@ -356,20 +343,17 @@ const interviewTimetableHandlers = [
     ConfirmInterviewTimetableMutationVariables
   >('ConfirmInterviewTimetable', async ({ variables }) => {
     await delay(MOCK_RESPONSE_DELAY_MS)
-    const postingId = String(variables.postingId)
-    const timetable = getTimetable(postingId)
+    const timetable = getTimetable(String(variables.postingId))
     if (isLocked(timetable)) {
       return HttpResponse.json(errorBody('INTERVIEW_409', '이미 확정된 타임테이블입니다.'))
     }
-    if (toTimetableFields(timetable).unassigned.length > 0) {
+    if (toTimetableFields(timetable).unassignedApplicants.length > 0) {
       return HttpResponse.json(errorBody('INTERVIEW_409', '배정되지 않은 지원자가 있습니다.'))
     }
     timetable.confirmedAt = new Date().toISOString()
     timetable.editSnapshot = null
     return HttpResponse.json({
-      data: {
-        confirmInterviewTimetable: { id: postingId, timetableConfirmedAt: timetable.confirmedAt },
-      },
+      data: { confirmInterviewTimetable: toTimetableFields(timetable) },
     })
   }),
 ]
