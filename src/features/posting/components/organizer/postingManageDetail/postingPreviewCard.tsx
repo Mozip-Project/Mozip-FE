@@ -1,9 +1,9 @@
 import ChevronRightIcon from '@/assets/icons/chevronRight.svg'
 import { Badge } from '@/components/ui/Badge/badge'
 import { JobCard } from '@/components/ui/JobCard/jobCard'
-import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/utils/organizationProfile'
-import { ManagedPostingPreview } from '@/features/posting/components/postingPreview/managedPostingPreview'
-import { PostingPreviewDialog } from '@/features/posting/components/postingPreview/postingPreviewDialog'
+import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/types'
+import { ManagedPostingPreview } from '@/features/posting/components/organizer/postingPreview/managedPostingPreview'
+import { PostingPreviewDialog } from '@/features/posting/components/organizer/postingPreview/postingPreviewDialog'
 import type { PostingDetail, PostingRecruitmentPhase } from '@/features/posting/types'
 import { getRecruitmentStatusBadgeProps } from '@/features/posting/utils/scheduleBadge'
 

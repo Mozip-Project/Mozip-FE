@@ -2,7 +2,7 @@ import FileTextIcon from '@/assets/icons/fileText.svg'
 import MegaphoneIcon from '@/assets/icons/megaphone.svg'
 import MessageIcon from '@/assets/icons/message.svg'
 import UsersIcon from '@/assets/icons/users.svg'
-import { PostingStartDialog } from '@/features/posting/components/postingCreate/postingStartDialog'
+import { PostingStartDialog } from '@/features/posting/components/organizer/postingStartDialog'
 import {
   getDocumentStageStatus,
   getInterviewStageStatus,

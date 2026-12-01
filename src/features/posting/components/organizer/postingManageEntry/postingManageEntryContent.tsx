@@ -9,10 +9,10 @@ import { EmptyState } from '@/components/ui/EmptyState/emptyState'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
-import { PostingStartDialog } from '@/features/posting/components/postingCreate/postingStartDialog'
-import { PostingManageDetailSkeleton } from '@/features/posting/components/postingManageDetail/postingManageDetailSkeleton'
+import { PostingManageDetailSkeleton } from '@/features/posting/components/organizer/postingManageDetail/postingManageDetailSkeleton'
+import { PostingStartDialog } from '@/features/posting/components/organizer/postingStartDialog'
 import { getPostingManageDetailPath } from '@/features/posting/routes'
-import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/utils/managedPosting'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types'
 
 type PostingManageEntryContentProps = {
   savedOrganizationId: string | undefined

@@ -1,4 +1,4 @@
-import type { RecruitmentProgress } from '@/features/recruitment/types'
+import type { RecruitmentProgress } from '@/features/posting/types'
 import { formatMonthDayWithWeekday } from '@/utils/date'
 
 // 게시 검증으로 게시 후에는 날짜가 있어 작성 중 공고 외에는 나오지 않는 값

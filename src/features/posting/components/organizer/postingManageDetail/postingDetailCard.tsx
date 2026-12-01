@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { Badge } from '@/components/ui/Badge/badge'
-import { PostingSummary } from '@/features/posting/components/postingDetail/postingSummary'
+import { PostingSummary } from '@/features/posting/components/postingDetailSections/postingSummary'
 import type { PostingDetail, PostingRecruitmentPhase } from '@/features/posting/types'
 import {
   getRecruitmentStatusBadgeProps,

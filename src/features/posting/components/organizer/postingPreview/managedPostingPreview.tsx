@@ -5,10 +5,7 @@ import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import type { PostingDetail, PostingRecruitmentPhase } from '@/features/posting/types'
 import type { PreviewApplicationForm } from '@/features/posting/utils/postingPreview'
 import { usePostingApplicationFormQuery } from '@/features/recruitment/api/applicant/queries'
-import {
-  toApplicationFormPosting,
-  type ApplicationFormPosting,
-} from '@/features/recruitment/utils/applicationFormPosting'
+import type { ApplicationFormPosting } from '@/features/recruitment/types'
 import { ApplicationFormPreview } from './applicationFormPreview'
 import { PostingDetailPreview } from './postingDetailPreview'
 import { PostingPreviewTabs } from './postingPreviewDialog'
@@ -77,7 +74,7 @@ function ManagedApplicationFormPreview({ postingId }: { postingId: string }) {
     )
   }
 
-  const form = toApplicationFormPosting(formQuery.data)
+  const form = formQuery.data
 
   return <ApplicationFormPreview postingTitle={form.title} forms={toPreviewForms(form)} />
 }

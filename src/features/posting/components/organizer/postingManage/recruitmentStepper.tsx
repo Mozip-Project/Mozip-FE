@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/Badge/badge'
 import { Stepper, type StepperStep } from '@/components/ui/Stepper/stepper'
-import type { RecruitmentProgress } from '@/features/recruitment/types'
-import { getRecruitmentSteps } from '@/features/recruitment/utils/recruitmentStepper'
+import type { RecruitmentProgress } from '@/features/posting/types'
+import { getRecruitmentSteps } from '@/features/posting/utils/recruitmentStepper'
 
 type RecruitmentStepperProps = {
   progress: RecruitmentProgress

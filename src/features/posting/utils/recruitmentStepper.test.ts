@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { RecruitmentSchedule } from '@/features/recruitment/types'
+import type { RecruitmentSchedule } from '@/features/posting/types'
 import { getRecruitmentSteps } from './recruitmentStepper'
 
 const SCHEDULE: RecruitmentSchedule = {

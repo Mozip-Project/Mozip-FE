@@ -4,19 +4,21 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import CloseIcon from '@/assets/icons/close.svg'
-import { Button } from '@/components/ui/Button/button'
 import { DialogClose, DialogDescription, DialogTitle } from '@/components/ui/Dialog/dialog'
 import { InlineNotice } from '@/components/ui/InlineNotice/inlineNotice'
+import { MessageEditor } from '@/components/ui/MessageEditor/messageEditor'
+import { MessagePreview } from '@/components/ui/MessagePreview/messagePreview'
 import { SummaryBar } from '@/components/ui/SummaryBar/summaryBar'
 import { useSendNoticeMutation } from '@/features/posting/api/organizer/queries'
+import { ComingSoonButton } from '@/features/posting/components/comingSoonButton'
 import { POSTING_NOTICE_SAMPLE_MESSAGE } from '@/features/posting/mocks/postingNoticeSample'
 import {
+  POSTING_NOTICE_BODY_MAX_LENGTH,
+  POSTING_NOTICE_SUBJECT_MAX_LENGTH,
   postingNoticeSchema,
   type PostingNoticeValues,
 } from '@/features/posting/schemas/postingNoticeSchema'
 import { getNoticeSendErrorMessage } from '@/features/posting/utils/postingNotice'
-import { MessageEditor } from '@/features/recruitment/components/organizer/resultNotice/messageEditor'
-import { MessagePreview } from '@/features/recruitment/components/organizer/resultNotice/messagePreview'
 import type { ResultNoticeVariable } from '@/features/recruitment/types'
 import { ApiError } from '@/lib/apiError'
 import { useToast } from '@/providers/toastProvider'
@@ -31,7 +33,6 @@ type PostingNoticeFormProps = {
   postingId: string
   postingTitle: string
   organizationName: string
-  applicantCount: number
   onSent: () => void
 }
 
@@ -43,7 +44,6 @@ function PostingNoticeForm({
   postingId,
   postingTitle,
   organizationName,
-  applicantCount,
   onSent,
 }: PostingNoticeFormProps) {
   const formRef = useRef<HTMLFormElement>(null)
@@ -147,8 +147,8 @@ function PostingNoticeForm({
       <dl className="flex items-center gap-gap-s rounded-l bg-neutral-weak px-padding-l py-3.5 text-body2">
         <dt className="w-18 shrink-0 font-semibold text-neutral-muted">받는 사람</dt>
         <dd className="flex min-w-0 flex-wrap gap-gap-s">
+          {/* TODO: 서버에 applicationCount가 생기면 지원자 수 표시 */}
           <span className="font-medium text-neutral">이 공고 지원자 전체</span>
-          <span className="font-semibold text-brand">{applicantCount}명</span>
         </dd>
       </dl>
 
@@ -160,6 +160,8 @@ function PostingNoticeForm({
             subject={subject}
             body={body}
             variables={NOTICE_VARIABLES}
+            subjectMaxLength={POSTING_NOTICE_SUBJECT_MAX_LENGTH}
+            bodyMaxLength={POSTING_NOTICE_BODY_MAX_LENGTH}
             onSubjectChange={(value) => changeField('subject', value)}
             onBodyChange={(value) => changeField('body', value)}
             onReset={() => reset(POSTING_NOTICE_SAMPLE_MESSAGE)}
@@ -191,10 +193,8 @@ function PostingNoticeForm({
         status="ready"
         shouldAnnounce={false}
         actions={
-          // 요청 중은 focus 유지를 위해 aria-disabled, 진행 상태는 버튼 문구로 알림
-          <Button type="submit" size="m" aria-disabled={isPending}>
-            {isPending ? '보내는 중' : `${applicantCount}명에게 보내기`}
-          </Button>
+          // TODO: 서버가 공지 발송(sendMessages NOTICE·ALL)을 지원하면 type="submit" 버튼(요청 중 '보내는 중')으로 교체
+          <ComingSoonButton size="m">보내기</ComingSoonButton>
         }
       >
         보낸 공지는 취소할 수 없어요. 미리보기로 내용을 확인해 주세요.

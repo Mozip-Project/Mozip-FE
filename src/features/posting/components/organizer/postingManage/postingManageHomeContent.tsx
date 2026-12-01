@@ -4,12 +4,9 @@ import { Button } from '@/components/ui/Button/button'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
-import {
-  useManagedPostingSummaryQuery,
-  useOrganizationPostingsQuery,
-} from '@/features/posting/api/organizer/queries'
-import { PostingStartDialog } from '@/features/posting/components/postingCreate/postingStartDialog'
-import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/utils/managedPosting'
+import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
+import { PostingStartDialog } from '@/features/posting/components/organizer/postingStartDialog'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types'
 import { PostingManageBoard } from './postingManageBoard'
 import { PostingManageHomeSkeleton } from './postingManageHomeSkeleton'
 
@@ -22,8 +19,7 @@ function PostingManageHomeContent({ savedOrganizationId }: PostingManageHomeCont
     useCurrentOrganization(savedOrganizationId)
   // 단체명은 헤더 단체 선택과 같은 내 정보(me) 값 사용
   const organization = organizations.find(({ id }) => id === currentOrganizationId)
-  // 보드와 같은 query라 요청은 한 번, 탭 숫자와 첫 탭 목록까지 받은 뒤 화면을 한 번에 표시
-  const summaryQuery = useManagedPostingSummaryQuery(organization?.id ?? null)
+  // 보드와 같은 query라 요청은 한 번, 첫 탭 목록까지 받은 뒤 화면을 한 번에 표시
   const firstTabQuery = useOrganizationPostingsQuery(
     organization?.id ?? null,
     MANAGED_POSTING_TAB_STATUSES.published,
@@ -37,7 +33,7 @@ function PostingManageHomeContent({ savedOrganizationId }: PostingManageHomeCont
     return null
   }
   // 첫 응답 전까지만 대기, isPending은 실패 후 재요청 때 다시 true라 보드가 내려갔다 올라오며 요청 반복
-  if (!organization || !summaryQuery.isFetched || !firstTabQuery.isFetched) {
+  if (!organization || !firstTabQuery.isFetched) {
     return <PostingManageHomeSkeleton />
   }
 

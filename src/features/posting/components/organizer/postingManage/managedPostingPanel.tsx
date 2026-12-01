@@ -19,12 +19,11 @@ const EMPTY_STATE_COPY = {
 } satisfies Record<ManagedPostingStatus, { title: string; description: string }>
 
 type ManagedPostingPanelProps = {
-  organizationId: string
   status: ManagedPostingStatus
   postings: readonly ManagedPosting[]
 }
 
-function ManagedPostingPanel({ organizationId, status, postings }: ManagedPostingPanelProps) {
+function ManagedPostingPanel({ status, postings }: ManagedPostingPanelProps) {
   if (postings.length === 0) {
     return (
       <EmptyState
@@ -39,7 +38,7 @@ function ManagedPostingPanel({ organizationId, status, postings }: ManagedPostin
     <ul className="flex flex-col gap-gap-m">
       {postings.map((posting) => (
         <li key={posting.id}>
-          <ManagedPostingCard organizationId={organizationId} posting={posting} />
+          <ManagedPostingCard posting={posting} />
         </li>
       ))}
     </ul>

@@ -1,14 +1,11 @@
 'use client'
 
-import ArrowRightIcon from '@/assets/icons/arrowRight.svg'
 import { Button } from '@/components/ui/Button/button'
 import { Callout } from '@/components/ui/Callout/callout'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { useManagedPostingQuery } from '@/features/posting/api/organizer/queries'
-import { ServerPostingUnsupportedButton } from '@/features/posting/components/demoServerPosting/serverPostingUnsupportedButton'
-import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
 import { getPostingRecruitmentPhase, toPostingDetail } from '@/features/posting/utils/postingDetail'
 import { ApiError } from '@/lib/apiError'
 import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
@@ -75,20 +72,11 @@ function PostingManageDetailContent({
             <Button variant="secondary" size="m" onClick={() => showToast(COMING_SOON_TOAST)}>
               공고 수정하기
             </Button>
-            {/* 시연 모드의 실서버 공고는 서버에 공지가 없어 안내만 (전시회 후 삭제) */}
-            {isServerPosting(posting.id) ? (
-              <ServerPostingUnsupportedButton size="m">
-                공지 보내기
-                <ArrowRightIcon aria-hidden />
-              </ServerPostingUnsupportedButton>
-            ) : (
-              <PostingNoticeDialog
-                postingId={posting.id}
-                postingTitle={detail.title}
-                organizationName={detail.organization.name}
-                applicantCount={posting.applicationCount}
-              />
-            )}
+            <PostingNoticeDialog
+              postingId={posting.id}
+              postingTitle={detail.title}
+              organizationName={detail.organization.name}
+            />
           </div>
         }
       />

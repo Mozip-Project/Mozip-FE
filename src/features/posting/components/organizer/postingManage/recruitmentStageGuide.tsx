@@ -1,16 +1,15 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button/button'
 import { SummaryBar } from '@/components/ui/SummaryBar/summaryBar'
-import { ServerPostingUnsupportedButton } from '@/features/posting/components/demoServerPosting/serverPostingUnsupportedButton'
+import { ComingSoonButton } from '@/features/posting/components/comingSoonButton'
 import { getPostingEditPath } from '@/features/posting/routes'
-import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
+import type { RecruitmentProgress, RecruitmentStage } from '@/features/posting/types'
+import { getRecruitmentStageGuideMessage } from '@/features/posting/utils/recruitmentStageGuide'
 import {
   getApplicantManagementPath,
   getDocumentReviewPath,
   getResultNoticePath,
 } from '@/features/recruitment/routes'
-import type { RecruitmentProgress, RecruitmentStage } from '@/features/recruitment/types'
-import { getRecruitmentStageGuideMessage } from '@/features/recruitment/utils/recruitmentStageGuide'
 import type { Route } from 'next'
 
 const STAGE_ACTION_LABEL = {
@@ -48,8 +47,8 @@ function RecruitmentStageGuide({ postingId, title, progress }: RecruitmentStageG
   const actionLabel = STAGE_ACTION_LABEL[stage]
   const actionHref = getStageActionHref(stage, postingId)
   const accessibleActionLabel = `${title} ${actionLabel}`
-  // 시연 모드의 실서버 공고는 이어서 작성하기만 실서버로, 지원자·평가 화면은 안내만 (전시회 후 삭제)
-  const isUnsupportedServerAction = isServerPosting(postingId) && stage !== 'posting'
+  // TODO: 지원자·평가 화면(recruitment) 실서버 연결 후 막기 해제, 이어서 작성하기만 연결됨
+  const isComingSoon = stage !== 'posting'
 
   return (
     <SummaryBar
@@ -57,14 +56,10 @@ function RecruitmentStageGuide({ postingId, title, progress }: RecruitmentStageG
       shouldAnnounce={false}
       className="border-0 bg-neutral-weak shadow-none"
       actions={
-        isUnsupportedServerAction ? (
-          <ServerPostingUnsupportedButton
-            variant="secondary"
-            size="m"
-            aria-label={accessibleActionLabel}
-          >
+        isComingSoon ? (
+          <ComingSoonButton variant="secondary" size="m" aria-label={accessibleActionLabel}>
             {actionLabel}
-          </ServerPostingUnsupportedButton>
+          </ComingSoonButton>
         ) : (
           <Button asChild variant="secondary" size="m">
             <Link href={actionHref} aria-label={accessibleActionLabel}>
