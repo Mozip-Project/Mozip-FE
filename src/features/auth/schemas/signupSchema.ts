@@ -32,7 +32,6 @@ const signupSchema = z
     schoolEmail: z.string(),
     schoolEmailCode: z.string(),
     verifiedSchoolEmail: z.string().nullable(),
-    profileImage: z.instanceof(File).nullable(),
     name: z.string().trim().min(1, NAME_REQUIRED_MESSAGE).max(NAME_MAX_LENGTH),
     password: z.string().regex(PASSWORD_PATTERN, PASSWORD_RULE_MESSAGE),
     passwordConfirm: z.string(),

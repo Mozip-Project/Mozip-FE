@@ -27,7 +27,6 @@ const DEFAULT_VALUES = {
   schoolEmail: 'mozip@g.skku.edu',
   schoolEmailCode: '',
   verifiedSchoolEmail: 'mozip@g.skku.edu',
-  profileImage: null,
   name: '',
   password: '',
   passwordConfirm: '',
@@ -138,19 +137,13 @@ describe('ProfileStep 기본정보 입력', () => {
     expect(submitButton).toBeEnabled()
   })
 
-  it('사진은 JPG·PNG 10MB 이하만, 아니면 안내', async () => {
-    const user = userEvent.setup({ applyAccept: false })
+  it('사진 저장 API 전이라 이미지 업로드는 준비 중 안내', async () => {
+    const user = userEvent.setup()
     renderProfileStep()
 
-    await user.upload(
-      screen.getByLabelText('이미지 업로드'),
-      new File(['gif'], 'photo.gif', { type: 'image/gif' }),
-    )
+    await user.click(screen.getByRole('button', { name: '이미지 업로드' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      '10MB 이하의 JPG · PNG 파일만 올릴 수 있어요.',
-    )
-    expect(screen.queryByText('JPG · PNG · 최대 10MB')).not.toBeInTheDocument()
+    expect(await screen.findByText('준비 중인 기능이에요')).toBeInTheDocument()
   })
 
   it('가입 후 로그인하고 환영 화면으로 이동, 마케팅 동의는 항상 보냄', async () => {

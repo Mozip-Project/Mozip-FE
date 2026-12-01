@@ -72,7 +72,7 @@ function ProfileStep({ control, trigger, isSubmitting, onSubmit }: ProfileStepPr
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-gap-xl">
       <h1 className="text-title3 font-bold text-neutral">기본 정보를 입력해 주세요</h1>
-      <ProfilePhotoField control={control} />
+      <ProfilePhotoField />
       <div className="flex flex-col gap-gap-l">
         <TextField
           {...nameField}

@@ -26,7 +26,6 @@ function useSignup() {
     )
   }
 
-  // TODO: 프로필 사진은 저장 API가 없어 보내지 않음(가입 필드·업로드 purpose·updateProfile 모두 없음)
   function submitSignup(values: SignupValues) {
     const phone = toPhoneDigits(values.phone)
     signupMutation
