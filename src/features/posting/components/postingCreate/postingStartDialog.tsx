@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTrigger,
 } from '@/components/ui/Dialog/dialog'
-import { getNewPostingPath } from '@/features/posting/utils/postingCreateRoute'
+import { getNewPostingPath } from '@/features/posting/routes'
 import { cn } from '@/lib/utils'
 import { isOneOf } from '@/utils/isOneOf'
 

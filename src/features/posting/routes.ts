@@ -1,7 +1,26 @@
-import { POSTING_CREATE_PATH } from '@/features/recruitment/utils/recruitmentRoutes'
 import type { Route } from 'next'
 
+const POSTING_CREATE_PATH = '/manage/postings/new' satisfies Route
+
 const INTERVIEW_SEARCH_PARAM = 'interview'
+
+// typedRoutes는 리터럴만 검사, Next 문서 안내대로 Route 단언
+function getPostingDetailPath(postingId: string) {
+  return `/postings/${postingId}` as Route
+}
+
+function getPostingApplyPath(postingId: string) {
+  return `/postings/${postingId}/apply` as Route
+}
+
+// 내 지원에서 여는 공고 상세
+function getApplicationPostingDetailPath(postingId: string) {
+  return `/applications/postings/${postingId}` as Route
+}
+
+function getPostingManageDetailPath(postingId: string) {
+  return `/manage/postings/${postingId}` as Route
+}
 
 function getNewPostingPath(hasInterview: boolean) {
   return `${POSTING_CREATE_PATH}?${INTERVIEW_SEARCH_PARAM}=${hasInterview}` as Route
@@ -30,9 +49,14 @@ function parseHasInterview(value: string | string[] | undefined) {
 }
 
 export {
-  INTERVIEW_SEARCH_PARAM,
+  getApplicationPostingDetailPath,
   getNewPostingPath,
+  getPostingApplyPath,
+  getPostingDetailPath,
   getPostingEditPath,
+  getPostingManageDetailPath,
+  INTERVIEW_SEARCH_PARAM,
   parseHasInterview,
   parsePostingEditPath,
+  POSTING_CREATE_PATH,
 }

@@ -4,19 +4,16 @@ import { useParams, usePathname } from 'next/navigation'
 import { Suspense } from 'react'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
-import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/utils/managedPosting'
 import {
   getPostingEditPath,
+  getPostingManageDetailPath,
   parsePostingEditPath,
-} from '@/features/posting/utils/postingCreateRoute'
+  POSTING_CREATE_PATH,
+} from '@/features/posting/routes'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/utils/managedPosting'
 import { getRecruitmentDday } from '@/features/posting/utils/recruitmentDday'
 import { useRecruitmentPostingQuery } from '@/features/recruitment/api/organizer/queries'
-import {
-  getDocumentReviewPath,
-  getInterviewTimetablePath,
-  getPostingManageDetailPath,
-  POSTING_CREATE_PATH,
-} from '@/features/recruitment/utils/recruitmentRoutes'
+import { getDocumentReviewPath, getInterviewTimetablePath } from '@/features/recruitment/routes'
 import { useIsHydrated } from '@/hooks/useIsHydrated'
 import { getActivePathMatch } from '@/utils/activePath'
 import { EmptyRecruitmentNavView, RecruitmentNavView, type LnbSection } from './recruitmentNavView'

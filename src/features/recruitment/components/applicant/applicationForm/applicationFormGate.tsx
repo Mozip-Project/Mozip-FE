@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, type ComponentProps } from 'react'
-import { getApplicationPostingDetailPath } from '@/features/posting/utils/postingRoutes'
+import { getApplicationPostingDetailPath } from '@/features/posting/routes'
 import {
   useApplicantProfileQuery,
   usePostingMyApplicationsQuery,

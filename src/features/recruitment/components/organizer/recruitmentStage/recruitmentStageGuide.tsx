@@ -2,14 +2,14 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/Button/button'
 import { SummaryBar } from '@/components/ui/SummaryBar/summaryBar'
 import { ServerPostingUnsupportedButton } from '@/features/posting/components/demoServerPosting/serverPostingUnsupportedButton'
+import { getPostingEditPath } from '@/features/posting/routes'
 import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
-import { getPostingEditPath } from '@/features/posting/utils/postingCreateRoute'
-import type { RecruitmentProgress, RecruitmentStage } from '@/features/recruitment/types'
 import {
   getApplicantManagementPath,
   getDocumentReviewPath,
   getResultNoticePath,
-} from '@/features/recruitment/utils/recruitmentRoutes'
+} from '@/features/recruitment/routes'
+import type { RecruitmentProgress, RecruitmentStage } from '@/features/recruitment/types'
 import { getRecruitmentStageGuideMessage } from '@/features/recruitment/utils/recruitmentStageGuide'
 import type { Route } from 'next'
 

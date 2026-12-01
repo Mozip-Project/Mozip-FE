@@ -4,15 +4,17 @@ import Link from 'next/link'
 import { useParams, usePathname } from 'next/navigation'
 import { Suspense, type ComponentProps } from 'react'
 import { ARIA_CURRENT } from '@/components/ui/ActiveLink/activeLink'
-import { getPostingEditPath } from '@/features/posting/utils/postingCreateRoute'
+import {
+  getPostingEditPath,
+  getPostingManageDetailPath,
+  POSTING_CREATE_PATH,
+} from '@/features/posting/routes'
 import {
   getApplicantManagementPath,
   getDocumentResultPath,
   getDocumentReviewPath,
   getInterviewTimetablePath,
-  getPostingManageDetailPath,
-  POSTING_CREATE_PATH,
-} from '@/features/recruitment/utils/recruitmentRoutes'
+} from '@/features/recruitment/routes'
 import { cn } from '@/lib/utils'
 import { getClosestActivePath } from '@/utils/activePath'
 import type { Route } from 'next'

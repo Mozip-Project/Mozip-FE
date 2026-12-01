@@ -11,8 +11,8 @@ import { useCurrentOrganization } from '@/features/organization/hooks/useCurrent
 import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
 import { PostingStartDialog } from '@/features/posting/components/postingCreate/postingStartDialog'
 import { PostingManageDetailSkeleton } from '@/features/posting/components/postingManageDetail/postingManageDetailSkeleton'
+import { getPostingManageDetailPath } from '@/features/posting/routes'
 import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/utils/managedPosting'
-import { getPostingManageDetailPath } from '@/features/recruitment/utils/recruitmentRoutes'
 
 type PostingManageEntryContentProps = {
   savedOrganizationId: string | undefined

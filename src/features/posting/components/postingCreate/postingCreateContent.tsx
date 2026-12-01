@@ -2,11 +2,8 @@ import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { getSavedOrganizationId } from '@/features/organization/server/currentOrganizationCookie'
 import { createDemoPostingValues } from '@/features/posting/mocks/postingCreateDemoValues'
+import { INTERVIEW_SEARCH_PARAM, parseHasInterview } from '@/features/posting/routes'
 import { EMPTY_POSTING_CREATE } from '@/features/posting/schemas/postingCreateValues'
-import {
-  INTERVIEW_SEARCH_PARAM,
-  parseHasInterview,
-} from '@/features/posting/utils/postingCreateRoute'
 import { getSeoulIsoDate } from '@/utils/date'
 import { PostingCreateForm } from './postingCreateForm'
 

@@ -13,8 +13,8 @@ import {
 import { useMeQuery } from '@/features/account/api/queries'
 import { useMockLogin } from '@/features/account/hooks/useMockLogin'
 import { ServerPostingUnsupportedButton } from '@/features/posting/components/demoServerPosting/serverPostingUnsupportedButton'
+import { getPostingApplyPath } from '@/features/posting/routes'
 import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
-import { getPostingApplyPath } from '@/features/posting/utils/postingRoutes'
 import type { ComponentProps } from 'react'
 
 type PostingApplyButtonProps = Pick<ComponentProps<typeof Button>, 'size' | 'className'> & {

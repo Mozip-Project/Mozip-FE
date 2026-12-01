@@ -1,6 +1,6 @@
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { getPostingApplyPath } from '@/features/posting/utils/postingRoutes'
+import { getPostingApplyPath } from '@/features/posting/routes'
 import { getHrefWithSearchParams } from '@/utils/searchParams'
 
 const INFO_STEP_INDEX = 0

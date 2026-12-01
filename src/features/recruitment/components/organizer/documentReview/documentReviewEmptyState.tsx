@@ -10,8 +10,8 @@ import { Button } from '@/components/ui/Button/button'
 import { RecruitmentBoardEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardEmptyState'
 import { RecruitmentBoardFilterEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardFilterEmptyState'
 import { RecruitmentBoardSearchEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardSearchEmptyState'
+import { getDocumentResultPath } from '@/features/recruitment/routes'
 import type { DocumentReviewStatus } from '@/features/recruitment/types'
-import { getDocumentResultPath } from '@/features/recruitment/utils/recruitmentRoutes'
 import type { Route } from 'next'
 
 type DocumentReviewEmptyStateProps = {

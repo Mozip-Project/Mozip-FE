@@ -8,7 +8,7 @@ import {
   DialogFooter,
   DialogHeader,
 } from '@/components/ui/Dialog/dialog'
-import { getDocumentReviewPath } from '@/features/recruitment/utils/recruitmentRoutes'
+import { getDocumentReviewPath } from '@/features/recruitment/routes'
 
 type DocumentEvaluationDoneDialogProps = {
   postingId: string

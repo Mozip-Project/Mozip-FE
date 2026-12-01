@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRef, useState, type Ref } from 'react'
 import { Button } from '@/components/ui/Button/button'
 import { SummaryBar } from '@/components/ui/SummaryBar/summaryBar'
+import { getInterviewTimetablePath, getResultNoticePath } from '@/features/recruitment/routes'
 import type { DocumentResultTotals, DocumentReviewQuery } from '@/features/recruitment/types'
 import {
   getDocumentResultNextStepMessage,
@@ -14,10 +15,6 @@ import {
   getDocumentReviewHref,
   parseDocumentReviewQuery,
 } from '@/features/recruitment/utils/documentReviewQuery'
-import {
-  getInterviewTimetablePath,
-  getResultNoticePath,
-} from '@/features/recruitment/utils/recruitmentRoutes'
 import { DocumentResultConfirmDialog } from './documentResultConfirmDialog'
 
 // 목록 길이와 관계없이 화면 하단에 고정, 페이지 래퍼의 page-min-height와 함께 사용

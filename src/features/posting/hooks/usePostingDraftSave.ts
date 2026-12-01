@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import type { SaveState } from '@/components/ui/SaveStatus/saveStatus'
 import { useSavePostingDraftMutation } from '@/features/posting/api/organizer/queries'
+import { getPostingEditPath } from '@/features/posting/routes'
 import type { PostingCreateValues } from '@/features/posting/schemas/postingCreateValues'
-import { getPostingEditPath } from '@/features/posting/utils/postingCreateRoute'
 import { toDraftStepInput, type DraftStepId } from '@/features/posting/utils/postingDraftInput'
 import {
   getSavedPositions,

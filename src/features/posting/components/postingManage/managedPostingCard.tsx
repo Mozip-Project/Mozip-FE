@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button/button'
 import { ServerPostingUnsupportedButton } from '@/features/posting/components/demoServerPosting/serverPostingUnsupportedButton'
+import { getPostingManageDetailPath } from '@/features/posting/routes'
 import type { ManagedPosting } from '@/features/posting/types'
 import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
 import { RecruitmentStageGuide } from '@/features/recruitment/components/organizer/recruitmentStage/recruitmentStageGuide'
 import { RecruitmentStepper } from '@/features/recruitment/components/organizer/recruitmentStage/recruitmentStepper'
-import { getPostingManageDetailPath } from '@/features/recruitment/utils/recruitmentRoutes'
 import { DraftPostingMenu } from './draftPostingMenu'
 import { PostingUpDialog } from './postingUpDialog'
 
