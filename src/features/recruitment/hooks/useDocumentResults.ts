@@ -76,21 +76,23 @@ function toDocumentResult(docResult: DocResult): DocumentResult | null {
 }
 
 function toApplicants({ rows }: DocEvaluationSummaryPage) {
-  return rows.map(({ application, rank, averageScore, opinionCounts, evaluationComplete }) => ({
-    id: application.id,
-    name: application.user.name,
-    positionName: application.position?.name ?? null,
-    rank,
-    opinionCounts: {
-      pass: opinionCounts.pass,
-      hold: opinionCounts.hold,
-      fail: opinionCounts.fail,
-      pending: opinionCounts.notEvaluated,
-    },
-    averageScore,
-    result: toDocumentResult(application.docResult),
-    isEvaluationComplete: evaluationComplete,
-  }))
+  return rows.map(
+    ({ application, docResult, rank, averageScore, opinionCounts, evaluationComplete }) => ({
+      id: application.id,
+      name: application.user.name,
+      positionName: application.position?.name ?? null,
+      rank,
+      opinionCounts: {
+        pass: opinionCounts.pass,
+        hold: opinionCounts.hold,
+        fail: opinionCounts.fail,
+        pending: opinionCounts.notEvaluated,
+      },
+      averageScore,
+      result: toDocumentResult(docResult),
+      isEvaluationComplete: evaluationComplete,
+    }),
+  )
 }
 
 function toPositionOptions({ positionCounts }: DocEvaluationSummaryPage) {
@@ -241,7 +243,7 @@ function useDocumentResults(postingId: string, urlQuery: DocumentResultQuery) {
   function changeResult(applicationId: string, result: DocumentResult) {
     const row = summaryQuery.data?.rows.find(({ application }) => application.id === applicationId)
     if (row) {
-      resultChanges.changeResult(row.application, result)
+      resultChanges.changeResult({ ...row.application, docResult: row.docResult }, result)
     }
   }
 

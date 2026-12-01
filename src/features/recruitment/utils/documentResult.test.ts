@@ -25,7 +25,8 @@ function createRow(id: string, docResult: DocResult) {
     rank: 1,
     averageScore: 4.5,
     evaluationComplete: true,
-    application: { id, docResult, user: { name: '정세나' }, position: null },
+    application: { id, user: { name: '정세나' }, position: null },
+    docResult,
     opinionCounts: { pass: 3, hold: 0, fail: 0, notEvaluated: 0 },
   }
 }
@@ -56,7 +57,7 @@ describe('applyDocResultChange', () => {
       isCounted: true,
     })
 
-    expect(page.rows[0]?.application.docResult).toBe('PASS')
+    expect(page.rows[0]?.docResult).toBe('PASS')
     expect(page.tabCounts).toEqual({ all: 3, pass: 2, hold: 0, fail: 0 })
     expect(page.summary).toMatchObject({ passCount: 2, holdCount: 0, pendingCount: 1 })
   })
