@@ -244,15 +244,17 @@ function toSavedStepId(input: object) {
   return Object.entries(STEP_INPUT_KEY).find(([, key]) => key in input)?.[0]
 }
 
-// 단계별 저장 요청 순서 기록, failStepId 단계는 실패 응답, 나머지 응답은 기본 MSW
+// 저장 요청의 단계와 공고 id를 순서대로 기록, failStepId 단계는 실패 응답, 나머지 응답은 기본 MSW
 function recordSaveRequests(failStepId?: DraftStepId) {
   const stepIds: (string | undefined)[] = []
+  const postingIds: (string | null)[] = []
   server.use(
     graphqlApi.mutation<SavePostingDraftMutation, SavePostingDraftMutationVariables>(
       'SavePostingDraft',
       ({ variables }) => {
         const stepId = toSavedStepId(variables.input)
         stepIds.push(stepId)
+        postingIds.push(variables.id == null ? null : String(variables.id))
         if (stepId === failStepId) {
           return HttpResponse.json({
             errors: [{ message: '실패', extensions: { code: 'COMMON_500' } }],
@@ -262,7 +264,7 @@ function recordSaveRequests(failStepId?: DraftStepId) {
       },
     ),
   )
-  return stepIds
+  return { stepIds, postingIds }
 }
 
 const STEP_VALUES: PostingCreateValues = {
@@ -274,7 +276,7 @@ const STEP_VALUES: PostingCreateValues = {
 
 describe('usePostingDraftSave 밀린 단계 저장', () => {
   it('저장 없이 떠난 단계를 표시한 순서와 상관없이 단계 순서대로 저장', async () => {
-    const savedStepIds = recordSaveRequests()
+    const { stepIds: savedStepIds } = recordSaveRequests()
     const { result, setValues } = renderDraftSave()
     setValues(STEP_VALUES)
     result.current.markUnsaved('form')
@@ -286,7 +288,7 @@ describe('usePostingDraftSave 밀린 단계 저장', () => {
   })
 
   it('저장에 실패하면 그 단계 순서를 반환하고 뒤 단계는 저장하지 않음', async () => {
-    const savedStepIds = recordSaveRequests('method')
+    const { stepIds: savedStepIds } = recordSaveRequests('method')
     const { result, setValues } = renderDraftSave()
     setValues(STEP_VALUES)
     result.current.markUnsaved('info')
@@ -300,7 +302,7 @@ describe('usePostingDraftSave 밀린 단계 저장', () => {
   })
 
   it('저장에 성공한 단계는 다음 저장 대상에서 빠짐', async () => {
-    const savedStepIds = recordSaveRequests()
+    const { stepIds: savedStepIds } = recordSaveRequests()
     const { result, setValues } = renderDraftSave()
     setValues(STEP_VALUES)
     result.current.markUnsaved('info')
@@ -313,12 +315,27 @@ describe('usePostingDraftSave 밀린 단계 저장', () => {
   })
 
   it('검토 단계는 저장할 입력이 없어 저장 요청 없이 성공', async () => {
-    const savedStepIds = recordSaveRequests()
+    const { stepIds: savedStepIds } = recordSaveRequests()
     const { result } = renderDraftSave()
     result.current.markUnsaved('review')
 
     expect(await act(() => result.current.saveStep('review'))).toBe(true)
     expect(await act(() => result.current.saveUnsavedSteps())).toBeNull()
     expect(savedStepIds).toEqual([])
+  })
+
+  it('새 공고에서 여러 단계를 이어 저장하면 첫 저장에서 만든 공고에 이어서 저장', async () => {
+    const { postingIds } = recordSaveRequests()
+    const { result, setValues } = renderDraftSave()
+    setValues(STEP_VALUES)
+    result.current.markUnsaved('info')
+    result.current.markUnsaved('method')
+    result.current.markUnsaved('form')
+
+    await act(() => result.current.saveUnsavedSteps())
+
+    const createdPostingId = result.current.postingId
+    expect(createdPostingId).not.toBeNull()
+    expect(postingIds).toEqual([null, createdPostingId, createdPostingId])
   })
 })

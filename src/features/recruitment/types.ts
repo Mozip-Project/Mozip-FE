@@ -205,16 +205,7 @@ const RESULT_NOTICE_TARGET_LABEL = {
 } satisfies Record<ResultNoticeTarget, string>
 
 // TODO: 결과 안내 API 명세 확정 후 서버 변수명과 맞추기
-const RESULT_NOTICE_VARIABLES = [
-  '이름',
-  '공고명',
-  '포지션',
-  '면접 기간',
-  '면접 일시',
-  '면접 장소',
-] as const
-
-type ResultNoticeVariable = (typeof RESULT_NOTICE_VARIABLES)[number]
+type ResultNoticeVariable = '이름' | '공고명' | '포지션' | '면접 기간' | '면접 일시' | '면접 장소'
 
 // 값이 없는 변수는 미리보기에 `{변수}` 그대로 표시
 type ResultNoticeVariableValues = Partial<Record<ResultNoticeVariable, string>>
@@ -440,7 +431,6 @@ export {
   MESSAGE_ALREADY_SENT_CODE,
   RESULT_NOTICE_POLL_INTERVAL_MS,
   RESULT_NOTICE_TARGETS,
-  RESULT_NOTICE_VARIABLES,
 }
 export type {
   ApplicationFormPosting,

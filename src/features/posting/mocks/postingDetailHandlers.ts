@@ -1,8 +1,5 @@
-import { delay, HttpResponse } from 'msw'
-import type { PostingQuery, PostingQueryVariables } from '@/gql/graphql'
-import { graphqlApi } from '@/mocks/graphqlApi'
-import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
-import { addDaysToIsoDate, getSeoulIsoDate } from '@/utils/date'
+import type { PostingQuery } from '@/gql/graphql'
+import { addDaysToIsoDate } from '@/utils/date'
 import {
   findOrganizationPostingSample,
   MOZIP_POSTING_TITLE,
@@ -311,27 +308,4 @@ function createPostingSample(postingId: string, today: string): PostingResponse 
   }
 }
 
-const postingDetailHandlers = [
-  graphqlApi.query<PostingQuery, PostingQueryVariables>('Posting', async ({ variables }) => {
-    await delay(MOCK_RESPONSE_DELAY_MS)
-    // ID 입력은 string | number로 생성되어 문자열로 통일
-    const postingId = String(variables.id)
-    const posting = createPostingSample(postingId, getSeoulIsoDate(new Date()))
-
-    if (!posting) {
-      return HttpResponse.json({
-        errors: [{ message: '공고를 찾을 수 없습니다.', extensions: { code: 'POSTING_404' } }],
-        data: null,
-      })
-    }
-    return HttpResponse.json({ data: { posting } })
-  }),
-]
-
-export {
-  createPostingSample,
-  POSTING_SAMPLE_ID,
-  postingDetailHandlers,
-  SAMPLE_POSTING_IMAGE_URL,
-  MOZIP_POSITIONS,
-}
+export { createPostingSample, POSTING_SAMPLE_ID, MOZIP_POSITIONS }
