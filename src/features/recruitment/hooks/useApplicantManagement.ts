@@ -26,7 +26,7 @@ function toPositionTabs({ totalCount, positionCounts }: PostingApplicationPage) 
 }
 
 function toApplicants({ rows }: PostingApplicationPage) {
-  return rows.map(({ id, user, position, docResult, finalResult }) => ({
+  return rows.map(({ application: { id, user, position }, docResult, finalResult }) => ({
     id,
     name: user.name,
     positionName: position?.name ?? null,
