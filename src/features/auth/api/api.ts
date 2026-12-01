@@ -31,6 +31,8 @@ type SignupInput = {
   marketingAgreed: boolean
   // verifySchoolEmail 통과 후 10분 안에 같은 메일
   schoolEmail: string
+  // 회원가입 전 업로드(signup-profile-image)로 받은 fileKey, 필드 이름과 달리 주소가 아님
+  profileImageUrl?: string
 }
 
 // 가입만 처리하고 로그인 쿠키는 주지 않음

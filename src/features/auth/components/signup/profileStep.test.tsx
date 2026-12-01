@@ -27,6 +27,7 @@ const DEFAULT_VALUES = {
   schoolEmail: 'mozip@g.skku.edu',
   schoolEmailCode: '',
   verifiedSchoolEmail: 'mozip@g.skku.edu',
+  profileImage: null,
   name: '',
   password: '',
   passwordConfirm: '',
@@ -85,6 +86,7 @@ beforeAll(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   onSchoolVerificationExpired.mockClear()
 })
 
@@ -140,13 +142,104 @@ describe('ProfileStep 기본정보 입력', () => {
     expect(submitButton).toBeEnabled()
   })
 
-  it('사진 저장 API 전이라 이미지 업로드는 준비 중 안내', async () => {
+  it('사진은 JPG·PNG 5MB 이하만, 아니면 안내', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    renderProfileStep()
+
+    await user.upload(
+      screen.getByLabelText('이미지 업로드'),
+      new File(['gif'], 'photo.gif', { type: 'image/gif' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '5MB 이하의 JPG · PNG 파일만 올릴 수 있어요.',
+    )
+    expect(screen.queryByText('JPG · PNG · 최대 5MB')).not.toBeInTheDocument()
+  })
+
+  it('서버 제한(5MB)을 넘는 사진은 고르지 않고 안내', async () => {
+    const user = userEvent.setup()
+    renderProfileStep()
+    const oversizedPhoto = new File(['png'], 'photo.png', { type: 'image/png' })
+    Object.defineProperty(oversizedPhoto, 'size', { value: 5 * 1024 * 1024 + 1 })
+
+    await user.upload(screen.getByLabelText('이미지 업로드'), oversizedPhoto)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '5MB 이하의 JPG · PNG 파일만 올릴 수 있어요.',
+    )
+  })
+
+  it('사진을 고르면 가입 전에 로그인 없이 올리고, 받은 fileKey를 profileImageUrl로 보냄', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    let presignedBody: unknown
+    let signupBody: unknown
+    server.use(
+      http.post('*/api/files/presigned-url/signup-profile-image', async ({ request }) => {
+        presignedBody = await request.json()
+        return HttpResponse.json({
+          success: true,
+          code: 'OK',
+          data: {
+            uploadUrl: 'https://upload.test/profile-image/photo.png',
+            fileKey: 'profile-image/2026/12/photo.png',
+            fileUrl: 'https://upload.test/profile-image/photo.png',
+          },
+        })
+      }),
+      http.put('https://upload.test/*', () => new HttpResponse(null, { status: 200 })),
+      http.post('*/auth/signup', async ({ request }) => {
+        signupBody = await request.json()
+        return HttpResponse.json({ success: true, code: 'OK', data: { userId: 1 } })
+      }),
+      http.post('*/auth/login', () => HttpResponse.json({ success: true, code: 'OK', data: {} })),
+    )
+    const assign = stubLocationAssign()
     const user = userEvent.setup()
     renderProfileStep()
 
-    await user.click(screen.getByRole('button', { name: '이미지 업로드' }))
+    await user.upload(
+      screen.getByLabelText('이미지 업로드'),
+      new File(['png'], 'photo.png', { type: 'image/png' }),
+    )
+    await fillValidForm(user)
+    await user.click(screen.getByRole('button', { name: '가입하기' }))
 
-    expect(await screen.findByText('준비 중인 기능이에요')).toBeInTheDocument()
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/signup/welcome'))
+    expect(presignedBody).toEqual({ fileName: 'photo.png', contentType: 'image/png', size: 3 })
+    expect(signupBody).toMatchObject({ profileImageUrl: 'profile-image/2026/12/photo.png' })
+  })
+
+  it('사진 업로드가 실패하면 가입하지 않고 안내', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const signupRequest = vi.fn()
+    server.use(
+      http.post('*/api/files/presigned-url/signup-profile-image', () =>
+        HttpResponse.json(
+          { success: false, code: 'FILE_413', message: '허용 용량을 초과했어요.', data: null },
+          { status: 413 },
+        ),
+      ),
+      http.post('*/auth/signup', () => {
+        signupRequest()
+        return HttpResponse.json({ success: true, code: 'OK', data: { userId: 1 } })
+      }),
+    )
+    const user = userEvent.setup()
+    renderProfileStep()
+
+    await user.upload(
+      screen.getByLabelText('이미지 업로드'),
+      new File(['png'], 'photo.png', { type: 'image/png' }),
+    )
+    await fillValidForm(user)
+    await user.click(screen.getByRole('button', { name: '가입하기' }))
+
+    expect(await screen.findByText('프로필 사진을 올리지 못했어요')).toBeInTheDocument()
+    expect(signupRequest).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: '가입하기' })).toBeEnabled()
   })
 
   it('가입 후 로그인하고 환영 화면으로 이동, 마케팅 동의는 항상 보냄', async () => {

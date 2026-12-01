@@ -29,6 +29,7 @@ const DEFAULT_VALUES = {
   schoolEmail: '',
   schoolEmailCode: '',
   verifiedSchoolEmail: null,
+  profileImage: null,
   name: '',
   password: '',
   passwordConfirm: '',

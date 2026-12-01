@@ -18,6 +18,7 @@ type SignupValues = {
   schoolEmail: string
   schoolEmailCode: string
   verifiedSchoolEmail: string | null
+  profileImage: File | null
   name: string
   password: string
   passwordConfirm: string
