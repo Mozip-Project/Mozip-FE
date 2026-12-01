@@ -24,7 +24,7 @@ import {
   ORGANIZATION_POSTING_SAMPLES,
   type OrganizationPostingSample,
 } from './organizationPostingSamples'
-import { createPostingSample } from './postingDetailHandlers'
+import { createPostingSample } from './postingSample'
 
 // 명세상 UP하면 최신순 맨 위
 const BUMPED_RANK = 1
@@ -174,10 +174,10 @@ const managedPostingHandlers = [
 
       const { status } = variables
       const statuses = status ? (Array.isArray(status) ? status : [status]) : null
-      const organizationPostings = statuses
+      const postings = statuses
         ? state.postings.filter((posting) => statuses.includes(posting.status))
         : state.postings
-      return HttpResponse.json({ data: { organizationPostings } })
+      return HttpResponse.json({ data: { organizationPostings: { postings } } })
     },
   ),
 
