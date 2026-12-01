@@ -6,10 +6,12 @@ import { useForm } from 'react-hook-form'
 import { StepList } from '@/components/ui/StepList/stepList'
 import { useOrganizationRegisterSubmit } from '@/features/organization/hooks/useOrganizationRegisterSubmit'
 import { useProofFileUpload } from '@/features/organization/hooks/useProofFileUpload'
-import { ORGANIZATION_PENDING_PATH } from '@/features/organization/routes'
+import { ORGANIZATION_PENDING_PATH, ORGANIZATION_START_PATH } from '@/features/organization/routes'
 import type { OrganizationRegisterValues } from '@/features/organization/types'
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm'
 import { OrganizationCertificationStep } from './organizationCertificationStep'
 import { OrganizationInfoStep, isInfoStepComplete } from './organizationInfoStep'
+import { OrganizationRegisterLeaveDialog } from './organizationRegisterLeaveDialog'
 
 const ORGANIZATION_REGISTER_STEPS = [
   { id: 'info', label: '단체 정보' },
@@ -30,7 +32,7 @@ const DEFAULT_VALUES = {
 
 // 단계를 오가도 입력값·인증 상태가 남도록 폼 하나로 관리
 function OrganizationRegisterForm() {
-  const { control, getValues, setValue } = useForm<OrganizationRegisterValues>({
+  const { control, formState, getValues, setValue } = useForm<OrganizationRegisterValues>({
     defaultValues: DEFAULT_VALUES,
   })
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -41,6 +43,10 @@ function OrganizationRegisterForm() {
   const { submitOrganization, isSubmitting } = useOrganizationRegisterSubmit({
     onSubmitted: () => router.replace(ORGANIZATION_PENDING_PATH),
   })
+  // 무엇이든 입력한 뒤부터 확인, 심사 요청 후 이동할 때는 묻지 않음
+  const leaveConfirm = useLeaveConfirm(formState.isDirty && !isSubmitting, {
+    shouldConfirmBack: true,
+  })
 
   // 마지막 단계는 심사 요청으로 끝나 이동 조건이 필요 없음
   function isStepComplete(index: number) {
@@ -50,6 +56,12 @@ function OrganizationRegisterForm() {
   function moveToStep(index: number) {
     setCurrentIndex(index)
     setFurthestIndex((previous) => Math.max(previous, index))
+  }
+
+  // 어디로 나가려 했든 운영진 시작으로(Figma 주석 5460:114040)
+  function handleLeave() {
+    leaveConfirm.cancelLeave()
+    router.push(ORGANIZATION_START_PATH)
   }
 
   return (
@@ -75,6 +87,11 @@ function OrganizationRegisterForm() {
           onFileRemove={proofFileUpload.removeFile}
         />
       )}
+      <OrganizationRegisterLeaveDialog
+        open={leaveConfirm.pendingHref !== null || leaveConfirm.isBackPending}
+        onStay={leaveConfirm.cancelLeave}
+        onLeave={handleLeave}
+      />
     </div>
   )
 }

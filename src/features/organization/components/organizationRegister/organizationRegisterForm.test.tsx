@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -28,8 +28,9 @@ import { OrganizationRegisterForm } from './organizationRegisterForm'
 const SCHOOL = { id: '1', name: '모집대학교' }
 
 const replace = vi.fn()
+const push = vi.fn()
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace }),
+  useRouter: () => ({ replace, push }),
 }))
 
 beforeAll(() => {
@@ -49,6 +50,8 @@ afterEach(() => {
   resetOrganizationRegister()
   resetUploadedFiles()
   replace.mockClear()
+  push.mockClear()
+  document.querySelectorAll('[data-testid="gnb-link"]').forEach((link) => link.remove())
 })
 
 afterAll(() => {
@@ -332,5 +335,56 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
 
     expect(screen.getByText('PDF, JPG, PNG 파일만 업로드 가능해요')).toBeInTheDocument()
     expect(screen.queryByText('업로드 중...')).not.toBeInTheDocument()
+  })
+})
+
+// layout GNB의 다른 메뉴 대신 문서에 붙여 둔 앱 안 링크
+function appendGnbLink(href: string) {
+  const link = document.createElement('a')
+  link.href = href
+  link.textContent = '마이페이지'
+  link.dataset.testid = 'gnb-link'
+  document.body.append(link)
+  return link
+}
+
+describe('OrganizationRegisterForm 작성 도중 이탈', () => {
+  it('아무것도 입력하지 않았으면 묻지 않음', async () => {
+    const user = renderForm()
+
+    await user.click(appendGnbLink('/mypage'))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('입력한 뒤 다른 메뉴로 나가려 하면 확인, 계속 등록하면 그대로, 나가기면 운영진 시작으로', async () => {
+    const user = renderForm()
+    await user.type(screen.getByRole('textbox', { name: /단체 이름/ }), 'UXUX')
+    const menuLink = appendGnbLink('/mypage')
+
+    await user.click(menuLink)
+    const dialog = await screen.findByRole('dialog', { name: '단체 등록을 그만둘까요?' })
+    expect(dialog).toHaveTextContent('지금 나가면 입력한 단체 정보와 인증 내역이 사라져요.')
+
+    await user.click(screen.getByRole('button', { name: '계속 등록하기' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: /단체 이름/ })).toHaveValue('UXUX')
+
+    await user.click(menuLink)
+    await user.click(await screen.findByRole('button', { name: '나가기' }))
+    // 누른 메뉴가 아니라 운영진 시작으로
+    expect(push).toHaveBeenCalledWith('/organizations/start')
+  })
+
+  it('입력한 뒤 브라우저 뒤로가기도 확인하고, 나가기면 운영진 시작으로', async () => {
+    const user = renderForm()
+    await user.click(screen.getByRole('radio', { name: '동아리' }))
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    await user.click(await screen.findByRole('button', { name: '나가기' }))
+
+    expect(push).toHaveBeenCalledWith('/organizations/start')
   })
 })
