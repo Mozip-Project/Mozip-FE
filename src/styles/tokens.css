@@ -153,9 +153,9 @@
   --container-page: 1280px;
 }
 
-/* next/font 변수는 html class에서 정의되므로 inline으로 사용 위치에서 해석 */
-@theme inline {
-  --font-sans: var(--font-pretendard), system-ui, sans-serif;
+/* fonts/pretendardvariable-dynamic-subset.css의 font-family, 결정 기록 020 */
+@theme {
+  --font-sans: 'Pretendard Variable', system-ui, sans-serif;
 }
 
 /* Semantic 색은 유틸리티별 namespace에 정의해 bg-brand-solid·text-brand·border-neutral-muted로 사용
