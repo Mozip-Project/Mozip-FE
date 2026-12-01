@@ -10,8 +10,7 @@ import {
   toOpinionQuestions,
 } from './applicantOpinionsResponse'
 
-type Application = ApplicantOpinionsQuery['application']
-type DocEvaluation = Application['docEvaluations'][number]
+type DocEvaluation = ApplicantOpinionsQuery['docEvaluations'][number]
 type PostingQuestion = PostingQuestionsQuery['posting']['questions'][number]
 
 function createQuestion(
@@ -49,13 +48,15 @@ function createEvaluation(memberId: string, overrides: Partial<DocEvaluation> = 
   }
 }
 
-function createApplication(docEvaluations: DocEvaluation[]): Application {
+function createApplication(docEvaluations: DocEvaluation[]): ApplicantOpinionsQuery {
   return {
-    id: 'application-1',
-    user: { name: '지원자' },
-    position: { id: 'design', name: '디자인' },
-    docResult: 'PENDING',
-    posting: { id: 'posting-1', organization: { id: 'organization-1' } },
+    application: {
+      id: 'application-1',
+      user: { name: '지원자' },
+      position: { id: 'design', name: '디자인' },
+      docResult: 'PENDING',
+      posting: { id: 'posting-1', organization: { id: 'organization-1' } },
+    },
     docEvaluations,
   }
 }

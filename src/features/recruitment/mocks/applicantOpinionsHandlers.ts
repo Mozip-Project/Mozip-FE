@@ -50,21 +50,22 @@ const applicantOpinionsHandlers = [
             position: position ? { id: position.id, name: position.name } : null,
             docResult: getEvaluationSummary(application, posting.status).docResult,
             posting: { id: posting.id, organization: { id: MOCK_ORGANIZATION_ID } },
-            docEvaluations: getApplicationEvaluations(application, posting.status).map(
-              ({ memberId, status, opinion, memo, submittedAt, scores }) => ({
-                id: `evaluation-${application.id}-${memberId}`,
-                status,
-                opinion,
-                memo,
-                submittedAt,
-                member: { id: memberId },
-                scores: scores.map(({ questionId, score }) => ({
-                  question: { id: questionId },
-                  score,
-                })),
-              }),
-            ),
           },
+          // 서버는 작성 중(DRAFT) 평가를 빼고 줌
+          docEvaluations: getApplicationEvaluations(application, posting.status)
+            .filter(({ status }) => status === 'SAVED')
+            .map(({ memberId, status, opinion, memo, submittedAt, scores }) => ({
+              id: `evaluation-${application.id}-${memberId}`,
+              status,
+              opinion,
+              memo,
+              submittedAt,
+              member: { id: memberId },
+              scores: scores.map(({ questionId, score }) => ({
+                question: { id: questionId },
+                score,
+              })),
+            })),
         },
       })
     },

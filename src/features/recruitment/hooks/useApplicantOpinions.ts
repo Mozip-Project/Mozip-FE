@@ -60,7 +60,9 @@ function useApplicantOpinions(
   const postingQuery = useRecruitmentPostingQuery(postingId)
   const opinionsQuery = useApplicantOpinionsQuery(postingId, applicantId)
   const questionsQuery = usePostingQuestionsQuery(postingId)
-  const evaluatorsQuery = useOpinionEvaluatorsQuery(opinionsQuery.data?.posting.organization.id)
+  const evaluatorsQuery = useOpinionEvaluatorsQuery(
+    opinionsQuery.data?.application.posting.organization.id,
+  )
 
   // 취합 화면과 같이 확정 후 보류 탭 주소는 전체 탭으로 조회
   const isConfirmed = Boolean(postingQuery.data?.docResultConfirmedAt)
@@ -131,7 +133,8 @@ function useApplicantOpinions(
   const position = latestPosition ?? (isKeptForApplicant ? kept.position : null)
 
   const resultChanges = useDocResultChanges(postingId)
-  const application = opinionsQuery.data
+  const opinions = opinionsQuery.data
+  const application = opinions?.application
   function changeResult(result: DocumentResult) {
     if (application) {
       resultChanges.changeResult(application, result)
@@ -156,6 +159,7 @@ function useApplicantOpinions(
   const isWaitingPreviousList = isCheckingPreviousList && !isKeptForApplicant
   if (
     !posting ||
+    !opinions ||
     !application ||
     !postingQuestions ||
     !members ||
@@ -167,8 +171,8 @@ function useApplicantOpinions(
   }
 
   const row = list.rows.find(({ application: { id } }) => id === applicantId)
-  const questions = toOpinionQuestions(application, postingQuestions)
-  const evaluators = toEvaluatorOpinions(application, members, questions)
+  const questions = toOpinionQuestions(opinions, postingQuestions)
+  const evaluators = toEvaluatorOpinions(opinions, members, questions)
 
   const data: ApplicantOpinions = {
     applicantId,

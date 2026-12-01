@@ -6,6 +6,7 @@ import {
 import type {
   DocResult,
   MyDocEvaluationFieldsFragment,
+  DocEvaluationStatus,
   MyDocEvaluationStatus,
   Opinion,
   PostingStatus,
@@ -290,7 +291,7 @@ const OTHER_MEMO = {
 
 type ApplicationEvaluation = {
   memberId: string
-  status: Exclude<MyDocEvaluationStatus, 'NONE'>
+  status: DocEvaluationStatus
   opinion: Opinion | null
   memo: string | null
   submittedAt: string | null
@@ -353,19 +354,18 @@ function getApplicationEvaluations(
   status: PostingStatus,
 ): ApplicationEvaluation[] {
   const mine = getMyEvaluation(application, status)
-  const myEvaluation: ApplicationEvaluation[] =
-    mine && mine.status !== 'NONE'
-      ? [
-          {
-            memberId: MY_MEMBER_ID,
-            status: mine.status,
-            opinion: mine.opinion ?? null,
-            memo: mine.memo ?? null,
-            submittedAt: mine.status === 'SAVED' ? mine.updatedAt : null,
-            scores: mine.scores.map(({ question, score }) => ({ questionId: question.id, score })),
-          },
-        ]
-      : []
+  const myEvaluation: ApplicationEvaluation[] = mine
+    ? [
+        {
+          memberId: MY_MEMBER_ID,
+          status: mine.status,
+          opinion: mine.opinion ?? null,
+          memo: mine.memo ?? null,
+          submittedAt: mine.status === 'SAVED' ? mine.updatedAt : null,
+          scores: mine.scores.map(({ question, score }) => ({ questionId: question.id, score })),
+        },
+      ]
+    : []
   return [...myEvaluation, ...getOtherEvaluations(application, status)]
 }
 

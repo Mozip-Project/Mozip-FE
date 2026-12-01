@@ -13,8 +13,7 @@ import type {
 } from '@/gql/graphql'
 import { getNumberedQuestions } from './submittedAnswerCard'
 
-type OpinionsApplication = ApplicantOpinionsQuery['application']
-type DocEvaluation = OpinionsApplication['docEvaluations'][number]
+type DocEvaluation = ApplicantOpinionsQuery['docEvaluations'][number]
 type EvaluatorMember = OpinionEvaluatorsQuery['members'][number]
 type PostingQuestion = PostingQuestionsQuery['posting']['questions'][number]
 
@@ -46,11 +45,11 @@ function isSavedEvaluation(evaluation: DocEvaluation) {
 
 // 평가를 마친 운영진이 점수를 준 문항만, 번호는 지원서 탭과 같음
 function toOpinionQuestions(
-  application: OpinionsApplication,
+  { application, docEvaluations }: ApplicantOpinionsQuery,
   postingQuestions: readonly PostingQuestion[],
 ): OpinionQuestion[] {
   const scoredQuestionIds = new Set(
-    application.docEvaluations
+    docEvaluations
       .filter(isSavedEvaluation)
       .flatMap(({ scores }) => scores.map(({ question }) => question.id)),
   )
@@ -88,12 +87,12 @@ function toEvaluation(
 
 // 단체 운영진 순서대로, 평가가 없거나 작성 중(DRAFT)이면 평가 전
 function toEvaluatorOpinions(
-  application: OpinionsApplication,
+  { docEvaluations }: ApplicantOpinionsQuery,
   members: readonly EvaluatorMember[],
   questions: readonly OpinionQuestion[],
 ): EvaluatorOpinion[] {
   const savedByMemberId = new Map(
-    application.docEvaluations
+    docEvaluations
       .filter(isSavedEvaluation)
       .map((evaluation) => [evaluation.member.id, evaluation]),
   )
