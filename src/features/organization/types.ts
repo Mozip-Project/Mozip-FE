@@ -1,4 +1,5 @@
 import type { OrganizationScope, OrganizationType } from '@/gql/graphql'
+import type { FileRejection } from '@/utils/file'
 
 type MemberRole = 'owner' | 'member'
 
@@ -17,11 +18,28 @@ type OrganizationPlan =
   | { status: 'trialEnded' }
   | { status: 'package'; name: string }
 
-// 새 단체 등록 입력값, 유형·범위는 고르기 전 null
+// 형식·용량이 맞지 않는 파일도 오류 줄로 보여 주려고 함께 보관
+type OrganizationProofFile = {
+  file: File
+  rejection: FileRejection | null
+}
+
+// 새 단체 등록 입력값, 고르기 전·인증 전은 null
 type OrganizationRegisterValues = {
   name: string
   type: OrganizationType | null
   scope: OrganizationScope | null
+  email: string
+  emailCode: string
+  verifiedEmail: string | null
+  proofLink: string
+  proofFile: OrganizationProofFile | null
 }
 
-export type { MemberRole, OrganizationMember, OrganizationPlan, OrganizationRegisterValues }
+export type {
+  MemberRole,
+  OrganizationMember,
+  OrganizationPlan,
+  OrganizationProofFile,
+  OrganizationRegisterValues,
+}

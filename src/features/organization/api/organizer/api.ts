@@ -1,10 +1,14 @@
 import {
+  CreateOrganizationDocument,
   KeywordSuggestionsDocument,
   OrganizationMembersDocument,
   OrganizationProfileDocument,
   RegisterOrganizationSchoolDocument,
+  RequestOrganizationEmailVerificationDocument,
   UpdateOrganizationDocument,
   UpdateOrganizationLogoDocument,
+  VerifyOrganizationEmailDocument,
+  type CreateOrganizationInput,
   type UpdateOrganizationInput,
 } from '@/gql/graphql'
 import { uploadFile } from '@/lib/fileUpload'
@@ -44,11 +48,29 @@ async function getRegisterOrganizationSchool() {
   return data.me.school
 }
 
+async function requestOrganizationEmailVerification(email: string) {
+  const data = await requestGraphQL(RequestOrganizationEmailVerificationDocument, { email })
+  return data.requestOrganizationEmailVerification
+}
+
+async function verifyOrganizationEmail(email: string, code: string) {
+  const data = await requestGraphQL(VerifyOrganizationEmailDocument, { email, code })
+  return data.verifyOrganizationEmail
+}
+
+async function createOrganization(input: CreateOrganizationInput) {
+  const data = await requestGraphQL(CreateOrganizationDocument, { input })
+  return data.createOrganization
+}
+
 export {
+  createOrganization,
   getKeywordSuggestions,
   getOrganization,
   getOrganizationMembers,
   getRegisterOrganizationSchool,
+  requestOrganizationEmailVerification,
   updateOrganization,
   updateOrganizationLogo,
+  verifyOrganizationEmail,
 }

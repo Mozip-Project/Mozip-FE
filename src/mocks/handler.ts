@@ -1,5 +1,6 @@
 import { accountEditHandlers } from '@/features/account/mocks/accountEditHandlers'
 import { accountHandlers } from '@/features/account/mocks/accountHandlers'
+import { organizationRegisterHandlers } from '@/features/organization/mocks/organizationRegisterHandlers'
 import { managedPostingHandlers } from '@/features/posting/mocks/managedPostingHandlers'
 import { postingDetailHandlers } from '@/features/posting/mocks/postingDetailHandlers'
 import { postingDraftHandlers } from '@/features/posting/mocks/postingDraftHandlers'
@@ -27,6 +28,8 @@ const handlers: AnyHandler[] = [
   ...applicationFormHandlers,
   ...accountHandlers,
   ...accountEditHandlers,
+  // 단체 메일 인증은 서버에 없어 MSW, 단체 생성은 실서버
+  ...organizationRegisterHandlers,
   ...managedPostingHandlers,
   ...(isPostingDemoMode ? [] : postingDraftHandlers),
   ...recruitmentPostingHandlers,

@@ -12,6 +12,8 @@ const FILE_UPLOAD_PURPOSES = [
   'APPLICATION_ATTACHMENT',
   // TODO: 백엔드에 프로필 사진 용도 추가 요청 중, 이름·형식·용량 확정되면 맞춤
   'PROFILE_IMAGE',
+  // TODO: 단체 등록 증빙 용도가 서버에 없어 임시 이름, 백엔드 확정되면 맞춤
+  'ORGANIZATION_PROOF',
 ] as const
 
 type FileUploadPurpose = (typeof FILE_UPLOAD_PURPOSES)[number]

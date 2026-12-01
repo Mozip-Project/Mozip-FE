@@ -344,6 +344,12 @@ input UpdateNotificationSettingsInput {
 }
 
 type Mutation {
+  "개발 서버에 있음(로컬 schema.graphql 갱신 전). 호출자를 대표자로 등록하고 심사 상태 PENDING, 조합 오류는 COMMON_400(reason COUNCIL_LEVEL_REQUIRED 등)"
+  createOrganization(input: CreateOrganizationInput!): Organization!
+  "프론트 가정(서버·명세 없음, 백엔드 확인 필요): 단체 공식 메일로 인증코드 6자리 발송, 5분 유효"
+  requestOrganizationEmailVerification(email: String!): Boolean!
+  "프론트 가정(서버·명세 없음, 백엔드 확인 필요): 불일치·만료면 false"
+  verifyOrganizationEmail(email: String!, code: String!): Boolean!
   markNotificationsRead(ids: [ID!]!): Boolean!
   reportPosting(postingId: ID!, reason: ReportReason!, detail: String): Boolean!
   "단체명은 받지 않음, 그 단체 운영진만(아니면 COMMON_403)"
@@ -727,4 +733,18 @@ enum SchoolEmailVerificationStatus {
   PENDING
   SENT
   FAILED
+}
+
+# 개발 서버에 있음(로컬 schema.graphql 갱신 전), 인증한 단체 메일을 받는 필드는 아직 없어 백엔드 확인 필요
+input CreateOrganizationInput {
+  name: String!
+  type: OrganizationType!
+  "학생회면 필수, 그 외 단체는 넣으면 COMMON_400"
+  councilLevel: CouncilLevel
+  scope: OrganizationScope!
+  "교내면 필수, 연합이면 넣으면 COMMON_400"
+  schoolId: ID
+  noTeam: Boolean!
+  proofLink: String
+  proofFileUrl: String
 }

@@ -29,6 +29,8 @@ const UPLOAD_LIMIT_BY_PURPOSE = {
   ENROLLMENT_CERT: { acceptedTypes: [...IMAGE_TYPES, PDF_TYPE], maxSizeBytes: 10 * MB },
   // 백엔드 미정, 정보 수정 화면의 사진 선택 기준(PNG·JPG, 10MB)으로 가정
   PROFILE_IMAGE: { acceptedTypes: IMAGE_TYPES, maxSizeBytes: 10 * MB },
+  // 백엔드 미정, 단체 등록 화면 기준(PDF·JPG·PNG, 10MB)으로 가정
+  ORGANIZATION_PROOF: { acceptedTypes: [PDF_TYPE, ...IMAGE_TYPES], maxSizeBytes: 10 * MB },
   APPLICATION_ATTACHMENT: {
     acceptedTypes: [PDF_TYPE, ...IMAGE_TYPES, ...PPT_TYPES, 'video/mp4'],
     maxSizeBytes: 10 * MB,
@@ -113,8 +115,8 @@ const SERVER_UPLOAD_PURPOSES: readonly FileUploadPurpose[] = ['ORG_LOGO']
 const fileUploadHandlers = createFileUploadHandlers(
   FILE_UPLOAD_PURPOSES.filter((purpose) => !SERVER_UPLOAD_PURPOSES.includes(purpose)),
 )
-// 시연 모드용, 서버에 아직 없는 프로필 사진 용도만 MSW가 받음 (전시회 후 삭제)
-const profileImageUploadHandlers = createFileUploadHandlers(['PROFILE_IMAGE'])
+// 시연 모드용, 서버에 아직 없는 프로필 사진·단체 증빙 용도만 MSW가 받음 (전시회 후 삭제)
+const profileImageUploadHandlers = createFileUploadHandlers(['PROFILE_IMAGE', 'ORGANIZATION_PROOF'])
 // 로고 업로드가 필요한 테스트에서 server.use로 붙임
 const orgLogoUploadHandlers = createFileUploadHandlers(['ORG_LOGO'])
 

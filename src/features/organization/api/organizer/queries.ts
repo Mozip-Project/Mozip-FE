@@ -9,12 +9,15 @@ import {
 import { accountKeys } from '@/features/account/api/keys'
 import type { OrganizationProfileFieldsFragment, UpdateOrganizationInput } from '@/gql/graphql'
 import {
+  createOrganization,
   getKeywordSuggestions,
   getOrganization,
   getOrganizationMembers,
   getRegisterOrganizationSchool,
+  requestOrganizationEmailVerification,
   updateOrganization,
   updateOrganizationLogo,
+  verifyOrganizationEmail,
 } from './api'
 import { organizationKeys } from './keys'
 
@@ -83,11 +86,35 @@ function useRegisterOrganizationSchoolQuery() {
   })
 }
 
+function useRequestOrganizationEmailVerificationMutation() {
+  return useMutation({ mutationFn: requestOrganizationEmailVerification })
+}
+
+function useVerifyOrganizationEmailMutation() {
+  return useMutation({
+    mutationFn: ({ email, code }: { email: string; code: string }) =>
+      verifyOrganizationEmail(email, code),
+  })
+}
+
+// 새 단체가 소속에 생기므로 내 정보를 다시 받음
+function useCreateOrganizationMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createOrganization,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.me }),
+  })
+}
+
 export {
+  useCreateOrganizationMutation,
   useKeywordSuggestionsQuery,
   useOrganizationMembersQuery,
   useOrganizationQuery,
   useRegisterOrganizationSchoolQuery,
+  useRequestOrganizationEmailVerificationMutation,
   useUpdateOrganizationLogoMutation,
   useUpdateOrganizationMutation,
+  useVerifyOrganizationEmailMutation,
 }

@@ -65,3 +65,18 @@ query RegisterOrganizationSchool {
     }
   }
 }
+
+mutation RequestOrganizationEmailVerification($email: String!) {
+  requestOrganizationEmailVerification(email: $email)
+}
+
+mutation VerifyOrganizationEmail($email: String!, $code: String!) {
+  verifyOrganizationEmail(email: $email, code: $code)
+}
+
+mutation CreateOrganization($input: CreateOrganizationInput!) {
+  createOrganization(input: $input) {
+    id
+    reviewStatus
+  }
+}

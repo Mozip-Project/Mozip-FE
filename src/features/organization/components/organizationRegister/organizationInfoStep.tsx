@@ -23,7 +23,11 @@ type OrganizationInfoStepProps = {
 }
 
 // 이름·유형·범위를 모두 채워야 다음 단계 가능
-function isInfoStepComplete({ name, type, scope }: OrganizationRegisterValues) {
+function isInfoStepComplete({
+  name,
+  type,
+  scope,
+}: Pick<OrganizationRegisterValues, 'name' | 'type' | 'scope'>) {
   return name.trim() !== '' && type !== null && scope !== null
 }
 

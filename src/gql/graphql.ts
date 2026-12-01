@@ -60,6 +60,25 @@ export type ChangePasswordInput = {
   newPassword: string;
 };
 
+/** 학생회 세부 구분 (총학생회 / 단과대 / 학과) */
+export type CouncilLevel =
+  | 'COLLEGE'
+  | 'DEPARTMENT'
+  | 'UNIVERSITY';
+
+export type CreateOrganizationInput = {
+  /** 학생회면 필수, 그 외 단체는 넣으면 COMMON_400 */
+  councilLevel?: CouncilLevel | null | undefined;
+  name: string;
+  noTeam: boolean;
+  proofFileUrl?: string | null | undefined;
+  proofLink?: string | null | undefined;
+  /** 교내면 필수, 연합이면 넣으면 COMMON_400 */
+  schoolId?: string | number | null | undefined;
+  scope: OrganizationScope;
+  type: OrganizationType;
+};
+
 export type DocEvaluationTab =
   | 'ALL'
   /** 내 평가가 SAVED */
@@ -568,6 +587,28 @@ export type RegisterOrganizationSchoolQueryVariables = Exact<{ [key: string]: ne
 
 
 export type RegisterOrganizationSchoolQuery = { me: { school: { id: string, name: string } | null } };
+
+export type RequestOrganizationEmailVerificationMutationVariables = Exact<{
+  email: string;
+}>;
+
+
+export type RequestOrganizationEmailVerificationMutation = { requestOrganizationEmailVerification: boolean };
+
+export type VerifyOrganizationEmailMutationVariables = Exact<{
+  email: string;
+  code: string;
+}>;
+
+
+export type VerifyOrganizationEmailMutation = { verifyOrganizationEmail: boolean };
+
+export type CreateOrganizationMutationVariables = Exact<{
+  input: CreateOrganizationInput;
+}>;
+
+
+export type CreateOrganizationMutation = { createOrganization: { id: string, reviewStatus: ReviewStatus } };
 
 export type ReportPostingMutationVariables = Exact<{
   postingId: string | number;
@@ -1717,6 +1758,24 @@ export const RegisterOrganizationSchoolDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RegisterOrganizationSchoolQuery, RegisterOrganizationSchoolQueryVariables>;
+export const RequestOrganizationEmailVerificationDocument = new TypedDocumentString(`
+    mutation RequestOrganizationEmailVerification($email: String!) {
+  requestOrganizationEmailVerification(email: $email)
+}
+    `) as unknown as TypedDocumentString<RequestOrganizationEmailVerificationMutation, RequestOrganizationEmailVerificationMutationVariables>;
+export const VerifyOrganizationEmailDocument = new TypedDocumentString(`
+    mutation VerifyOrganizationEmail($email: String!, $code: String!) {
+  verifyOrganizationEmail(email: $email, code: $code)
+}
+    `) as unknown as TypedDocumentString<VerifyOrganizationEmailMutation, VerifyOrganizationEmailMutationVariables>;
+export const CreateOrganizationDocument = new TypedDocumentString(`
+    mutation CreateOrganization($input: CreateOrganizationInput!) {
+  createOrganization(input: $input) {
+    id
+    reviewStatus
+  }
+}
+    `) as unknown as TypedDocumentString<CreateOrganizationMutation, CreateOrganizationMutationVariables>;
 export const ReportPostingDocument = new TypedDocumentString(`
     mutation ReportPosting($postingId: ID!, $reason: ReportReason!, $detail: String) {
   reportPosting(postingId: $postingId, reason: $reason, detail: $detail)
