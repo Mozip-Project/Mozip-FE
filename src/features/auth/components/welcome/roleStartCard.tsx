@@ -24,7 +24,14 @@ function RoleStartCard({
   return (
     <Link
       href={href}
-      onClick={onNavigate}
+      // 같은 탭 이동에서만 실행, 새 탭 열기는 잠그지 않고 이동 중이면 키보드 실행도 취소
+      onNavigate={(event) => {
+        if (isDisabled) {
+          event.preventDefault()
+          return
+        }
+        onNavigate()
+      }}
       aria-disabled={isDisabled}
       className={cn(
         'flex min-w-0 flex-1 flex-col overflow-hidden rounded-l border border-neutral-subtle bg-layer-default',
