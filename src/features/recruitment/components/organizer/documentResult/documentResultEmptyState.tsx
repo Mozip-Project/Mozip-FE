@@ -1,6 +1,8 @@
 import SearchIcon from '@/assets/icons/search.svg'
-import { RecruitmentBoardFilterEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardFilterEmptyState'
-import { RecruitmentBoardSearchEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardSearchEmptyState'
+import {
+  RecruitmentBoardFilterEmptyState,
+  RecruitmentBoardSearchEmptyState,
+} from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardEmptyState'
 import type { DocumentResultQuery } from '@/features/recruitment/types/documentResult'
 import { getDocumentResultFilterEmptyDescription } from '@/features/recruitment/utils/documentResult'
 

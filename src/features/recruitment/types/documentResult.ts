@@ -46,7 +46,7 @@ type DocumentResultApplicant = {
 }
 
 // 포지션은 서버 포지션 ID, 빈 목록은 전체 포지션
-type DocumentResultQuery = RecruitmentBoardQuery<DocumentResultStatus, DocumentResultSort, string>
+type DocumentResultQuery = RecruitmentBoardQuery<DocumentResultStatus, DocumentResultSort>
 
 // 확정 버튼·확정 팝업·하단 바용, 필터·검색과 무관한 공고 전체 기준
 type DocumentResultTotals = {

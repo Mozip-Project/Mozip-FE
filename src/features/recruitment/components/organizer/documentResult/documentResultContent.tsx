@@ -2,11 +2,11 @@
 
 import { useParams, useSearchParams } from 'next/navigation'
 import { Badge } from '@/components/ui/Badge/badge'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import {
   RecruitmentBoard,
   type RecruitmentBoardQueryChange,
 } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoard'
-import { RecruitmentBoardLoadError } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardLoadError'
 import { useDocumentResults } from '@/features/recruitment/hooks/useDocumentResults'
 import {
   DOCUMENT_RESULT_SORT_LABEL,
@@ -81,7 +81,7 @@ function DocumentResultContent() {
 
   // 목록 조건은 URL에만 두고 서버 렌더링 없이 갱신, 포지션을 모두 고르면 전체로 처리
   function handleQueryChange(
-    change: RecruitmentBoardQueryChange<DocumentResultStatus, DocumentResultSort, string>,
+    change: RecruitmentBoardQueryChange<DocumentResultStatus, DocumentResultSort>,
   ) {
     let positions = query.positions
     if (change.positions) {
@@ -171,7 +171,7 @@ function DocumentResultContentFallback({ isError = false }: { isError?: boolean 
       isPlaceholder
     >
       {isError ? (
-        <RecruitmentBoardLoadError />
+        <ErrorState kind="temporary" homeHref="/manage" />
       ) : (
         <div className="animate-skeleton-delayed-show">
           <DocumentResultSkeletonTable />

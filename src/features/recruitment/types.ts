@@ -9,11 +9,9 @@ const DOCUMENT_REVIEW_PAGE_SIZE = 10
 const APPLICATION_NOT_FOUND_CODE = 'APPLICATION_404'
 
 const DOCUMENT_REVIEW_STATUSES = ['all', 'pending', 'done'] as const
-const DOCUMENT_REVIEW_POSITIONS = ['design', 'development', 'planning'] as const
 const DOCUMENT_REVIEW_SORTS = ['submittedDesc', 'submittedAsc', 'nameAsc', 'nameDesc'] as const
 
 type DocumentReviewStatus = (typeof DOCUMENT_REVIEW_STATUSES)[number]
-type DocumentReviewPosition = (typeof DOCUMENT_REVIEW_POSITIONS)[number]
 type DocumentReviewSort = (typeof DOCUMENT_REVIEW_SORTS)[number]
 
 const DOCUMENT_REVIEW_STATUS_LABEL = {
@@ -21,12 +19,6 @@ const DOCUMENT_REVIEW_STATUS_LABEL = {
   pending: '평가 전',
   done: '평가 완료',
 } satisfies Record<DocumentReviewStatus, string>
-
-const DOCUMENT_REVIEW_POSITION_LABEL = {
-  design: '디자인',
-  development: '개발',
-  planning: '기획',
-} satisfies Record<DocumentReviewPosition, string>
 
 const DOCUMENT_REVIEW_SORT_LABEL = {
   submittedDesc: '제출일 최신순',
@@ -48,20 +40,17 @@ type DocumentReviewApplicant = {
 }
 
 // 탭·포지션·정렬·검색·페이지를 URL로 관리하는 모집 관리 목록 공통 조건
-type RecruitmentBoardQuery<
-  TStatus extends string,
-  TSort extends string,
-  TPosition extends string = DocumentReviewPosition,
-> = {
+// 포지션은 서버 포지션 ID, 빈 목록은 전체 포지션
+type RecruitmentBoardQuery<TStatus extends string, TSort extends string> = {
   status: TStatus
-  positions: readonly TPosition[]
+  positions: readonly string[]
   sort: TSort
   keyword: string
   page: number
 }
 
 // 포지션은 서버 포지션 ID, 빈 목록은 전체 포지션
-type DocumentReviewQuery = RecruitmentBoardQuery<DocumentReviewStatus, DocumentReviewSort, string>
+type DocumentReviewQuery = RecruitmentBoardQuery<DocumentReviewStatus, DocumentReviewSort>
 
 type DocumentReviewPositionOption = {
   value: string
@@ -197,8 +186,6 @@ export {
   APPLICANT_MANAGEMENT_PAGE_SIZE,
   APPLICATION_NOT_FOUND_CODE,
   DOCUMENT_REVIEW_PAGE_SIZE,
-  DOCUMENT_REVIEW_POSITION_LABEL,
-  DOCUMENT_REVIEW_POSITIONS,
   DOCUMENT_REVIEW_SORT_LABEL,
   DOCUMENT_REVIEW_SORTS,
   DOCUMENT_REVIEW_STATUS_LABEL,
@@ -216,7 +203,6 @@ export type {
   DocumentReviewAction,
   DocumentReviewApplicant,
   DocumentReviewApplicantPage,
-  DocumentReviewPosition,
   DocumentReviewPositionOption,
   DocumentReviewQuery,
   DocumentReviewSort,

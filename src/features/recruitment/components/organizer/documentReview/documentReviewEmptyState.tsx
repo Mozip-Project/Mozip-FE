@@ -7,9 +7,11 @@ import FilterIcon from '@/assets/icons/filter.svg'
 import LinkIcon from '@/assets/icons/link.svg'
 import UsersIcon from '@/assets/icons/users.svg'
 import { Button } from '@/components/ui/Button/button'
-import { RecruitmentBoardEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardEmptyState'
-import { RecruitmentBoardFilterEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardFilterEmptyState'
-import { RecruitmentBoardSearchEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardSearchEmptyState'
+import {
+  RecruitmentBoardEmptyState,
+  RecruitmentBoardFilterEmptyState,
+  RecruitmentBoardSearchEmptyState,
+} from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardEmptyState'
 import { getDocumentResultPath } from '@/features/recruitment/routes'
 import type { DocumentReviewStatus } from '@/features/recruitment/types'
 import type { Route } from 'next'
