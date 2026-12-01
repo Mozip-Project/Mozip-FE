@@ -105,3 +105,20 @@ query MyOrganizationReviews {
     }
   }
 }
+
+# 승인 후 운영진 홈에 처음 들어올 때만 개설 완료 안내
+query OrganizationOpeningNoticeSeen($organizationId: ID!) {
+  organizationOpeningNoticeSeen(organizationId: $organizationId)
+}
+
+mutation MarkOrganizationOpeningNoticeSeen($organizationId: ID!) {
+  markOrganizationOpeningNoticeSeen(organizationId: $organizationId)
+}
+
+query OrganizationOpening($id: ID!) {
+  organization(id: $id) {
+    id
+    name
+    trialEndsAt
+  }
+}

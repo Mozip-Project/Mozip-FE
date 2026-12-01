@@ -1,9 +1,12 @@
 import {
   CreateOrganizationDocument,
   KeywordSuggestionsDocument,
+  MarkOrganizationOpeningNoticeSeenDocument,
   MyOrganizationReviewsDocument,
   OrganizationMembersDocument,
   OrganizationNameAvailableDocument,
+  OrganizationOpeningDocument,
+  OrganizationOpeningNoticeSeenDocument,
   OrganizationProfileDocument,
   RegisterOrganizationSchoolDocument,
   RequestOrganizationEmailVerificationDocument,
@@ -55,6 +58,21 @@ async function getMyOrganizationReviews() {
   return data.me.memberships
 }
 
+async function getOrganizationOpening(organizationId: string) {
+  const data = await requestGraphQL(OrganizationOpeningDocument, { id: organizationId })
+  return data.organization
+}
+
+async function getOrganizationOpeningNoticeSeen(organizationId: string) {
+  const data = await requestGraphQL(OrganizationOpeningNoticeSeenDocument, { organizationId })
+  return data.organizationOpeningNoticeSeen
+}
+
+async function markOrganizationOpeningNoticeSeen(organizationId: string) {
+  const data = await requestGraphQL(MarkOrganizationOpeningNoticeSeenDocument, { organizationId })
+  return data.markOrganizationOpeningNoticeSeen
+}
+
 // 같은 이름의 단체가 없으면 true
 async function getOrganizationNameAvailable(name: string) {
   const data = await requestGraphQL(OrganizationNameAvailableDocument, { name })
@@ -83,7 +101,10 @@ export {
   getOrganization,
   getOrganizationMembers,
   getOrganizationNameAvailable,
+  getOrganizationOpening,
+  getOrganizationOpeningNoticeSeen,
   getRegisterOrganizationSchool,
+  markOrganizationOpeningNoticeSeen,
   requestOrganizationEmailVerification,
   updateOrganization,
   updateOrganizationLogo,

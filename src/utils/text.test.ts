@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { getTextLength, insertTextAt, trimTextBeforeCaret, withDirectionParticle } from './text'
+import {
+  getTextLength,
+  insertTextAt,
+  trimTextBeforeCaret,
+  withDirectionParticle,
+  withSubjectParticle,
+} from './text'
 
 describe('withDirectionParticle', () => {
   it('받침이 있으면 으로', () => {
@@ -77,5 +83,18 @@ describe('trimTextBeforeCaret', () => {
     const text = 'é'
 
     expect(trimTextBeforeCaret(text, 1, 1)).toEqual({ text, caret: 1 })
+  })
+})
+
+describe('withSubjectParticle', () => {
+  it('받침이 있으면 이', () => {
+    expect(withSubjectParticle('모집단')).toBe('모집단이')
+    expect(withSubjectParticle('멋쟁이사자처럼')).toBe('멋쟁이사자처럼이')
+  })
+
+  it('받침이 없거나 한글이 아닌 끝 글자면 가', () => {
+    expect(withSubjectParticle('동아리')).toBe('동아리가')
+    expect(withSubjectParticle('UXUX')).toBe('UXUX가')
+    expect(withSubjectParticle('MOZIP 2')).toBe('MOZIP 2가')
   })
 })

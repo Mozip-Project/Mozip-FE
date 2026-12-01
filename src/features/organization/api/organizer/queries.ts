@@ -15,7 +15,10 @@ import {
   getOrganization,
   getOrganizationMembers,
   getOrganizationNameAvailable,
+  getOrganizationOpening,
+  getOrganizationOpeningNoticeSeen,
   getRegisterOrganizationSchool,
+  markOrganizationOpeningNoticeSeen,
   requestOrganizationEmailVerification,
   updateOrganization,
   updateOrganizationLogo,
@@ -95,6 +98,28 @@ function useMyOrganizationReviewsQuery() {
   })
 }
 
+// 현재 단체를 아직 모르면(null) 요청 보류
+function useOrganizationOpeningNoticeSeenQuery(organizationId: string | null) {
+  return useQuery({
+    queryKey: organizationKeys.openingNoticeSeen(organizationId ?? ''),
+    queryFn: organizationId ? () => getOrganizationOpeningNoticeSeen(organizationId) : skipToken,
+    // 다시 들어올 때 이전의 '안 봤음' 값으로 안내가 잠깐 다시 보이지 않도록 캐시를 남기지 않음
+    gcTime: 0,
+  })
+}
+
+function useOrganizationOpeningQuery(organizationId: string) {
+  return useQuery({
+    queryKey: organizationKeys.opening(organizationId),
+    queryFn: () => getOrganizationOpening(organizationId),
+  })
+}
+
+// 기록만 하고 다시 받지 않음, 지금 보고 있는 안내가 바로 사라지지 않게 함
+function useMarkOrganizationOpeningNoticeSeenMutation() {
+  return useMutation({ mutationFn: markOrganizationOpeningNoticeSeen })
+}
+
 // 버튼을 눌렀을 때만 확인해 mutation으로 다룸
 function useCheckOrganizationNameMutation() {
   return useMutation({ mutationFn: getOrganizationNameAvailable })
@@ -129,8 +154,11 @@ export {
   useCheckOrganizationNameMutation,
   useCreateOrganizationMutation,
   useKeywordSuggestionsQuery,
+  useMarkOrganizationOpeningNoticeSeenMutation,
   useMyOrganizationReviewsQuery,
   useOrganizationMembersQuery,
+  useOrganizationOpeningNoticeSeenQuery,
+  useOrganizationOpeningQuery,
   useOrganizationQuery,
   useRegisterOrganizationSchoolQuery,
   useRequestOrganizationEmailVerificationMutation,

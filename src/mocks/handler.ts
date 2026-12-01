@@ -1,5 +1,6 @@
 import { accountEditHandlers } from '@/features/account/mocks/accountEditHandlers'
 import { accountHandlers } from '@/features/account/mocks/accountHandlers'
+import { organizationOpeningHandlers } from '@/features/organization/mocks/organizationOpeningHandlers'
 import { organizationRegisterHandlers } from '@/features/organization/mocks/organizationRegisterHandlers'
 import { managedPostingHandlers } from '@/features/posting/mocks/managedPostingHandlers'
 import { postingDetailHandlers } from '@/features/posting/mocks/postingDetailHandlers'
@@ -30,6 +31,8 @@ const handlers: AnyHandler[] = [
   ...accountEditHandlers,
   // 단체 이름 중복 확인·메일 인증은 서버에 없어 MSW, 단체 생성은 실서버
   ...organizationRegisterHandlers,
+  // 개설 완료 안내 기록은 서버에 없어 MSW, 단체 정보는 실서버
+  ...organizationOpeningHandlers,
   ...managedPostingHandlers,
   ...(isPostingDemoMode ? [] : postingDraftHandlers),
   ...recruitmentPostingHandlers,

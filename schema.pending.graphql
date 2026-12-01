@@ -3,6 +3,8 @@
 # 서버에 Mutation 타입이 생기면 아래 type Mutation을 extend type Mutation으로 변경
 
 extend type Query {
+  "프론트 가정(서버 없음, 백엔드 요청 중): 승인 후 개설 완료 안내를 이미 봤으면 true"
+  organizationOpeningNoticeSeen(organizationId: ID!): Boolean!
   "프론트 가정(서버·명세 없음, 백엔드 확인 필요): 같은 이름의 단체가 없으면 true"
   organizationNameAvailable(name: String!): Boolean!
   "role 생략 시 지원자·운영진 전체. 최신순, 받은 개수가 size보다 적으면 마지막 페이지"
@@ -346,6 +348,8 @@ input UpdateNotificationSettingsInput {
 }
 
 type Mutation {
+  "프론트 가정(서버 없음, 백엔드 요청 중): 개설 완료 안내를 본 것으로 기록"
+  markOrganizationOpeningNoticeSeen(organizationId: ID!): Boolean!
   "개발 서버에 있음(로컬 schema.graphql 갱신 전). 호출자를 대표자로 등록하고 심사 상태 PENDING, 조합 오류는 COMMON_400(reason COUNCIL_LEVEL_REQUIRED 등)"
   createOrganization(input: CreateOrganizationInput!): Organization!
   "프론트 가정(서버·명세 없음, 백엔드 확인 필요): 단체 공식 메일로 인증코드 6자리 발송, 5분 유효"

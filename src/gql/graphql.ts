@@ -622,6 +622,27 @@ export type MyOrganizationReviewsQueryVariables = Exact<{ [key: string]: never; 
 
 export type MyOrganizationReviewsQuery = { me: { memberships: Array<{ role: MemberRole, organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, email: string | null, reviewStatus: ReviewStatus, createdAt: string, school: { name: string } | null } }> } };
 
+export type OrganizationOpeningNoticeSeenQueryVariables = Exact<{
+  organizationId: string | number;
+}>;
+
+
+export type OrganizationOpeningNoticeSeenQuery = { organizationOpeningNoticeSeen: boolean };
+
+export type MarkOrganizationOpeningNoticeSeenMutationVariables = Exact<{
+  organizationId: string | number;
+}>;
+
+
+export type MarkOrganizationOpeningNoticeSeenMutation = { markOrganizationOpeningNoticeSeen: boolean };
+
+export type OrganizationOpeningQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type OrganizationOpeningQuery = { organization: { id: string, name: string, trialEndsAt: string | null } };
+
 export type ReportPostingMutationVariables = Exact<{
   postingId: string | number;
   reason: ReportReason;
@@ -1815,6 +1836,25 @@ export const MyOrganizationReviewsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<MyOrganizationReviewsQuery, MyOrganizationReviewsQueryVariables>;
+export const OrganizationOpeningNoticeSeenDocument = new TypedDocumentString(`
+    query OrganizationOpeningNoticeSeen($organizationId: ID!) {
+  organizationOpeningNoticeSeen(organizationId: $organizationId)
+}
+    `) as unknown as TypedDocumentString<OrganizationOpeningNoticeSeenQuery, OrganizationOpeningNoticeSeenQueryVariables>;
+export const MarkOrganizationOpeningNoticeSeenDocument = new TypedDocumentString(`
+    mutation MarkOrganizationOpeningNoticeSeen($organizationId: ID!) {
+  markOrganizationOpeningNoticeSeen(organizationId: $organizationId)
+}
+    `) as unknown as TypedDocumentString<MarkOrganizationOpeningNoticeSeenMutation, MarkOrganizationOpeningNoticeSeenMutationVariables>;
+export const OrganizationOpeningDocument = new TypedDocumentString(`
+    query OrganizationOpening($id: ID!) {
+  organization(id: $id) {
+    id
+    name
+    trialEndsAt
+  }
+}
+    `) as unknown as TypedDocumentString<OrganizationOpeningQuery, OrganizationOpeningQueryVariables>;
 export const ReportPostingDocument = new TypedDocumentString(`
     mutation ReportPosting($postingId: ID!, $reason: ReportReason!, $detail: String) {
   reportPosting(postingId: $postingId, reason: $reason, detail: $detail)
