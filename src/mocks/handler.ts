@@ -1,35 +1,21 @@
 import { accountEditHandlers } from '@/features/account/mocks/accountEditHandlers'
 import { accountHandlers } from '@/features/account/mocks/accountHandlers'
-import { managedPostingHandlers } from '@/features/posting/mocks/managedPostingHandlers'
-import { postingDetailHandlers } from '@/features/posting/mocks/postingDetailHandlers'
-import { postingDraftHandlers } from '@/features/posting/mocks/postingDraftHandlers'
-import { postingListHandlers } from '@/features/posting/mocks/postingListHandlers'
-import { postingReportHandlers } from '@/features/posting/mocks/postingReportHandlers'
 import { applicantManagementHandlers } from '@/features/recruitment/mocks/applicantManagementHandlers'
 import { applicantOpinionsHandlers } from '@/features/recruitment/mocks/applicantOpinionsHandlers'
 import { applicationFormHandlers } from '@/features/recruitment/mocks/applicationFormHandlers'
 import { documentResultHandlers } from '@/features/recruitment/mocks/documentResultHandlers'
 import { documentReviewHandlers } from '@/features/recruitment/mocks/documentReviewHandlers'
 import { interviewTimetableHandlers } from '@/features/recruitment/mocks/interviewTimetableHandlers'
-import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruitmentPostingHandlers'
 import { resultNoticeHandlers } from '@/features/recruitment/mocks/resultNoticeHandlers'
 import { submittedApplicationHandlers } from '@/features/recruitment/mocks/submittedApplicationHandlers'
-import { fileUploadHandlers, profileImageUploadHandlers } from './fileUploadHandlers'
+import { fileUploadHandlers } from './fileUploadHandlers'
 import type { AnyHandler } from 'msw'
 
-// 전시회 시연 모드는 공고 작성 저장·조회·게시를 실제 서버로 보냄 (전시회 후 삭제)
-const isPostingDemoMode = process.env.NEXT_PUBLIC_POSTING_DEMO_MODE === 'enabled'
-
+// 공고(posting)와 모집 공고 조회(RecruitmentPosting)는 실서버라 handler 없음
 const handlers: AnyHandler[] = [
-  ...postingListHandlers,
-  ...postingDetailHandlers,
-  ...postingReportHandlers,
   ...applicationFormHandlers,
   ...accountHandlers,
   ...accountEditHandlers,
-  ...managedPostingHandlers,
-  ...(isPostingDemoMode ? [] : postingDraftHandlers),
-  ...recruitmentPostingHandlers,
   ...applicantManagementHandlers,
   ...documentReviewHandlers,
   ...documentResultHandlers,
@@ -37,8 +23,7 @@ const handlers: AnyHandler[] = [
   ...resultNoticeHandlers,
   ...interviewTimetableHandlers,
   ...submittedApplicationHandlers,
-  // 시연 모드는 공고 작성이 실제 서버로 가서 업로드도 실제 presigned-url 사용, 서버에 없는 프로필 사진만 MSW
-  ...(isPostingDemoMode ? profileImageUploadHandlers : fileUploadHandlers),
+  ...fileUploadHandlers,
 ]
 
 export { handlers }

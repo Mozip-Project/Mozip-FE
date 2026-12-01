@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
+import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruitmentPostingHandlers'
 import { parseDocumentReviewQuery } from '@/features/recruitment/utils/documentReviewQuery'
+import { server } from '@/mocks/server'
 import { useDocumentReview } from './useDocumentReview'
 import type { PropsWithChildren } from 'react'
 
@@ -26,6 +28,10 @@ function renderReview(postingId: string, searchParams: Record<string, string> = 
     wrapper: Wrapper,
   })
 }
+
+beforeEach(() => {
+  server.use(...recruitmentPostingHandlers)
+})
 
 describe('useDocumentReview (MSW)', () => {
   it('내 평가 없음은 평가하기, 저장 완료는 평가 수정으로 표시', async () => {

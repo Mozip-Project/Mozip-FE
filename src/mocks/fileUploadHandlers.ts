@@ -107,21 +107,24 @@ function createFileUploadHandlers(mockedPurposes: readonly FileUploadPurpose[]) 
   ]
 }
 
-// 단체 로고는 단체 프로필 API와 함께 실서버로 보냄
-const SERVER_UPLOAD_PURPOSES: readonly FileUploadPurpose[] = ['ORG_LOGO']
+// 단체 로고·공고 이미지는 단체·공고 API와 함께 실서버로 보냄
+const SERVER_UPLOAD_PURPOSES: readonly FileUploadPurpose[] = ['ORG_LOGO', 'POSTING_IMAGE']
 
 const fileUploadHandlers = createFileUploadHandlers(
   FILE_UPLOAD_PURPOSES.filter((purpose) => !SERVER_UPLOAD_PURPOSES.includes(purpose)),
 )
-// 시연 모드용, 서버에 아직 없는 프로필 사진 용도만 MSW가 받음 (전시회 후 삭제)
+// 프로필 사진 업로드만 확인하는 테스트에서 server.use로 붙임
 const profileImageUploadHandlers = createFileUploadHandlers(['PROFILE_IMAGE'])
 // 로고 업로드가 필요한 테스트에서 server.use로 붙임
 const orgLogoUploadHandlers = createFileUploadHandlers(['ORG_LOGO'])
+// 공고 이미지 업로드가 필요한 테스트에서 server.use로 붙임
+const postingImageUploadHandlers = createFileUploadHandlers(['POSTING_IMAGE'])
 
 export {
   fileUploadHandlers,
   getUploadedFileUrl,
   orgLogoUploadHandlers,
+  postingImageUploadHandlers,
   profileImageUploadHandlers,
   resetUploadedFiles,
 }

@@ -1,4 +1,4 @@
-// 목데이터에서 내가 대표자로 있는 단체 id. 전시회 시연 모드는 공고 작성이 실제 서버로 가서 실제 시연용 단체 id로 맞춤
+// 목데이터에서 내가 대표자로 있는 단체 id, 개발 서버 운영진 계정의 단체(단체 1)와 같은 id
 const MOCK_ORGANIZATION_ID = '1'
 const MOCK_ORGANIZATION_NAME = '한국대학생IT경영학회'
 // public/mocks의 로고 파일

@@ -1,17 +1,23 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getPostingDraft, savePostingDraft } from '@/features/posting/api/organizer/api'
-import { resetManagedPostings } from '@/features/posting/mocks/managedPostingHandlers'
-import { resetPostingDrafts } from '@/features/posting/mocks/postingDraftHandlers'
+import {
+  resetManagedPostings,
+  managedPostingHandlers,
+} from '@/features/posting/mocks/managedPostingHandlers'
+import {
+  resetPostingDrafts,
+  postingDraftHandlers,
+} from '@/features/posting/mocks/postingDraftHandlers'
 import {
   EMPTY_POSTING_CREATE,
   type PostingCreateValues,
 } from '@/features/posting/schemas/postingCreateValues'
 import { createQuestion } from '@/features/posting/utils/postingQuestions'
 import type { SavePostingDraftMutation, SavePostingDraftMutationVariables } from '@/gql/graphql'
-import { resetUploadedFiles } from '@/mocks/fileUploadHandlers'
+import { resetUploadedFiles, postingImageUploadHandlers } from '@/mocks/fileUploadHandlers'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { MOCK_ORGANIZATION_ID } from '@/mocks/mockOrganization'
 import { server } from '@/mocks/server'
@@ -98,6 +104,10 @@ function countPresignedRequests() {
   )
   return counter
 }
+
+beforeEach(() => {
+  server.use(...postingDraftHandlers, ...managedPostingHandlers, ...postingImageUploadHandlers)
+})
 
 describe('usePostingDraftSave 대표 이미지', () => {
   it('새로 고른 대표 이미지를 올린 뒤 받은 주소로 저장, 같은 파일은 다시 올리지 않음', async () => {

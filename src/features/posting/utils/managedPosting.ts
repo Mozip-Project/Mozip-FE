@@ -1,14 +1,11 @@
-import type { ManagedPosting, ManagedPostingStatus } from '@/features/posting/types'
-import type { RecruitmentProgress, RecruitmentSchedule } from '@/features/recruitment/types'
+import type {
+  ManagedPosting,
+  ManagedPostingStatus,
+  RecruitmentProgress,
+  RecruitmentSchedule,
+} from '@/features/posting/types'
 import type { ManagedPostingFieldsFragment, PostingStatus } from '@/gql/graphql'
 import { getSeoulIsoDate } from '@/utils/date'
-
-// 명세의 공고 관리 탭별 조회 상태
-const MANAGED_POSTING_TAB_STATUSES = {
-  published: ['RECRUITING', 'DOC_REVIEW', 'DOC_RESULT_NOTICE', 'INTERVIEW', 'FINAL_RESULT'],
-  draft: ['DRAFT'],
-  closed: ['ENDED'],
-} as const satisfies Record<ManagedPostingStatus, readonly PostingStatus[]>
 
 // 홈 스테퍼 위치, 서류 결과 안내 이후 단계는 공고 관리에서 다뤄 홈에서는 마지막 칸 유지
 type HomeStage = 'posting' | 'application' | 'documentReview' | 'lastStage'
@@ -81,11 +78,10 @@ function toManagedPosting(posting: ManagedPostingFieldsFragment): ManagedPosting
     return {
       ...base,
       status: tab,
-      latestRank: posting.bumpRank,
       canUp: posting.status === 'RECRUITING',
     }
   }
   return { ...base, status: tab }
 }
 
-export { MANAGED_POSTING_TAB_STATUSES, toManagedPosting }
+export { toManagedPosting }

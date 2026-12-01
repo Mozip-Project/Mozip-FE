@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { MANAGED_POSTING_TAB_STATUSES } from '@/features/posting/types'
 import type { ManagedPostingFieldsFragment, PostingStatus } from '@/gql/graphql'
-import { MANAGED_POSTING_TAB_STATUSES, toManagedPosting } from './managedPosting'
+import { toManagedPosting } from './managedPosting'
 
 const ALL_STATUSES: PostingStatus[] = [
   'DRAFT',
@@ -22,7 +23,6 @@ const POSTING: ManagedPostingFieldsFragment = {
   docResultConfirmedAt: null,
   docResultAt: '2026-10-18T10:00:00+09:00',
   finalResultAt: '2026-10-27T10:00:00+09:00',
-  bumpRank: 18,
 }
 
 describe('MANAGED_POSTING_TAB_STATUSES', () => {
@@ -56,19 +56,13 @@ describe('toManagedPosting', () => {
     },
   )
 
-  it('지원 접수 중인 공고만 UP 가능, 순위는 서버 값 사용', () => {
-    expect(toManagedPosting(POSTING)).toMatchObject({ canUp: true, latestRank: 18 })
-    expect(toManagedPosting({ ...POSTING, status: 'DOC_REVIEW', bumpRank: null })).toMatchObject({
-      canUp: false,
-      latestRank: null,
-    })
+  it('지원 접수 중인 공고만 UP 가능', () => {
+    expect(toManagedPosting(POSTING)).toMatchObject({ canUp: true })
+    expect(toManagedPosting({ ...POSTING, status: 'DOC_REVIEW' })).toMatchObject({ canUp: false })
   })
 
-  it('진행 중이 아닌 공고에는 순위·UP 정보 없음', () => {
-    const posting = toManagedPosting({ ...POSTING, status: 'ENDED' })
-
-    expect(posting).not.toHaveProperty('latestRank')
-    expect(posting).not.toHaveProperty('canUp')
+  it('진행 중이 아닌 공고에는 UP 정보 없음', () => {
+    expect(toManagedPosting({ ...POSTING, status: 'ENDED' })).not.toHaveProperty('canUp')
   })
 
   it('서버 시각을 한국 날짜로 바꿔 일정에 사용', () => {
@@ -95,7 +89,6 @@ describe('toManagedPosting', () => {
       recruitEndAt: null,
       docResultAt: null,
       finalResultAt: null,
-      bumpRank: null,
     })
 
     expect(posting.progress.schedule).toEqual({

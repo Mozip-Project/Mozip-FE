@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
+import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruitmentPostingHandlers'
 import { parseDocumentResultQuery } from '@/features/recruitment/utils/documentResultQuery'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { server } from '@/mocks/server'
@@ -68,6 +69,10 @@ function holdSetDocResultResponse() {
   )
   return resolve
 }
+
+beforeEach(() => {
+  server.use(...recruitmentPostingHandlers)
+})
 
 describe('useDocumentResults 결과 변경 (MSW)', () => {
   it('바꾼 결과는 바로 보이고, 같은 결과로 연달아 바꾸면 한 번에 저장', async () => {

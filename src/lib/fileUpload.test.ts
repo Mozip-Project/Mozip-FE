@@ -68,8 +68,8 @@ describe('uploadFile', () => {
 
   it('주소 발급이 거절되면 서버 코드를 원인으로 담은 업로드 에러', async () => {
     const error: unknown = await uploadFile(
-      createFile('cover.gif', 'image/gif'),
-      'POSTING_IMAGE',
+      createFile('me.gif', 'image/gif'),
+      'PROFILE_IMAGE',
     ).catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(FileUploadError)
@@ -123,14 +123,14 @@ describe('uploadFile', () => {
   })
 
   it('MSW 기본 응답으로 올린 파일은 받은 fileUrl로 다시 조회', async () => {
-    const { fileUrl } = await uploadFile(createFile('cover.webp', 'image/webp'), 'POSTING_IMAGE')
+    const { fileUrl } = await uploadFile(createFile('me.png', 'image/png'), 'PROFILE_IMAGE')
     const response = await fetch(fileUrl)
 
     expect(response.status).toBe(200)
-    expect(response.headers.get('Content-Type')).toBe('image/webp')
+    expect(response.headers.get('Content-Type')).toBe('image/png')
   })
 
-  it('시연 모드 MSW는 프로필 사진만 받고 다른 용도는 실제 서버로 넘김', async () => {
+  it('프로필 사진 handler만 붙이면 다른 용도는 실제 서버로 넘김', async () => {
     const forwardedPurposes: unknown[] = []
     server.use(
       http.post('*/api/files/presigned-url', async ({ request }) => {

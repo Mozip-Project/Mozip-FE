@@ -1,8 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, screen, waitFor } from '@testing-library/react'
 import { HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { resetReportedPostings } from '@/features/posting/mocks/postingReportHandlers'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  resetReportedPostings,
+  postingReportHandlers,
+} from '@/features/posting/mocks/postingReportHandlers'
 import type { ReportPostingMutation, ReportPostingMutationVariables } from '@/gql/graphql'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { server } from '@/mocks/server'
@@ -56,6 +59,10 @@ afterEach(() => {
 
 afterAll(() => {
   vi.unstubAllEnvs()
+})
+
+beforeEach(() => {
+  server.use(...postingReportHandlers)
 })
 
 describe('usePostingReportForm', () => {
