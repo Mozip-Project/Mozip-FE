@@ -123,17 +123,18 @@ afterAll(() => {
 
 describe('SchoolStep 학교 메일 인증', () => {
   it('방향키로 고른 뒤 새 검색 결과가 짧게 오면 선택 위치를 비움', async () => {
-    const seoulSchools = ['서울대학교', '서울시립대학교', '서강대학교'].map((name, index) => ({
-      id: String(index),
-      name,
-      emailDomain: 'example.ac.kr',
-    }))
+    const seoulSchool = { id: '1', name: '서울대학교', emailDomain: 'example.ac.kr' }
+    const seoulSchools = [
+      seoulSchool,
+      { id: '2', name: '서울시립대학교', emailDomain: 'example.ac.kr' },
+      { id: '3', name: '서강대학교', emailDomain: 'example.ac.kr' },
+    ]
     server.use(
       graphqlApi.query<SchoolsQuery, SchoolsQueryVariables>('Schools', async ({ variables }) => {
         // 두 번째 검색어 결과는 방향키를 누를 시간을 두고 늦게 응답
         if (variables.keyword === '서울') {
           await delay(SLOW_SEARCH_MS)
-          return HttpResponse.json({ data: { schools: [seoulSchools[0]] } })
+          return HttpResponse.json({ data: { schools: [seoulSchool] } })
         }
         return HttpResponse.json({ data: { schools: seoulSchools } })
       }),
