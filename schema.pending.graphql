@@ -20,6 +20,10 @@ extend type Query {
     size: Int = 20
   ): PostingPage! @public
   posting(id: ID!): Posting! @public
+  "개발 서버에 있으나 로컬 schema.graphql이 예전 것이라 서버 정의 그대로 둠. 상위 20개, keyword가 비면 빈 배열"
+  schools(keyword: String): [School!]! @public
+  "requestSchoolEmailVerification 뒤 실제 발송 상태, 요청한 적 없거나 5분 지나면 null"
+  schoolEmailVerificationStatus(email: String!): SchoolEmailVerificationStatus @public
   "공고 관리 탭: 진행 중 [RECRUITING, DOC_REVIEW, DOC_RESULT_NOTICE, INTERVIEW, FINAL_RESULT] / 작성 중 [DRAFT] / 종료 [ENDED]"
   organizationPostings(organizationId: ID!, status: [PostingStatus!]): [Posting!]!
   "지원자 관리: 제출된 지원서만 10행씩. positionId null = 전체, keyword는 이름 부분 일치"
@@ -357,6 +361,10 @@ type Mutation {
   verifyPhoneChange(phone: String!, code: String!): Boolean!
   "현재 비밀번호 불일치는 AUTH_001, 성공하면 다른 기기 로그인 끊김"
   changePassword(input: ChangePasswordInput!): Boolean!
+  "개발 서버에 있음. 메일 도메인으로 학교를 찾아 인증번호 발송(5분 유효), 못 찾으면 SCHOOL_404, 이미 쓰인 메일 SCHOOL_409(EMAIL_ALREADY_VERIFIED), 반복 요청 SCHOOL_429"
+  requestSchoolEmailVerification(email: String!): Boolean! @public
+  "개발 서버에 있음. 성공하면 10분 안에 같은 메일로 가입, 불일치·만료는 false"
+  verifySchoolEmail(email: String!, code: String!): Boolean! @public
   "공고 하나에 한 사람당 1개, 첫 호출에 DRAFT로 생성하고 이후 덮어씀. 모집 기간 밖 POSTING_409, 제출 뒤 APPLICATION_409"
   saveApplicationDraft(postingId: ID!, input: ApplicationInput!): Application!
   "필수 문항 검증 후 SUBMITTED, 제출 시점 프로필 복사. 미작성 APPLICATION_400(fieldErrors는 questionId별), 마감 POSTING_409, 이미 제출 APPLICATION_409, 자격 불충족 USER_403"
@@ -709,4 +717,10 @@ enum EmailWarning {
   SUSPICIOUS_DOMAIN
   "연락 이메일 없음"
   MISSING
+}
+
+enum SchoolEmailVerificationStatus {
+  PENDING
+  SENT
+  FAILED
 }

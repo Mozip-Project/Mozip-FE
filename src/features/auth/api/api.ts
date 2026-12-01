@@ -1,3 +1,10 @@
+import {
+  RequestSchoolEmailVerificationDocument,
+  SchoolEmailVerificationStatusDocument,
+  SchoolsDocument,
+  VerifySchoolEmailDocument,
+} from '@/gql/graphql'
+import { requestGraphQL } from '@/lib/graphqlClient'
 import { postRest } from '@/lib/restClient'
 
 type LoginInput = {
@@ -14,5 +21,32 @@ async function logout() {
   await postRest('/auth/logout')
 }
 
-export { login, logout }
+async function getSchools(keyword: string) {
+  const data = await requestGraphQL(SchoolsDocument, { keyword })
+  return data.schools
+}
+
+async function requestSchoolEmailVerification(email: string) {
+  const data = await requestGraphQL(RequestSchoolEmailVerificationDocument, { email })
+  return data.requestSchoolEmailVerification
+}
+
+async function getSchoolEmailVerificationStatus(email: string) {
+  const data = await requestGraphQL(SchoolEmailVerificationStatusDocument, { email })
+  return data.schoolEmailVerificationStatus
+}
+
+async function verifySchoolEmail(email: string, code: string) {
+  const data = await requestGraphQL(VerifySchoolEmailDocument, { email, code })
+  return data.verifySchoolEmail
+}
+
+export {
+  getSchoolEmailVerificationStatus,
+  getSchools,
+  login,
+  logout,
+  requestSchoolEmailVerification,
+  verifySchoolEmail,
+}
 export type { LoginInput }

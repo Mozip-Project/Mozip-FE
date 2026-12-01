@@ -1,0 +1,19 @@
+query Schools($keyword: String) {
+  schools(keyword: $keyword) {
+    id
+    name
+    emailDomain
+  }
+}
+
+query SchoolEmailVerificationStatus($email: String!) {
+  schoolEmailVerificationStatus(email: $email)
+}
+
+mutation RequestSchoolEmailVerification($email: String!) {
+  requestSchoolEmailVerification(email: $email)
+}
+
+mutation VerifySchoolEmail($email: String!, $code: String!) {
+  verifySchoolEmail(email: $email, code: $code)
+}
