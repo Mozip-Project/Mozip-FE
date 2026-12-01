@@ -15,6 +15,7 @@ const ORGANIZATION_REGISTER_STEPS = [
 
 const DEFAULT_VALUES = {
   name: '',
+  checkedName: null,
   type: null,
   scope: null,
   email: '',

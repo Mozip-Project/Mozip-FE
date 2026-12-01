@@ -80,3 +80,7 @@ mutation CreateOrganization($input: CreateOrganizationInput!) {
     reviewStatus
   }
 }
+
+query OrganizationNameAvailable($name: String!) {
+  organizationNameAvailable(name: $name)
+}

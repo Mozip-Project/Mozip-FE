@@ -67,7 +67,7 @@ export type CouncilLevel =
   | 'UNIVERSITY';
 
 export type CreateOrganizationInput = {
-  /** 학생회면 필수, 그 외 단체는 넣으면 COMMON_400 */
+  /** 12-02 기획: 학생회 세부 구분을 받지 않기로 해 백엔드가 학생회 필수 조건을 풀기로 함(배포 전에는 학생회도 COMMON_400) */
   councilLevel?: CouncilLevel | null | undefined;
   name: string;
   noTeam: boolean;
@@ -609,6 +609,13 @@ export type CreateOrganizationMutationVariables = Exact<{
 
 
 export type CreateOrganizationMutation = { createOrganization: { id: string, reviewStatus: ReviewStatus } };
+
+export type OrganizationNameAvailableQueryVariables = Exact<{
+  name: string;
+}>;
+
+
+export type OrganizationNameAvailableQuery = { organizationNameAvailable: boolean };
 
 export type ReportPostingMutationVariables = Exact<{
   postingId: string | number;
@@ -1776,6 +1783,11 @@ export const CreateOrganizationDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CreateOrganizationMutation, CreateOrganizationMutationVariables>;
+export const OrganizationNameAvailableDocument = new TypedDocumentString(`
+    query OrganizationNameAvailable($name: String!) {
+  organizationNameAvailable(name: $name)
+}
+    `) as unknown as TypedDocumentString<OrganizationNameAvailableQuery, OrganizationNameAvailableQueryVariables>;
 export const ReportPostingDocument = new TypedDocumentString(`
     mutation ReportPosting($postingId: ID!, $reason: ReportReason!, $detail: String) {
   reportPosting(postingId: $postingId, reason: $reason, detail: $detail)

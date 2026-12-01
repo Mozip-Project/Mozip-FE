@@ -4,6 +4,7 @@ import { isCertificationComplete, toCreateOrganizationInput } from './organizati
 
 const VALUES = {
   name: ' UXUX ',
+  checkedName: 'UXUX',
   type: 'CLUB',
   scope: 'CAMPUS',
   email: 'uxux@skku.edu',

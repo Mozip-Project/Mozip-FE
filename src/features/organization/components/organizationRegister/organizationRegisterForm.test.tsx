@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import {
   MOCK_ORGANIZATION_EMAIL_CODE,
   resetOrganizationRegister,
+  TAKEN_ORGANIZATION_NAME,
 } from '@/features/organization/mocks/organizationRegisterHandlers'
 import type {
   CreateOrganizationInput,
@@ -54,28 +55,104 @@ function renderForm() {
   return userEvent.setup()
 }
 
+async function checkName(user: UserEvent, name: string) {
+  await user.type(screen.getByRole('textbox', { name: /단체 이름/ }), name)
+  await user.click(screen.getByRole('button', { name: '중복 확인' }))
+}
+
 async function fillInfoStep(user: UserEvent) {
-  await user.type(screen.getByRole('textbox', { name: /단체 이름/ }), 'UXUX')
+  await checkName(user, 'UXUX')
+  await screen.findByText('사용 가능')
   await user.click(screen.getByRole('radio', { name: '동아리' }))
   await user.click(screen.getByRole('radio', { name: '연합' }))
   await user.click(screen.getByRole('button', { name: '다음' }))
 }
 
 describe('OrganizationRegisterForm 단체 정보 단계', () => {
-  it('이름·유형·범위를 모두 채워야 다음 버튼이 활성화된다', async () => {
+  it('이름 중복 확인·유형·범위를 모두 마쳐야 다음 버튼이 활성화된다', async () => {
     const user = renderForm()
     const nextButton = screen.getByRole('button', { name: '다음' })
 
-    await user.type(screen.getByRole('textbox', { name: /단체 이름/ }), 'UXUX')
     await user.click(screen.getByRole('radio', { name: '학회' }))
+    await user.click(screen.getByRole('radio', { name: '연합' }))
+    await user.type(screen.getByRole('textbox', { name: /단체 이름/ }), 'UXUX')
     expect(nextButton).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: '중복 확인' }))
+    expect(await screen.findByText('사용 가능')).toBeInTheDocument()
+    expect(nextButton).toBeEnabled()
+  })
+
+  it('중복 확인은 이름을 입력해야 활성화, 통과하면 버튼 대신 사용 가능 표시, 이름을 고치면 다시 확인', async () => {
+    const user = renderForm()
+    expect(screen.getByRole('button', { name: '중복 확인' })).toBeDisabled()
+
+    await checkName(user, 'UXUX')
+    expect(await screen.findByText('사용 가능')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '중복 확인' })).not.toBeInTheDocument()
+
+    // 사용 가능 표시가 붙으면 입력칸을 다시 그려 새로 찾음
+    await user.type(screen.getByRole('textbox', { name: /단체 이름/ }), '2')
+    expect(screen.queryByText('사용 가능')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '중복 확인' })).toBeEnabled()
+  })
+
+  it('이미 있는 이름이면 안내하고, 같은 이름으로는 다시 확인하지 않음', async () => {
+    const user = renderForm()
+
+    await checkName(user, TAKEN_ORGANIZATION_NAME)
+
+    expect(await screen.findByText('이미 등록된 단체 이름이에요.')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: /단체 이름/ })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: '중복 확인' })).toBeDisabled()
+  })
+
+  it('30자까지만 입력되고, 더 입력하려 하면 안내와 함께 중복 확인을 막음', async () => {
+    const user = renderForm()
+    const nameInput = screen.getByRole('textbox', { name: /단체 이름/ })
+    const checkButton = screen.getByRole('button', { name: '중복 확인' })
+
+    await user.type(nameInput, 'a'.repeat(30))
+    expect(screen.queryByText('최대 30자까지 입력할 수 있어요.')).not.toBeInTheDocument()
+    expect(checkButton).toBeEnabled()
+
+    await user.type(nameInput, 'a')
+    expect(nameInput).toHaveValue('a'.repeat(30))
+    expect(screen.getByText('최대 30자까지 입력할 수 있어요.')).toBeInTheDocument()
+    expect(nameInput).toHaveAttribute('aria-invalid', 'true')
+    expect(checkButton).toBeDisabled()
+
+    await user.type(nameInput, '{Backspace}')
+    expect(screen.queryByText('최대 30자까지 입력할 수 있어요.')).not.toBeInTheDocument()
+    expect(checkButton).toBeEnabled()
+  })
+
+  it('30자를 넘는 글을 붙여 넣으면 안내', async () => {
+    const user = renderForm()
+
+    await user.click(screen.getByRole('textbox', { name: /단체 이름/ }))
+    await user.paste('a'.repeat(35))
+
+    expect(screen.getByRole('textbox', { name: /단체 이름/ })).toHaveValue('a'.repeat(30))
+    expect(screen.getByText('최대 30자까지 입력할 수 있어요.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '중복 확인' })).toBeDisabled()
+  })
+
+  it('학생회를 고르면 연합을 고를 수 없고, 골라 둔 연합은 교내로 바뀐다', async () => {
+    const user = renderForm()
 
     await user.click(screen.getByRole('radio', { name: '연합' }))
-    expect(nextButton).toBeEnabled()
+    await user.click(screen.getByRole('radio', { name: '학생회' }))
 
-    await user.clear(screen.getByRole('textbox', { name: /단체 이름/ }))
-    await user.type(screen.getByRole('textbox', { name: /단체 이름/ }), '   ')
-    expect(nextButton).toBeDisabled()
+    expect(screen.getByRole('radio', { name: '연합' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: '교내' })).toBeChecked()
+    expect(await screen.findByDisplayValue(SCHOOL.name)).toBeDisabled()
+
+    await user.click(screen.getByRole('radio', { name: '동아리' }))
+    expect(screen.getByRole('radio', { name: '연합' })).toBeEnabled()
   })
 
   it('교내면 학교 인증 정보의 학교를 수정할 수 없게 보여 주고, 연합이면 숨긴다', async () => {

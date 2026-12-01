@@ -28,7 +28,7 @@ const handlers: AnyHandler[] = [
   ...applicationFormHandlers,
   ...accountHandlers,
   ...accountEditHandlers,
-  // 단체 메일 인증은 서버에 없어 MSW, 단체 생성은 실서버
+  // 단체 이름 중복 확인·메일 인증은 서버에 없어 MSW, 단체 생성은 실서버
   ...organizationRegisterHandlers,
   ...managedPostingHandlers,
   ...(isPostingDemoMode ? [] : postingDraftHandlers),

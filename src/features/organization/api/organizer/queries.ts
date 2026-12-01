@@ -13,6 +13,7 @@ import {
   getKeywordSuggestions,
   getOrganization,
   getOrganizationMembers,
+  getOrganizationNameAvailable,
   getRegisterOrganizationSchool,
   requestOrganizationEmailVerification,
   updateOrganization,
@@ -86,6 +87,11 @@ function useRegisterOrganizationSchoolQuery() {
   })
 }
 
+// 버튼을 눌렀을 때만 확인해 mutation으로 다룸
+function useCheckOrganizationNameMutation() {
+  return useMutation({ mutationFn: getOrganizationNameAvailable })
+}
+
 function useRequestOrganizationEmailVerificationMutation() {
   return useMutation({ mutationFn: requestOrganizationEmailVerification })
 }
@@ -108,6 +114,7 @@ function useCreateOrganizationMutation() {
 }
 
 export {
+  useCheckOrganizationNameMutation,
   useCreateOrganizationMutation,
   useKeywordSuggestionsQuery,
   useOrganizationMembersQuery,

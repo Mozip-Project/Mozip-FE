@@ -1,5 +1,7 @@
 import { delay, HttpResponse } from 'msw'
 import type {
+  OrganizationNameAvailableQuery,
+  OrganizationNameAvailableQueryVariables,
   RequestOrganizationEmailVerificationMutation,
   RequestOrganizationEmailVerificationMutationVariables,
   VerifyOrganizationEmailMutation,
@@ -13,6 +15,9 @@ const VERIFICATION_CODE_VALID_MS = 5 * 60 * 1000
 // 다른 인증 mock과 같은 고정 인증코드
 const MOCK_ORGANIZATION_EMAIL_CODE = '123456'
 
+// 중복 확인 거절을 볼 수 있는 가상의 이미 있는 단체 이름
+const TAKEN_ORGANIZATION_NAME = 'MOZIP'
+
 let emailRequestedAt = new Map<string, number>()
 
 function resetOrganizationRegister() {
@@ -20,6 +25,16 @@ function resetOrganizationRegister() {
 }
 
 const organizationRegisterHandlers = [
+  graphqlApi.query<OrganizationNameAvailableQuery, OrganizationNameAvailableQueryVariables>(
+    'OrganizationNameAvailable',
+    async ({ variables: { name } }) => {
+      await delay(MOCK_RESPONSE_DELAY_MS)
+      return HttpResponse.json({
+        data: { organizationNameAvailable: name.trim() !== TAKEN_ORGANIZATION_NAME },
+      })
+    },
+  ),
+
   graphqlApi.mutation<
     RequestOrganizationEmailVerificationMutation,
     RequestOrganizationEmailVerificationMutationVariables
@@ -43,4 +58,9 @@ const organizationRegisterHandlers = [
   ),
 ]
 
-export { MOCK_ORGANIZATION_EMAIL_CODE, organizationRegisterHandlers, resetOrganizationRegister }
+export {
+  MOCK_ORGANIZATION_EMAIL_CODE,
+  organizationRegisterHandlers,
+  resetOrganizationRegister,
+  TAKEN_ORGANIZATION_NAME,
+}

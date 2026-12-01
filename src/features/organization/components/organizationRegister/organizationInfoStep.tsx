@@ -1,12 +1,14 @@
 'use client'
 
-import { useController, type Control } from 'react-hook-form'
+import { useController, useWatch, type Control } from 'react-hook-form'
 import { Button } from '@/components/ui/Button/button'
 import { FieldLabel } from '@/components/ui/FieldLabel/fieldLabel'
 import { SegmentGroup } from '@/components/ui/SegmentGroup/segmentGroup'
 import { SegmentOption } from '@/components/ui/SegmentGroup/segmentOption'
 import { TextField } from '@/components/ui/TextField/textField'
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge/verifiedBadge'
 import { useRegisterOrganizationSchoolQuery } from '@/features/organization/api/organizer/queries'
+import { useOrganizationNameCheck } from '@/features/organization/hooks/useOrganizationNameCheck'
 import type { OrganizationRegisterValues } from '@/features/organization/types'
 import {
   ORGANIZATION_SCOPE_LABEL,
@@ -22,39 +24,79 @@ type OrganizationInfoStepProps = {
   onNext: () => void
 }
 
-// 이름·유형·범위를 모두 채워야 다음 단계 가능
+// 이름 중복 확인을 통과하고 유형·범위를 모두 골라야 다음 단계 가능
 function isInfoStepComplete({
   name,
+  checkedName,
   type,
   scope,
-}: Pick<OrganizationRegisterValues, 'name' | 'type' | 'scope'>) {
-  return name.trim() !== '' && type !== null && scope !== null
+}: Pick<OrganizationRegisterValues, 'name' | 'checkedName' | 'type' | 'scope'>) {
+  const isNameChecked = name.trim() !== '' && checkedName === name.trim()
+  return isNameChecked && type !== null && scope !== null
 }
 
 function OrganizationInfoStep({ control, onNext }: OrganizationInfoStepProps) {
-  const { field: nameField } = useController({ control, name: 'name' })
+  const nameCheck = useOrganizationNameCheck(control)
   const { field: typeField } = useController({ control, name: 'type' })
   const { field: scopeField } = useController({ control, name: 'scope' })
   const { data: school } = useRegisterOrganizationSchoolQuery()
+  const isStudentCouncil = typeField.value === 'STUDENT_COUNCIL'
+  const checkedName = useWatch({ control, name: 'checkedName' })
   const canMoveNext = isInfoStepComplete({
-    name: nameField.value,
+    name: nameCheck.nameField.value,
+    checkedName,
     type: typeField.value,
     scope: scopeField.value,
   })
+
+  // 학생회는 교내만 가능해 연합을 골라 두었으면 교내로 바꿈
+  function handleTypeChange(value: string) {
+    const nextType = isOneOf(ORGANIZATION_TYPES, value) ? value : null
+    typeField.onChange(nextType)
+    if (nextType === 'STUDENT_COUNCIL' && scopeField.value === 'UNION') {
+      scopeField.onChange('CAMPUS')
+    }
+  }
 
   return (
     <>
       <h1 className="text-title3 font-bold text-neutral">단체 정보를 알려 주세요</h1>
       <div className="flex flex-col gap-gap-l">
-        <TextField {...nameField} label="단체 이름" placeholder="예) UXUX" required />
+        <div className="flex items-start gap-gap-s">
+          <TextField
+            {...nameCheck.nameField}
+            onChange={nameCheck.handleNameChange}
+            onKeyDown={nameCheck.handleNameKeyDown}
+            onPaste={nameCheck.handleNamePaste}
+            label="단체 이름"
+            placeholder="예) UXUX"
+            maxLength={nameCheck.maxLength}
+            required
+            readOnly={nameCheck.isChecking}
+            aria-invalid={nameCheck.errorMessage !== undefined}
+            helper={nameCheck.errorMessage}
+            trailing={nameCheck.isChecked && <VerifiedBadge label="사용 가능" />}
+            className="min-w-0 flex-1"
+          />
+          {!nameCheck.isChecked && (
+            <Button
+              disabled={!nameCheck.canCheck}
+              onClick={nameCheck.handleCheck}
+              className="mt-7 min-w-33.25"
+            >
+              중복 확인
+            </Button>
+          )}
+        </div>
+        <p role="status" className="sr-only">
+          {nameCheck.checkStatus}
+        </p>
         <div className="flex flex-col gap-gap-s">
           <FieldLabel id="organization-type-label" label="단체 유형" required />
           <SegmentGroup
             aria-labelledby="organization-type-label"
             value={typeField.value ?? ''}
-            onValueChange={(value) =>
-              typeField.onChange(isOneOf(ORGANIZATION_TYPES, value) ? value : null)
-            }
+            onValueChange={handleTypeChange}
             className="w-90 max-w-full"
           >
             {ORGANIZATION_TYPES.map((type) => (
@@ -75,7 +117,12 @@ function OrganizationInfoStep({ control, onNext }: OrganizationInfoStepProps) {
             className="w-90 max-w-full"
           >
             {ORGANIZATION_SCOPES.map((scope) => (
-              <SegmentOption key={scope} value={scope}>
+              <SegmentOption
+                key={scope}
+                value={scope}
+                // 학생회는 연합 단체로 등록할 수 없음
+                disabled={isStudentCouncil && scope === 'UNION'}
+              >
                 {ORGANIZATION_SCOPE_LABEL[scope]}
               </SegmentOption>
             ))}

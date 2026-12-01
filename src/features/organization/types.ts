@@ -27,6 +27,8 @@ type OrganizationProofFile = {
 // 새 단체 등록 입력값, 고르기 전·인증 전은 null
 type OrganizationRegisterValues = {
   name: string
+  // 중복 확인을 통과한 이름, 이름을 고치면 현재 이름과 달라 다시 확인
+  checkedName: string | null
   type: OrganizationType | null
   scope: OrganizationScope | null
   email: string
