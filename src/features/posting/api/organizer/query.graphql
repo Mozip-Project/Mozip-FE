@@ -6,8 +6,8 @@ fragment ManagedPostingFields on Posting {
   publishedAt
   recruitEndAt
   docResultConfirmedAt
-  docResultAt
-  finalResultAt
+  docResultScheduledAt
+  finalResultScheduledAt
 }
 
 query OrganizationPostings($organizationId: ID!, $status: [PostingStatus!]) {
@@ -22,11 +22,24 @@ query ManagedPostingSummary($organizationId: ID!) {
   organization(id: $organizationId) {
     id
     upCredits
-    postingCounts {
-      published
-      draft
-      ended
-    }
+  }
+}
+
+# 공고 관리 탭 숫자, 탭마다 상태로 거른 개수를 한 요청에
+query PostingTabCounts(
+  $organizationId: ID!
+  $published: [PostingStatus!]!
+  $draft: [PostingStatus!]!
+  $closed: [PostingStatus!]!
+) {
+  published: organizationPostings(organizationId: $organizationId, status: $published) {
+    totalCount
+  }
+  draft: organizationPostings(organizationId: $organizationId, status: $draft) {
+    totalCount
+  }
+  closed: organizationPostings(organizationId: $organizationId, status: $closed) {
+    totalCount
   }
 }
 
@@ -87,6 +100,8 @@ fragment PostingDraftFields on Posting {
   content
   recruitStartAt
   recruitEndAt
+  docResultScheduledAt
+  finalResultScheduledAt
   activityStartedOn
   activityEndedOn
   noPosition
@@ -109,6 +124,9 @@ fragment PostingDraftFields on Posting {
     options {
       columns
       maxRows
+      acceptFile
+      acceptLink
+      fileTypes
     }
     sortOrder
   }
@@ -132,6 +150,13 @@ query PostingDraft($id: ID!) {
 
 mutation SavePostingDraft($organizationId: ID!, $id: ID, $input: PostingDraftInput!) {
   savePostingDraft(organizationId: $organizationId, id: $id, input: $input) {
+    ...PostingDraftFields
+  }
+}
+
+# 게시된 공고 수정, 서버는 공고 정보·모집 일정만 반영
+mutation UpdatePosting($id: ID!, $input: PostingDraftInput!) {
+  updatePosting(id: $id, input: $input) {
     ...PostingDraftFields
   }
 }

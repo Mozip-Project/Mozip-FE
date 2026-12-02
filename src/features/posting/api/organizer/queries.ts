@@ -8,9 +8,11 @@ import {
   getManagedPostingSummary,
   getOrganizationPostings,
   getPostingDraft,
+  getPostingTabCounts,
   publishPosting,
   savePostingDraft,
   sendNotice,
+  updatePosting,
 } from './api'
 import { managedPostingKeys, postingDraftKeys } from './keys'
 
@@ -45,6 +47,13 @@ function useManagedPostingSummaryQuery(organizationId: string | null) {
   return useQuery({
     queryKey: managedPostingKeys.summary(organizationId ?? ''),
     queryFn: organizationId ? () => getManagedPostingSummary(organizationId) : skipToken,
+  })
+}
+
+function usePostingTabCountsQuery(organizationId: string | null) {
+  return useQuery({
+    queryKey: managedPostingKeys.tabCounts(organizationId ?? ''),
+    queryFn: organizationId ? () => getPostingTabCounts(organizationId) : skipToken,
   })
 }
 
@@ -111,12 +120,38 @@ function useSavePostingDraftMutation() {
   })
 }
 
+// 공고 관리 상세·LNB 제목까지 수정한 값으로 갱신
+function useUpdatePostingMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: updatePosting,
+    onSuccess: (posting) => {
+      queryClient.setQueryData(postingDraftKeys.detail(posting.id), posting)
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: managedPostingKeys.all }),
+        queryClient.invalidateQueries({ queryKey: recruitmentKeys.posting(posting.id) }),
+      ])
+    },
+  })
+}
+
+// LNB 단계 상태, 작성 화면 상태도 게시로 바뀜
+// 작성 화면은 열린 채 재조회하면 이동 전에 수정 화면으로 바뀌어 다음 진입 때만 조회
 function usePublishPostingMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: publishPosting,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: managedPostingKeys.all }),
+    onSuccess: (_posting, postingId) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: managedPostingKeys.all }),
+        queryClient.invalidateQueries({ queryKey: recruitmentKeys.posting(postingId) }),
+        queryClient.invalidateQueries({
+          queryKey: postingDraftKeys.detail(postingId),
+          refetchType: 'none',
+        }),
+      ]),
   })
 }
 
@@ -124,6 +159,7 @@ export {
   SEND_NOTICE_MUTATION_KEY,
   useBumpPostingMutation,
   usePostingDraftQuery,
+  usePostingTabCountsQuery,
   usePublishPostingMutation,
   useSavePostingDraftMutation,
   useDeletePostingMutation,
@@ -131,4 +167,5 @@ export {
   useManagedPostingSummaryQuery,
   useOrganizationPostingsQuery,
   useSendNoticeMutation,
+  useUpdatePostingMutation,
 }
