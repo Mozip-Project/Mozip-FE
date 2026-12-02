@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from 'react'
 import { scrollToStickyBarTop, StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
 import { useStickyTopBarHeight } from '@/hooks/useStickyTopBarHeight'
+import { cn } from '@/lib/utils'
 
 type ListToolBarTab<TValue extends string> = {
   value: TValue
@@ -79,8 +80,13 @@ function ListToolBar<TValue extends string>({
 
   return (
     <Tabs ref={listTopRef} value={value} onValueChange={handleValueChange}>
-      {/* 음수 margin으로 처음 배치는 그대로 */}
-      <StickyTopBar className={hasBottomGap ? '-mb-gap-s' : undefined}>
+      {/* 음수 margin으로 처음 배치는 그대로, 양옆 1px 배경 연장은 같은 폭 카드, 표 테두리 비침 방지 */}
+      <StickyTopBar
+        className={cn(
+          'shadow-[-1px_0_0_var(--background-color-layer-default),1px_0_0_var(--background-color-layer-default)] after:shadow-[-1px_0_0_var(--background-color-layer-default),1px_0_0_var(--background-color-layer-default)]',
+          hasBottomGap && '-mb-gap-s',
+        )}
+      >
         {header || hasBottomGap ? (
           <MeasuredBarContent className={hasBottomGap ? 'pb-gap-s' : undefined}>
             {header && <div className="pb-gap-xl">{header}</div>}
