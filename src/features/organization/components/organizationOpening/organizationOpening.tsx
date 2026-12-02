@@ -1,18 +1,15 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect } from 'react'
+import Link from 'next/link'
 import CheckIcon from '@/assets/icons/check.svg'
 import stickerParty from '@/assets/images/stickerParty.svg'
 import { Badge } from '@/components/ui/Badge/badge'
 import { Button } from '@/components/ui/Button/button'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
-import {
-  useMarkApprovalNoticeSeenMutation,
-  useOrganizationOpeningQuery,
-} from '@/features/organization/api/queries'
-import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
+import { useOrganizationOpeningQuery } from '@/features/organization/api/queries'
 import { withSubjectParticle } from '@/utils/text'
+import type { Route } from 'next'
 
 // Figma 5460:113412, 첫 가입 단체 혜택(주석 5460:113503)
 const FREE_TRIAL_BENEFITS = [
@@ -21,21 +18,17 @@ const FREE_TRIAL_BENEFITS = [
   '최종 결과 일괄 안내',
   'UP하기 3회 지급 (공고 상단 재노출)',
 ] as const
+const ORGANIZATION_PROFILE_PATH = '/manage/organization' satisfies Route
 
 type OrganizationOpeningProps = {
   organizationId: string
 }
 
-// 승인 후 운영진 홈에 처음 들어왔을 때 한 번만 보여 주는 개설 완료 안내
+// 승인 후 운영진 홈에서 프로필 설정을 마칠 때까지 보여 주는 개설 완료 안내
+// 버튼을 누르기 전 새로고침해도 다시 보이도록 화면이 뜰 때는 본 것으로 기록하지 않음
+// TODO: 단체 프로필 설정 화면의 "저장하고 시작하기"에서 markApprovalNoticeSeen 호출
 function OrganizationOpening({ organizationId }: OrganizationOpeningProps) {
   const { data: organization, isError, refetch } = useOrganizationOpeningQuery(organizationId)
-  const { mutate: markSeen } = useMarkApprovalNoticeSeenMutation()
-  const { showToast } = useToast()
-
-  // 화면이 뜬 순간 본 것으로 기록, 다음에 들어오면 운영진 홈
-  useEffect(() => {
-    markSeen(organizationId)
-  }, [organizationId, markSeen])
 
   if (isError) {
     return <ErrorState kind="temporary" onRetry={() => void refetch()} />
@@ -79,9 +72,8 @@ function OrganizationOpening({ organizationId }: OrganizationOpeningProps) {
           </ul>
         </div>
       )}
-      {/* 단체 프로필 설정은 다른 이슈에서 연결 */}
-      <Button onClick={() => showToast(COMING_SOON_TOAST)} className="w-full">
-        단체 프로필 설정하기
+      <Button asChild className="w-full">
+        <Link href={ORGANIZATION_PROFILE_PATH}>단체 프로필 설정하기</Link>
       </Button>
     </section>
   )

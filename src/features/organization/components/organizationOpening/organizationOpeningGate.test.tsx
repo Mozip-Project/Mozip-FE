@@ -59,7 +59,7 @@ afterAll(() => {
 })
 
 describe('OrganizationOpeningGate', () => {
-  it('승인 후 처음이면 개설 완료 안내를 보여 주고, 다시 들어오면 운영진 홈', async () => {
+  it('승인 후 안내를 본 기록이 없으면 개설 완료 안내, 새로 들어와도 버튼을 누르기 전까지 다시 보여 줌', async () => {
     respondOrganization('2026-12-31T00:00:00Z')
     const { remount } = renderGate()
 
@@ -69,13 +69,19 @@ describe('OrganizationOpeningGate', () => {
     expect(screen.getByText('UP하기 3회 지급 (공고 상단 재노출)')).toBeInTheDocument()
     expect(screen.queryByText('운영진 홈')).not.toBeInTheDocument()
 
-    // 뜬 순간 본 것으로 기록되는지 다시 들어와 확인
-    await vi.waitFor(() =>
-      expect(localStorage.getItem('mozip-mock-approval-notice-seen')).toContain(
-        MOCK_ORGANIZATION_ID,
-      ),
-    )
     remount()
+    expect(await screen.findByRole('heading', { name: 'UXUX가 개설됐어요' })).toBeInTheDocument()
+    expect(localStorage.getItem('mozip-mock-approval-notice-seen')).toBe(null)
+  })
+
+  it('안내를 본 기록이 있으면 운영진 홈', async () => {
+    localStorage.setItem(
+      'mozip-mock-approval-notice-seen',
+      JSON.stringify({ [MOCK_ORGANIZATION_ID]: '2026-12-02T09:00:00Z' }),
+    )
+    respondOrganization('2026-12-31T00:00:00Z')
+    renderGate()
+
     expect(await screen.findByText('운영진 홈')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /개설됐어요/ })).not.toBeInTheDocument()
   })
@@ -89,12 +95,13 @@ describe('OrganizationOpeningGate', () => {
     expect(screen.queryByText('첫 가입 단체에는 무료 체험을 드려요.')).not.toBeInTheDocument()
   })
 
-  it('단체 프로필 설정하기는 준비 중 안내', async () => {
+  it('단체 프로필 설정하기는 단체 프로필 화면으로 이동', async () => {
     respondOrganization('2026-12-31T00:00:00Z')
-    const { user } = renderGate()
+    renderGate()
 
-    await user.click(await screen.findByRole('button', { name: '단체 프로필 설정하기' }))
-
-    expect(await screen.findByText('준비 중인 기능이에요')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: '단체 프로필 설정하기' })).toHaveAttribute(
+      'href',
+      '/manage/organization',
+    )
   })
 })
