@@ -9,6 +9,7 @@ import type {
   VerifyPhoneChangeMutation,
   VerifyPhoneChangeMutationVariables,
 } from '@/gql/graphql'
+import { getUploadedFileUrl } from '@/mocks/fileUploadHandlers'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
 import { getMockAccount, updateMockAccount } from './accountHandlers'
@@ -100,9 +101,13 @@ const accountEditHandlers = [
       }
       const account = updateMockAccount({
         ...(name ? { name } : {}),
-        // 명세상 빈 문자열이면 기본 아바타, 보내지 않으면 유지
+        // 입력은 fileKey, 빈 문자열이면 기본 아바타, 보내지 않으면 유지
         ...(input.profileImageUrl != null
-          ? { profileImageUrl: input.profileImageUrl || null }
+          ? {
+              profileImageUrl: input.profileImageUrl
+                ? getUploadedFileUrl(input.profileImageUrl)
+                : null,
+            }
           : {}),
       })
       return HttpResponse.json({ data: { updateProfile: account } })

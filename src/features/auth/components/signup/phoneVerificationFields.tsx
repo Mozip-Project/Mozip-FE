@@ -2,11 +2,11 @@
 
 import { Button } from '@/components/ui/Button/button'
 import { TextField } from '@/components/ui/TextField/textField'
+import { VerificationCodeField } from '@/components/ui/VerificationCodeField/verificationCodeField'
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge/verifiedBadge'
 import { useSignupPhoneVerification } from '@/features/auth/hooks/useSignupPhoneVerification'
 import type { SignupValues } from '@/features/auth/types'
 import { RegisteredPhoneDialog } from './registeredPhoneDialog'
-import { VerificationCodeField } from './verificationCodeField'
-import { VerifiedBadge } from './verifiedBadge'
 import type { Control } from 'react-hook-form'
 
 type PhoneVerificationFieldsProps = {

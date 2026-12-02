@@ -11,6 +11,7 @@ import {
 const ME_SAMPLE = {
   id: 'user-1',
   name: '김모집',
+  profileImageUrl: null,
   memberships: [
     {
       role: 'REPRESENTATIVE',
@@ -18,9 +19,13 @@ const ME_SAMPLE = {
         id: MOCK_ORGANIZATION_ID,
         name: MOCK_ORGANIZATION_NAME,
         logoUrl: MOCK_ORGANIZATION_LOGO_URL,
+        reviewStatus: 'APPROVED',
       },
     },
-    { role: 'OPERATOR', organization: { id: '2', name: '멋쟁이개발자', logoUrl: null } },
+    {
+      role: 'OPERATOR',
+      organization: { id: '2', name: '멋쟁이개발자', logoUrl: null, reviewStatus: 'APPROVED' },
+    },
   ],
 } satisfies MeQuery['me']
 

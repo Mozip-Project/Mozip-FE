@@ -18,8 +18,6 @@ import { PreviewStage } from './previewStage'
 type PostingDetailPreviewProps = {
   detail: PostingPreviewDetail
   coverImageUrl: string | null
-  // 방금 고른 파일처럼 허용 호스트가 아닌 주소도 그대로 표시
-  isCoverImageUnoptimized?: boolean
   // null은 단체 조회 전
   organization: PostingOrganization | null
   // null은 모집 기간 입력 전, 배지 없이 표시
@@ -31,7 +29,6 @@ type PostingDetailPreviewProps = {
 function PostingDetailPreview({
   detail,
   coverImageUrl,
-  isCoverImageUnoptimized = false,
   organization,
   phase,
   now,
@@ -80,7 +77,6 @@ function PostingDetailPreview({
             title={detail.title}
             coverImageUrl={coverImageUrl}
             content={detail.content}
-            isCoverImageUnoptimized={isCoverImageUnoptimized}
           />
         </TabsContent>
 

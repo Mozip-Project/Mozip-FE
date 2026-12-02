@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatFileSize, getFileRejection } from './file'
+import { formatFileSize, getFileNameFromUrl, getFileRejection } from './file'
 
 const PDF_RULE = { acceptedTypes: ['application/pdf'], maxSizeBytes: 20 * 1024 * 1024 }
 
@@ -42,5 +42,19 @@ describe('formatFileSize', () => {
   it('1KB 미만도 1KB로 표시', () => {
     expect(formatFileSize(0)).toBe('1KB')
     expect(formatFileSize(100)).toBe('1KB')
+  })
+})
+
+describe('getFileNameFromUrl', () => {
+  it('주소의 마지막 경로를 한글까지 풀어 읽고, 쿼리는 뺌', () => {
+    expect(
+      getFileNameFromUrl('https://files.test/a/%EC%A6%9D%EB%B9%99.pdf?X-Amz-Signature=x'),
+    ).toBe('증빙.pdf')
+  })
+
+  it('경로가 비었거나 주소가 아니면 null', () => {
+    expect(getFileNameFromUrl('https://files.test/')).toBeNull()
+    expect(getFileNameFromUrl('증빙.pdf')).toBeNull()
+    expect(getFileNameFromUrl('https://files.test/%E0%A4%A')).toBeNull()
   })
 })

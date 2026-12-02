@@ -28,11 +28,7 @@ function createInitialAccount(): MyAccountFieldsFragment {
     name: MY_NAME,
     profileImageUrl: null,
     school: { name: '모집대학교' },
-    schoolVerification: {
-      schoolName: null,
-      email: 'mozip@mozip.ac.kr',
-      school: { name: '모집대학교' },
-    },
+    schoolEmail: 'mozip@mozip.ac.kr',
     memberships: [
       {
         id: 'member-1',

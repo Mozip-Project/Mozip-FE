@@ -2,12 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  accountEditHandlers,
   MOCK_VERIFICATION_CODE,
   resetAccountEdit,
 } from '@/features/account/mocks/accountEditHandlers'
 import {
+  accountHandlers,
   getMockAccount,
   resetMyAccount,
   updateMockAccount,
@@ -61,6 +63,11 @@ function holdMutation(operationName: string, data: Record<string, unknown>) {
 
 beforeAll(() => {
   vi.stubEnv('NEXT_PUBLIC_GRAPHQL_ENDPOINT', 'https://api.test/graphql')
+})
+
+// 마이페이지는 실서버라 전역 handler에 없어 테스트에서만 등록
+beforeEach(() => {
+  server.use(...accountHandlers, ...accountEditHandlers)
 })
 
 afterEach(() => {

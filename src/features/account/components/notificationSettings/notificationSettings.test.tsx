@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { resetMyAccount } from '@/features/account/mocks/accountHandlers'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { accountHandlers, resetMyAccount } from '@/features/account/mocks/accountHandlers'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { server } from '@/mocks/server'
 import { ToastProvider } from '@/providers/toastProvider'
@@ -37,6 +37,11 @@ function failUpdateOnce() {
 
 beforeAll(() => {
   vi.stubEnv('NEXT_PUBLIC_GRAPHQL_ENDPOINT', 'https://api.test/graphql')
+})
+
+// 마이페이지는 실서버라 전역 handler에 없어 테스트에서만 등록
+beforeEach(() => {
+  server.use(...accountHandlers)
 })
 
 afterEach(() => {

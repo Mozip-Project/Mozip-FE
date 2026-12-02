@@ -12,16 +12,3 @@ extend type Mutation {
   "잔여권 1 차감 후 최신순 맨 위로, 잔여권 없으면 PAYMENT_402, RECRUITING이 아니면 POSTING_409"
   bumpPosting(id: ID!): Posting!
 }
-
-# 계정: 학교 인증 내역, 11/20 스키마의 SchoolVerification 중 화면이 쓰는 필드만
-extend type Me {
-  "승인된 인증. email이 인증 이메일, 재학증명서면 null"
-  schoolVerification: SchoolVerification
-}
-
-type SchoolVerification {
-  school: School
-  "목록에 없는 학교 직접 입력"
-  schoolName: String
-  email: String
-}

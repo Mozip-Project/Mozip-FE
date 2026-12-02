@@ -39,6 +39,8 @@ function OrganizationLogo({ name, logoUrl, size }: OrganizationLogoProps) {
           alt=""
           fill
           sizes={`${size}px`}
+          // presigned 주소가 조회마다 달라 Vercel 최적화 캐시 재사용 불가
+          unoptimized
           className="object-cover"
           onError={() => setFailedLogoUrl(imageUrl)}
         />

@@ -55,3 +55,88 @@ mutation UpdateOrganizationLogo($input: UpdateOrganizationLogoInput!) {
 query KeywordSuggestions($prefix: String!) {
   keywordSuggestions(prefix: $prefix)
 }
+
+# 새 단체 등록에서 교내 단체의 학교를 학교 인증 정보로 채움
+query RegisterOrganizationSchool {
+  me {
+    school {
+      id
+      name
+    }
+  }
+}
+
+mutation RequestOrganizationEmailVerification($email: String!) {
+  requestOrganizationEmailVerification(email: $email)
+}
+
+mutation VerifyOrganizationEmail($email: String!, $code: String!) {
+  verifyOrganizationEmail(email: $email, code: $code)
+}
+
+mutation CreateOrganization($input: CreateOrganizationInput!) {
+  createOrganization(input: $input) {
+    id
+    reviewStatus
+  }
+}
+
+mutation ResubmitOrganization($id: ID!, $input: ResubmitOrganizationInput!) {
+  resubmitOrganization(id: $id, input: $input) {
+    id
+    reviewStatus
+  }
+}
+
+query OrganizationNameAvailable($name: String!) {
+  organizationNameAvailable(name: $name)
+}
+
+# 심사 대기 화면에서 내가 대표자로 등록한 단체의 심사 상태 확인, 반려 단체는 재등록 화면에 이전 입력을 채움
+query MyOrganizationReviews {
+  me {
+    memberships {
+      role
+      organization {
+        id
+        name
+        type
+        scope
+        email
+        reviewStatus
+        rejectReason
+        proofLink
+        proofFileUrl
+        proofFileKey
+        createdAt
+        school {
+          name
+        }
+      }
+    }
+  }
+}
+
+# 승인 후 운영진 홈에 처음 들어올 때만 개설 완료 안내
+# approvalNoticeSeenAt이 서버에 생기기 전이라 MSW가 받도록 단체 정보 조회와 나눔
+query OrganizationApprovalNotice($id: ID!) {
+  organization(id: $id) {
+    id
+    approvalNoticeSeenAt
+  }
+}
+
+mutation MarkApprovalNoticeSeen($organizationId: ID!) {
+  markApprovalNoticeSeen(organizationId: $organizationId) {
+    id
+    approvalNoticeSeenAt
+  }
+}
+
+query OrganizationOpening($id: ID!) {
+  organization(id: $id) {
+    id
+    name
+    trialEndsAt
+  }
+}

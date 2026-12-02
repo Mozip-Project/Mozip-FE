@@ -26,7 +26,7 @@ type VerificationCodeFieldProps = Pick<ComponentProps<'input'>, 'name' | 'ref' |
   onConfirm: () => void
 }
 
-// 휴대폰·학교 메일 인증의 인증번호 입력 + 남은 시간 + 확인
+// 번호·메일 인증의 인증번호 입력 + 남은 시간 + 확인
 function VerificationCodeField({
   label,
   remainingSeconds,
