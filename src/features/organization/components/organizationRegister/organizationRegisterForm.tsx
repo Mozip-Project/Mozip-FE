@@ -44,11 +44,13 @@ function OrganizationRegisterForm() {
   const proofFileUpload = useProofFileUpload({ getValues, setValue })
   const [furthestIndex, setFurthestIndex] = useState(0)
   const [submitEmailError, setSubmitEmailError] = useState<OrganizationEmailError | null>(null)
+  const [rejectedName, setRejectedName] = useState<string | null>(null)
   const router = useRouter()
   // 새로고침해도 서버 심사 상태로 다시 보이도록 심사 대기 화면은 별도 경로
   const { submitOrganization, isSubmitting } = useOrganizationRegisterSubmit({
     onSubmitted: () => router.replace(ORGANIZATION_PENDING_PATH),
     onEmailRejected: handleEmailRejected,
+    onNameRejected: handleNameRejected,
   })
   // 무엇이든 입력한 뒤부터 확인, 심사 요청 후 이동할 때는 묻지 않음
   const leaveConfirm = useLeaveConfirm(formState.isDirty && !isSubmitting, {
@@ -79,6 +81,20 @@ function OrganizationRegisterForm() {
     }
   }, [submitEmailError, setFocus])
 
+  // 이름을 다시 고르도록 1단계로 돌려 이미 있는 이름이라고 안내
+  function handleNameRejected(name: string) {
+    setValue('checkedName', null)
+    setRejectedName(name)
+    setCurrentIndex(0)
+  }
+
+  // 1단계를 다시 그린 뒤에 포커스
+  useEffect(() => {
+    if (rejectedName) {
+      setFocus('name')
+    }
+  }, [rejectedName, setFocus])
+
   // 어디로 나가려 했든 운영진 시작으로(Figma 주석 5460:114040)
   function handleLeave() {
     leaveConfirm.cancelLeave()
@@ -96,7 +112,11 @@ function OrganizationRegisterForm() {
         }
       />
       {currentIndex === 0 && (
-        <OrganizationInfoStep control={control} onNext={() => moveToStep(1)} />
+        <OrganizationInfoStep
+          control={control}
+          rejectedName={rejectedName}
+          onNext={() => moveToStep(1)}
+        />
       )}
       {currentIndex === 1 && (
         <OrganizationCertificationStep

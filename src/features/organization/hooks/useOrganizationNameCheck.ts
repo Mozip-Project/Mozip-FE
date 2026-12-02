@@ -23,14 +23,20 @@ function isTextKey(event: KeyboardEvent<HTMLInputElement>) {
   return event.key.length === 1 || event.key === 'Process' || event.nativeEvent.isComposing
 }
 
+type UseOrganizationNameCheckOptions = {
+  control: Control<OrganizationRegisterValues>
+  // 심사 요청에서 이미 있다고 거절된 이름
+  rejectedName: string | null
+}
+
 // 이름마다 확인은 한 번, 통과하면 버튼 대신 사용 가능 표시, 이름을 고치면 다시 확인
-function useOrganizationNameCheck(control: Control<OrganizationRegisterValues>) {
+function useOrganizationNameCheck({ control, rejectedName }: UseOrganizationNameCheckOptions) {
   const { field: nameField } = useController({ control, name: 'name' })
   const { field: checkedNameField } = useController({ control, name: 'checkedName' })
   const checkMutation = useCheckOrganizationNameMutation()
   const { showToast } = useToast()
   // 이미 있다고 확인한 이름, 같은 이름으로 다시 확인하지 않음
-  const [takenName, setTakenName] = useState<string | null>(null)
+  const [takenName, setTakenName] = useState(rejectedName)
   // 30자에서 더 입력하려 했는지, 글자를 지우면 해제
   const [isOverLimit, setIsOverLimit] = useState(false)
 

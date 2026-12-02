@@ -21,6 +21,7 @@ const ORGANIZATION_SCOPES = ['CAMPUS', 'UNION'] as const
 
 type OrganizationInfoStepProps = {
   control: Control<OrganizationRegisterValues>
+  rejectedName: string | null
   onNext: () => void
 }
 
@@ -35,8 +36,8 @@ function isInfoStepComplete({
   return isNameChecked && type !== null && scope !== null
 }
 
-function OrganizationInfoStep({ control, onNext }: OrganizationInfoStepProps) {
-  const nameCheck = useOrganizationNameCheck(control)
+function OrganizationInfoStep({ control, rejectedName, onNext }: OrganizationInfoStepProps) {
+  const nameCheck = useOrganizationNameCheck({ control, rejectedName })
   const { field: typeField } = useController({ control, name: 'type' })
   const { field: scopeField } = useController({ control, name: 'scope' })
   const { data: school } = useRegisterOrganizationSchoolQuery()

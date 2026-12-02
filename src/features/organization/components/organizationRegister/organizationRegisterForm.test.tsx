@@ -304,6 +304,36 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
     },
   )
 
+  it('심사 요청이 이름 중복으로 거절되면 1단계로 돌아가 이름을 다시 확인하게 한다', async () => {
+    server.use(
+      graphqlApi.mutation<CreateOrganizationMutation, CreateOrganizationMutationVariables>(
+        'CreateOrganization',
+        () =>
+          HttpResponse.json({
+            errors: [{ message: '', extensions: { code: 'ORG_409', reason: 'NAME_DUPLICATED' } }],
+            data: null,
+          }),
+      ),
+    )
+    const user = renderForm()
+    await fillInfoStep(user)
+    await verifyEmail(user)
+    await user.type(screen.getByRole('textbox', { name: /웹사이트 링크/ }), 'instagram.com/uxux')
+
+    await user.click(screen.getByRole('button', { name: '관리자 심사 요청하기' }))
+
+    expect(await screen.findByText('이미 등록된 단체 이름이에요.')).toBeInTheDocument()
+    const nameInput = screen.getByRole('textbox', { name: /단체 이름/ })
+    expect(nameInput).toHaveAttribute('aria-invalid', 'true')
+    expect(nameInput).toHaveFocus()
+    expect(screen.getByRole('button', { name: '중복 확인' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '다음' })).toBeDisabled()
+
+    await user.type(nameInput, '2')
+    expect(screen.queryByText('이미 등록된 단체 이름이에요.')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '중복 확인' })).toBeEnabled()
+  })
+
   it('다른 단체가 쓰는 메일이면 메일 칸에 안내하고, 메일을 고치기 전까지 다시 받지 않음', async () => {
     const user = renderForm()
     await fillInfoStep(user)
