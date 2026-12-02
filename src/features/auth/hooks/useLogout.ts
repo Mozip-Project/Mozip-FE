@@ -6,6 +6,8 @@ import { useToast } from '@/providers/toastProvider'
 const LOGGED_OUT_HOME_PATH = '/'
 const LOGOUT_FAILED_DESCRIPTION = '잠시 후 다시 시도해 주세요'
 const LOGOUT_NOTICE_STORAGE_KEY = 'mozip_logout_notice'
+// 쿠키 삭제는 응답의 Set-Cookie로 처리돼 바로 떠나면 빠질 수 있어 이 시간까지만 대기
+const CLEAR_ORGANIZATION_WAIT_MS = 1000
 
 // 저장소를 쓸 수 없는 브라우저에서도 로그아웃 이동은 계속되도록 실패 무시
 function reserveLogoutNotice() {
@@ -27,9 +29,14 @@ function takeLogoutNotice() {
   }
 }
 
-// 이전 계정의 쿼리 캐시와 모듈 상태를 모두 비우도록 새로고침 이동, 단체 쿠키 삭제가 실패해도 이동
+function waitForClearOrganization() {
+  const timeout = new Promise((resolve) => setTimeout(resolve, CLEAR_ORGANIZATION_WAIT_MS))
+  return Promise.race([clearCurrentOrganization(), timeout])
+}
+
+// 이전 계정의 쿼리 캐시와 모듈 상태를 모두 비우도록 새로고침 이동, 단체 쿠키 삭제가 실패·지연돼도 이동
 function moveToLoggedOutHome() {
-  void clearCurrentOrganization()
+  void waitForClearOrganization()
     .catch(() => undefined)
     .finally(() => {
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 이전 계정 캐시 초기화
