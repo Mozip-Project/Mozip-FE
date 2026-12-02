@@ -2,9 +2,10 @@ import {
   EMPTY_POSTING_CREATE,
   type PostingCreateValues,
 } from '@/features/posting/schemas/postingCreateValues'
-import type {
-  PostingQuestion,
-  PostingQuestionSet,
+import {
+  ACTIVITY_FIELDS,
+  type PostingQuestion,
+  type PostingQuestionSet,
 } from '@/features/posting/schemas/postingFormSchema'
 import type { PublicItem, Qualification } from '@/features/posting/schemas/postingInfoSchema'
 import {
@@ -13,7 +14,7 @@ import {
   INTERVIEW_DURATIONS,
   INTERVIEW_ROOM_COUNTS,
 } from '@/features/posting/schemas/postingInterviewSchema'
-import { INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
+import { ACTIVITY_QUESTION_COLUMN_TITLE, INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
 import type { PostingDraftFieldsFragment } from '@/gql/graphql'
 import { getSeoulIsoDate, getSeoulTime } from '@/utils/date'
 import { getSlotEndTime, toSlotKey } from '@/utils/timeSlot'
@@ -39,7 +40,21 @@ function toOption<TOption extends string>(options: readonly TOption[], value: nu
   return options.find((option) => option === String(value)) ?? null
 }
 
-// 화면에서 만들 수 없는 유형(선택형·표)은 복원하지 않음. 파일 문항 설정은 서버에 없어 기본값
+// 표(TABLE)는 활동 경험
+function toActivityQuestion(serverQuestion: ServerQuestion): PostingQuestion {
+  const question = createQuestion('activity')
+  const columns = serverQuestion.options?.columns ?? []
+
+  return {
+    ...question,
+    activityFields: ACTIVITY_FIELDS.filter((field) =>
+      columns.includes(ACTIVITY_QUESTION_COLUMN_TITLE[field]),
+    ),
+    maxActivityCount: serverQuestion.options?.maxRows ?? question.maxActivityCount,
+  }
+}
+
+// 화면에서 만들 수 없는 선택형은 복원하지 않음. 파일 문항 설정은 서버에 없어 기본값
 function toQuestion(serverQuestion: ServerQuestion): PostingQuestion | null {
   const base = {
     id: serverQuestion.id,
@@ -49,22 +64,19 @@ function toQuestion(serverQuestion: ServerQuestion): PostingQuestion | null {
   }
 
   switch (serverQuestion.type) {
-    case 'TEXT': {
-      const question = createQuestion('text')
+    // 비워 두고 임시 저장한 최대 글자 수는 빈 칸으로 복원
+    case 'TEXT':
       return {
-        ...question,
+        ...createQuestion('text'),
         ...base,
-        maxLength:
-          serverQuestion.maxLength === null ? question.maxLength : String(serverQuestion.maxLength),
+        maxLength: serverQuestion.maxLength === null ? '' : String(serverQuestion.maxLength),
       }
-    }
     case 'FILE_LINK':
       return { ...createQuestion('file'), ...base }
-    // 활동 경험은 저장 input에 없어 서버에 생길 수 없음 (백엔드 확인 중)
-    case 'ACTIVITY':
+    case 'TABLE':
+      return { ...toActivityQuestion(serverQuestion), ...base }
     case 'SINGLE_CHOICE':
     case 'MULTI_CHOICE':
-    case 'TABLE':
       return null
   }
 }
@@ -119,7 +131,7 @@ function toRecruitType(posting: PostingDraftFieldsFragment) {
   return posting.noPosition ? ('integrated' as const) : null
 }
 
-// 서버에 없는 서류·최종 발표일, 프로필 사진 필수는 빈 값. 면접 날짜는 저장된 시간대의 날짜로
+// 서버에 없는 서류·최종 발표일은 빈 값. 면접 날짜는 저장된 시간대의 날짜로
 function toPostingCreateValues(posting: PostingDraftFieldsFragment): PostingCreateValues {
   const positions = posting.positions.toSorted(bySortOrder)
   const mainImage =
@@ -153,6 +165,7 @@ function toPostingCreateValues(posting: PostingDraftFieldsFragment): PostingCrea
     activityEndDate: posting.activityEndedOn,
     recruitType: toRecruitType(posting),
     positions: positions.map(({ name }) => ({ name })),
+    requiresProfilePhoto: posting.profilePhotoRequired,
     questionSets: toQuestionSets(
       posting,
       positions.map((position) => position.id),

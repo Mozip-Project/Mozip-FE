@@ -1,10 +1,10 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from 'next/navigation'
 import { useRef } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/Button/button'
+import { LeaveConfirmDialog } from '@/components/ui/LeaveConfirmDialog/leaveConfirmDialog'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { TextField } from '@/components/ui/TextField/textField'
@@ -20,15 +20,12 @@ import {
   toOrganizationSummary,
 } from '@/features/organization/utils/organizationProfile'
 import type { OrganizationProfileFieldsFragment } from '@/gql/graphql'
-import { useLeaveConfirm } from '@/hooks/useLeaveConfirm'
 import { useStickyTopBarHeight } from '@/hooks/useStickyTopBarHeight'
 import { ActivityCategoryField } from './activityCategoryField'
 import { KeywordField } from './keywordField'
 import { LinkField } from './linkField'
 import { LogoField } from './logoField'
-import { OrganizationProfileLeaveDialog } from './organizationProfileLeaveDialog'
 import { OrganizationSummary } from './organizationSummary'
-import type { Route } from 'next'
 
 type OrganizationProfileFormProps = {
   // 단체가 바뀌면 호출부에서 key로 폼을 새로 만듦
@@ -55,9 +52,6 @@ function OrganizationProfileForm({ organization }: OrganizationProfileFormProps)
   } = form
   const { save } = useOrganizationProfileSave({ form, organization })
   const canSave = isValid && isDirty && !isSubmitting
-  const router = useRouter()
-  // 저장한 값에서 바뀐 입력이 있을 때만 이탈 확인
-  const { pendingHref, cancelLeave } = useLeaveConfirm(isDirty)
   const stickyHeaderRef = useRef<HTMLDivElement>(null)
   useStickyTopBarHeight(stickyHeaderRef)
 
@@ -69,14 +63,6 @@ function OrganizationProfileForm({ organization }: OrganizationProfileFormProps)
   const introductionHelper =
     introductionServerError ??
     (isIntroductionAtMax ? `최대 ${INTRODUCTION_MAX_LENGTH}자까지 입력할 수 있어요` : undefined)
-
-  function handleLeave() {
-    if (!pendingHref) {
-      return
-    }
-    cancelLeave()
-    router.push(pendingHref as Route)
-  }
 
   return (
     // 검증은 zod가 맡고, 브라우저 기본 검증(https 없는 링크 거부 등) 비활성
@@ -144,10 +130,12 @@ function OrganizationProfileForm({ organization }: OrganizationProfileFormProps)
           <LinkField control={control} />
         </fieldset>
       </div>
-      <OrganizationProfileLeaveDialog
-        open={pendingHref !== null}
-        onStay={cancelLeave}
-        onLeave={handleLeave}
+      {/* 저장한 값에서 바뀐 입력이 있을 때만 이탈 확인 */}
+      <LeaveConfirmDialog
+        shouldConfirm={isDirty}
+        title="저장하지 않은 변경사항이 있어요"
+        description="지금 나가면 변경한 내용이 사라져요"
+        stayLabel="계속 수정하기"
       />
     </form>
   )

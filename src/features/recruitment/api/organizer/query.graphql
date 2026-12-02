@@ -137,9 +137,6 @@ query DocEvaluationApplicationDetail($id: ID!) {
         required
         maxLength
         sortOrder
-        options {
-          activityFields
-        }
       }
       content
       attachments {
@@ -168,7 +165,7 @@ query PostingQuestions($id: ID!) {
         id
       }
       options {
-        activityFields
+        columns
       }
     }
   }

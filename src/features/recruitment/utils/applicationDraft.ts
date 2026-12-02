@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
 import {
   createEmptyActivityAnswer,
@@ -8,6 +7,8 @@ import {
   type FileAnswerFile,
   type FileAnswerLink,
 } from '@/features/recruitment/schemas/applicationAnswerSchema'
+import type { ApplicationInfoValues } from '@/features/recruitment/schemas/applicationInfoSchema'
+import { parseActivityTableContent } from '@/features/recruitment/utils/activityTable'
 import type { PostingMyApplicationsQuery } from '@/gql/graphql'
 import { getSeoulIsoDate, getSeoulTime } from '@/utils/date'
 import { toSlotKey } from '@/utils/timeSlot'
@@ -15,10 +16,11 @@ import { toSlotKey } from '@/utils/timeSlot'
 type MyApplicationResponse = PostingMyApplicationsQuery['myApplications'][number]
 type AnswerResponse = MyApplicationResponse['answers'][number]
 type AvailabilityQuestion = Extract<PostingQuestion, { type: 'availability' }>
+type ActivityQuestion = Extract<PostingQuestion, { type: 'activity' }>
 
 type ApplicationFormInitialValues = {
-  // 포지션 없는 모집이거나 아직 고르지 않았으면 빈 문자열
-  positionId: string
+  // 사진 키는 마이페이지 사진과 함께 gate에서 정함
+  info: Omit<ApplicationInfoValues, 'photo' | 'photoFileKey'>
   answers: ApplicationAnswerValues
 }
 
@@ -30,13 +32,6 @@ type ApplicationFormInitialValuesSource = {
   savedDraft: MyApplicationResponse | null
 }
 
-// toApplicationInput이 보내는 활동 경험 JSON 모양, 문항에서 끈 항목은 빠져 있음
-const ACTIVITY_CONTENT_SCHEMA = z.array(
-  z
-    .object({ name: z.string(), period: z.string(), role: z.string(), achievement: z.string() })
-    .partial(),
-)
-
 // 제출 전 지원서 중 가장 최근에 저장한 것
 function getLatestDraft(myApplications: readonly MyApplicationResponse[]) {
   const drafts = myApplications.filter((application) => application.submittedAt === null)
@@ -44,53 +39,24 @@ function getLatestDraft(myApplications: readonly MyApplicationResponse[]) {
   return drafts[0] ?? null
 }
 
-// 활동 경험 답변 JSON, 읽을 수 없으면 빈 목록
-function parseActivityContent(content: string | null) {
-  if (!content) {
-    return []
-  }
-
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(content)
-  } catch {
-    return []
-  }
-
-  const result = ACTIVITY_CONTENT_SCHEMA.safeParse(parsed)
-  return result.success ? result.data : []
-}
-
-function toActivityAnswers(content: string | null): ActivityAnswer[] | null {
-  const rows = parseActivityContent(content)
+function toActivityAnswers(
+  content: string | null,
+  { activityFields }: ActivityQuestion,
+): ActivityAnswer[] | null {
+  const rows = parseActivityTableContent(content, ['name', ...activityFields])
   if (rows.length === 0) {
     return null
   }
   return rows.map((row) => ({ ...createEmptyActivityAnswer(), ...row }))
 }
 
-// 서버 업로드 용도(APPLICATION_ATTACHMENT)의 키 접두사
-const ATTACHMENT_KEY_PREFIX = 'application-attachment/'
-
-// 조회 응답엔 키가 없고 GET presigned 주소만 있어 주소 경로에서 키를 꺼냄, 못 꺼내면 null
-// TODO: 백엔드가 Attachment에 fileKey를 내려 주면 그 값으로 교체
-function toFileKey(url: string) {
-  try {
-    const fileKey = decodeURIComponent(new URL(url).pathname.slice(1))
-    return fileKey.startsWith(ATTACHMENT_KEY_PREFIX) ? fileKey : null
-  } catch {
-    return null
-  }
-}
-
-// 키를 못 꺼낸 파일은 다시 저장할 수 없어 업로드 실패로 표시
+// 키가 없으면 다시 저장할 수 없어 업로드 실패로 표시
 function toRestoredFile({
-  url,
+  fileKey,
   fileName,
   size,
 }: AnswerResponse['attachments'][number]): FileAnswerFile {
   const file = { id: crypto.randomUUID(), name: fileName ?? '첨부 파일', size }
-  const fileKey = toFileKey(url)
 
   return fileKey ? { ...file, status: 'uploaded', fileKey } : { ...file, status: 'uploadFailed' }
 }
@@ -117,7 +83,7 @@ function fillAnswer(
       answers.texts[question.id] = answer.content ?? ''
       break
     case 'activity': {
-      const activities = toActivityAnswers(answer.content)
+      const activities = toActivityAnswers(answer.content, question)
       if (activities) {
         answers.activities[question.id] = activities
       }
@@ -151,7 +117,10 @@ function toApplicationFormInitialValues({
   const answers = createEmptyApplicationAnswers(allQuestions)
 
   if (!savedDraft) {
-    return { positionId: '', answers }
+    return {
+      info: { positionId: '', department: '', grade: null },
+      answers,
+    }
   }
 
   // 공통 문항은 포지션마다 같은 id라 어느 포지션 문항이든 같은 답변 칸
@@ -179,8 +148,15 @@ function toApplicationFormInitialValues({
       .filter((slot) => openSlots.has(slot))
   }
 
-  return { positionId: draftPosition?.id ?? '', answers }
+  return {
+    info: {
+      positionId: draftPosition?.id ?? '',
+      department: savedDraft.department ?? '',
+      grade: savedDraft.grade,
+    },
+    answers,
+  }
 }
 
-export { getLatestDraft, parseActivityContent, toApplicationFormInitialValues }
+export { getLatestDraft, toApplicationFormInitialValues }
 export type { MyApplicationResponse }

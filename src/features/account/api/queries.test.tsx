@@ -74,8 +74,12 @@ function holdNotificationSettingRequests(initialAccount: MyAccountFieldsFragment
           data: null,
         })
       }
-      // 명세대로 보낸 값으로 전체를 덮어씀
-      serverSettings = { ...variables.input }
+      // 보낸 값으로 덮어쓰되 마케팅 수신은 null이면 유지
+      const { marketingAgreed, ...input } = variables.input
+      serverSettings = {
+        ...input,
+        marketingAgreed: marketingAgreed ?? serverSettings.marketingAgreed,
+      }
       return HttpResponse.json({ data: { updateNotificationSettings: serverSettings } })
     }),
     graphqlApi.query<MyAccountQuery, MyAccountQueryVariables>('MyAccount', () =>

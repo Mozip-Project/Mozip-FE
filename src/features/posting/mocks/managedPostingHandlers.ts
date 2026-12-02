@@ -268,7 +268,8 @@ const managedPostingHandlers = [
         return HttpResponse.json(errorBody(...POSTING_NOT_FOUND_ERROR))
       }
 
-      const organizationId = findPosting(postingId)?.organizationId ?? OTHER_ORGANIZATION_ID
+      const found = findPosting(postingId)
+      const organizationId = found?.organizationId ?? OTHER_ORGANIZATION_ID
       const schedule = getPublishedSchedule(postingId, today)
       const homeSchedule = schedule
         ? {
@@ -286,6 +287,8 @@ const managedPostingHandlers = [
           posting: {
             ...posting,
             ...homeSchedule,
+            // 운영진 홈에 없는 샘플은 게시된 공고로
+            status: found?.posting.status ?? 'RECRUITING',
             organization: { ...posting.organization, id: organizationId },
           },
         },

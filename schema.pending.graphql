@@ -2,7 +2,7 @@
 # 서버에 생기면 pnpm schema:pull로 받은 schema.graphql에 있는지 확인한 뒤 여기서 삭제
 # 서버에 같은 이름이 있으면 extend로만 추가, 같은 필드를 다른 모양으로 두면 codegen 병합 충돌
 
-# 공고 관리: UP 팝업·탭 숫자·공지 발송, 명세에는 있으나 서버 미구현
+# 공고 관리: UP 팝업·탭 숫자, 명세에는 있으나 서버 미구현
 extend type Organization {
   "공고 관리 탭 숫자"
   postingCounts: PostingCounts!
@@ -23,26 +23,6 @@ extend type Posting {
 extend type Mutation {
   "잔여권 1 차감 후 최신순 맨 위로, 잔여권 없으면 PAYMENT_402, RECRUITING이 아니면 POSTING_409"
   bumpPosting(id: ID!): Posting!
-  "제출 지원자 전원에게 바로 발송, 제목 1~100자·본문 1~1,000자, DRAFT면 MESSAGE_409, 받는 사람 없으면 MESSAGE_422"
-  sendNotice(postingId: ID!, subject: String!, body: String!): Message!
-}
-
-# 공고 작성 명세의 활동 경험 문항, 서버 QuestionType은 아직 이전 유형(SINGLE_CHOICE·TABLE 등)
-extend enum QuestionType {
-  ACTIVITY
-}
-
-enum ActivityField {
-  "활동명. 끄면 접힌 제목이 '활동 경험 1, 2...'로 고정"
-  NAME
-  "활동 기간 YYYY.MM ~ YYYY.MM"
-  PERIOD
-  ROLE
-  ACHIEVEMENT
-}
-
-extend type QuestionOptions {
-  activityFields: [ActivityField!]
 }
 
 # 계정: 학교 인증 내역, 11/20 스키마의 SchoolVerification 중 화면이 쓰는 필드만
@@ -56,17 +36,6 @@ type SchoolVerification {
   "목록에 없는 학교 직접 입력"
   schoolName: String
   email: String
-}
-
-# 계정: 마케팅 알림, 서버는 Me.marketingAgreed만 있고 바꾸는 입력 없음
-extend type NotificationSettings {
-  "이벤트 및 마케팅"
-  notifyMarketing: Boolean!
-}
-
-extend input UpdateNotificationSettingsInput {
-  "이벤트 및 마케팅"
-  notifyMarketing: Boolean!
 }
 
 # 결과 안내: 명세의 변수 목록·면접 배정, 서버 미구현

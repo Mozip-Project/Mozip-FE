@@ -24,7 +24,7 @@ mutation UpdateNotificationSettings($input: UpdateNotificationSettingsInput!) {
     notifyResult
     notifyScrap
     notifyOperator
-    notifyMarketing
+    marketingAgreed
   }
 }
 
@@ -78,7 +78,7 @@ fragment MyAccountFields on Me {
     notifyResult
     notifyScrap
     notifyOperator
-    notifyMarketing
+    marketingAgreed
   }
 }
 

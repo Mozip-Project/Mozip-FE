@@ -59,11 +59,16 @@ function toDateTime(date: string, time: string | null, timeType: 'start' | 'end'
   return `${date}T${time ?? getDefaultTime(timeType)}`
 }
 
-function createPostingScheduleSchema(hasInterview: boolean) {
+function createPostingScheduleSchema(hasInterview: boolean, requiresResultDates: boolean) {
   return postingScheduleSchema.superRefine((values, context) => {
-    const requiredDates = hasInterview
-      ? (['recruitStartDate', 'recruitEndDate', 'documentResultDate', 'finalResultDate'] as const)
-      : (['recruitStartDate', 'recruitEndDate', 'finalResultDate'] as const)
+    const resultDates = hasInterview
+      ? (['documentResultDate', 'finalResultDate'] as const)
+      : (['finalResultDate'] as const)
+    const requiredDates = [
+      'recruitStartDate',
+      'recruitEndDate',
+      ...(requiresResultDates ? resultDates : []),
+    ] as const
 
     for (const key of requiredDates) {
       if (!values[key]) {
@@ -113,13 +118,31 @@ function createPostingScheduleSchema(hasInterview: boolean) {
 }
 
 const POSTING_SCHEDULE_SCHEMAS = {
-  interview: createPostingScheduleSchema(true),
-  noInterview: createPostingScheduleSchema(false),
+  interview: createPostingScheduleSchema(true, true),
+  noInterview: createPostingScheduleSchema(false, true),
+}
+
+// TODO: 서버에 발표일 저장 필드가 생기면 제거
+// 이어 쓸 단계 판단용, 저장 안 되는 발표일은 면접 날짜 기간이 필요한 면접 공고만 요구
+const SAVED_POSTING_SCHEDULE_SCHEMAS = {
+  interview: createPostingScheduleSchema(true, true),
+  noInterview: createPostingScheduleSchema(false, false),
 }
 
 function getPostingScheduleSchema(hasInterview: boolean) {
   return hasInterview ? POSTING_SCHEDULE_SCHEMAS.interview : POSTING_SCHEDULE_SCHEMAS.noInterview
 }
 
-export { EMPTY_POSTING_SCHEDULE, getPostingScheduleSchema, getResultDateMinimums }
+function getSavedPostingScheduleSchema(hasInterview: boolean) {
+  return hasInterview
+    ? SAVED_POSTING_SCHEDULE_SCHEMAS.interview
+    : SAVED_POSTING_SCHEDULE_SCHEMAS.noInterview
+}
+
+export {
+  EMPTY_POSTING_SCHEDULE,
+  getPostingScheduleSchema,
+  getResultDateMinimums,
+  getSavedPostingScheduleSchema,
+}
 export type { PostingScheduleValues }

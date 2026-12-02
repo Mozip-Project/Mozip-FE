@@ -121,7 +121,8 @@ function usePostingDraftSave({
           }),
         })
       }
-      setSaveState({ status: 'saved', savedAt: new Date(posting.updatedAt) })
+      // 서버 updatedAt은 문항만 바뀌면 갱신 안 됨
+      setSaveState({ status: 'saved', savedAt: new Date() })
       return true
     } catch (error) {
       setSaveState({ status: 'failed' })
@@ -152,6 +153,10 @@ function usePostingDraftSave({
     return true
   }
 
+  function hasUnsavedSteps() {
+    return unsavedStepIdsRef.current.size > 0
+  }
+
   // 포지션 id를 앞 단계 저장 결과로 맞추도록 단계 순서대로 저장, 실패한 단계 순서를 반환하고 다 저장하면 null
   async function saveUnsavedSteps() {
     for (const [index, { id }] of steps.entries()) {
@@ -172,6 +177,7 @@ function usePostingDraftSave({
     isSaving: saveState.status === 'saving',
     canSave: organizationId !== null,
     markUnsaved,
+    hasUnsavedSteps,
     saveStep,
     saveUnsavedSteps,
   }

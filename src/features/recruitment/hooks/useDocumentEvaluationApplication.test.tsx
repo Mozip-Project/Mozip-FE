@@ -51,7 +51,6 @@ function createAnswer(
       required: true,
       maxLength: 300,
       sortOrder: 0,
-      options: null,
       ...question,
     },
     content: null,
@@ -81,6 +80,8 @@ function createPostingQuestion(
 type ResponseOptions = {
   profileSnapshot?: unknown
   position?: ApplicationDetail['position']
+  // 표 문항 열 이름처럼 공고 문항에만 있는 설정, 문항 id별
+  questionOptions?: Partial<Record<string, PostingQuestion['options']>>
   // 기본은 답한 문항 전부가 공통 문항
   postingQuestions?: PostingQuestion[]
 }
@@ -90,7 +91,12 @@ function respondWithAnswers(
   {
     profileSnapshot = null,
     position = null,
-    postingQuestions = answers.map(({ question }) => ({ ...question, position: null })),
+    questionOptions = {},
+    postingQuestions = answers.map(({ question }) => ({
+      ...question,
+      position: null,
+      options: questionOptions[question.id] ?? null,
+    })),
   }: ResponseOptions = {},
 ) {
   server.use(
@@ -124,31 +130,29 @@ function respondWithAnswers(
 describe('useDocumentEvaluationApplication (MSW)', () => {
   it('모든 답변을 문항 순서대로 번호 붙인 카드로, 파일은 확장자·링크는 주소로 표시', async () => {
     const activities = [{ name: '교내 해커톤', period: '2026.05 ~ 2026.06', role: '기획' }]
-    respondWithAnswers([
-      createAnswer(
-        'portfolio',
-        { type: 'FILE_LINK', sortOrder: 2 },
-        {
-          attachments: [
-            { id: 'file', type: 'FILE', url: 'https://cdn.test/a.pdf', fileName: '이력서.pdf' },
-            { id: 'no-name', type: 'FILE', url: 'https://cdn.test/b', fileName: null },
-            { id: 'link', type: 'LINK', url: 'https://code.example.com/mozip', fileName: null },
-          ],
-        },
-      ),
-      createAnswer('strength', { sortOrder: 3, maxLength: null }, { content: '꼼꼼함' }),
-      createAnswer(
-        'activity',
-        {
-          type: 'ACTIVITY',
-          sortOrder: 1,
-          description: '최대 3개',
-          options: { activityFields: ['ROLE', 'NAME', 'PERIOD'] },
-        },
-        { content: JSON.stringify(activities) },
-      ),
-      createAnswer('motivation', { sortOrder: 0, required: false }),
-    ])
+    respondWithAnswers(
+      [
+        createAnswer(
+          'portfolio',
+          { type: 'FILE_LINK', sortOrder: 2 },
+          {
+            attachments: [
+              { id: 'file', type: 'FILE', url: 'https://cdn.test/a.pdf', fileName: '이력서.pdf' },
+              { id: 'no-name', type: 'FILE', url: 'https://cdn.test/b', fileName: null },
+              { id: 'link', type: 'LINK', url: 'https://code.example.com/mozip', fileName: null },
+            ],
+          },
+        ),
+        createAnswer('strength', { sortOrder: 3, maxLength: null }, { content: '꼼꼼함' }),
+        createAnswer(
+          'activity',
+          { type: 'TABLE', sortOrder: 1, description: '최대 3개' },
+          { content: JSON.stringify([['교내 해커톤', '2026.05 ~ 2026.06', '기획']]) },
+        ),
+        createAnswer('motivation', { sortOrder: 0, required: false }),
+      ],
+      { questionOptions: { 'question-activity': { columns: ['활동명', '활동 기간', '역할'] } } },
+    )
     const { result } = renderApplication('application-1')
     await waitFor(() => expect(result.current.application).toBeDefined())
 
@@ -229,7 +233,7 @@ describe('useDocumentEvaluationApplication (MSW)', () => {
           position: { id: 'development' },
         }),
         createPostingQuestion('question-skipped', {
-          type: 'ACTIVITY',
+          type: 'TABLE',
           required: false,
           sortOrder: 3,
         }),
@@ -258,13 +262,15 @@ describe('useDocumentEvaluationApplication (MSW)', () => {
     ])
   })
 
-  it('활동 경험 설정이 없으면 모든 열, 읽을 수 없는 답변은 빈 목록', async () => {
-    respondWithAnswers([createAnswer('activity', { type: 'ACTIVITY' }, { content: '{' })])
+  it('표 문항은 아는 열 이름만 열로, 읽을 수 없는 답변은 빈 목록', async () => {
+    respondWithAnswers([createAnswer('activity', { type: 'TABLE' }, { content: '{' })], {
+      questionOptions: { 'question-activity': { columns: ['활동명', '모르는 열', '주요 성과'] } },
+    })
     const { result } = renderApplication('application-1')
     await waitFor(() => expect(result.current.application).toBeDefined())
 
     expect(result.current.application?.questionCards[0]).toMatchObject({
-      columns: ['name', 'period', 'role', 'achievement'],
+      columns: ['name', 'achievement'],
       activities: [],
     })
   })

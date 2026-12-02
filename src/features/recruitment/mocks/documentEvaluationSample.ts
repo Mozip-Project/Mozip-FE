@@ -1,3 +1,4 @@
+import { ACTIVITY_QUESTION_COLUMN_TITLE, ACTIVITY_QUESTION_COLUMNS } from '@/features/posting/types'
 import type { DocEvaluationApplicationDetailQuery, PostingQuestionsQuery } from '@/gql/graphql'
 
 type SampleAttachment =
@@ -26,7 +27,6 @@ const EVALUATION_DETAIL_SAMPLE = {
     '2026-10-22T14:00:00+09:00',
     '2026-10-23T16:00:00+09:00',
   ],
-  // 지원서 작성 화면이 보내는 활동 경험 JSON 모양
   activities: [
     {
       name: 'UX 디자인 동아리',
@@ -150,14 +150,12 @@ const TEXT_QUESTION_SETTING: Partial<Record<string, { title: string; maxLength: 
 }
 const REQUIRED_TEXT_QUESTION_IDS = EVALUATION_DETAIL_SAMPLE.answers.map(({ id }) => id)
 
+// 활동 경험은 모든 항목을 켠 표(TABLE) 문항
 const ACTIVITY_QUESTION = {
   title: '활동 경험을 입력해 주세요.',
   description: '최근 활동부터 최대 3개까지 입력해 주세요.',
   required: false,
   maxLength: null,
-  options: {
-    activityFields: ['NAME' as const, 'PERIOD' as const, 'ROLE' as const, 'ACHIEVEMENT' as const],
-  },
 }
 const FILE_LINK_QUESTION_TITLES = [
   '작업물 파일을 첨부해 주세요.',
@@ -180,9 +178,12 @@ const SAMPLE_POSTING_QUESTIONS: PostingQuestionsQuery['posting']['questions'] = 
   {
     ...ACTIVITY_QUESTION,
     id: ACTIVITY_QUESTION_ID,
-    type: 'ACTIVITY',
+    type: 'TABLE',
     sortOrder: ACTIVITY_SORT_ORDER,
     position: null,
+    options: {
+      columns: ACTIVITY_QUESTION_COLUMNS.map((column) => ACTIVITY_QUESTION_COLUMN_TITLE[column]),
+    },
   },
   ...FILE_LINK_QUESTION_IDS.map((id, index) => ({
     id,
@@ -210,7 +211,6 @@ function getSampleAnswers(applicantId: string) {
       required: true,
       maxLength,
       sortOrder: SAMPLE_TEXT_QUESTION_IDS.indexOf(id),
-      options: null,
     },
     content: answer,
     attachments: [],
@@ -220,10 +220,14 @@ function getSampleAnswers(applicantId: string) {
     question: {
       ...ACTIVITY_QUESTION,
       id: ACTIVITY_QUESTION_ID,
-      type: 'ACTIVITY' as const,
+      type: 'TABLE' as const,
       sortOrder: ACTIVITY_SORT_ORDER,
     },
-    content: JSON.stringify(detail.activities),
+    content: JSON.stringify(
+      detail.activities.map((activity) =>
+        ACTIVITY_QUESTION_COLUMNS.map((column) => activity[column]),
+      ),
+    ),
     attachments: [],
   }
   const fileLinkAnswers = [detail.files, detail.links].map((attachments, index) => {
@@ -239,7 +243,6 @@ function getSampleAnswers(applicantId: string) {
         required: true,
         maxLength: null,
         sortOrder: FILE_LINK_SORT_ORDER + index,
-        options: null,
       },
       content: null,
       attachments,

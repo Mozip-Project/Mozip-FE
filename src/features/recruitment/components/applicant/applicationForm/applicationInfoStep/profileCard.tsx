@@ -7,14 +7,22 @@ import CameraIcon from '@/assets/icons/camera.svg'
 import ChevronRightIcon from '@/assets/icons/chevronRight.svg'
 import { Button } from '@/components/ui/Button/button'
 import { InlineNotice } from '@/components/ui/InlineNotice/inlineNotice'
-import { useImageFilePicker } from '@/hooks/useImageFilePicker'
+import { useImageFilePicker, type ImageFileRule } from '@/hooks/useImageFilePicker'
 import { useObjectUrl } from '@/hooks/useObjectUrl'
 
 const PHOTO_SIZE_PX = 72
 
+// 서버 PROFILE_IMAGE 업로드 제한
+const PROFILE_PHOTO_FILE_RULE = {
+  acceptedTypes: ['image/png', 'image/jpeg'],
+  invalidTypeMessage: 'PNG, JPG 이미지만 업로드 가능해요',
+  maxSizeBytes: 5 * 1024 * 1024,
+  oversizedMessage: '5MB 이하의 이미지만 업로드 가능해요',
+} satisfies ImageFileRule
+
 type ProfileCardProps = {
   name: string
-  // 저장된 프로필 사진, 새로 고른 사진(photo)이 있으면 그쪽을 표시
+  // 새로 고른 사진(photo)이 있으면 그쪽을 표시
   savedPhotoUrl: string | null
   photo: File | null
   onPhotoChange: (file: File) => void
@@ -23,6 +31,7 @@ type ProfileCardProps = {
   // 없으면 이메일 줄 숨김
   email: string | null
   isPhotoRequired?: boolean
+  isPhotoUploading?: boolean
   // 학과·학년 입력 줄
   children: ReactNode
 }
@@ -36,10 +45,11 @@ function ProfileCard({
   university,
   email,
   isPhotoRequired = false,
+  isPhotoUploading = false,
   children,
 }: ProfileCardProps) {
   const photoInputId = useId()
-  const photoPicker = useImageFilePicker(onPhotoChange)
+  const photoPicker = useImageFilePicker(onPhotoChange, PROFILE_PHOTO_FILE_RULE)
   const previewUrl = useObjectUrl(photo)
   const photoSrc = previewUrl ?? savedPhotoUrl
   const isPhotoMissing = isPhotoRequired && !photoSrc
@@ -75,7 +85,6 @@ function ProfileCard({
             </label>
             <p className="min-w-0 truncate text-headline2 font-semibold text-neutral">{name}</p>
           </div>
-          {/* TODO: 업로드 API 생기면 저장 연결*/}
           <Button
             asChild
             variant="secondary"
@@ -103,6 +112,13 @@ function ProfileCard({
             해당 공고는 사진을 올려야 지원서를 작성할 수 있어요
           </p>
         )}
+        {/* TODO: 업로드 중 문구 디자이너 확인, 읽어 주도록 상태 영역은 항상 둠 */}
+        <p
+          role="status"
+          className={isPhotoUploading ? 'text-label1 font-normal text-neutral-subtle' : 'sr-only'}
+        >
+          {isPhotoUploading && '사진을 올리는 중이에요'}
+        </p>
       </div>
       <hr className="border-neutral-subtle" />
       <dl className="flex flex-col gap-gap-l">

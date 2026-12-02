@@ -22,8 +22,7 @@ const UPLOAD_LIMIT_BY_PURPOSE = {
   },
   POSTING_IMAGE: { acceptedTypes: [...IMAGE_TYPES, 'image/webp'], maxSizeBytes: 10 * MB },
   ENROLLMENT_CERT: { acceptedTypes: [...IMAGE_TYPES, PDF_TYPE], maxSizeBytes: 10 * MB },
-  // 백엔드 미정, 정보 수정 화면의 사진 선택 기준(PNG·JPG, 10MB)으로 가정
-  PROFILE_IMAGE: { acceptedTypes: IMAGE_TYPES, maxSizeBytes: 10 * MB },
+  PROFILE_IMAGE: { acceptedTypes: [...IMAGE_TYPES, 'image/webp'], maxSizeBytes: 5 * MB },
   // 명세 초안 값
   APPLICATION_ATTACHMENT: { acceptedTypes: [PDF_TYPE], maxSizeBytes: 20 * MB },
 } satisfies Record<FileUploadPurpose, UploadLimit>
@@ -100,11 +99,12 @@ function createFileUploadHandlers(mockedPurposes: readonly FileUploadPurpose[]) 
   ]
 }
 
-// 단체 로고·공고 이미지·지원서 첨부는 단체·공고·지원서 API와 함께 실서버로 보냄
+// 단체 로고·공고 이미지·지원서 첨부·지원서 사진은 단체·공고·지원서 API와 함께 실서버로 보냄
 const SERVER_UPLOAD_PURPOSES: readonly FileUploadPurpose[] = [
   'ORG_LOGO',
   'POSTING_IMAGE',
   'APPLICATION_ATTACHMENT',
+  'PROFILE_IMAGE',
 ]
 
 const fileUploadHandlers = createFileUploadHandlers(

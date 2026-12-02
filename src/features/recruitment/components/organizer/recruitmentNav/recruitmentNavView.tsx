@@ -68,12 +68,18 @@ function RecruitmentNavView({
           {...toStatusProps(postingStatus && getPostingStageStatus(postingStatus))}
         >
           <li>
-            <PostingStartDialog>
-              <LnbSubButton isCurrent={isCreatingPosting}>공고 작성</LnbSubButton>
-            </PostingStartDialog>
+            {isDraft ? (
+              // 작성 중인 공고는 이어서 작성
+              <LnbSubItem label="공고 작성" path="edit" />
+            ) : (
+              <PostingStartDialog>
+                <LnbSubButton isCurrent={isCreatingPosting}>공고 작성</LnbSubButton>
+              </PostingStartDialog>
+            )}
           </li>
           <li>
-            <LnbSubItem label="공고 관리" path="postings" />
+            {/* 게시 전이면 공고 관리 상세가 없어 목록으로 */}
+            <LnbSubItem label="공고 관리" path={isPublished ? 'postings' : 'postingList'} />
           </li>
         </LnbStageGroup>
       </li>

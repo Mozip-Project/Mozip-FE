@@ -47,8 +47,8 @@ async function PostingDetailContent({ params, backLink }: PostingDetailContentPr
     detail.recruitmentEndsAt,
     now,
   )
-  // Figma 모집 마감 화면은 신고하기 줄 없음
   const canReport = phase.status !== 'closed'
+  const positionIds = detail.positions.map(({ id }) => id)
 
   return (
     <>
@@ -66,7 +66,7 @@ async function PostingDetailContent({ params, backLink }: PostingDetailContentPr
               </div>
               <div id={HEADER_APPLY_CTA_ID} className="shrink-0 max-tablet:hidden">
                 {phase.status === 'open' ? (
-                  <PostingApplyButton postingId={postingId} />
+                  <PostingApplyButton postingId={postingId} positionIds={positionIds} />
                 ) : (
                   <Button size="m" disabled>
                     {phase.status === 'upcoming' ? '모집 예정' : '지원하기'}
@@ -90,6 +90,7 @@ async function PostingDetailContent({ params, backLink }: PostingDetailContentPr
         {phase.status === 'open' && detail.recruitmentEndsAt && (
           <PostingApplyBar
             postingId={postingId}
+            positionIds={positionIds}
             title={detail.title}
             recruitmentEndsAt={detail.recruitmentEndsAt}
             phase={phase}
@@ -99,7 +100,12 @@ async function PostingDetailContent({ params, backLink }: PostingDetailContentPr
 
       <PostingBottomCta>
         {phase.status === 'open' ? (
-          <PostingApplyButton postingId={postingId} size="l" className="w-full" />
+          <PostingApplyButton
+            postingId={postingId}
+            positionIds={positionIds}
+            size="l"
+            className="w-full"
+          />
         ) : (
           <Button disabled className="w-full">
             {phase.status === 'upcoming' ? '모집 예정' : '모집 마감'}

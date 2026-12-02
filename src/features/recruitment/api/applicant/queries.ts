@@ -9,6 +9,7 @@ import {
   saveApplicationDraft,
   submitApplication,
   uploadApplicationAttachment,
+  uploadApplicationPhoto,
 } from './api'
 import { applicantApplicationKeys } from './keys'
 
@@ -69,6 +70,10 @@ function useUploadApplicationAttachmentMutation() {
   return useMutation({ mutationFn: uploadApplicationAttachment })
 }
 
+function useUploadApplicationPhotoMutation() {
+  return useMutation({ mutationFn: uploadApplicationPhoto })
+}
+
 export {
   useApplicantProfileQuery,
   useMyApplicationsQuery,
@@ -78,4 +83,5 @@ export {
   useSubmitApplicationMutation,
   useSubmittedApplicationQuery,
   useUploadApplicationAttachmentMutation,
+  useUploadApplicationPhotoMutation,
 }

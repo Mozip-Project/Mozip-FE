@@ -18,7 +18,7 @@ function values(overrides: Partial<PostingCreateValues>): PostingCreateValues {
 }
 
 describe('toDraftStepInput', () => {
-  it('공고 정보: 끈 공개 항목은 null(지움), 지원 자격 체크를 서버 값으로, 면접 여부 포함, 저장된 이미지만 있으면 생략', () => {
+  it('공고 정보: 끈 공개 항목은 null(지움), 지원 자격 체크를 서버 값으로, 면접 여부·사진 필수 포함, 저장된 이미지만 있으면 생략', () => {
     const input = toDraftStepInput(
       'info',
       values({
@@ -44,6 +44,7 @@ describe('toDraftStepInput', () => {
       allowOnLeave: false,
       eligibilityNote: '졸업 예정자 가능',
       hasInterview: false,
+      profilePhotoRequired: true,
     })
   })
 
@@ -155,6 +156,7 @@ describe('toDraftStepInput', () => {
         description: null,
         required: intro.isRequired,
         maxLength: 700,
+        options: null,
         sortOrder: 0,
       },
       {
@@ -164,13 +166,49 @@ describe('toDraftStepInput', () => {
         description: null,
         required: portfolio.isRequired,
         maxLength: null,
+        options: null,
         sortOrder: 1,
       },
       expect.objectContaining({ positionId: 'p2', type: 'TEXT', sortOrder: 0 }),
     ])
   })
 
-  it('지원서 양식: 통합 모집은 positionId null, 서버에 없는 활동 경험 문항은 빼고 순서를 다시 매김', () => {
+  it('지원서 양식: 비운 최대 글자 수는 0이 아니라 빈 값으로 보내 임시 저장 허용', () => {
+    const input = toDraftStepInput(
+      'form',
+      values({
+        recruitType: 'integrated',
+        questionSets: [
+          { questions: [question({ type: 'text', title: '자기소개', maxLength: '' })] },
+        ],
+      }),
+      false,
+      EMPTY_CONTEXT,
+    )
+
+    expect(input.questions?.[0]?.maxLength).toBeNull()
+  })
+
+  it('지원서 양식: 통합 모집은 positionId null, 사진 필수·문항별 점수 사용 포함', () => {
+    const input = toDraftStepInput(
+      'form',
+      values({
+        recruitType: 'integrated',
+        requiresProfilePhoto: false,
+        questionSets: [{ questions: [question({ type: 'text', title: '지원 동기' })] }],
+      }),
+      false,
+      { savedPositions: [{ id: 'p1', name: '디자인팀' }] },
+    )
+
+    expect(input.profilePhotoRequired).toBe(false)
+    expect(input.docScorePerQuestion).toBe(true)
+    expect(input.questions).toEqual([
+      expect.objectContaining({ positionId: null, title: '지원 동기', sortOrder: 0 }),
+    ])
+  })
+
+  it('지원서 양식: 활동 경험은 표, 열은 활동명 다음 켠 항목 순서, 최대 행은 활동 개수', () => {
     const input = toDraftStepInput(
       'form',
       values({
@@ -178,18 +216,26 @@ describe('toDraftStepInput', () => {
         questionSets: [
           {
             questions: [
-              question({ type: 'activity', title: '활동' }),
-              question({ type: 'text', title: '지원 동기' }),
+              question({
+                type: 'activity',
+                title: '활동',
+                activityFields: ['achievement', 'period'],
+                maxActivityCount: 4,
+              }),
             ],
           },
         ],
       }),
       false,
-      { savedPositions: [{ id: 'p1', name: '디자인팀' }] },
+      EMPTY_CONTEXT,
     )
 
     expect(input.questions).toEqual([
-      expect.objectContaining({ positionId: null, title: '지원 동기', sortOrder: 0 }),
+      expect.objectContaining({
+        type: 'TABLE',
+        maxLength: null,
+        options: { columns: ['활동명', '활동 기간', '주요 성과'], maxRows: 4 },
+      }),
     ])
   })
 

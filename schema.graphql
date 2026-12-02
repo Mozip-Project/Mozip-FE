@@ -64,6 +64,18 @@ type Application {
   position: Position
   user: User!
   status: ApplicationStatus!
+  department: String
+  grade: Grade
+
+  """
+  조회마다 새로 발급되는 GET presigned URL
+  """
+  profileImageUrl: String
+
+  """
+  이어 쓰기 저장 때 AttachmentInput.url처럼 그대로 다시 보냄
+  """
+  profileImageFileKey: String
 
   """
   제출 시점 프로필
@@ -93,6 +105,17 @@ input ApplicationInput {
   면접 가능 시간 블록의 시작 시각 목록. 면접 없는 공고면 무시
   """
   availableTimes: [DateTime!]
+
+  """
+  최대 100자. positionId/answers/availableTimes처럼 통째로 덮어씀
+  """
+  department: String
+  grade: Grade
+
+  """
+  파일 업로드 URL 발급(purpose=PROFILE_IMAGE)으로 받은 fileKey. 통째로 덮어씀
+  """
+  profileImageFileKey: String
 }
 
 """
@@ -139,6 +162,11 @@ type Attachment {
   FILE은 조회마다 새로 발급되는 GET presigned URL(오래 저장하지 말고 다시 조회해서 사용), LINK는 지원자가 입력한 링크 그대로
   """
   url: String!
+
+  """
+  FILE만 값이 있고 LINK는 null. 이어 쓰기 저장 때는 이 값을 그대로 AttachmentInput.url에 다시 보내면 됨
+  """
+  fileKey: String
   fileName: String
 
   """
@@ -592,6 +620,23 @@ type FinalResultTabCounts {
   all: Int!
   pass: Int!
   fail: Int!
+}
+
+enum Grade {
+  FIRST
+  SECOND
+  THIRD
+  FOURTH
+
+  """
+  5학년 이상
+  """
+  FIFTH_OR_ABOVE
+
+  """
+  졸업 유예
+  """
+  GRADUATION_DEFERRED
 }
 
 type Health {
@@ -1069,9 +1114,14 @@ type Me {
   학교 인증 승인 시 채움, null = 미인증 (공고 열람만 가능)
   """
   school: School
+
+  """
+  학교 메일 인증으로 인증한 메일. 학교 미인증이거나 메일 외 방식으로 인증했으면 null
+  """
+  schoolEmail: String
   profileImageUrl: String
   department: String
-  grade: Int
+  grade: Grade
   contactEmail: String
   marketingAgreed: Boolean!
   termsAgreedAt: DateTime!
@@ -1126,7 +1176,7 @@ type Message {
   subject: String!
 
   """
-  {이름} {포지션} {면접 기간} {활동 기간} 변수는 발송 시 지원자별로 치환
+  {이름} {포지션} {면접 기간} {활동 기간} {공고명} 변수는 발송 시 지원자별로 치환
   """
   body: String!
 
@@ -1224,7 +1274,8 @@ type Mutation {
 
   """
   지원서 제출. 이후 수정·철회 불가.
-  필수 문항 누락·글자 수·선택지·첨부 개수 위반이거나 면접 공고인데 availableTimes를 안 골랐으면 APPLICATION_400(fieldErrors),
+  필수 문항 누락·글자 수·선택지·첨부 개수 위반이거나 면접 공고인데 availableTimes를 안 골랐거나 profilePhotoRequired인데
+  프로필 사진이 없으면 APPLICATION_400(fieldErrors),
   지원 자격(학교 인증) 미충족이면 APPLICATION_403(reason: SCHOOL_NOT_VERIFIED),
   모집 마감이면 POSTING_409(reason: NOT_RECRUITING), 이미 제출했으면 APPLICATION_409(reason: ALREADY_SUBMITTED)
   """
@@ -1404,6 +1455,25 @@ type Mutation {
   sendMessages(postingId: ID!, type: MessageType!, targets: [MessageTarget!]!): ResultMessages!
 
   """
+  지원자 공지 발송 (운영진). 초안 저장 없이 이 호출 하나로 Message(type: NOTICE)를 만들고 바로 발송을 시작함.
+  같은 공고에 여러 번 보낼 수 있음(ALREADY_SENT 없음). recipientType은 ALL(제출된 지원서 전원),
+  PASS/FAIL(공고가 FINAL_RESULT, ENDED면 최종 결과, 그 전이면 서류 결과 기준). 이메일 경고가 있는 지원자는
+  메일에서만 빠지고 MOZIP 알림은 받는 사람 전원에게 보냄. {이름} {공고명} 변수는 발송 시 지원자별로 치환.
+  공고 단체의 운영진이 아니면 COMMON_403, 공고가 없으면 POSTING_404.
+  COMMON_400 reason: SUBJECT_REQUIRED, SUBJECT_TOO_LONG(제목 1~100자), BODY_REQUIRED, BODY_TOO_LONG(본문 1~1,000자).
+  MESSAGE_409 reason: POSTING_NOT_PUBLISHED(게시 전(DRAFT) 공고).
+  MESSAGE_422 reason: NO_RECIPIENTS(받는 사람 0명, 결과가 아직 없는 단계에서 PASS/FAIL을 부른 경우도 포함),
+  NO_SENDABLE_RECIPIENTS(받는 사람 전원 이메일 경고).
+  응답은 SENDING 상태의 Message
+  """
+  sendNotice(
+    postingId: ID!
+    recipientType: NoticeRecipientType!
+    subject: String!
+    body: String!
+  ): Message!
+
+  """
   단체 로고를 변경합니다. fileKey는 파일 업로드 URL 발급(POST /api/files/presigned-url, purpose=ORG_LOGO)으로 받아 S3에 업로드를 마친 값입니다.
   """
   updateOrganizationLogo(input: UpdateOrganizationLogoInput!): Organization!
@@ -1511,7 +1581,7 @@ type Mutation {
   markNotificationsRead(ids: [ID!]!): Boolean!
 
   """
-  알림 수신 설정 변경
+  알림 수신 설정 변경. marketingAgreed도 값이 실제로 바뀔 때만 marketingAgreedAt(동의/철회 시각)을 갱신
   """
   updateNotificationSettings(input: UpdateNotificationSettingsInput!): NotificationSettings!
 
@@ -1596,6 +1666,15 @@ enum MyDocEvaluationStatus {
   SAVED
 }
 
+"""
+공지 모달의 받는 사람 선택. 값은 MessageTarget과 같음
+"""
+enum NoticeRecipientType {
+  ALL
+  PASS
+  FAIL
+}
+
 type Notification {
   id: ID!
   type: NotificationType!
@@ -1635,6 +1714,16 @@ type NotificationSettings {
   대표자 인수 요청, 평가 마감 알림
   """
   notifyOperator: Boolean!
+
+  """
+  마케팅 정보 수신 (회원가입 때 받은 마케팅 수신 동의와 같은 값)
+  """
+  marketingAgreed: Boolean!
+
+  """
+  마케팅 정보 수신 동의 또는 철회 시각
+  """
+  marketingAgreedAt: DateTime!
 }
 
 """
@@ -1975,6 +2064,11 @@ type Posting {
   allowOnLeave: Boolean!
 
   """
+  지원자 프로필 사진 필수 여부. true면 제출 시 프로필 사진이 없으면 APPLICATION_400(fieldErrors)
+  """
+  profilePhotoRequired: Boolean!
+
+  """
   지원 자격 직접 입력 (예: 1~3학년, 졸업 예정자 가능)
   """
   eligibilityNote: String
@@ -2145,6 +2239,11 @@ input PostingDraftInput {
   fee: String
   allowEnrolled: Boolean
   allowOnLeave: Boolean
+
+  """
+  지원자 프로필 사진 필수 여부
+  """
+  profilePhotoRequired: Boolean
 
   """
   최대 200자. 생략 = 기존 값 유지, null = 지움
@@ -2567,12 +2666,12 @@ type QuestionOptions {
   choices: [String!]
 
   """
-  TABLE 열 이름
+  TABLE 열 이름. 활동 경험이면 켠 입력 항목 이름 (예: ["활동명", "활동 기간", "역할", "주요 성과"])
   """
   columns: [String!]
 
   """
-  TABLE 최대 행
+  TABLE 최대 행. 활동 경험 기본값은 3
   """
   maxRows: Int
 
@@ -2587,10 +2686,14 @@ type QuestionOptions {
 """
 input QuestionOptionsInput {
   choices: [String!]
+
+  """
+  TABLE 열 이름. 활동 경험이면 켠 입력 항목 이름
+  """
   columns: [String!]
 
   """
-  1 이상
+  1 이상. 활동 경험 기본값은 3
   """
   maxRows: Int
 
@@ -2605,6 +2708,10 @@ enum QuestionType {
   SINGLE_CHOICE
   MULTI_CHOICE
   FILE_LINK
+
+  """
+  행 단위 입력. 활동 경험 문항도 별도 유형 없이 이걸로 표현함 (options.columns/maxRows 참고)
+  """
   TABLE
 }
 
@@ -2897,6 +3004,11 @@ input UpdateNotificationSettingsInput {
   notifyResult: Boolean!
   notifyScrap: Boolean!
   notifyOperator: Boolean!
+
+  """
+  null이면 바꾸지 않음
+  """
+  marketingAgreed: Boolean
 }
 
 """
@@ -2947,7 +3059,7 @@ input UpdateProfileInput {
   """
   profileImageUrl: String
   department: String
-  grade: Int
+  grade: Grade
   contactEmail: String
 }
 
@@ -2969,7 +3081,7 @@ type User {
   school: School
   profileImageUrl: String
   department: String
-  grade: Int
+  grade: Grade
   contactEmail: String
   marketingAgreed: Boolean!
   termsAgreedAt: DateTime!

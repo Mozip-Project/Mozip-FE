@@ -20,7 +20,7 @@ const NOTIFICATION_SETTING_OPTIONS = [
   { key: 'notifyResult', label: '지원 결과 및 면접 일정' },
   { key: 'notifyScrap', label: '스크랩 공고 모집 시작' },
   { key: 'notifyOperator', label: '운영진 활동 알림' },
-  { key: 'notifyMarketing', label: '이벤트 및 마케팅' },
+  { key: 'marketingAgreed', label: '이벤트 및 마케팅' },
 ] as const satisfies readonly NotificationSettingOption[]
 
 function getEnabledToastTitle(label: string) {

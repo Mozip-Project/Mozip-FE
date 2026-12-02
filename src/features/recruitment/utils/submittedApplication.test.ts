@@ -13,6 +13,7 @@ function createQuestion(id: string, question: Partial<PostingQuestion> = {}): Po
     description: null,
     required: true,
     maxLength: 500,
+    options: null,
     sortOrder: 0,
     position: null,
     ...question,
@@ -61,7 +62,7 @@ describe('toSubmittedApplication', () => {
             createQuestion('links', { type: 'FILE_LINK', sortOrder: 3 }),
             createQuestion('optional', { required: false, sortOrder: 1, maxLength: null }),
             createQuestion('motivation', { sortOrder: 0 }),
-            createQuestion('activity', { type: 'ACTIVITY', sortOrder: 2 }),
+            createQuestion('activity', { type: 'TABLE', sortOrder: 2 }),
           ],
         },
         answers: [
@@ -80,6 +81,43 @@ describe('toSubmittedApplication', () => {
     expect(questionCards[1]).toMatchObject({ type: 'text', answer: '' })
     expect(questionCards[2]).toMatchObject({ type: 'activity', activities: [] })
     expect(questionCards[3]).toMatchObject({ type: 'fileLink', attachments: [] })
+  })
+
+  it('표 문항은 활동 경험 카드, 열 이름 순서대로 답변 행을 항목으로', () => {
+    const { questionCards } = toSubmittedApplication(
+      createApplication({
+        posting: {
+          id: 'posting',
+          title: '모집',
+          questions: [
+            createQuestion('activity', {
+              type: 'TABLE',
+              options: { columns: ['활동명', '역할'] },
+            }),
+          ],
+        },
+        answers: [
+          {
+            id: 'a1',
+            question: { id: 'activity' },
+            content: JSON.stringify([
+              ['UX 동아리', '팀장'],
+              ['스터디', ''],
+            ]),
+            attachments: [],
+          },
+        ],
+      }),
+    )
+
+    expect(questionCards[0]).toMatchObject({
+      type: 'activity',
+      columns: ['name', 'role'],
+      activities: [
+        { name: 'UX 동아리', role: '팀장' },
+        { name: '스터디', role: '' },
+      ],
+    })
   })
 
   it('다른 포지션 문항과 미지원 유형은 빼고 번호를 이어서 부여', () => {

@@ -1,5 +1,9 @@
 import type { AttachmentItem } from '@/components/ui/AttachmentItem/attachmentItem'
-import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
+import type {
+  ActivityQuestionColumn,
+  PostingPosition,
+  PostingQuestion,
+} from '@/features/posting/types'
 import type { DocResult, FinalResult } from '@/gql/graphql'
 import type { ComponentProps } from 'react'
 
@@ -116,7 +120,7 @@ type ApplicationFormPosting = {
   requiresProfilePhoto: boolean
 }
 
-type ActivityColumn = 'name' | 'period' | 'role' | 'achievement'
+type ActivityColumn = ActivityQuestionColumn
 
 // 지원자가 끈 항목이나 비운 칸은 값 없음
 type Activity = Partial<Record<ActivityColumn, string>>
