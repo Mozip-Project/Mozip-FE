@@ -35,8 +35,7 @@ const MESSAGE_TITLE = {
 type ResultNoticePanelProps = {
   target: ResultNoticeTarget
   organizationName: string
-  interviewPeriod?: string
-  // 서버가 정한 변수 칩, 면접 정보는 타임테이블 확정 후 합격자 메시지에만
+  // 면접 정보는 면접 공고 합격자 메시지에만
   variables: readonly ResultNoticeVariable[]
   recipients: readonly ResultNoticeRecipient[]
   control: Control<ResultNoticeFormValues>
@@ -49,7 +48,6 @@ type ResultNoticePanelProps = {
 function ResultNoticePanel({
   target,
   organizationName,
-  interviewPeriod,
   variables,
   recipients,
   control,
@@ -67,7 +65,7 @@ function ResultNoticePanel({
     name: `${target}.body`,
   })
   const message = { subject: subjectField.value, body: bodyField.value }
-  const variableValues = getRecipientVariableValues(recipients[0], interviewPeriod)
+  const variableValues = getRecipientVariableValues(recipients[0])
 
   if (sendResult) {
     return (

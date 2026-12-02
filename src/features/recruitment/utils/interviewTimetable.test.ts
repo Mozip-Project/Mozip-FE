@@ -68,7 +68,7 @@ describe('moveApplicants', () => {
     const result = moveApplicants(
       createTimetable(),
       { applicantIds: ['choi'], fromInterviewId: null },
-      { type: 'slot', slot: { date: DAY_1, time: '13:25', track: 1 } },
+      { date: DAY_1, time: '13:25', track: 1 },
       'new',
     )
 
@@ -82,7 +82,7 @@ describe('moveApplicants', () => {
     const result = moveApplicants(
       createTimetable(),
       { applicantIds: ['choi'], fromInterviewId: null },
-      { type: 'slot', slot: { date: DAY_1, time: '13:00', track: 1 } },
+      { date: DAY_1, time: '13:00', track: 1 },
       'new',
     )
 
@@ -94,7 +94,7 @@ describe('moveApplicants', () => {
     const result = moveApplicants(
       createTimetable(),
       { applicantIds: ['kim'], fromInterviewId: 'a' },
-      { type: 'slot', slot: { date: DAY_2, time: '13:00', track: 1 } },
+      { date: DAY_2, time: '13:00', track: 1 },
       'new',
     )
 
@@ -119,7 +119,7 @@ describe('moveApplicants', () => {
     const result = moveApplicants(
       timetable,
       { applicantIds: ['kim'], fromInterviewId: 'a' },
-      { type: 'slot', slot: { date: DAY_1, time: '13:25', track: 2 } },
+      { date: DAY_1, time: '13:25', track: 2 },
       'new',
     )
 
@@ -130,7 +130,7 @@ describe('moveApplicants', () => {
     const result = moveApplicants(
       createTimetable(),
       { applicantIds: ['park'], fromInterviewId: 'b' },
-      { type: 'slot', slot: { date: DAY_1, time: '13:25', track: 2 } },
+      { date: DAY_1, time: '13:25', track: 2 },
       'new',
     )
 
@@ -138,34 +138,14 @@ describe('moveApplicants', () => {
     expect(result.interviews.find(({ id }) => id === 'new')?.applicantIds).toEqual(['park'])
   })
 
-  it('미배정 바에 놓으면 미배정으로 되돌리고 빈 면접은 삭제', () => {
-    const result = moveApplicants(
-      createTimetable(),
-      { applicantIds: ['kim'], fromInterviewId: 'a' },
-      { type: 'unassigned' },
-      'new',
-    )
-
-    expect(result.unassignedApplicantIds).toEqual(['choi', 'kim'])
-    expect(result.interviews.map(({ id }) => id)).toEqual(['b'])
-  })
-
-  it('같은 칸이나 미배정 바로 다시 놓으면 그대로', () => {
+  it('같은 칸에 다시 놓으면 그대로', () => {
     const timetable = createTimetable()
 
     expect(
       moveApplicants(
         timetable,
         { applicantIds: ['kim'], fromInterviewId: 'a' },
-        { type: 'slot', slot: { date: DAY_1, time: '13:00', track: 1 } },
-        'new',
-      ),
-    ).toBe(timetable)
-    expect(
-      moveApplicants(
-        timetable,
-        { applicantIds: ['choi'], fromInterviewId: null },
-        { type: 'unassigned' },
+        { date: DAY_1, time: '13:00', track: 1 },
         'new',
       ),
     ).toBe(timetable)

@@ -23,7 +23,6 @@ import {
   SEND_NOTICE_MUTATION_KEY,
   useSendNoticeMutation,
 } from '@/features/posting/api/organizer/queries'
-import { POSTING_NOTICE_SAMPLE_MESSAGE } from '@/features/posting/mocks/postingNoticeSample'
 import {
   POSTING_NOTICE_BODY_MAX_LENGTH,
   POSTING_NOTICE_SUBJECT_MAX_LENGTH,
@@ -32,14 +31,14 @@ import {
 } from '@/features/posting/schemas/postingNoticeSchema'
 import type { ResultNoticeVariable } from '@/features/recruitment/types/resultNotice'
 import { ApiError } from '@/lib/apiError'
-import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
+import { useToast } from '@/providers/toastProvider'
+
+// 샘플 문구를 그대로 보내지 않도록 빈 칸으로 시작
+const EMPTY_NOTICE: PostingNoticeValues = { subject: '', body: '' }
 
 const NOTICE_VARIABLES = ['이름', '공고명'] as const satisfies readonly ResultNoticeVariable[]
 // 사람마다 다른 이름은 예시 값으로 미리보기
 const PREVIEW_APPLICANT_NAME = '김모집'
-
-// TODO: 서버가 공지 발송(sendMessages NOTICE·ALL)을 지원하면 true로 변경
-const CAN_SEND_NOTICE = false
 
 const NOTICE_FIELDS = ['subject', 'body'] as const satisfies readonly (keyof PostingNoticeValues)[]
 
@@ -121,7 +120,7 @@ function PostingNoticeForm({
     formState: { errors, isSubmitted },
   } = useForm<PostingNoticeValues>({
     resolver: zodResolver(postingNoticeSchema),
-    defaultValues: POSTING_NOTICE_SAMPLE_MESSAGE,
+    defaultValues: EMPTY_NOTICE,
   })
   const [subject, body] = useWatch({ control, name: ['subject', 'body'] })
   const { mutate: sendNotice, isPending, error: sendError } = useSendNoticeMutation()
@@ -158,13 +157,7 @@ function PostingNoticeForm({
     }
   }
 
-  // TODO: 발송 완료 안내 디자인 확인 필요, 지금은 팝업 닫고 토스트
   function handleSend(values: PostingNoticeValues) {
-    // 보내기 버튼과 제목 칸 Enter 제출 모두 여기서 차단
-    if (!CAN_SEND_NOTICE) {
-      showToast(COMING_SOON_TOAST)
-      return
-    }
     if (isPending || isSendingRef.current) {
       return
     }
@@ -232,7 +225,7 @@ function PostingNoticeForm({
             bodyMaxLength={POSTING_NOTICE_BODY_MAX_LENGTH}
             onSubjectChange={(value) => changeField('subject', value)}
             onBodyChange={(value) => changeField('body', value)}
-            onReset={() => reset(POSTING_NOTICE_SAMPLE_MESSAGE)}
+            onReset={() => reset(EMPTY_NOTICE)}
             subjectError={errors.subject?.message}
             bodyError={errors.body?.message}
           />

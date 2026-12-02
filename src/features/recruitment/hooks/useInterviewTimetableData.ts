@@ -26,7 +26,10 @@ function useInterviewTimetableData(postingId: string) {
 
   const isError = timetableQuery.isError || postingQuery.isError || interviewersQuery.isError
 
-  if (!timetableQuery.data || !postingQuery.data || !interviewersQuery.data) {
+  // 지난 캐시로 화면을 시작하지 않도록 들어온 뒤 받은 응답만 사용
+  const timetable = timetableQuery.isFetchedAfterMount ? timetableQuery.data : undefined
+
+  if (!timetable || !postingQuery.data || !interviewersQuery.data) {
     return { data: undefined, isError }
   }
 
@@ -34,7 +37,7 @@ function useInterviewTimetableData(postingId: string) {
 
   return {
     data: {
-      ...toInterviewTimetable(timetableQuery.data),
+      ...toInterviewTimetable(timetable),
       interviewers: interviewersQuery.data.map(toTimetableInterviewer),
       interviewRuleLabel: formatInterviewRule(interviewMinutes, breakMinutes),
     },

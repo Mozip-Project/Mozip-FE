@@ -344,9 +344,9 @@ fragment ResultMessagesFields on ResultMessages {
     organization {
       name
     }
-    interviewTimeRanges {
-      date
-    }
+    hasInterview
+    noPosition
+    timetableConfirmedAt
   }
   pass {
     ...ResultMessagePanelFields
@@ -360,7 +360,6 @@ fragment ResultMessagePanelFields on ResultMessagePanel {
   message {
     ...ResultMessageFields
   }
-  variables
   recipientCount
   sendableCount
   processedCount

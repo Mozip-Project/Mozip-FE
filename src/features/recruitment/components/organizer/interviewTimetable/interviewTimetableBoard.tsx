@@ -128,11 +128,7 @@ function InterviewTimetableBoard({
           onDateChange={selectDate}
         />
         {mode !== 'view' && (
-          <UnassignedBar
-            applicants={unassignedApplicants}
-            activeMove={activeMove}
-            moveActions={moveActions}
-          />
+          <UnassignedBar applicants={unassignedApplicants} moveActions={moveActions} />
         )}
         {/* 다른 날짜로 끌고 가도 출발 카드가 남아 있어야 dragend가 와서 모두 렌더링 */}
         {timetable.days.map((day) => (

@@ -1,33 +1,29 @@
-import type { ResultNoticeVariable } from '@/features/recruitment/types/resultNotice'
-import type { MessageVariable } from '@/gql/graphql'
-import { formatMonthDayWithWeekday } from '@/utils/date'
+import type {
+  ResultNoticeTarget,
+  ResultNoticeVariable,
+} from '@/features/recruitment/types/resultNotice'
 
-const NOTICE_VARIABLE_LABEL = {
-  NAME: '이름',
-  POSITION: '포지션',
-  INTERVIEW_PERIOD: '면접 기간',
-  INTERVIEW_AT: '면접 일시',
-  INTERVIEW_LOCATION: '면접 장소',
-} satisfies Record<MessageVariable, ResultNoticeVariable>
-
-// 서버 변수를 본문 변수 이름으로
-function toNoticeVariables(variables: readonly MessageVariable[]) {
-  return variables.map((variable) => NOTICE_VARIABLE_LABEL[variable])
+type NoticeVariablePosting = {
+  hasInterview: boolean
+  noPosition: boolean
+  timetableConfirmedAt: string | null
 }
 
-// 면접 첫 날 ~ 마지막 날
-function formatInterviewPeriod(ranges: readonly { date: string }[]) {
-  const dates = ranges.map(({ date }) => date).sort()
-  const [firstDate] = dates
-  const lastDate = dates.at(-1)
+// 서버가 변수 목록을 주지 않아 명세의 치환 범위로 계산
+// 면접 일시·장소는 면접 공고 서류 합격자만, 서버가 확정 전 발송을 막아 타임테이블 확정 후부터
+function getNoticeVariables(
+  target: ResultNoticeTarget,
+  { hasInterview, noPosition, timetableConfirmedAt }: NoticeVariablePosting,
+) {
+  const variables: ResultNoticeVariable[] = ['이름']
 
-  if (!firstDate || !lastDate) {
-    return undefined
+  if (!noPosition) {
+    variables.push('포지션')
   }
-  if (firstDate === lastDate) {
-    return formatMonthDayWithWeekday(firstDate)
+  if (hasInterview && target === 'pass' && timetableConfirmedAt) {
+    variables.push('면접 일시', '면접 장소')
   }
-  return `${formatMonthDayWithWeekday(firstDate)} ~ ${formatMonthDayWithWeekday(lastDate)}`
+  return variables
 }
 
-export { formatInterviewPeriod, toNoticeVariables }
+export { getNoticeVariables }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import UsersIcon from '@/assets/icons/users.svg'
 import {
   Popover,
@@ -7,7 +7,10 @@ import {
   PopoverTrigger,
 } from '@/components/ui/Popover/popover'
 import { TimetableApplicantName } from '@/features/recruitment/components/organizer/interviewTimetable/timetableApplicantName'
-import { TimetableDragHandle } from '@/features/recruitment/components/organizer/interviewTimetable/timetableDrag'
+import {
+  TimetableDragGhost,
+  TimetableDragHandle,
+} from '@/features/recruitment/components/organizer/interviewTimetable/timetableDrag'
 import {
   FOCUS_RING_CLASS,
   POPOVER_BELOW_OFFSET_PX,
@@ -15,6 +18,7 @@ import {
   type TimetableMoveActions,
 } from '@/features/recruitment/components/organizer/interviewTimetable/timetableShared'
 import type { TimetableMode } from '@/features/recruitment/hooks/useInterviewTimetable'
+import { setTimetableDragData } from '@/features/recruitment/hooks/useTimetableDrag'
 import type {
   TimetableApplicant,
   TimetableInterview,
@@ -54,35 +58,53 @@ function TimetableSlotCard({
   onLocationChange,
 }: TimetableSlotCardProps) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
+  const ghostRef = useRef<HTMLSpanElement>(null)
   const [singleApplicant] = applicants
   const isGroup = applicants.length > 1
   const isLocationEditable = mode === 'view'
   const hasHandle = !isLocationEditable
   const showsLocation = mode !== 'assign'
+  const cardMoveItem = { applicantIds: interview.applicantIds, fromInterviewId: interview.id }
+  // 1명짜리 카드는 어디를 잡아도 끌기, 그룹은 사람별 손잡이로만
+  const draggableApplicant = hasHandle && !isGroup ? singleApplicant : undefined
   const applicantNames = applicants.map(({ name }) => name).join(', ')
   const interviewerNames = interviewers.map(({ name }) => name).join(', ')
-  const isHighlighted =
-    isPopoverOpen ||
-    isDropTarget ||
-    moveActions.isMoving({ applicantIds: interview.applicantIds, fromInterviewId: interview.id })
+  const isHighlighted = isPopoverOpen || isDropTarget || moveActions.isMoving(cardMoveItem)
 
   return (
     <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
       <PopoverAnchor asChild>
         {/* Figma는 테두리를 안쪽에 그려 78px, 테두리 1px만큼 padding을 줄여 같은 높이 유지 */}
         <div
+          draggable={draggableApplicant !== undefined}
+          onDragStart={(event) => {
+            // 손잡이에서 시작한 끌기는 손잡이가 처리
+            if (!draggableApplicant || event.target !== event.currentTarget) {
+              return
+            }
+            setTimetableDragData(event, draggableApplicant.name, ghostRef.current)
+            moveActions.onStartDrag(cardMoveItem)
+          }}
+          onDragEnd={(event) => {
+            if (draggableApplicant && event.target === event.currentTarget) {
+              moveActions.onEndDrag()
+            }
+          }}
           className={cn(
             '@container relative flex h-full min-w-0 flex-1 gap-gap-s rounded-m border bg-layer-default p-2.75',
             isHighlighted ? SELECTED_BORDER_CLASS : 'border-neutral-muted',
             (isDropTarget || (isLocationEditable && isPopoverOpen)) && 'bg-brand-weak',
           )}
         >
-          {hasHandle && !isGroup && singleApplicant && (
-            <TimetableDragHandle
-              applicant={singleApplicant}
-              item={{ applicantIds: interview.applicantIds, fromInterviewId: interview.id }}
-              moveActions={moveActions}
-            />
+          {draggableApplicant && (
+            <>
+              <TimetableDragHandle
+                applicant={draggableApplicant}
+                item={cardMoveItem}
+                moveActions={moveActions}
+              />
+              <TimetableDragGhost ref={ghostRef} applicant={draggableApplicant} />
+            </>
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-gap-s">
             {isGroup ? (

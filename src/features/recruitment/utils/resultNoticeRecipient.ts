@@ -16,12 +16,9 @@ const SUSPICIOUS_EMAIL_MESSAGE = '이메일 주소를 확인해 주세요'
 // 값이 없는 변수는 미리보기에 `{변수}` 그대로 표시
 function getRecipientVariableValues(
   recipient: ResultNoticeRecipient | undefined,
-  interviewPeriod?: string,
 ): ResultNoticeVariableValues {
-  const periodValues = interviewPeriod ? { '면접 기간': interviewPeriod } : {}
-
   if (!recipient) {
-    return periodValues
+    return {}
   }
 
   const { interviewSchedule, position } = recipient
@@ -29,7 +26,6 @@ function getRecipientVariableValues(
   return {
     이름: recipient.name,
     ...(position && { 포지션: position }),
-    ...periodValues,
     ...(interviewSchedule && { '면접 일시': interviewSchedule.dateTime }),
     ...(interviewSchedule?.place && { '면접 장소': interviewSchedule.place }),
   }

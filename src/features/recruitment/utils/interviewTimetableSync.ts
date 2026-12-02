@@ -47,7 +47,6 @@ function toCreateInput(interview: TimetableInterview): InterviewInput {
 }
 
 // 다른 칸으로 옮기면 도착 칸에만 보내고 원래 칸은 서버가 빼고 비면 삭제
-// 미배정 바로 빼면 서버가 알 수 없어 원래 칸을 남은 지원자로 수정, 다 빠지면 빈 배열로 삭제
 // 칸 자리가 바뀐 면접(카드째 이동)은 서버가 자리를 못 옮겨 새 칸으로 생성
 function getTimetableOperations(
   prev: InterviewTimetable,
@@ -58,22 +57,7 @@ function getTimetableOperations(
     (): TimetableOperation => ({ type: 'addTrack' }),
   )
 
-  const nextById = new Map(next.interviews.map((interview) => [interview.id, interview]))
   const prevById = new Map(prev.interviews.map((interview) => [interview.id, interview]))
-  const unassignedIds = new Set(next.unassignedApplicantIds)
-
-  const unassigns = prev.interviews.flatMap((prevInterview): TimetableOperation[] => {
-    const nextInterview = nextById.get(prevInterview.id)
-    const remainingIds =
-      nextInterview && isSameSlot(prevInterview, nextInterview) ? nextInterview.applicantIds : []
-    const hasUnassigned = prevInterview.applicantIds.some(
-      (id) => !remainingIds.includes(id) && unassignedIds.has(id),
-    )
-    return hasUnassigned
-      ? [{ type: 'update', interviewId: prevInterview.id, input: { applicationIds: remainingIds } }]
-      : []
-  })
-
   const arrivals = next.interviews.flatMap((nextInterview): TimetableOperation[] => {
     const prevInterview = prevById.get(nextInterview.id)
     if (!prevInterview || !isSameSlot(prevInterview, nextInterview)) {
@@ -91,7 +75,7 @@ function getTimetableOperations(
     return input ? [{ type: 'update', interviewId: nextInterview.id, input }] : []
   })
 
-  return [...addTracks, ...unassigns, ...arrivals]
+  return [...addTracks, ...arrivals]
 }
 
 // 생성 응답으로 받은 id로 화면의 옛 id 교체

@@ -3,7 +3,7 @@ import type {
   InterviewTimetable,
   TimetableApplicant,
   TimetableMoveItem,
-  TimetableMoveTarget,
+  TimetableSlot,
 } from '@/features/recruitment/types/interviewTimetable'
 import {
   addTrack,
@@ -148,13 +148,13 @@ function useInterviewTimetable({
     setActiveMove(null)
   }
 
-  function moveTo(target: TimetableMoveTarget) {
+  function moveTo(slot: TimetableSlot) {
     if (!activeMove) {
       return
     }
 
     const { item } = activeMove
-    changeTimetable((current) => moveApplicants(current, item, target, crypto.randomUUID()))
+    changeTimetable((current) => moveApplicants(current, item, slot, crypto.randomUUID()))
     setActiveMove(null)
   }
 
