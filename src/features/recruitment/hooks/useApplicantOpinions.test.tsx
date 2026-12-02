@@ -14,6 +14,7 @@ import { DocEvaluationSummaryDocument, type DocResultTab } from '@/gql/graphql'
 import { requestGraphQL } from '@/lib/graphqlClient'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { server } from '@/mocks/server'
+import { ToastProvider } from '@/providers/toastProvider'
 import { useApplicantOpinions } from './useApplicantOpinions'
 import type { PropsWithChildren } from 'react'
 
@@ -35,7 +36,11 @@ afterAll(() => {
 function renderOpinions(applicantId: string, query = DEFAULT_QUERY) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   function Wrapper({ children }: PropsWithChildren) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>{children}</ToastProvider>
+      </QueryClientProvider>
+    )
   }
   const rendered = renderHook(() => useApplicantOpinions(POSTING_ID, applicantId, query), {
     wrapper: Wrapper,
