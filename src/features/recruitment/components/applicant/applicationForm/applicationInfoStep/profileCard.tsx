@@ -12,12 +12,12 @@ import { useObjectUrl } from '@/hooks/useObjectUrl'
 
 const PHOTO_SIZE_PX = 72
 
-// 서버 PROFILE_IMAGE 업로드 제한
+// 서버 PROFILE_IMAGE는 12-03 기준 5MB라 10MB로 올리기를 백엔드에 요청함
 const PROFILE_PHOTO_FILE_RULE = {
   acceptedTypes: ['image/png', 'image/jpeg'],
   invalidTypeMessage: 'PNG, JPG 이미지만 업로드 가능해요',
-  maxSizeBytes: 5 * 1024 * 1024,
-  oversizedMessage: '5MB 이하의 이미지만 업로드 가능해요',
+  maxSizeBytes: 10 * 1024 * 1024,
+  oversizedMessage: '10MB 이하의 이미지만 업로드 가능해요',
 } satisfies ImageFileRule
 
 type ProfileCardProps = {

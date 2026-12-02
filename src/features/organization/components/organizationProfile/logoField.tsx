@@ -5,11 +5,12 @@ import { ImageUploadField } from '@/components/ui/ImageUploadField/imageUploadFi
 import { InfoPopover } from '@/components/ui/InfoPopover/infoPopover'
 import type { ImageFileRule } from '@/hooks/useImageFilePicker'
 
+// Figma 기준 10MB, 서버 ORG_LOGO는 12-03 기준 5MB라 10MB로 올리기를 백엔드에 요청함
 const LOGO_FILE_RULE = {
   acceptedTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'],
   invalidTypeMessage: '.png, .jpg, .webp, .svg 이미지만 업로드 가능해요',
-  maxSizeBytes: 5 * 1024 * 1024,
-  oversizedMessage: '5MB 이하의 이미지만 업로드 가능해요',
+  maxSizeBytes: 10 * 1024 * 1024,
+  oversizedMessage: '10MB 이하의 이미지만 업로드 가능해요',
 } satisfies ImageFileRule
 
 type LogoFieldProps = {
@@ -42,7 +43,7 @@ function LogoField({ value, onChange, savedLogoUrl }: LogoFieldProps) {
             title="로고 등록은 이렇게 해요"
             description={
               <ul className="list-disc pl-5.25">
-                <li>최적 사이즈는 240 × 240 px이며, 5MB 이하의 이미지만 업로드 가능합니다.</li>
+                <li>최적 사이즈는 240 × 240 px이며, 10MB 이하의 이미지만 업로드 가능합니다.</li>
                 <li>.png, .jpg, .webp, .svg 형식의 이미지를 업로드해 주세요.</li>
               </ul>
             }

@@ -99,13 +99,13 @@ describe('OrganizationOpeningGate', () => {
     expect(screen.queryByText('첫 가입 단체에는 무료 체험을 드려요.')).not.toBeInTheDocument()
   })
 
-  it('단체 프로필 설정하기는 단체 프로필 화면으로 이동', async () => {
+  it('단체 프로필 설정하기는 프로필 설정 화면으로 이동', async () => {
     respondOrganization('2026-12-31T00:00:00Z')
     renderGate()
 
     expect(await screen.findByRole('link', { name: '단체 프로필 설정하기' })).toHaveAttribute(
       'href',
-      '/manage/organization',
+      '/manage/organization-setup',
     )
   })
 })

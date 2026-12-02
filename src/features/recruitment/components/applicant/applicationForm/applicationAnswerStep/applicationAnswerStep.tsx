@@ -10,8 +10,8 @@ import { AvailabilityAnswerField } from './availabilityAnswerField'
 import { FileAnswerField } from './fileAnswerField'
 import { TextAnswerField } from './textAnswerField'
 
-// Figma "파일당 10MB 이하"
-const ANSWER_FILE_MAX_SIZE_BYTES = 10 * 1024 * 1024
+// 서버 APPLICATION_ATTACHMENT 제한, Figma는 "파일당 10MB 이하"
+const ANSWER_FILE_MAX_SIZE_BYTES = 20 * 1024 * 1024
 
 // 서버 첨부 업로드(APPLICATION_ATTACHMENT)가 받는 형식
 const ANSWER_FILE_TYPE_META = {

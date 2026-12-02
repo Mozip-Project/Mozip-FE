@@ -24,6 +24,8 @@ const DEFAULT_ERROR_DESCRIPTION = '잠시 후 다시 시도해 주세요'
 type UseOrganizationProfileSaveOptions = {
   form: UseFormReturn<OrganizationProfileValues>
   organization: OrganizationProfileFieldsFragment
+  // 저장을 마친 뒤 화면별 안내·이동, 끝날 때까지 입력 잠금 유지
+  onSaved: () => void | Promise<void>
 }
 
 // 업로드 실패는 원인에 서버 안내가 있음
@@ -33,7 +35,11 @@ function getLogoErrorDescription(error: unknown) {
 }
 
 // 로고 → 나머지 정보 순서로 저장하고, 단계별 실패를 칸 또는 토스트로 안내
-function useOrganizationProfileSave({ form, organization }: UseOrganizationProfileSaveOptions) {
+function useOrganizationProfileSave({
+  form,
+  organization,
+  onSaved,
+}: UseOrganizationProfileSaveOptions) {
   const { showToast } = useToast()
   const updateLogo = useUpdateOrganizationLogoMutation(organization.id)
   const updateOrganization = useUpdateOrganizationMutation(organization.id)
@@ -112,10 +118,11 @@ function useOrganizationProfileSave({ form, organization }: UseOrganizationProfi
       // 서버가 정리한 값(https 링크 등)을 새 기준으로 삼아 다시 바꿀 때까지 저장 비활성
       reset(toOrganizationProfileValues(saved))
       savedLogoRef.current = null
-      showToast({ title: '단체 프로필을 저장했어요' })
     } catch (error) {
       showProfileSaveError(error, values.logo !== null)
+      return
     }
+    await onSaved()
   }
 
   return { save }

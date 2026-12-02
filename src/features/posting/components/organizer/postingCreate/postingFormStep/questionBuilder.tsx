@@ -25,7 +25,8 @@ import { QuestionSettings } from './questionSettings'
 import { TemplateMenu } from './templateMenu'
 import type { Control } from 'react-hook-form'
 
-const FILE_PREVIEW_MAX_SIZE_BYTES = 10 * 1024 * 1024
+// 지원서 첨부 서버 제한(APPLICATION_ATTACHMENT)과 같은 값
+const FILE_PREVIEW_MAX_SIZE_BYTES = 20 * 1024 * 1024
 const QUESTION_MENU_OFFSET_PX = 6
 const EMPTY_TITLE_TEXT = '질문을 작성해 주세요'
 
@@ -252,7 +253,7 @@ function QuestionAnswerPreview({ question }: { question: PostingQuestion }) {
         <FileAnswerPreview
           acceptedTypes={[]}
           maxSizeBytes={FILE_PREVIEW_MAX_SIZE_BYTES}
-          fileDescription="10MB 이하"
+          fileDescription="20MB 이하"
           guide={fileTypeLabels ? `${fileTypeLabels}만 업로드 가능합니다` : undefined}
           hasFileUpload={question.acceptsFile}
           hasLinkInput={question.acceptsLink}
