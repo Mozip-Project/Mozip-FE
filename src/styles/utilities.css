@@ -179,7 +179,7 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* 자리가 이미 있어 팝업 스크롤 잠금(react-remove-scroll)의 오른쪽 여백 보정이 겹치지 않게 제거 */
-html body[data-scroll-locked] {
-  margin-right: 0 !important;
+/* 팝업 스크롤 잠금 중에는 자리 해제, 오버레이가 오른쪽 끝까지 덮고 밀림은 react-remove-scroll 여백 보정이 처리 */
+html:has(body[data-scroll-locked]) {
+  scrollbar-gutter: auto;
 }
