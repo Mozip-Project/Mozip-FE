@@ -96,8 +96,8 @@ function toPostingPreviewDetail(
     membershipFee: publicItems.includes('fee') && values.fee ? formatThousands(values.fee) : null,
     recruitmentStartsAt: recruitmentPeriod.startsAt,
     recruitmentEndsAt: recruitmentPeriod.endsAt,
-    // 면접 없는 모집은 최종 발표일 하나만 입력, 지원자 화면은 서류 결과일을 결과 발표로 표시
-    documentResultDate: hasInterview ? values.documentResultDate : values.finalResultDate,
+    // 면접 없는 모집은 최종 발표일 하나만 입력, 서버 저장값과 같게 서류 발표일 없음
+    documentResultDate: hasInterview ? values.documentResultDate : null,
     finalResultDate: values.finalResultDate,
     content: parsePostingContentHtml(values.content),
     positions: getPositionNames(values).map((name, index) => ({

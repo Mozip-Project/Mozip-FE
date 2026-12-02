@@ -91,7 +91,8 @@ describe('toPostingPreviewDetail', () => {
     const withoutInterview = toPostingPreviewDetail(VALUES, false)
 
     expect(withoutInterview.interviewPeriod).toBeNull()
-    expect(withoutInterview.documentResultDate).toBe('2026-10-27')
+    expect(withoutInterview.documentResultDate).toBeNull()
+    expect(withoutInterview.finalResultDate).toBe('2026-10-27')
     expect(withoutInterview.positions[0]?.questions).toEqual([
       { id: 'q1', title: '지원 동기를 작성해 주세요.' },
     ])

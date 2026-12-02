@@ -7,7 +7,9 @@ const NOW = new Date('2026-10-11T00:00:00Z')
 const POSTING = {
   status: 'RECRUITING',
   recruitEndAt: '2026-10-15T14:59:00Z',
-  docResultAt: '2026-10-18T00:00:00Z',
+  hasInterview: true,
+  docResultScheduledAt: '2026-10-18T00:00:00Z',
+  finalResultScheduledAt: '2026-10-27T00:00:00Z',
 } as const
 
 describe('getRecruitmentDday', () => {
@@ -18,6 +20,15 @@ describe('getRecruitmentDday', () => {
   it('서류·면접 평가는 서류 결과 발표일까지', () => {
     expect(getRecruitmentDday({ ...POSTING, status: 'DOC_REVIEW' }, NOW)).toBe('D-7')
     expect(getRecruitmentDday({ ...POSTING, status: 'INTERVIEW' }, NOW)).toBe('D-7')
+  })
+
+  it('면접 없는 공고는 서류 평가 중 최종 발표일까지', () => {
+    expect(
+      getRecruitmentDday(
+        { ...POSTING, status: 'DOC_REVIEW', hasInterview: false, docResultScheduledAt: null },
+        NOW,
+      ),
+    ).toBe('D-16')
   })
 
   it('당일은 D-DAY', () => {

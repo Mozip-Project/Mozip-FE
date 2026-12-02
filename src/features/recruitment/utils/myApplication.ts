@@ -120,7 +120,9 @@ function toMyApplications(responses: readonly MyApplicationResponse[]) {
         return []
       }
 
-      const resultAt = posting.hasInterview ? posting.docResultAt : posting.finalResultAt
+      const resultAt = posting.hasInterview
+        ? posting.docResultScheduledAt
+        : posting.finalResultScheduledAt
 
       return [
         {

@@ -23,8 +23,16 @@ const recruitmentPostingHandlers = [
         })
       }
 
-      const { id, title, status, recruitEndAt, docResultAt, hasInterview, docResultConfirmedAt } =
-        posting
+      const {
+        id,
+        title,
+        status,
+        recruitEndAt,
+        docResultScheduledAt,
+        finalResultScheduledAt,
+        hasInterview,
+        docResultConfirmedAt,
+      } = posting
       return HttpResponse.json({
         data: {
           posting: {
@@ -32,7 +40,8 @@ const recruitmentPostingHandlers = [
             title,
             status,
             recruitEndAt,
-            docResultAt,
+            docResultScheduledAt,
+            finalResultScheduledAt,
             hasInterview,
             // 공고 작성 MSW로 새로 만든 공고는 샘플이 없어 포지션 있음으로 응답
             noPosition: sample?.noPosition ?? false,

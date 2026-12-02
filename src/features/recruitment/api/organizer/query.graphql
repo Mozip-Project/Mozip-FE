@@ -6,7 +6,8 @@ query RecruitmentPosting($id: ID!) {
     title
     status
     recruitEndAt
-    docResultAt
+    docResultScheduledAt
+    finalResultScheduledAt
     hasInterview
     noPosition
     docResultConfirmedAt
