@@ -50,8 +50,8 @@ type OrganizationProofFile =
   | { id: string; file: File; status: 'uploading'; progressPercent: number }
   | { id: string; file: File; status: 'failed' }
   | { id: string; file: File; status: 'uploaded'; fileKey: string }
-  // 반려 후 재등록에서 이전에 올려 둔 파일, 이름은 주소에서 읽음
-  | { id: string; status: 'saved'; name: string }
+  // 반려 후 재등록에서 이전에 올려 둔 파일, 이름은 주소에서 읽음, 키는 주소로만 저장된 예전 데이터면 null
+  | { id: string; status: 'saved'; name: string; fileKey: string | null }
 
 // 새 단체 등록 입력값, 고르기 전·인증 전은 null
 type OrganizationRegisterValues = {

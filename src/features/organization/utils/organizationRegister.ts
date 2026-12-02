@@ -29,10 +29,11 @@ function isCertificationComplete({ verifiedEmail, proofLink, proofFile }: Comple
   return verifiedEmail !== null && (hasValidLink || hasValidFile)
 }
 
-// 새로 다 올린 파일의 키만 보냄
-// TODO: 이전에 올려 둔 파일을 그대로 다시 신청할 때 보낼 값 백엔드 확인 필요(조회에 키가 없음)
+// 새로 다 올린 파일, 이전에 올려 둔 파일은 그 키를 다시 보냄
 function getProofFileKey(proofFile: OrganizationProofFile | null) {
-  return proofFile?.status === 'uploaded' ? proofFile.fileKey : null
+  return proofFile?.status === 'uploaded' || proofFile?.status === 'saved'
+    ? proofFile.fileKey
+    : null
 }
 
 // 단체 설정 링크와 같이 스킴이 없으면 https://를 붙여 보냄
@@ -83,13 +84,13 @@ function toCreateOrganizationInput(source: RegisterInputSource): CreateOrganizat
 
 type RejectedOrganization = Pick<
   MyOrganizationReviewsQuery['me']['memberships'][number]['organization'],
-  'name' | 'type' | 'scope' | 'email' | 'proofLink' | 'proofFileUrl'
+  'name' | 'type' | 'scope' | 'email' | 'proofLink' | 'proofFileUrl' | 'proofFileKey'
 >
 
 // 반려 단체를 고쳐 다시 신청할 때 이전 입력을 채움
 // 이름은 반려 단체 것이라 다시 쓸 수 있고, 메일은 그대로 두면 다시 인증하지 않음
 function toRejectedRegisterValues(organization: RejectedOrganization): OrganizationRegisterValues {
-  const { name, type, scope, email, proofLink, proofFileUrl } = organization
+  const { name, type, scope, email, proofLink, proofFileUrl, proofFileKey } = organization
   return {
     name,
     checkedName: name,
@@ -104,6 +105,7 @@ function toRejectedRegisterValues(organization: RejectedOrganization): Organizat
           id: proofFileUrl,
           status: 'saved',
           name: getFileNameFromUrl(proofFileUrl) ?? SAVED_PROOF_FILE_NAME,
+          fileKey: proofFileKey,
         }
       : null,
   }

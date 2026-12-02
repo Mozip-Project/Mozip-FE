@@ -6,6 +6,7 @@ import type {
 import { ApiError } from '@/lib/apiError'
 import {
   getOrganizationEmailError,
+  getProofFileKey,
   isCertificationComplete,
   toCreateOrganizationInput,
   toRejectedRegisterValues,
@@ -32,6 +33,31 @@ const UPLOADED_FILE = {
   fileKey: 'org_proof/proof.pdf',
 } satisfies OrganizationProofFile
 
+describe('getProofFileKey', () => {
+  it('새로 올린 파일과 이전에 올려 둔 파일은 그 키를 보냄', () => {
+    expect(getProofFileKey(UPLOADED_FILE)).toBe('org_proof/proof.pdf')
+    expect(
+      getProofFileKey({
+        id: 'saved',
+        status: 'saved',
+        name: '증빙.pdf',
+        fileKey: 'org_proof/old.pdf',
+      }),
+    ).toBe('org_proof/old.pdf')
+  })
+
+  it('파일이 없거나 올리는 중·실패한 파일, 키 없는 예전 파일은 null', () => {
+    expect(getProofFileKey(null)).toBe(null)
+    expect(
+      getProofFileKey({ id: 'file-1', file: PDF_FILE, status: 'uploading', progressPercent: 60 }),
+    ).toBe(null)
+    expect(getProofFileKey({ id: 'file-1', file: PDF_FILE, status: 'failed' })).toBe(null)
+    expect(getProofFileKey({ id: 'saved', status: 'saved', name: '증빙.pdf', fileKey: null })).toBe(
+      null,
+    )
+  })
+})
+
 describe('isCertificationComplete', () => {
   it('메일 인증과 확인 자료 하나 이상이 있어야 완료', () => {
     expect(isCertificationComplete({ ...VALUES, proofLink: 'instagram.com/uxux' })).toBe(true)
@@ -43,6 +69,7 @@ describe('isCertificationComplete', () => {
           id: 'saved',
           status: 'saved',
           name: '증빙.pdf',
+          fileKey: 'org_proof/proof.pdf',
         },
       }),
     ).toBe(true)
@@ -173,6 +200,7 @@ describe('toRejectedRegisterValues', () => {
     email: 'uxux@gmail.com',
     proofLink: 'https://instagram.com/uxux',
     proofFileUrl: 'https://files.test/organization-proof/UXUX%20%EB%93%B1%EB%A1%9D%EC%A6%9D.pdf',
+    proofFileKey: 'org_proof/UXUX 등록증.pdf',
   } as const
 
   it('이름은 확인을 마친 것으로, 메일은 인증된 것으로, 이전 파일은 주소의 이름으로 채움', () => {
@@ -189,6 +217,7 @@ describe('toRejectedRegisterValues', () => {
         id: REJECTED.proofFileUrl,
         status: 'saved',
         name: 'UXUX 등록증.pdf',
+        fileKey: 'org_proof/UXUX 등록증.pdf',
       },
     })
   })
