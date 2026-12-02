@@ -37,11 +37,11 @@ function DocumentEvaluationApplication({
     <>
       <ApplicantInfoCard
         name={application.name}
-        school={application.school}
+        photoUrl={application.photoUrl}
+        affiliation={application.affiliation}
         position={application.positionName}
         phone={application.phone}
-        // TODO: 제출 시점 프로필에 이메일 추가 요청 필요
-        email={null}
+        email={application.email}
       />
       <SubmittedAnswerCards questionCards={application.questionCards} />
       <AvailabilityCard slots={application.availableSlots} />

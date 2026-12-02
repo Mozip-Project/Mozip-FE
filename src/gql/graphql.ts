@@ -805,7 +805,7 @@ export type DocEvaluationApplicationDetailQueryVariables = Exact<{
 }>;
 
 
-export type DocEvaluationApplicationDetailQuery = { application: { id: string, profileSnapshot: unknown, availableTimes: Array<string>, user: { name: string }, position: { id: string, name: string } | null, answers: Array<{ id: string, content: string | null, question: { id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number }, attachments: Array<{ id: string, type: AttachmentType, url: string, fileName: string | null }> }> } };
+export type DocEvaluationApplicationDetailQuery = { application: { id: string, department: string | null, grade: Grade | null, profileImageUrl: string | null, profileSnapshot: unknown, availableTimes: Array<string>, user: { name: string }, position: { id: string, name: string } | null, answers: Array<{ id: string, content: string | null, question: { id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number }, attachments: Array<{ id: string, type: AttachmentType, url: string, fileName: string | null }> }> } };
 
 export type PostingQuestionsQueryVariables = Exact<{
   id: string | number;
@@ -979,7 +979,7 @@ export type ApplicantOpinionsQueryVariables = Exact<{
 }>;
 
 
-export type ApplicantOpinionsQuery = { application: { id: string, docResult: DocResult, user: { name: string }, position: { id: string, name: string } | null, posting: { id: string, organization: { id: string } } }, docEvaluations: Array<{ id: string, status: DocEvaluationStatus, opinion: Opinion | null, memo: string | null, submittedAt: string | null, member: { id: string }, scores: Array<{ score: number, question: { id: string } }> }> };
+export type ApplicantOpinionsQuery = { application: { id: string, profileImageUrl: string | null, user: { name: string }, position: { id: string, name: string } | null, posting: { id: string, organization: { id: string } } }, docEvaluations: Array<{ id: string, status: DocEvaluationStatus, opinion: Opinion | null, memo: string | null, submittedAt: string | null, member: { id: string }, scores: Array<{ score: number, question: { id: string } }> }> };
 
 export type OpinionEvaluatorsQueryVariables = Exact<{
   organizationId: string | number;
@@ -2348,6 +2348,9 @@ export const DocEvaluationApplicationDetailDocument = new TypedDocumentString(`
       id
       name
     }
+    department
+    grade
+    profileImageUrl
     profileSnapshot
     availableTimes
     answers {
@@ -2980,7 +2983,7 @@ export const ApplicantOpinionsDocument = new TypedDocumentString(`
       id
       name
     }
-    docResult
+    profileImageUrl
     posting {
       id
       organization {
