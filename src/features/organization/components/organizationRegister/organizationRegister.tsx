@@ -9,11 +9,12 @@ import { OrganizationRegisterForm } from './organizationRegisterForm'
 function OrganizationRegister() {
   const { data: memberships, isError, refetch } = useMyOrganizationReviewsQuery()
 
-  if (isError) {
-    return <ErrorState kind="temporary" onRetry={() => void refetch()} />
-  }
-  // TODO: 불러오는 중 화면 디자인 확인 필요
+  // 이미 폼을 보여 준 뒤 다시 조회가 실패해도 입력 중인 폼을 유지
   if (!memberships) {
+    if (isError) {
+      return <ErrorState kind="temporary" onRetry={() => void refetch()} />
+    }
+    // TODO: 불러오는 중 화면 디자인 확인 필요
     return <div aria-busy className="min-h-60" />
   }
 
