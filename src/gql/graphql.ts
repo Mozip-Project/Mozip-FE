@@ -190,14 +190,6 @@ export type MessageType =
   | 'INTERVIEW'
   | 'NOTICE';
 
-export type MessageVariable =
-  | 'INTERVIEW_AT'
-  | 'INTERVIEW_LOCATION'
-  | 'INTERVIEW_PERIOD'
-  | 'NAME'
-  /** 포지션 없는 모집은 안 줌 */
-  | 'POSITION';
-
 /** 한 지원서에 대한 내 서류 평가 상태. 목록 행에서만 쓴다 */
 export type MyDocEvaluationStatus =
   /** 자동 저장만 됨 */
@@ -902,7 +894,7 @@ export type ResultMessagesQueryVariables = Exact<{
 }>;
 
 
-export type ResultMessagesQuery = { resultMessages: { posting: { id: string, organization: { name: string }, interviewTimeRanges: Array<{ date: string }> }, pass: { variables: Array<MessageVariable>, recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> }, fail: { variables: Array<MessageVariable>, recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> } } };
+export type ResultMessagesQuery = { resultMessages: { posting: { id: string, hasInterview: boolean, noPosition: boolean, timetableConfirmedAt: string | null, organization: { name: string } }, pass: { recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> }, fail: { recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> } } };
 
 export type ResultMessageProgressQueryVariables = Exact<{
   postingId: string | number;
@@ -932,11 +924,11 @@ export type SendMessagesMutationVariables = Exact<{
 }>;
 
 
-export type SendMessagesMutation = { sendMessages: { posting: { id: string, organization: { name: string }, interviewTimeRanges: Array<{ date: string }> }, pass: { variables: Array<MessageVariable>, recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> }, fail: { variables: Array<MessageVariable>, recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> } } };
+export type SendMessagesMutation = { sendMessages: { posting: { id: string, hasInterview: boolean, noPosition: boolean, timetableConfirmedAt: string | null, organization: { name: string } }, pass: { recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> }, fail: { recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> } } };
 
-export type ResultMessagesFieldsFragment = { posting: { id: string, organization: { name: string }, interviewTimeRanges: Array<{ date: string }> }, pass: { variables: Array<MessageVariable>, recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> }, fail: { variables: Array<MessageVariable>, recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> } };
+export type ResultMessagesFieldsFragment = { posting: { id: string, hasInterview: boolean, noPosition: boolean, timetableConfirmedAt: string | null, organization: { name: string } }, pass: { recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> }, fail: { recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> } };
 
-export type ResultMessagePanelFieldsFragment = { variables: Array<MessageVariable>, recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> };
+export type ResultMessagePanelFieldsFragment = { recipientCount: number, sendableCount: number, processedCount: number, deliveredCount: number, failedCount: number, message: { id: string, status: MessageStatus, subject: string, body: string } | null, recipients: Array<{ email: string | null, emailWarning: EmailWarning | null, suggestedDomain: string | null, application: { id: string, user: { name: string }, position: { name: string } | null }, interview: { startAt: string, location: string | null } | null, delivery: { status: MessageDeliveryStatus, failReason: string | null } | null }> };
 
 export type ResultMessageFieldsFragment = { id: string, status: MessageStatus, subject: string, body: string };
 
@@ -1295,7 +1287,6 @@ export const ResultMessagePanelFieldsFragmentDoc = new TypedDocumentString(`
   message {
     ...ResultMessageFields
   }
-  variables
   recipientCount
   sendableCount
   processedCount
@@ -1340,9 +1331,9 @@ export const ResultMessagesFieldsFragmentDoc = new TypedDocumentString(`
     organization {
       name
     }
-    interviewTimeRanges {
-      date
-    }
+    hasInterview
+    noPosition
+    timetableConfirmedAt
   }
   pass {
     ...ResultMessagePanelFields
@@ -1355,7 +1346,6 @@ export const ResultMessagesFieldsFragmentDoc = new TypedDocumentString(`
   message {
     ...ResultMessageFields
   }
-  variables
   recipientCount
   sendableCount
   processedCount
@@ -2670,9 +2660,9 @@ export const ResultMessagesDocument = new TypedDocumentString(`
     organization {
       name
     }
-    interviewTimeRanges {
-      date
-    }
+    hasInterview
+    noPosition
+    timetableConfirmedAt
   }
   pass {
     ...ResultMessagePanelFields
@@ -2685,7 +2675,6 @@ fragment ResultMessagePanelFields on ResultMessagePanel {
   message {
     ...ResultMessageFields
   }
-  variables
   recipientCount
   sendableCount
   processedCount
@@ -2773,9 +2762,9 @@ export const SendMessagesDocument = new TypedDocumentString(`
     organization {
       name
     }
-    interviewTimeRanges {
-      date
-    }
+    hasInterview
+    noPosition
+    timetableConfirmedAt
   }
   pass {
     ...ResultMessagePanelFields
@@ -2788,7 +2777,6 @@ fragment ResultMessagePanelFields on ResultMessagePanel {
   message {
     ...ResultMessageFields
   }
-  variables
   recipientCount
   sendableCount
   processedCount

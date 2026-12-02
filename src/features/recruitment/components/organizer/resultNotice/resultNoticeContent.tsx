@@ -19,10 +19,7 @@ import {
   type ResultNoticeKind,
   type ResultNoticeTarget,
 } from '@/features/recruitment/types/resultNotice'
-import {
-  formatInterviewPeriod,
-  toNoticeVariables,
-} from '@/features/recruitment/utils/resultNoticeMessage'
+import { getNoticeVariables } from '@/features/recruitment/utils/resultNoticeMessage'
 import { toResultNoticeRecipient } from '@/features/recruitment/utils/resultNoticeRecipient'
 import type { ResultMessagesFieldsFragment } from '@/gql/graphql'
 import { cn } from '@/lib/utils'
@@ -120,7 +117,6 @@ function ResultNoticeTabs({ kind, postingId, notice, recipients }: ResultNoticeT
   } = useResultNotice({ postingId, notice, recipients })
   const tabsRef = useRef<HTMLDivElement>(null)
   const tabsListRef = useRef<HTMLDivElement>(null)
-  const interviewPeriod = formatInterviewPeriod(notice.posting.interviewTimeRanges)
 
   // 탭바가 고정된 채 바꾸면 다른 목록 화면과 같이 새 탭 내용 맨 위가 탭바 바로 아래 오도록 스크롤
   function handleTabChange(value: string) {
@@ -168,8 +164,7 @@ function ResultNoticeTabs({ kind, postingId, notice, recipients }: ResultNoticeT
               <ResultNoticePanel
                 target={target}
                 organizationName={notice.posting.organization.name}
-                interviewPeriod={interviewPeriod}
-                variables={toNoticeVariables(notice[target].variables)}
+                variables={getNoticeVariables(target, notice.posting)}
                 recipients={recipients[target]}
                 control={control}
                 onMessageReset={() => resetMessage(target)}

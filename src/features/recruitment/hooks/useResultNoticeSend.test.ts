@@ -43,7 +43,6 @@ function createPanel(
 ): ResultMessagePanelFieldsFragment {
   return {
     message: { id: `message-${status}`, status, subject: '제목', body: '본문' },
-    variables: ['NAME'],
     recipientCount: 10,
     sendableCount: 10,
     processedCount: 0,
@@ -59,7 +58,13 @@ function createNotice(
   fail: ResultMessagePanelFieldsFragment,
 ): ResultMessagesFieldsFragment {
   return {
-    posting: { id: POSTING_ID, organization: { name: 'UXUX' }, interviewTimeRanges: [] },
+    posting: {
+      id: POSTING_ID,
+      organization: { name: 'UXUX' },
+      hasInterview: false,
+      noPosition: false,
+      timetableConfirmedAt: null,
+    },
     pass,
     fail,
   }

@@ -10,8 +10,8 @@ const RESULT_NOTICE_TARGET_LABEL = {
   fail: '불합격자',
 } satisfies Record<ResultNoticeTarget, string>
 
-// TODO: 결과 안내 API 명세 확정 후 서버 변수명과 맞추기
-type ResultNoticeVariable = '이름' | '공고명' | '포지션' | '면접 기간' | '면접 일시' | '면접 장소'
+// 본문에 {이름}처럼 그대로 저장하면 서버가 발송 때 치환, 공고명은 공지에서만
+type ResultNoticeVariable = '이름' | '공고명' | '포지션' | '면접 일시' | '면접 장소'
 
 // 값이 없는 변수는 미리보기에 `{변수}` 그대로 표시
 type ResultNoticeVariableValues = Partial<Record<ResultNoticeVariable, string>>

@@ -35,21 +35,17 @@ describe('getRecipientVariableValues', () => {
     expect(getRecipientVariableValues(undefined)).toEqual({})
   })
 
-  it('면접 정보 안내면 면접 기간과 받는 사람의 면접 일시·장소도 채움', () => {
+  it('면접 정보 안내면 받는 사람의 면접 일시·장소도 채움', () => {
     const recipient = {
       ...createRecipient('1', { status: 'pending' }),
       interviewSchedule: { dateTime: '10/21 (수) 13:00', place: '학생회관 301호' },
     }
 
-    expect(getRecipientVariableValues(recipient, '10/21 ~ 10/23')).toEqual({
+    expect(getRecipientVariableValues(recipient)).toEqual({
       이름: '김모집',
       포지션: '디자인',
-      '면접 기간': '10/21 ~ 10/23',
       '면접 일시': '10/21 (수) 13:00',
       '면접 장소': '학생회관 301호',
-    })
-    expect(getRecipientVariableValues(undefined, '10/21 ~ 10/23')).toEqual({
-      '면접 기간': '10/21 ~ 10/23',
     })
   })
 

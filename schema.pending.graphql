@@ -25,18 +25,3 @@ type SchoolVerification {
   schoolName: String
   email: String
 }
-
-# 결과 안내: 명세의 변수 목록, 서버 미구현
-extend type ResultMessagePanel {
-  "NAME, POSITION + 합격자 패널이고 면접 공고 타임테이블 확정이면 INTERVIEW_* 3개"
-  variables: [MessageVariable!]!
-}
-
-enum MessageVariable {
-  NAME
-  "포지션 없는 모집은 안 줌"
-  POSITION
-  INTERVIEW_PERIOD
-  INTERVIEW_AT
-  INTERVIEW_LOCATION
-}
