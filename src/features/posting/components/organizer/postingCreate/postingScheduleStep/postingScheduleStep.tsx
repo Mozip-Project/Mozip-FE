@@ -5,6 +5,7 @@ import { useController, useWatch, type Control } from 'react-hook-form'
 import { FieldLabel } from '@/components/ui/FieldLabel/fieldLabel'
 import type { PostingCreateValues } from '@/features/posting/schemas/postingCreateValues'
 import { getResultDateMinimums } from '@/features/posting/schemas/postingScheduleSchema'
+import type { RecruitTimeLock } from '@/features/posting/types'
 import { addDays, getTodayIsoDate } from '@/utils/calendar'
 import type { TimeOptionType } from '@/utils/time'
 import { DateField } from './dateField'
@@ -29,9 +30,11 @@ function getMinDateFromToday(minDate: string | null, today: string) {
 type PostingScheduleStepProps = {
   control: ScheduleControl
   hasInterview: boolean
+  // 게시된 공고 수정에서만 사용
+  recruitTimeLock?: RecruitTimeLock
 }
 
-function PostingScheduleStep({ control, hasInterview }: PostingScheduleStepProps) {
+function PostingScheduleStep({ control, hasInterview, recruitTimeLock }: PostingScheduleStepProps) {
   const titleId = useId()
   const [today] = useState(getTodayIsoDate)
   const [recruitStartDate, recruitEndDate, documentResultDate] = useWatch({
@@ -52,6 +55,11 @@ function PostingScheduleStep({ control, hasInterview }: PostingScheduleStepProps
           timeType="start"
           dateName="recruitStartDate"
           timeName="recruitStartTime"
+          lockedNotice={
+            recruitTimeLock?.isStartLocked
+              ? '이미 모집이 시작돼 시작 일시는 바꿀 수 없어요'
+              : undefined
+          }
         />
         <ScheduleDateTimeField
           control={control}
@@ -60,6 +68,11 @@ function PostingScheduleStep({ control, hasInterview }: PostingScheduleStepProps
           dateName="recruitEndDate"
           timeName="recruitEndTime"
           minDate={getMinDateFromToday(recruitStartDate, today)}
+          lockedNotice={
+            recruitTimeLock?.isEndLocked
+              ? '이미 모집이 마감돼 마감 일시는 바꿀 수 없어요'
+              : undefined
+          }
         />
         {hasInterview && (
           <ScheduleDateField
@@ -90,6 +103,8 @@ type ScheduleDateTimeFieldProps = {
   dateName: 'recruitStartDate' | 'recruitEndDate'
   timeName: 'recruitStartTime' | 'recruitEndTime'
   minDate?: string | null
+  // 있으면 날짜·시간을 잠그고 이유 표시
+  lockedNotice?: string
 }
 
 function ScheduleDateTimeField({
@@ -99,22 +114,32 @@ function ScheduleDateTimeField({
   dateName,
   timeName,
   minDate,
+  lockedNotice,
 }: ScheduleDateTimeFieldProps) {
+  const lockedNoticeId = useId()
   const { field: dateField } = useController({ control, name: dateName })
   const { field: timeField } = useController({ control, name: timeName })
 
   return (
-    <DateTimeField
-      className="min-w-0"
-      label={label}
-      required
-      timeType={timeType}
-      date={dateField.value}
-      onDateChange={dateField.onChange}
-      time={timeField.value}
-      onTimeChange={timeField.onChange}
-      minDate={minDate}
-    />
+    <div className="flex min-w-0 flex-col gap-gap-s">
+      <DateTimeField
+        label={label}
+        required
+        timeType={timeType}
+        date={dateField.value}
+        onDateChange={dateField.onChange}
+        time={timeField.value}
+        onTimeChange={timeField.onChange}
+        minDate={minDate}
+        disabled={lockedNotice !== undefined}
+        describedBy={lockedNotice ? lockedNoticeId : undefined}
+      />
+      {lockedNotice && (
+        <p id={lockedNoticeId} className="text-caption1 font-normal text-neutral-subtle">
+          {lockedNotice}
+        </p>
+      )}
+    </div>
   )
 }
 

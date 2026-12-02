@@ -9,6 +9,8 @@ type StepListStep = {
 
 type StepListSelection = Omit<StepNavigationState, 'currentIndex'> & {
   onSelect: (index: number) => void
+  // 이동 조건을 만족해도 막을 단계
+  isStepLocked?: (index: number) => boolean
 }
 
 type StepListProps = {
@@ -25,6 +27,13 @@ function getStepState(index: number, currentIndex: number): StepItemState {
   return index === currentIndex ? 'current' : 'upcoming'
 }
 
+function canSelectStep(index: number, currentIndex: number, stepSelection?: StepListSelection) {
+  if (!stepSelection || stepSelection.isStepLocked?.(index)) {
+    return false
+  }
+  return canMoveToStep(index, { ...stepSelection, currentIndex })
+}
+
 function StepList({ label, steps, currentIndex, stepSelection }: StepListProps) {
   return (
     <ol aria-label={label} className="flex items-center gap-gap-s">
@@ -36,7 +45,7 @@ function StepList({ label, steps, currentIndex, stepSelection }: StepListProps) 
             label={step.label}
             state={getStepState(index, currentIndex)}
             onSelect={
-              stepSelection && canMoveToStep(index, { ...stepSelection, currentIndex })
+              stepSelection && canSelectStep(index, currentIndex, stepSelection)
                 ? () => stepSelection.onSelect(index)
                 : undefined
             }

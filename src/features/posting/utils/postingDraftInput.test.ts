@@ -4,7 +4,11 @@ import {
   type PostingCreateValues,
 } from '@/features/posting/schemas/postingCreateValues'
 import type { PostingQuestion } from '@/features/posting/schemas/postingFormSchema'
-import { toDraftStepInput, type DraftInputContext } from './postingDraftInput'
+import {
+  toDraftStepInput,
+  toPublishedPostingInput,
+  type DraftInputContext,
+} from './postingDraftInput'
 import { createQuestion } from './postingQuestions'
 
 const EMPTY_CONTEXT = { savedPositions: [] } satisfies DraftInputContext
@@ -65,7 +69,7 @@ describe('toDraftStepInput', () => {
     expect(input.images).toEqual([])
   })
 
-  it('모집 일정: 시간 미선택은 시작 00:00·마감 23:59, 발표일은 보내지 않음', () => {
+  it('모집 일정: 시간 미선택은 시작 00:00·마감 23:59, 발표일은 한국 0시', () => {
     const input = toDraftStepInput(
       'schedule',
       values({
@@ -83,8 +87,24 @@ describe('toDraftStepInput', () => {
     expect(input).toEqual({
       recruitStartAt: '2026-10-01T00:00:00+09:00',
       recruitEndAt: '2026-10-07T18:00:00+09:00',
+      docResultScheduledAt: '2026-10-10T00:00:00+09:00',
+      finalResultScheduledAt: '2026-10-20T00:00:00+09:00',
       activityStartedOn: '2026-11-01',
       activityEndedOn: null,
+    })
+  })
+
+  it('모집 일정: 면접 없는 공고는 서류 발표일을 보내지 않음', () => {
+    const input = toDraftStepInput(
+      'schedule',
+      values({ documentResultDate: '2026-10-10', finalResultDate: '2026-10-20' }),
+      false,
+      EMPTY_CONTEXT,
+    )
+
+    expect(input).toMatchObject({
+      docResultScheduledAt: null,
+      finalResultScheduledAt: '2026-10-20T00:00:00+09:00',
     })
   })
 
@@ -130,9 +150,16 @@ describe('toDraftStepInput', () => {
     expect(toInput(['디자인팀']).positions).toEqual([{ name: '디자인팀', sortOrder: 0 }])
   })
 
-  it('지원서 양식: 포지션 순서대로 positionId, 탭 안 순서, 글 문항만 글자 수', () => {
+  it('지원서 양식: 포지션 순서대로 positionId, 탭 안 순서, 글 문항만 글자 수, 파일 문항은 받는 방식·형식', () => {
     const intro = question({ type: 'text', title: ' 자기소개 ', maxLength: '700' })
-    const portfolio = question({ type: 'file', title: '포트폴리오', description: '  ' })
+    const portfolio = question({
+      type: 'file',
+      title: '포트폴리오',
+      description: '  ',
+      acceptsFile: true,
+      acceptsLink: false,
+      fileTypes: ['pdf', 'mp4'],
+    })
     const input = toDraftStepInput(
       'form',
       values({
@@ -166,7 +193,7 @@ describe('toDraftStepInput', () => {
         description: null,
         required: portfolio.isRequired,
         maxLength: null,
-        options: null,
+        options: { acceptFile: true, acceptLink: false, fileTypes: ['PDF', 'MP4'] },
         sortOrder: 1,
       },
       expect.objectContaining({ positionId: 'p2', type: 'TEXT', sortOrder: 0 }),
@@ -270,5 +297,48 @@ describe('toDraftStepInput', () => {
       maxApplicantsPerInterview: 2,
       maxParallelInterviews: null,
     })
+  })
+})
+
+describe('toPublishedPostingInput', () => {
+  const PUBLISHED_VALUES = values({
+    title: '신입 부원 모집',
+    savedMainImageUrl: 'https://cdn/main.png',
+    recruitStartDate: '2026-10-01',
+    recruitEndDate: '2026-10-07',
+    finalResultDate: '2026-10-20',
+  })
+
+  it('공고 정보와 모집 일정만 담고 문항·면접은 보내지 않음', () => {
+    const input = toPublishedPostingInput(PUBLISHED_VALUES, false, {
+      recruitTimeLock: { isStartLocked: false, isEndLocked: false },
+    })
+
+    expect(input).toMatchObject({
+      title: '신입 부원 모집',
+      recruitStartAt: '2026-10-01T00:00:00+09:00',
+      recruitEndAt: '2026-10-07T23:59:00+09:00',
+      finalResultScheduledAt: '2026-10-20T00:00:00+09:00',
+    })
+    expect(input).not.toHaveProperty('questions')
+    expect(input).not.toHaveProperty('interviewTimeRanges')
+  })
+
+  it('모집이 이미 시작했으면 시작 시각은 빈 값으로 보내 서버 값 유지', () => {
+    const input = toPublishedPostingInput(PUBLISHED_VALUES, false, {
+      recruitTimeLock: { isStartLocked: true, isEndLocked: false },
+    })
+
+    expect(input.recruitStartAt).toBeNull()
+    expect(input.recruitEndAt).toBe('2026-10-07T23:59:00+09:00')
+  })
+
+  it('모집이 이미 마감했으면 마감 시각도 빈 값으로 보내 서버 값 유지', () => {
+    const input = toPublishedPostingInput(PUBLISHED_VALUES, false, {
+      recruitTimeLock: { isStartLocked: true, isEndLocked: true },
+    })
+
+    expect(input.recruitStartAt).toBeNull()
+    expect(input.recruitEndAt).toBeNull()
   })
 })

@@ -28,6 +28,8 @@ type PostingReviewStepProps = {
   hasInterview: boolean
   organizationId: string | null
   onEditStep: (stepId: EditableStepId) => void
+  // 게시된 공고 수정은 공고 정보·모집 일정만 수정 가능, 게시 안내 숨김
+  isPublishedEdit?: boolean
 }
 
 function PostingReviewStep({
@@ -35,12 +37,13 @@ function PostingReviewStep({
   hasInterview,
   organizationId,
   onEditStep,
+  isPublishedEdit = false,
 }: PostingReviewStepProps) {
   const positionNames = getPositionNames(values)
 
   return (
     <div className="flex flex-col gap-gap-xl">
-      {values.recruitStartDate && (
+      {!isPublishedEdit && values.recruitStartDate && (
         <InlineNotice tone="informative" icon={CheckIcon} title="게시할 준비가 끝났어요">
           공고 게시 시 {formatRecruitStart(values.recruitStartDate, values.recruitStartTime)} 부터
           지원서를 받을 수 있어요. 순위가 밀리면 다시 UP할 수 있어요.
@@ -53,12 +56,15 @@ function PostingReviewStep({
             items={getScheduleItems(values, hasInterview)}
             onEdit={() => onEditStep('schedule')}
           />
-          <MethodReview positionNames={positionNames} onEdit={() => onEditStep('method')} />
+          <MethodReview
+            positionNames={positionNames}
+            onEdit={isPublishedEdit ? undefined : () => onEditStep('method')}
+          />
           <FormReview
             questionSets={values.questionSets}
             positionNames={positionNames}
             hasInterview={hasInterview}
-            onEdit={() => onEditStep('form')}
+            onEdit={isPublishedEdit ? undefined : () => onEditStep('form')}
           />
         </div>
         <PostingPreview
@@ -72,7 +78,7 @@ function PostingReviewStep({
   )
 }
 
-type PostingPreviewProps = Omit<PostingReviewStepProps, 'onEditStep'> & {
+type PostingPreviewProps = Omit<PostingReviewStepProps, 'onEditStep' | 'isPublishedEdit'> & {
   positionNames: string[]
 }
 

@@ -199,6 +199,7 @@ function PostingCreateForm({
   return (
     <div className="flex flex-col gap-gap-xl">
       <PostingCreateHeader
+        title="공고 작성"
         steps={steps}
         stepIndex={stepIndex}
         stepSelection={{
@@ -263,16 +264,19 @@ function PostingCreateForm({
 }
 
 type PostingCreateHeaderProps = {
+  title: string
   steps: readonly PostingCreateStep[]
   stepIndex: number
   stepSelection: ComponentProps<typeof StepList>['stepSelection']
-  saveState: ComponentProps<typeof SaveStatus>
+  // 게시된 공고 수정은 임시 저장이 없어 생략
+  saveState?: ComponentProps<typeof SaveStatus>
   // 임시 저장·다음(검토 단계는 게시) 버튼
   actions: ReactNode
 }
 
 // 스크롤해도 제목·단계 목록이 보이도록 상단 고정
 function PostingCreateHeader({
+  title,
   steps,
   stepIndex,
   stepSelection,
@@ -287,21 +291,21 @@ function PostingCreateHeader({
     <StickyTopBar className="-mb-gap-xl shadow-[24px_0_0_var(--background-color-layer-default)] after:shadow-[24px_0_0_var(--background-color-layer-default)]">
       <div ref={stickyHeaderRef} className="flex flex-col gap-gap-xl pb-gap-xl">
         <PageHeader
-          title="공고 작성"
+          title={title}
           actions={<div className="flex items-center gap-gap-m">{actions}</div>}
         />
         <div className="flex items-center justify-between gap-gap-l">
           <StepList
-            label="공고 작성 단계"
+            label={`${title} 단계`}
             steps={steps}
             currentIndex={stepIndex}
             stepSelection={stepSelection}
           />
-          <SaveStatus {...saveState} />
+          {saveState && <SaveStatus {...saveState} />}
         </div>
       </div>
     </StickyTopBar>
   )
 }
 
-export { PostingCreateForm }
+export { PostingCreateForm, PostingCreateHeader }

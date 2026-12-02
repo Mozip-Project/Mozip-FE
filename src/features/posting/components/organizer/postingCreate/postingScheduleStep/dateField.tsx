@@ -20,6 +20,7 @@ type DateFieldProps = {
   minDate?: string | null
   required?: boolean
   isLabelHidden?: boolean
+  disabled?: boolean
   className?: string
 }
 
@@ -31,6 +32,7 @@ function DateField({
   minDate = null,
   required = false,
   isLabelHidden = false,
+  disabled = false,
   className,
 }: DateFieldProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -49,9 +51,10 @@ function DateField({
     <div className={cn('flex flex-col gap-gap-s', className)}>
       <FieldLabel id={labelId} label={label} required={required} isHidden={isLabelHidden} />
       <Popover open={isOpen} onOpenChange={setIsOpen}>
-        <PopoverTrigger asChild>
+        <PopoverTrigger asChild disabled={disabled}>
           <button
             type="button"
+            disabled={disabled}
             aria-labelledby={`${labelId} ${valueId}`}
             data-pointer-focus={isPointerFocus ? '' : undefined}
             onPointerDown={markPointerFocus}
