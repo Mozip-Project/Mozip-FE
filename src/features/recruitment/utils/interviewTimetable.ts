@@ -3,7 +3,6 @@ import type {
   TimetableApplicant,
   TimetableInterview,
   TimetableMoveItem,
-  TimetableMoveTarget,
   TimetableSlot,
   TimetableSlotTime,
 } from '@/features/recruitment/types/interviewTimetable'
@@ -136,20 +135,17 @@ function removeApplicants(interviews: TimetableInterview[], applicantIds: string
     .filter((interview) => interview.applicantIds.length > 0)
 }
 
-// 빈 칸이면 새 면접, 배정된 칸이면 그룹 면접, 미배정 바면 미배정으로 되돌림
+// 빈 칸이면 새 면접, 배정된 칸이면 그룹 면접
 function moveApplicants(
   timetable: InterviewTimetable,
   item: TimetableMoveItem,
-  target: TimetableMoveTarget,
+  slot: TimetableSlot,
   newInterviewId: string,
 ): InterviewTimetable {
   const source = timetable.interviews.find((interview) => interview.id === item.fromInterviewId)
-  const targetInterview =
-    target.type === 'slot' ? findInterviewAt(timetable.interviews, target.slot) : undefined
-  const isUnchanged =
-    target.type === 'unassigned' ? !source : source !== undefined && source === targetInterview
+  const targetInterview = findInterviewAt(timetable.interviews, slot)
 
-  if (isUnchanged) {
+  if (source !== undefined && source === targetInterview) {
     return timetable
   }
 
@@ -157,14 +153,6 @@ function moveApplicants(
   const unassignedApplicantIds = timetable.unassignedApplicantIds.filter(
     (id) => !item.applicantIds.includes(id),
   )
-
-  if (target.type === 'unassigned') {
-    return {
-      ...timetable,
-      interviews,
-      unassignedApplicantIds: [...unassignedApplicantIds, ...item.applicantIds],
-    }
-  }
 
   if (targetInterview) {
     return {
@@ -183,7 +171,7 @@ function moveApplicants(
 
   // 카드째 옮기면 면접관도 함께, 옮긴 시간에 다른 면접이 있는 면접관은 제외
   if (isMovingWholeInterview) {
-    const movedInterview = { ...source, ...target.slot }
+    const movedInterview = { ...source, ...slot }
     const busyInterviewers = getBusyInterviewers({ ...timetable, interviews }, movedInterview)
 
     return {
@@ -201,7 +189,7 @@ function moveApplicants(
 
   const newInterview: TimetableInterview = {
     id: newInterviewId,
-    ...target.slot,
+    ...slot,
     applicantIds: item.applicantIds,
     interviewerIds: [],
     location: null,

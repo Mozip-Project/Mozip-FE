@@ -52,7 +52,7 @@ function TimetableSlotCell({
     interview !== undefined && activeMove?.item.fromInterviewId === interview.id
   const { isOver, dropTargetProps } = useTimetableDropTarget(
     activeMove?.mode === 'drag' && !isOwnInterview,
-    () => moveActions.onMoveTo({ type: 'slot', slot }),
+    () => moveActions.onMoveTo(slot),
   )
 
   const canJoinBySelect = activeMove?.mode === 'select' && interview && !isOwnInterview
@@ -83,7 +83,7 @@ function TimetableSlotCell({
               type="button"
               aria-label={`${slotLabel}에 함께 배정`}
               data-track-target="timetable_slot_assign"
-              onClick={() => moveActions.onMoveTo({ type: 'slot', slot })}
+              onClick={() => moveActions.onMoveTo(slot)}
               className={cn(
                 'absolute inset-0 z-2 cursor-pointer rounded-m hover:ring-2 hover:ring-(--border-color-brand-solid) hover:ring-inset',
                 FOCUS_RING_CLASS,
@@ -96,7 +96,7 @@ function TimetableSlotCell({
           slotLabel={slotLabel}
           isHighlighted={isAvailable || isOver}
           isSelecting={activeMove?.mode === 'select'}
-          onSelect={() => moveActions.onMoveTo({ type: 'slot', slot })}
+          onSelect={() => moveActions.onMoveTo(slot)}
         />
       )}
     </div>

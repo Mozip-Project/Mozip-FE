@@ -1,13 +1,8 @@
 import { useRef } from 'react'
 import GripVerticalIcon from '@/assets/icons/gripVertical.svg'
 import InfoIcon from '@/assets/icons/info.svg'
-import { Button } from '@/components/ui/Button/button'
 import { InfoPopover } from '@/components/ui/InfoPopover/infoPopover'
-import type { ActiveMove } from '@/features/recruitment/hooks/useInterviewTimetable'
-import {
-  setTimetableDragData,
-  useTimetableDropTarget,
-} from '@/features/recruitment/hooks/useTimetableDrag'
+import { setTimetableDragData } from '@/features/recruitment/hooks/useTimetableDrag'
 import type {
   TimetableApplicant,
   TimetableMoveItem,
@@ -68,30 +63,17 @@ function UnassignedChip({ applicant, moveActions }: UnassignedChipProps) {
 
 type UnassignedBarProps = {
   applicants: TimetableApplicant[]
-  activeMove: ActiveMove | null
   moveActions: TimetableMoveActions
 }
 
-// 배정된 카드를 옮기는 동안은 0명이어도 되돌릴 자리로 표시
-function UnassignedBar({ applicants, activeMove, moveActions }: UnassignedBarProps) {
-  const isMovingAssigned = activeMove !== null && activeMove.item.fromInterviewId !== null
-  const { isOver, dropTargetProps } = useTimetableDropTarget(
-    isMovingAssigned && activeMove.mode === 'drag',
-    () => moveActions.onMoveTo({ type: 'unassigned' }),
-  )
-
-  if (applicants.length === 0 && !isMovingAssigned) {
+// Figma 규칙: 0명이면 바 숨김, 배정된 지원자를 미배정으로 되돌리지 않음
+function UnassignedBar({ applicants, moveActions }: UnassignedBarProps) {
+  if (applicants.length === 0) {
     return null
   }
 
   return (
-    <div
-      {...dropTargetProps}
-      className={cn(
-        'flex flex-wrap items-center gap-x-gap-m gap-y-gap-s rounded-l bg-warning-weak px-padding-m py-padding-s',
-        isOver && 'ring-2 ring-(--border-color-brand-solid) ring-inset',
-      )}
-    >
+    <div className="flex flex-wrap items-center gap-x-gap-m gap-y-gap-s rounded-l bg-warning-weak px-padding-m py-padding-s">
       <div className="flex shrink-0 items-center gap-gap-xs text-label1 font-semibold text-warning">
         <span>미배정</span> <span>{applicants.length}명</span>
         <InfoPopover
@@ -112,28 +94,14 @@ function UnassignedBar({ applicants, activeMove, moveActions }: UnassignedBarPro
           }
         />
       </div>
-      {applicants.length > 0 && (
-        <>
-          <span aria-hidden className="h-4 shrink-0 border-l border-neutral-muted" />
-          <ul aria-label="미배정 지원자" className="flex min-w-0 flex-wrap items-center gap-gap-s">
-            {applicants.map((applicant) => (
-              <li key={applicant.id} className="min-w-0">
-                <UnassignedChip applicant={applicant} moveActions={moveActions} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {isMovingAssigned && activeMove.mode === 'select' && (
-        <Button
-          variant="tertiary"
-          size="s"
-          className="ml-auto"
-          onClick={() => moveActions.onMoveTo({ type: 'unassigned' })}
-        >
-          미배정으로 되돌리기
-        </Button>
-      )}
+      <span aria-hidden className="h-4 shrink-0 border-l border-neutral-muted" />
+      <ul aria-label="미배정 지원자" className="flex min-w-0 flex-wrap items-center gap-gap-s">
+        {applicants.map((applicant) => (
+          <li key={applicant.id} className="min-w-0">
+            <UnassignedChip applicant={applicant} moveActions={moveActions} />
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { HttpResponse } from 'msw'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { interviewTimetableHandlers } from '@/features/recruitment/mocks/interviewTimetableHandlers'
 import { toInterviewTimetable } from '@/features/recruitment/utils/interviewTimetableResponse'
 import {
   GenerateInterviewTimetableDocument,
@@ -35,6 +36,7 @@ afterAll(() => {
 
 beforeEach(() => {
   showToast.mockClear()
+  server.use(...interviewTimetableHandlers)
 })
 
 async function getServerTimetable(postingId: string) {
@@ -80,7 +82,7 @@ describe('useInterviewTimetable 서버 반영', () => {
     const { result, postingId, unassignedId } = await renderTimetable()
 
     act(() => result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: null }))
-    act(() => result.current.moveTo({ type: 'slot', slot: EMPTY_SLOT }))
+    act(() => result.current.moveTo(EMPTY_SLOT))
 
     const serverTimetable = await waitFor(async () => {
       const timetable = await getServerTimetable(postingId)
@@ -98,12 +100,12 @@ describe('useInterviewTimetable 서버 반영', () => {
     const { result, postingId, unassignedId } = await renderTimetable()
 
     act(() => result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: null }))
-    act(() => result.current.moveTo({ type: 'slot', slot: EMPTY_SLOT }))
+    act(() => result.current.moveTo(EMPTY_SLOT))
     const localId = findInterviewOf(result.current.timetable, unassignedId)?.id ?? null
     act(() =>
       result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: localId }),
     )
-    act(() => result.current.moveTo({ type: 'slot', slot: OTHER_EMPTY_SLOT }))
+    act(() => result.current.moveTo(OTHER_EMPTY_SLOT))
 
     const serverTimetable = await waitFor(async () => {
       const timetable = await getServerTimetable(postingId)
@@ -125,7 +127,7 @@ describe('useInterviewTimetable 서버 반영', () => {
 
     act(() => result.current.regenerate())
     act(() => result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: null }))
-    act(() => result.current.moveTo({ type: 'slot', slot: EMPTY_SLOT }))
+    act(() => result.current.moveTo(EMPTY_SLOT))
 
     await waitFor(async () => {
       const timetable = await getServerTimetable(postingId)
@@ -149,7 +151,7 @@ describe('useInterviewTimetable 서버 반영', () => {
     )
 
     act(() => result.current.toggleSelect({ applicantIds: [unassignedId], fromInterviewId: null }))
-    act(() => result.current.moveTo({ type: 'slot', slot: EMPTY_SLOT }))
+    act(() => result.current.moveTo(EMPTY_SLOT))
     expect(result.current.timetable.unassignedApplicantIds).not.toContain(unassignedId)
 
     await waitFor(() =>
@@ -169,8 +171,9 @@ describe('useInterviewTimetable 확정·수정', () => {
       act(() => result.current.toggleSelect({ applicantIds: [applicantId], fromInterviewId: null }))
       act(() =>
         result.current.moveTo({
-          type: 'slot',
-          slot: { date: DATE, time: index === 0 ? '15:05' : '15:30', track: index + 1 },
+          date: DATE,
+          time: index === 0 ? '15:05' : '15:30',
+          track: index + 1,
         }),
       )
     }
@@ -210,9 +213,11 @@ describe('useInterviewTimetable 확정·수정', () => {
         fromInterviewId: findInterviewOf(result.current.timetable, movedId)?.id ?? null,
       }),
     )
-    act(() => result.current.moveTo({ type: 'unassigned' }))
+    act(() => result.current.moveTo(OTHER_EMPTY_SLOT))
     await waitFor(async () =>
-      expect((await getServerTimetable(postingId)).unassignedApplicantIds).toContain(movedId),
+      expect(findInterviewOf(await getServerTimetable(postingId), movedId)).toMatchObject(
+        OTHER_EMPTY_SLOT,
+      ),
     )
 
     act(() => result.current.cancelEdit())

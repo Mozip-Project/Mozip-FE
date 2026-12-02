@@ -1,6 +1,6 @@
 import type {
   TimetableMoveItem,
-  TimetableMoveTarget,
+  TimetableSlot,
 } from '@/features/recruitment/types/interviewTimetable'
 
 // Figma 선택 상태의 2px 테두리, 1px 테두리 안쪽에 1px ring을 겹쳐 크기 변화 방지
@@ -18,7 +18,7 @@ type TimetableMoveActions = {
   onStartDrag: (item: TimetableMoveItem) => void
   onEndDrag: () => void
   onToggleSelect: (item: TimetableMoveItem) => void
-  onMoveTo: (target: TimetableMoveTarget) => void
+  onMoveTo: (slot: TimetableSlot) => void
 }
 
 export { FOCUS_RING_CLASS, POPOVER_BELOW_OFFSET_PX, SELECTED_BORDER_CLASS }

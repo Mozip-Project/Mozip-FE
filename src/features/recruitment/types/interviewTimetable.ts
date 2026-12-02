@@ -49,8 +49,6 @@ type TimetableMoveItem = {
   fromInterviewId: string | null
 }
 
-type TimetableMoveTarget = { type: 'slot'; slot: TimetableSlot } | { type: 'unassigned' }
-
 export type {
   InterviewTimetable,
   TimetableApplicant,
@@ -58,7 +56,6 @@ export type {
   TimetableInterview,
   TimetableInterviewer,
   TimetableMoveItem,
-  TimetableMoveTarget,
   TimetableSlot,
   TimetableSlotTime,
 }
