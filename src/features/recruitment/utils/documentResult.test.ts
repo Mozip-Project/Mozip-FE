@@ -139,6 +139,7 @@ describe('getDocumentResultSummary', () => {
           canConfirm: false,
         },
         0,
+        'inReview',
       ),
     ).toEqual({
       status: 'blocked',
@@ -158,6 +159,7 @@ describe('getDocumentResultSummary', () => {
           canConfirm: false,
         },
         4,
+        'inReview',
       ),
     ).toEqual({
       status: 'blocked',
@@ -168,7 +170,7 @@ describe('getDocumentResultSummary', () => {
 
   it('보류 인원은 보이는 목록 기준, 확정 차단은 공고 전체 기준', () => {
     expect(
-      getDocumentResultSummary({ ...READY_TOTALS, holdCount: 4, canConfirm: false }, 1),
+      getDocumentResultSummary({ ...READY_TOTALS, holdCount: 4, canConfirm: false }, 1, 'inReview'),
     ).toEqual({
       status: 'blocked',
       message: '보류 중인 1명의 최종 결과를 선택해 주세요.',
@@ -178,20 +180,32 @@ describe('getDocumentResultSummary', () => {
 
   it('보류가 필터로 모두 가려지면 공고 전체 보류 인원 표시', () => {
     expect(
-      getDocumentResultSummary({ ...READY_TOTALS, holdCount: 4, canConfirm: false }, 0),
+      getDocumentResultSummary({ ...READY_TOTALS, holdCount: 4, canConfirm: false }, 0, 'inReview'),
     ).toMatchObject({ message: '보류 중인 4명의 최종 결과를 선택해 주세요.', canConfirm: false })
   })
 
   it('결과를 고르지 않은 지원자가 있으면 확정 불가', () => {
     expect(
-      getDocumentResultSummary({ ...READY_TOTALS, pendingCount: 2, canConfirm: false }, 0),
+      getDocumentResultSummary(
+        { ...READY_TOTALS, pendingCount: 2, canConfirm: false },
+        0,
+        'inReview',
+      ),
     ).toMatchObject({ message: '2명의 최종 결과를 선택해 주세요.', canConfirm: false })
   })
 
   it('공고 전체에 보류·미선택이 없으면 보이는 목록이 비어도 확정 가능', () => {
-    expect(getDocumentResultSummary(READY_TOTALS, 0)).toMatchObject({
+    expect(getDocumentResultSummary(READY_TOTALS, 0, 'inReview')).toMatchObject({
       status: 'ready',
       canConfirm: true,
+    })
+  })
+
+  it('서류 평가 단계 전이면 평가가 끝나도 결과 선택·확정 불가', () => {
+    expect(getDocumentResultSummary(READY_TOTALS, 0, 'beforeReview')).toEqual({
+      status: 'blocked',
+      message: '지원 접수가 끝나면 결과를 선택할 수 있어요.',
+      canConfirm: false,
     })
   })
 })

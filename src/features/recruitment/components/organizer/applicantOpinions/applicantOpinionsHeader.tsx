@@ -12,13 +12,14 @@ type ApplicantOpinionsHeaderProps = {
   // 취합에서 보던 조건 그대로 돌아감
   backHref: Route
   name: string
+  photoUrl: string | null
   positionName: string | null
   rank: number | null
   applicantCount: number
   averageScore: number | null
   result: DocumentResult | null
   isResultConfirmed: boolean
-  // 운영진 전원이 평가하기 전에는 보류로 고정
+  // 서류 평가 단계 전이거나 운영진 전원이 평가하기 전에는 결과를 고를 수 없음
   isResultLocked: boolean
   onResultChange: (result: DocumentResult) => void
 }
@@ -26,6 +27,7 @@ type ApplicantOpinionsHeaderProps = {
 function ApplicantOpinionsHeader({
   backHref,
   name,
+  photoUrl,
   positionName,
   rank,
   applicantCount,
@@ -43,7 +45,7 @@ function ApplicantOpinionsHeader({
       <BackLink href={backHref} label="서류 평가 취합" className="self-start" />
       <div className="flex items-center justify-between gap-gap-xl">
         <div className="flex min-w-0 items-center gap-gap-l">
-          <Avatar size={48} />
+          <Avatar size={48} src={photoUrl} />
           <div className="flex min-w-0 items-center gap-gap-m">
             <div className="flex min-w-0 items-center gap-gap-s">
               <h1 className="truncate text-title3 font-bold text-neutral">{name}</h1>
@@ -71,7 +73,7 @@ function ApplicantOpinionsHeader({
         ) : (
           <DocumentResultSelector
             aria-label={`${name} 최종 결과`}
-            value={isResultLocked ? 'hold' : result}
+            value={isResultLocked ? null : result}
             disabled={isResultLocked}
             onValueChange={onResultChange}
             className="shrink-0"

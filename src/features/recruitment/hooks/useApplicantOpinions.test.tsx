@@ -3,8 +3,12 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { HttpResponse } from 'msw'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
+import { applicantOpinionsHandlers } from '@/features/recruitment/mocks/applicantOpinionsHandlers'
+import { documentResultHandlers } from '@/features/recruitment/mocks/documentResultHandlers'
+import { documentEvaluationHandlers } from '@/features/recruitment/mocks/documentReviewHandlers'
 import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruitmentPostingHandlers'
 import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types/documentResult'
+import { toDocumentResult } from '@/features/recruitment/utils/applicantOpinionsResponse'
 import { parseDocumentResultQuery } from '@/features/recruitment/utils/documentResultQuery'
 import { DocEvaluationSummaryDocument, type DocResultTab } from '@/gql/graphql'
 import { requestGraphQL } from '@/lib/graphqlClient'
@@ -33,9 +37,10 @@ function renderOpinions(applicantId: string, query = DEFAULT_QUERY) {
   function Wrapper({ children }: PropsWithChildren) {
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   }
-  return renderHook(() => useApplicantOpinions(POSTING_ID, applicantId, query), {
+  const rendered = renderHook(() => useApplicantOpinions(POSTING_ID, applicantId, query), {
     wrapper: Wrapper,
   })
+  return { ...rendered, queryClient }
 }
 
 async function getFirstPageRows(tab: DocResultTab = 'ALL') {
@@ -48,11 +53,16 @@ async function getFirstPageRows(tab: DocResultTab = 'ALL') {
 }
 
 beforeEach(() => {
-  server.use(...recruitmentPostingHandlers)
+  server.use(
+    ...recruitmentPostingHandlers,
+    ...documentEvaluationHandlers,
+    ...documentResultHandlers,
+    ...applicantOpinionsHandlers,
+  )
 })
 
 describe('useApplicantOpinions', () => {
-  it('취합 목록과 같은 이름·순위·평균, 같은 페이지 앞뒤 지원자', async () => {
+  it('취합 목록과 같은 이름·순위·평균·결과, 같은 페이지 앞뒤 지원자', async () => {
     const rows = await getFirstPageRows()
     const target = rows[1]
     const { result } = renderOpinions(target?.application.id ?? '')
@@ -62,6 +72,8 @@ describe('useApplicantOpinions', () => {
       name: target?.application.user.name,
       rank: target?.rank,
       averageScore: target?.averageScore,
+      // 지원서의 결과는 발표 전까지 가려져 목록 행의 결과
+      result: toDocumentResult(target?.docResult ?? 'PENDING'),
       order: 2,
       previousApplicant: { applicantId: rows[0]?.application.id, page: 1 },
       nextApplicant: { applicantId: rows[2]?.application.id, page: 1 },
@@ -103,7 +115,7 @@ describe('useApplicantOpinions', () => {
     })
   })
 
-  it('보던 목록과 바로 앞 페이지에 없는 지원자는 순서·이전·다음 없이 표시', async () => {
+  it('보던 목록과 바로 앞 페이지에 없는 지원자는 순서·이전·다음·결과 없이 표시', async () => {
     const rows = await getFirstPageRows()
     const { result } = renderOpinions(rows[0]?.application.id ?? '', {
       ...DEFAULT_QUERY,
@@ -115,13 +127,14 @@ describe('useApplicantOpinions', () => {
       order: null,
       previousApplicant: null,
       nextApplicant: null,
+      result: null,
     })
   })
 
   it('고른 결과는 바로 보이고 저장, 보던 탭에서 빠져도 순서·이전·다음 유지', async () => {
     const rows = await getFirstPageRows('HOLD')
     const target = rows[1]?.application.id ?? ''
-    const { result } = renderOpinions(target, HOLD_QUERY)
+    const { result, queryClient } = renderOpinions(target, HOLD_QUERY)
     await waitFor(() => expect(result.current.data?.order).toBe(2))
     const { order, totalCount, previousApplicant, nextApplicant } = result.current.data ?? {}
 
@@ -135,7 +148,12 @@ describe('useApplicantOpinions', () => {
         ).not.toContain(target),
       { timeout: SAVE_TIMEOUT_MS },
     )
-    await waitFor(() => expect(result.current.data?.result).toBe('pass'))
+    // 저장 대기 값이 지워지고 목록 행도 없을 때 이 화면에서 고른 값으로 표시되는지 확인
+    await waitFor(() => {
+      expect(queryClient.isMutating()).toBe(0)
+      expect(result.current.data?.rank).toBeNull()
+    })
+    expect(result.current.data?.result).toBe('pass')
     expect(result.current.data).toMatchObject({
       order,
       totalCount,

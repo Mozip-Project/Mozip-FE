@@ -1,3 +1,4 @@
+import type { DocumentResultPhase } from '@/features/recruitment/types'
 import type {
   DocumentResultQuery,
   DocumentResultStatus,
@@ -105,7 +106,17 @@ function getDocumentResultSummary(
   totals: DocumentResultTotals,
   // 필터·검색 적용 후 보류 탭 인원
   visibleHoldCount: number,
+  phase: DocumentResultPhase,
 ): DocumentResultSummary {
+  // 서류 평가 단계 전에는 평가만 가능, 결과 지정·확정은 서버가 받지 않음
+  if (phase === 'beforeReview') {
+    return {
+      status: 'blocked',
+      message: '지원 접수가 끝나면 결과를 선택할 수 있어요.',
+      canConfirm: false,
+    }
+  }
+
   if (totals.totalCount === 0) {
     return {
       status: 'blocked',

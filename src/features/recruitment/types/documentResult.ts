@@ -1,4 +1,5 @@
 import type {
+  DocumentResultPhase,
   DocumentReviewPositionOption,
   RecruitmentBoardQuery,
 } from '@/features/recruitment/types'
@@ -72,6 +73,8 @@ type DocumentResultApplicantPage = {
   hasInterview: boolean
   // 공고의 결과 확정 시각, null은 확정 전
   confirmedAt: string | null
+  // 서류 평가 단계 전에는 서버가 결과 지정·확정을 받지 않음
+  resultPhase: DocumentResultPhase
   totals: DocumentResultTotals
 }
 
@@ -102,6 +105,8 @@ type EvaluatorOpinion = {
 type ApplicantOpinions = {
   applicantId: string
   name: string
+  // 지원서 사진, 없으면 사람 아이콘
+  photoUrl: string | null
   positionName: string | null
   // 운영진 전원이 평가하기 전에는 null
   rank: number | null

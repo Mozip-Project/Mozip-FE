@@ -124,6 +124,7 @@ function DocumentResultContent() {
             getApplicantOpinionsHref(postingId, applicantId, query)
           }
           isConfirmed={isConfirmed}
+          isBeforeReview={data.resultPhase === 'beforeReview'}
           hasPositions={data.hasPositions}
           applicants={data.applicants}
           onResultChange={changeResult}
@@ -141,6 +142,7 @@ function DocumentResultContent() {
         postingId={postingId}
         hasInterview={data.hasInterview}
         isConfirmed={isConfirmed}
+        resultPhase={data.resultPhase}
         totals={data.totals}
         isSaving={isSaving}
         visibleHoldCount={data.statusCounts.hold}

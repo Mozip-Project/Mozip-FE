@@ -11,6 +11,7 @@ import type {
   DocumentResultSort,
   DocumentResultStatus,
 } from '@/features/recruitment/types/documentResult'
+import { getDocumentResultPhase } from '@/features/recruitment/utils/applicantResult'
 import { applyDocResultChange } from '@/features/recruitment/utils/documentResult'
 import type {
   DocEvaluationSummaryQuery,
@@ -255,6 +256,7 @@ function useDocumentResults(postingId: string, urlQuery: DocumentResultQuery) {
           hasPositions: !posting.noPosition,
           hasInterview: posting.hasInterview,
           confirmedAt: posting.docResultConfirmedAt ?? null,
+          resultPhase: getDocumentResultPhase(posting.status, posting.docResultConfirmedAt ?? null),
           totals: toTotals(summary),
         }
       : undefined
@@ -273,4 +275,4 @@ function useDocumentResults(postingId: string, urlQuery: DocumentResultQuery) {
   }
 }
 
-export { toDocEvaluationSummaryVariables, useDocResultChanges, useDocumentResults }
+export { DOC_RESULT, toDocEvaluationSummaryVariables, useDocResultChanges, useDocumentResults }
