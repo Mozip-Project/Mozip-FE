@@ -1,10 +1,10 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import ArrowRightIcon from '@/assets/icons/arrowRight.svg'
 import { Button } from '@/components/ui/Button/button'
+import { LeaveConfirmDialog } from '@/components/ui/LeaveConfirmDialog/leaveConfirmDialog'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { SaveStatus } from '@/components/ui/SaveStatus/saveStatus'
 import { StepList } from '@/components/ui/StepList/stepList'
@@ -30,18 +30,15 @@ import {
   type PostingCreateStep,
 } from '@/features/posting/utils/postingCreateSteps'
 import { getPositionNames } from '@/features/posting/utils/postingQuestions'
-import { useLeaveConfirm } from '@/hooks/useLeaveConfirm'
 import { useStickyTopBarHeight } from '@/hooks/useStickyTopBarHeight'
 import { useToast } from '@/providers/toastProvider'
 import { PostingFormStep, type QuestionIssueReveal } from './postingFormStep/postingFormStep'
 import { PostingInfoStep } from './postingInfoStep/postingInfoStep'
 import { PostingInterviewStep } from './postingInterviewStep/postingInterviewStep'
-import { PostingLeaveDialog } from './postingLeaveDialog'
 import { PostingMethodStep } from './postingMethodStep/postingMethodStep'
 import { PostingReviewStep } from './postingReviewStep/postingReviewStep'
 import { PostingScheduleStep } from './postingScheduleStep/postingScheduleStep'
 import { PublishDialog } from './publishDialog'
-import type { Route } from 'next'
 
 type PostingCreateFormProps = {
   hasInterview: boolean
@@ -107,8 +104,6 @@ function PostingCreateForm({
   const [issueReveal, setIssueReveal] = useState<QuestionIssueReveal | null>(null)
   const [savedValuesKey, setSavedValuesKey] = useState(() => toValuesKey(defaultValues))
   const hasUnsavedChanges = toValuesKey(values) !== savedValuesKey
-  const router = useRouter()
-  const { pendingHref, cancelLeave } = useLeaveConfirm(hasUnsavedChanges)
 
   const currentStepId = steps[stepIndex]?.id
   const isReviewStep = currentStepId === 'review'
@@ -187,14 +182,6 @@ function PostingCreateForm({
     return publish(draftSave.postingId)
   }
 
-  function handleLeave() {
-    if (!pendingHref) {
-      return
-    }
-    cancelLeave()
-    router.push(pendingHref as Route)
-  }
-
   function handleEditStep(stepId: EditableStepId) {
     moveToStep(steps.findIndex((step) => step.id === stepId))
   }
@@ -260,7 +247,7 @@ function PostingCreateForm({
           onEditStep={handleEditStep}
         />
       )}
-      <PostingLeaveDialog open={pendingHref !== null} onStay={cancelLeave} onLeave={handleLeave} />
+      <LeaveConfirmDialog shouldConfirm={hasUnsavedChanges} />
     </div>
   )
 }
