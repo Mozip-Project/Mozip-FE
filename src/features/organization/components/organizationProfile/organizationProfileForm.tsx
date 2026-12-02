@@ -1,30 +1,17 @@
 'use client'
 
-import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef } from 'react'
-import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/Button/button'
 import { LeaveConfirmDialog } from '@/components/ui/LeaveConfirmDialog/leaveConfirmDialog'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { StickyTopBar } from '@/components/ui/StickyTopBar/stickyTopBar'
-import { TextField } from '@/components/ui/TextField/textField'
+import { useOrganizationProfileForm } from '@/features/organization/hooks/useOrganizationProfileForm'
 import { useOrganizationProfileSave } from '@/features/organization/hooks/useOrganizationProfileSave'
-import {
-  INTRODUCTION_MAX_LENGTH,
-  createOrganizationProfileSchema,
-  type OrganizationProfileValues,
-} from '@/features/organization/schemas/organizationProfileSchema'
-import {
-  isStudentCouncil,
-  toOrganizationProfileValues,
-  toOrganizationSummary,
-} from '@/features/organization/utils/organizationProfile'
+import { toOrganizationSummary } from '@/features/organization/utils/organizationProfile'
 import type { OrganizationProfileFieldsFragment } from '@/gql/graphql'
 import { useStickyTopBarHeight } from '@/hooks/useStickyTopBarHeight'
-import { ActivityCategoryField } from './activityCategoryField'
-import { KeywordField } from './keywordField'
-import { LinkField } from './linkField'
-import { LogoField } from './logoField'
+import { useToast } from '@/providers/toastProvider'
+import { OrganizationProfileFields } from './organizationProfileFields'
 import { OrganizationSummary } from './organizationSummary'
 
 type OrganizationProfileFormProps = {
@@ -33,36 +20,20 @@ type OrganizationProfileFormProps = {
 }
 
 function OrganizationProfileForm({ organization }: OrganizationProfileFormProps) {
-  const isStudentCouncilOrganization = isStudentCouncil(organization)
-  const form = useForm<OrganizationProfileValues>({
-    mode: 'onChange',
-    resolver: zodResolver(
-      createOrganizationProfileSchema({
-        isStudentCouncil: isStudentCouncilOrganization,
-        hasSavedLogo: organization.logoUrl !== null,
-      }),
-    ),
-    defaultValues: toOrganizationProfileValues(organization),
-  })
+  const { showToast } = useToast()
+  const form = useOrganizationProfileForm(organization)
   const {
-    control,
-    register,
     handleSubmit,
-    formState: { isValid, isDirty, isSubmitting, errors },
+    formState: { isValid, isDirty, isSubmitting },
   } = form
-  const { save } = useOrganizationProfileSave({ form, organization })
+  const { save } = useOrganizationProfileSave({
+    form,
+    organization,
+    onSaved: () => showToast({ title: '단체 프로필을 저장했어요' }),
+  })
   const canSave = isValid && isDirty && !isSubmitting
   const stickyHeaderRef = useRef<HTMLDivElement>(null)
   useStickyTopBarHeight(stickyHeaderRef)
-
-  // 최대 글자수에 도달하면 더 입력되지 않으므로 안내만 표시
-  const isIntroductionAtMax =
-    useWatch({ control, name: 'introduction' }).length >= INTRODUCTION_MAX_LENGTH
-  const introductionServerError =
-    errors.introduction?.type === 'server' ? errors.introduction.message : undefined
-  const introductionHelper =
-    introductionServerError ??
-    (isIntroductionAtMax ? `최대 ${INTRODUCTION_MAX_LENGTH}자까지 입력할 수 있어요` : undefined)
 
   return (
     // 검증은 zod가 맡고, 브라우저 기본 검증(https 없는 링크 거부 등) 비활성
@@ -87,47 +58,7 @@ function OrganizationProfileForm({ organization }: OrganizationProfileFormProps)
           disabled={isSubmitting}
           className="flex min-w-0 flex-col gap-gap-xl bg-layer-default p-padding-xl"
         >
-          <Controller
-            name="logo"
-            control={control}
-            render={({ field }) => (
-              <LogoField
-                value={field.value}
-                onChange={field.onChange}
-                savedLogoUrl={organization.logoUrl}
-              />
-            )}
-          />
-          <TextField
-            label="단체명"
-            helper="단체명 변경은 관리자에게 문의해 주세요"
-            defaultValue={organization.name}
-            disabled
-          />
-          <TextField
-            {...register('introduction')}
-            label={`한 줄 소개 (최대 ${INTRODUCTION_MAX_LENGTH}자)`}
-            placeholder="단체 소개를 입력해 주세요"
-            maxLength={INTRODUCTION_MAX_LENGTH}
-            aria-invalid={isIntroductionAtMax || introductionServerError !== undefined}
-            helper={introductionHelper}
-            required
-          />
-          {!isStudentCouncilOrganization && (
-            <Controller
-              name="categories"
-              control={control}
-              render={({ field }) => (
-                <ActivityCategoryField value={field.value} onChange={field.onChange} />
-              )}
-            />
-          )}
-          <Controller
-            name="keywords"
-            control={control}
-            render={({ field }) => <KeywordField value={field.value} onChange={field.onChange} />}
-          />
-          <LinkField control={control} />
+          <OrganizationProfileFields form={form} organization={organization} />
         </fieldset>
       </div>
       {/* 저장한 값에서 바뀐 입력이 있을 때만 이탈 확인 */}
