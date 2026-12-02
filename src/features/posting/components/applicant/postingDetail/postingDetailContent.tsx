@@ -4,6 +4,7 @@ import { BackLink } from '@/components/ui/BackLink/backLink'
 import { Badge } from '@/components/ui/Badge/badge'
 import { Button } from '@/components/ui/Button/button'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
+import { ScrollToTopButton } from '@/components/ui/ScrollToTopButton/scrollToTopButton'
 import { getPostingDetail } from '@/features/posting/api/applicant/api'
 import { PostingSummary } from '@/features/posting/components/postingDetailSections/postingSummary'
 import { getPostingRecruitmentPhase, toPostingDetail } from '@/features/posting/utils/postingDetail'
@@ -23,9 +24,15 @@ const CONTENT_CLASS_NAME = 'mx-auto flex max-w-195 flex-col gap-gap-xl max-table
 type PostingDetailContentProps = {
   params: Promise<{ postingId: string }>
   backLink: ComponentProps<typeof BackLink>
+  // 마감 공고는 내 지원 경로에서만 열람
+  canViewClosed: boolean
 }
 
-async function PostingDetailContent({ params, backLink }: PostingDetailContentProps) {
+async function PostingDetailContent({
+  params,
+  backLink,
+  canViewClosed,
+}: PostingDetailContentProps) {
   const { postingId } = await params
   // D-day를 prerender 시점이 아닌 요청 시점 기준으로 계산
   await connection()
@@ -47,6 +54,11 @@ async function PostingDetailContent({ params, backLink }: PostingDetailContentPr
     detail.recruitmentEndsAt,
     now,
   )
+
+  if (phase.status === 'closed' && !canViewClosed) {
+    notFound()
+  }
+
   const canReport = phase.status !== 'closed'
   const positionIds = detail.positions.map(({ id }) => id)
 
@@ -99,6 +111,8 @@ async function PostingDetailContent({ params, backLink }: PostingDetailContentPr
       </div>
 
       <PostingBottomCta>
+        {/* 모바일 하단 지원 바 바로 위, 바와 함께 태블릿 이상에서 숨김 */}
+        <ScrollToTopButton className="absolute right-5 bottom-full mb-4" />
         {phase.status === 'open' ? (
           <PostingApplyButton
             postingId={postingId}
