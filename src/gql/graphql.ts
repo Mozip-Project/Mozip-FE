@@ -75,9 +75,8 @@ export type CreateOrganizationInput = {
   /** 1~50자, 앞뒤 공백은 지우고 저장. 미승인되지 않은 단체와 겹치면 ORG_409 (reason NAME_DUPLICATED). 대소문자는 무시하고 비교 */
   name: string;
   noTeam?: boolean;
-  /** 파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey */
+  /** 파일 업로드 URL 발급(POST /api/files/presigned-url, purpose=ORG_PROOF)으로 받은 fileKey */
   proofFileKey?: string | null | undefined;
-  proofFileUrl?: string | null | undefined;
   proofLink?: string | null | undefined;
   /** 교내면 필수, 연합이면 넣으면 COMMON_400 (reason SCHOOL_NOT_ALLOWED) */
   schoolId?: string | number | null | undefined;
@@ -438,9 +437,8 @@ export type ResubmitOrganizationInput = {
   /** 지금 저장된 단체 메일과 같으면 다시 인증하지 않음. 바꾸면 새 메일을 verifyOrganizationEmail로 인증해야 함 */
   email: string;
   name: string;
-  /** 파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey */
+  /** 파일 업로드 URL 발급(POST /api/files/presigned-url, purpose=ORG_PROOF)으로 받은 fileKey */
   proofFileKey?: string | null | undefined;
-  proofFileUrl?: string | null | undefined;
   proofLink?: string | null | undefined;
   schoolId?: string | number | null | undefined;
   scope: OrganizationScope;

@@ -40,14 +40,3 @@ enum MessageVariable {
   INTERVIEW_AT
   INTERVIEW_LOCATION
 }
-
-# 단체 등록: 서버가 proofFileUrl 대신 받는 증빙 키, schema:pull 후 삭제
-extend input CreateOrganizationInput {
-  "파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey"
-  proofFileKey: String
-}
-
-extend input ResubmitOrganizationInput {
-  "파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey"
-  proofFileKey: String
-}

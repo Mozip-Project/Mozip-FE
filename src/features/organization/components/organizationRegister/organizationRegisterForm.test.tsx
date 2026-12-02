@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   MOCK_ORGANIZATION_EMAIL_CODE,
+  organizationRegisterHandlers,
   resetOrganizationRegister,
   TAKEN_ORGANIZATION_EMAIL,
   TAKEN_ORGANIZATION_NAME,
@@ -43,6 +44,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   server.use(
+    ...organizationRegisterHandlers,
     ...orgProofUploadHandlers,
     graphqlApi.query<RegisterOrganizationSchoolQuery, RegisterOrganizationSchoolQueryVariables>(
       'RegisterOrganizationSchool',

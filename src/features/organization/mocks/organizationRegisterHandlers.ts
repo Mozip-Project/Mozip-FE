@@ -100,7 +100,7 @@ const organizationRegisterHandlers = [
     },
   ),
 
-  // 서버 배포 전이라 다시 신청만 받아 주고, 심사 상태 조회는 실서버 값 그대로
+  // 다시 신청만 받아 주고 심사 상태는 테스트가 따로 정함
   graphqlApi.mutation<ResubmitOrganizationMutation, ResubmitOrganizationMutationVariables>(
     'ResubmitOrganization',
     async ({ variables: { id } }) => {

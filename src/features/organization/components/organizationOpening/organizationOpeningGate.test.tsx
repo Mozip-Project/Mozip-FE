@@ -3,7 +3,10 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { resetOrganizationOpening } from '@/features/organization/mocks/organizationOpeningHandlers'
+import {
+  organizationOpeningHandlers,
+  resetOrganizationOpening,
+} from '@/features/organization/mocks/organizationOpeningHandlers'
 import type { OrganizationOpeningQuery, OrganizationOpeningQueryVariables } from '@/gql/graphql'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { MOCK_ORGANIZATION_ID } from '@/mocks/mockOrganization'
@@ -13,6 +16,7 @@ import { OrganizationOpeningGate } from './organizationOpeningGate'
 
 function respondOrganization(trialEndsAt: string | null, name = 'UXUX') {
   server.use(
+    ...organizationOpeningHandlers,
     graphqlApi.query<OrganizationOpeningQuery, OrganizationOpeningQueryVariables>(
       'OrganizationOpening',
       () =>
