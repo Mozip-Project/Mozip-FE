@@ -22,7 +22,6 @@ const UPLOAD_FAILED_MESSAGE = '대표 이미지를 올리지 못했어요. 잠�
 type UsePostingUpdateParams = {
   postingId: string
   hasInterview: boolean
-  recruitTimeLock: RecruitTimeLock
   stepIds: readonly PostingCreateStep['id'][]
   // 서버 검사에 걸린 단계로 이동
   onInvalidStep: (stepId: DraftStepId) => void
@@ -37,7 +36,6 @@ function getUpdateErrorMessage(error: ApiError) {
 function usePostingUpdate({
   postingId,
   hasInterview,
-  recruitTimeLock,
   stepIds,
   onInvalidStep,
 }: UsePostingUpdateParams) {
@@ -92,7 +90,7 @@ function usePostingUpdate({
   }
 
   // 성공하면 공고 관리 화면으로 이동, 실패하면 false
-  async function update(values: PostingCreateValues) {
+  async function update(values: PostingCreateValues, recruitTimeLock: RecruitTimeLock) {
     setIsUpdating(true)
     try {
       const mainImageFileKey = values.mainImage

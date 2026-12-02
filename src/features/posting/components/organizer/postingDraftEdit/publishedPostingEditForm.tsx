@@ -43,6 +43,10 @@ function isPast(dateTime: string | null) {
   return dateTime !== null && new Date(dateTime) <= new Date()
 }
 
+function getRecruitTimeLock(recruitStartAt: string | null, recruitEndAt: string | null) {
+  return { isStartLocked: isPast(recruitStartAt), isEndLocked: isPast(recruitEndAt) }
+}
+
 // File은 JSON으로 {}가 되어 이미지 교체를 놓치므로 파일 정보로 구분
 function toValuesKey(values: unknown) {
   return JSON.stringify(values, (_key, value: unknown) =>
@@ -59,10 +63,9 @@ function PublishedPostingEditForm({
   savedOrganizationId,
   defaultValues,
 }: PublishedPostingEditFormProps) {
-  const [recruitTimeLock] = useState<RecruitTimeLock>(() => ({
-    isStartLocked: isPast(recruitStartAt),
-    isEndLocked: isPast(recruitEndAt),
-  }))
+  const [recruitTimeLock, setRecruitTimeLock] = useState<RecruitTimeLock>(() =>
+    getRecruitTimeLock(recruitStartAt, recruitEndAt),
+  )
   const { control, register, getValues } = useForm<PostingCreateValues>({
     defaultValues,
     mode: 'onTouched',
@@ -78,7 +81,6 @@ function PublishedPostingEditForm({
   const { update, isUpdating } = usePostingUpdate({
     postingId,
     hasInterview,
-    recruitTimeLock,
     // 잠긴 단계 오류는 이동 없이 안내만
     stepIds: stepIds.filter((stepId) => !isStepLocked(stepId)),
     onInvalidStep: (stepId) => moveToStepIndex(stepIds.indexOf(stepId)),
@@ -97,6 +99,13 @@ function PublishedPostingEditForm({
   function moveToStepIndex(index: number) {
     moveToStep(index)
     window.scrollTo({ top: 0 })
+  }
+
+  // 화면을 연 뒤 지난 일시도 잠그고 전송 제외
+  function handleUpdate() {
+    const latestRecruitTimeLock = getRecruitTimeLock(recruitStartAt, recruitEndAt)
+    setRecruitTimeLock(latestRecruitTimeLock)
+    void update(getValues(), latestRecruitTimeLock)
   }
 
   // 잠긴 단계는 건너뜀
@@ -124,11 +133,7 @@ function PublishedPostingEditForm({
         }}
         actions={
           isReviewStep ? (
-            <Button
-              size="m"
-              disabled={!canUpdate || isUpdating}
-              onClick={() => void update(getValues())}
-            >
+            <Button size="m" disabled={!canUpdate || isUpdating} onClick={handleUpdate}>
               수정 완료
             </Button>
           ) : (
