@@ -38,13 +38,14 @@ async function updateProfile(input: UpdateProfileInput) {
   return data.updateProfile
 }
 
-async function requestPhoneChange(phone: string) {
-  const data = await requestGraphQL(RequestPhoneChangeDocument, { phone })
+async function requestPhoneChange(newPhone: string) {
+  const data = await requestGraphQL(RequestPhoneChangeDocument, { newPhone })
   return data.requestPhoneChange
 }
 
-async function verifyPhoneChange(phone: string, code: string) {
-  const data = await requestGraphQL(VerifyPhoneChangeDocument, { phone, code })
+// 인증번호가 맞으면 서버가 바로 번호를 바꾸고 true, 불일치·만료는 false
+async function verifyPhoneChange(newPhone: string, code: string) {
+  const data = await requestGraphQL(VerifyPhoneChangeDocument, { newPhone, code })
   return data.verifyPhoneChange
 }
 

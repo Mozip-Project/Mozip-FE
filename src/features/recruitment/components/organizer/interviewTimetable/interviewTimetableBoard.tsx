@@ -152,7 +152,7 @@ function InterviewTimetableBoard({
               recentLocations={usedLocations}
               activeMove={activeMove}
               moveActions={moveActions}
-              onAddTrack={() => addTrack(day.date)}
+              onAddTrack={addTrack}
               onInterviewersChange={changeInterviewers}
               onInterviewLocationChange={changeInterviewLocation}
               onTrackLocationChange={changeTrackLocation}

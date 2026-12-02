@@ -71,7 +71,7 @@ function getAvailableEmptySlotKeys(
         continue
       }
 
-      for (let track = 1; track <= day.trackCount; track += 1) {
+      for (let track = 1; track <= timetable.trackCount; track += 1) {
         const slot = { ...slotTime, track }
         if (!findInterviewAt(timetable.interviews, slot)) {
           slotKeys.add(getSlotKey(slot))
@@ -210,13 +210,9 @@ function moveApplicants(
   return { ...timetable, unassignedApplicantIds, interviews: [...interviews, newInterview] }
 }
 
-function addTrack(timetable: InterviewTimetable, date: string): InterviewTimetable {
-  return {
-    ...timetable,
-    days: timetable.days.map((day) =>
-      day.date === date ? { ...day, trackCount: day.trackCount + 1 } : day,
-    ),
-  }
+// 서버가 열을 모든 날짜에 같이 늘림
+function addTrack(timetable: InterviewTimetable): InterviewTimetable {
+  return { ...timetable, trackCount: timetable.trackCount + 1 }
 }
 
 function setInterviewers(

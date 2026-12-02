@@ -75,7 +75,7 @@ beforeEach(() => {
 })
 
 describe('useDocumentResults 결과 변경 (MSW)', () => {
-  it('바꾼 결과는 바로 보이고, 같은 결과로 연달아 바꾸면 한 번에 저장', async () => {
+  it('바꾼 결과는 바로 보이고, 연달아 바꾸면 모아서 지원서마다 저장', async () => {
     const requests = countSetDocResultRequests()
     const { result } = renderResults()
     await waitFor(() => expect(result.current.data).toBeDefined())
@@ -92,7 +92,14 @@ describe('useDocumentResults 결과 변경 (MSW)', () => {
 
     await waitFor(() => expect(result.current.isSaving).toBe(false), { timeout: SAVE_TIMEOUT_MS })
 
-    expect(requests).toEqual([{ applicationIds: HOLD_APPLICATION_IDS, result: 'PASS' }])
+    // 지원서마다 동시에 보내 도착 순서는 따지지 않음
+    expect(requests).toHaveLength(2)
+    expect(requests).toEqual(
+      expect.arrayContaining([
+        { applicationId: first, result: 'PASS' },
+        { applicationId: second, result: 'PASS' },
+      ]),
+    )
     expect(findResult(result, first)).toBe('pass')
     expect(result.current.data?.totals.holdCount).toBe(2)
   })
@@ -142,8 +149,8 @@ describe('useDocumentResults 결과 변경 (MSW)', () => {
 
     await waitFor(() => expect(result.current.isSaving).toBe(false), { timeout: SAVE_TIMEOUT_MS })
     expect(requests).toEqual([
-      { applicationIds: [applicationId], result: 'PASS' },
-      { applicationIds: [applicationId], result: 'FAIL' },
+      { applicationId, result: 'PASS' },
+      { applicationId, result: 'FAIL' },
     ])
     expect(findResult(result, applicationId)).toBe('fail')
   })
@@ -157,7 +164,7 @@ describe('useDocumentResults 결과 변경 (MSW)', () => {
     unmount()
 
     await waitFor(() =>
-      expect(requests).toEqual([{ applicationIds: [LEAVE_APPLICATION_ID], result: 'FAIL' }]),
+      expect(requests).toEqual([{ applicationId: LEAVE_APPLICATION_ID, result: 'FAIL' }]),
     )
   })
 })

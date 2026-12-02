@@ -26,7 +26,8 @@ function createInterview(
 }
 
 const TIMETABLE: InterviewTimetable = {
-  days: [{ date: DATE, times: ['13:00', '13:25', '13:50'], trackCount: 2 }],
+  trackCount: 2,
+  days: [{ date: DATE, times: ['13:00', '13:25', '13:50'] }],
   interviews: [
     createInterview('interview-a', '13:00', 1, ['applicant-1']),
     createInterview('interview-b', '13:25', 1, ['applicant-2', 'applicant-3']),
@@ -47,6 +48,7 @@ describe('getTimetableOperations', () => {
       {
         type: 'create',
         localId: 'local-1',
+        slot: { date: DATE, time: '13:50', track: 2 },
         input: {
           startAt: '2026-10-21T13:50:00+09:00',
           track: 2,
@@ -146,6 +148,7 @@ describe('getTimetableOperations', () => {
       {
         type: 'create',
         localId: 'interview-a',
+        slot: { date: DATE, time: '13:50', track: 1 },
         input: {
           startAt: '2026-10-21T13:50:00+09:00',
           track: 1,
@@ -157,11 +160,11 @@ describe('getTimetableOperations', () => {
   })
 
   it('열 추가는 늘어난 수만큼 호출', () => {
-    const next = addTrack(addTrack(TIMETABLE, DATE), DATE)
+    const next = addTrack(addTrack(TIMETABLE))
 
     expect(getTimetableOperations(TIMETABLE, next)).toEqual([
-      { type: 'addTrack', date: DATE },
-      { type: 'addTrack', date: DATE },
+      { type: 'addTrack' },
+      { type: 'addTrack' },
     ])
   })
 
