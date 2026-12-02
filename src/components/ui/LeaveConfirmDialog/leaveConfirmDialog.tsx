@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { useRef } from 'react'
 import { Button } from '@/components/ui/Button/button'
 import {
   Dialog,
@@ -28,6 +29,8 @@ function LeaveConfirmDialog({
 }: LeaveConfirmDialogProps) {
   const router = useRouter()
   const { pendingHref, cancelLeave } = useLeaveConfirm(shouldConfirm)
+  // 트리거 없이 열려 Radix가 포커스를 되돌릴 곳이 없으므로 직접 보관
+  const returnFocusRef = useRef<Element | null>(null)
 
   function handleOpenChange(isOpen: boolean) {
     if (!isOpen) {
@@ -43,9 +46,20 @@ function LeaveConfirmDialog({
     router.push(pendingHref as Route)
   }
 
+  function handleOpenAutoFocus() {
+    returnFocusRef.current = document.activeElement
+  }
+
+  function handleCloseAutoFocus(event: Event) {
+    event.preventDefault()
+    if (returnFocusRef.current instanceof HTMLElement) {
+      returnFocusRef.current.focus()
+    }
+  }
+
   return (
     <Dialog open={pendingHref !== null} onOpenChange={handleOpenChange}>
-      <DialogContent>
+      <DialogContent onOpenAutoFocus={handleOpenAutoFocus} onCloseAutoFocus={handleCloseAutoFocus}>
         <DialogHeader title={title} description={description} />
         <DialogFooter>
           <Button variant="secondary" onClick={handleLeave}>
