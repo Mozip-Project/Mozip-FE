@@ -8,8 +8,8 @@ import { Badge } from '@/components/ui/Badge/badge'
 import { Button } from '@/components/ui/Button/button'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { useOrganizationOpeningQuery } from '@/features/organization/api/queries'
+import { ORGANIZATION_PROFILE_SETUP_PATH } from '@/features/organization/routes'
 import { withSubjectParticle } from '@/utils/text'
-import type { Route } from 'next'
 
 // Figma 5460:113412, 첫 가입 단체 혜택(주석 5460:113503)
 const FREE_TRIAL_BENEFITS = [
@@ -18,15 +18,12 @@ const FREE_TRIAL_BENEFITS = [
   '최종 결과 일괄 안내',
   'UP하기 3회 지급 (공고 상단 재노출)',
 ] as const
-const ORGANIZATION_PROFILE_PATH = '/manage/organization' satisfies Route
-
 type OrganizationOpeningProps = {
   organizationId: string
 }
 
 // 승인 후 운영진 홈에서 프로필 설정을 마칠 때까지 보여 주는 개설 완료 안내
-// 버튼을 누르기 전 새로고침해도 다시 보이도록 화면이 뜰 때는 본 것으로 기록하지 않음
-// TODO: 단체 프로필 설정 화면의 "저장하고 시작하기"에서 markApprovalNoticeSeen 호출
+// 본 것으로 기록은 프로필 설정 화면의 "저장하고 시작하기"에서 처리
 function OrganizationOpening({ organizationId }: OrganizationOpeningProps) {
   const { data: organization, isError, refetch } = useOrganizationOpeningQuery(organizationId)
 
@@ -73,7 +70,7 @@ function OrganizationOpening({ organizationId }: OrganizationOpeningProps) {
         </div>
       )}
       <Button asChild className="w-full">
-        <Link href={ORGANIZATION_PROFILE_PATH}>단체 프로필 설정하기</Link>
+        <Link href={ORGANIZATION_PROFILE_SETUP_PATH}>단체 프로필 설정하기</Link>
       </Button>
     </section>
   )
