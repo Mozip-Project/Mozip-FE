@@ -1,6 +1,5 @@
 import type { PostingStatus } from '@/gql/graphql'
 
-// TODO: 공고 관리 API 명세 확정 후 상태 값을 서버 enum으로 교체
 const MANAGED_POSTING_STATUSES = ['published', 'draft', 'closed'] as const
 
 type ManagedPostingStatus = (typeof MANAGED_POSTING_STATUSES)[number]
@@ -21,7 +20,7 @@ const MANAGED_POSTING_TAB_STATUSES = {
 // UP하면 최신순 맨 위로 이동
 const POSTING_UP_RANK = 1
 
-// TODO: 모집 단계 API 명세 확정 후 서버 enum으로 교체
+// 스테퍼 단계, 서버 PostingStatus에서 변환
 // MVP의 면접 모집은 서류 결과 안내까지, 면접 평가·최종 결과 단계는 이후 확장
 const INTERVIEW_RECRUITMENT_STAGES = [
   'posting',

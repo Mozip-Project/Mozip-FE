@@ -20,7 +20,6 @@ const SWITCH_MODE_LABEL = {
   organizer: '지원자 모드로 전환',
 } satisfies Record<ProfileMenuMode, string>
 
-// TODO: 실제 모드 전환 연결 (역할 전환 API가 생긴 뒤), 현재는 화면 이동만 처리
 type ProfileMenuProps = {
   name: string
   // 없거나 불러오지 못하면 기본 아바타
