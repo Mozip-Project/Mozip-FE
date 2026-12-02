@@ -4,7 +4,11 @@ import {
   type PostingCreateValues,
 } from '@/features/posting/schemas/postingCreateValues'
 import type { PostingQuestion } from '@/features/posting/schemas/postingFormSchema'
-import { getPreviewApplicationForms, toPostingPreviewDetail } from './postingPreview'
+import {
+  getDraftRecruitmentPhase,
+  getPreviewApplicationForms,
+  toPostingPreviewDetail,
+} from './postingPreview'
 
 const TEXT_QUESTION: PostingQuestion = {
   id: 'q1',
@@ -120,5 +124,46 @@ describe('getPreviewApplicationForms', () => {
     expect(forms).toHaveLength(1)
     expect(forms[0]?.positionName).toBeNull()
     expect(forms[0]?.questions).toHaveLength(1)
+  })
+})
+
+describe('getDraftRecruitmentPhase', () => {
+  const PERIOD = {
+    recruitStartDate: '2026-10-10',
+    recruitStartTime: '10:00',
+    recruitEndDate: '2026-10-20',
+    recruitEndTime: '18:00',
+  }
+
+  it('모집 기간을 다 입력하기 전이면 상태 없음', () => {
+    const now = new Date('2026-10-01T00:00:00+09:00')
+
+    expect(getDraftRecruitmentPhase({ ...PERIOD, recruitStartDate: null }, now)).toBeNull()
+    expect(getDraftRecruitmentPhase({ ...PERIOD, recruitEndDate: null }, now)).toBeNull()
+  })
+
+  it('시작 전이면 모집 예정, 기간 중이면 모집 중, 마감 뒤면 마감', () => {
+    expect(getDraftRecruitmentPhase(PERIOD, new Date('2026-10-07T12:00:00+09:00'))).toEqual({
+      status: 'upcoming',
+      daysLeft: 3,
+    })
+    expect(getDraftRecruitmentPhase(PERIOD, new Date('2026-10-15T12:00:00+09:00'))).toEqual({
+      status: 'open',
+      daysLeft: 5,
+    })
+    expect(getDraftRecruitmentPhase(PERIOD, new Date('2026-10-20T18:01:00+09:00'))).toEqual({
+      status: 'closed',
+    })
+  })
+
+  it('시각을 안 고르면 시작은 00:00, 마감은 23:59로 봄', () => {
+    const period = { ...PERIOD, recruitStartTime: null, recruitEndTime: null }
+
+    expect(getDraftRecruitmentPhase(period, new Date('2026-10-10T00:00:00+09:00'))).toMatchObject({
+      status: 'open',
+    })
+    expect(getDraftRecruitmentPhase(period, new Date('2026-10-20T23:58:00+09:00'))).toMatchObject({
+      status: 'open',
+    })
   })
 })

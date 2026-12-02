@@ -2,6 +2,7 @@ import {
   useDocEvaluationApplicationsQuery,
   useRecruitmentPostingQuery,
 } from '@/features/recruitment/api/organizer/queries'
+import { getApplicantReviewPath } from '@/features/recruitment/routes'
 import type {
   DocumentReviewAction,
   DocumentReviewApplicantPage,
@@ -9,7 +10,6 @@ import type {
   DocumentReviewStatus,
 } from '@/features/recruitment/types'
 import { APPLICATION_SORT } from '@/features/recruitment/utils/boardQuery'
-import { getApplicantReviewPath } from '@/features/recruitment/utils/recruitmentRoutes'
 import type {
   DocEvaluationApplicationsQuery,
   DocEvaluationApplicationsQueryVariables,

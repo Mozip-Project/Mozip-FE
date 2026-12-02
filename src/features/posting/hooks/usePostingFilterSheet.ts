@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { usePostingCountQuery } from '@/features/posting/api/applicant/queries'
-import { usePostingListQuery } from '@/features/posting/components/postingList/postingListQueryContext'
+import { usePostingListQuery } from '@/features/posting/components/applicant/postingList/postingListQueryContext'
 import type { PostingFilterValues } from '@/features/posting/types'
 import { toPostingsVariables } from '@/features/posting/utils/postingList'
 import { getAppliedFilterValues } from '@/features/posting/utils/postingListQuery'

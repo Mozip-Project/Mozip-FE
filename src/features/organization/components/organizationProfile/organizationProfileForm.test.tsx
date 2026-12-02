@@ -3,8 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { organizationKeys } from '@/features/organization/api/organizer/keys'
-import { useOrganizationQuery } from '@/features/organization/api/organizer/queries'
+import { organizationKeys } from '@/features/organization/api/keys'
+import { useOrganizationQuery } from '@/features/organization/api/queries'
 import type {
   OrganizationProfileFieldsFragment,
   UpdateOrganizationMutation,

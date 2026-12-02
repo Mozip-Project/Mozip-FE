@@ -5,13 +5,13 @@ import { useState } from 'react'
 import ChevronDownIcon from '@/assets/icons/chevronDown.svg'
 import MailIcon from '@/assets/icons/mail.svg'
 import { Button } from '@/components/ui/Button/button'
+import { MessagePreview } from '@/components/ui/MessagePreview/messagePreview'
 import type {
   ResultNoticeMessage,
   ResultNoticeTarget,
   ResultNoticeVariableValues,
 } from '@/features/recruitment/types'
 import { cn } from '@/lib/utils'
-import { MessagePreview } from './messagePreview'
 
 const ICON_TILE_CLASS = {
   pass: 'bg-brand-weak text-brand',

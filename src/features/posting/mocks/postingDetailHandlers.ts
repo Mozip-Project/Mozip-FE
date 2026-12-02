@@ -1,10 +1,5 @@
-import { delay, HttpResponse } from 'msw'
-import { isServerPosting } from '@/features/posting/utils/demoServerPosting'
-import type { PostingQuery, PostingQueryVariables } from '@/gql/graphql'
-import { graphqlApi } from '@/mocks/graphqlApi'
-import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
-import { addDaysToIsoDate, getSeoulIsoDate } from '@/utils/date'
-import { fetchServerPostingDetail, toServerErrorBody } from './demoServerPostings'
+import type { PostingQuery } from '@/gql/graphql'
+import { addDaysToIsoDate } from '@/utils/date'
 import {
   findOrganizationPostingSample,
   MOZIP_POSTING_TITLE,
@@ -161,7 +156,6 @@ const KUSITMS_POSTING_OVERRIDES = {
     fields: ['ACADEMIC_STUDY', 'IT_DEV'],
     links: [],
   },
-  otherActivePostings: [],
 } satisfies Partial<PostingResponse>
 
 function toSeoulDateTime(isoDate: string, time: string) {
@@ -214,7 +208,6 @@ function createMozipPosting(
     questions: MOZIP_QUESTIONS,
     interviewTimeRanges: [6, 7, 8].map((days) => ({ date: addDaysToIsoDate(endDate, days) })),
     organization: MOZIP_ORGANIZATION,
-    otherActivePostings: [],
     ...overrides,
   }
 }
@@ -259,7 +252,6 @@ function createSwCouncilPosting(
     ],
     interviewTimeRanges: [],
     organization: SW_COUNCIL_ORGANIZATION,
-    otherActivePostings: [],
   }
 }
 
@@ -316,35 +308,4 @@ function createPostingSample(postingId: string, today: string): PostingResponse 
   }
 }
 
-const postingDetailHandlers = [
-  graphqlApi.query<PostingQuery, PostingQueryVariables>('Posting', async ({ variables }) => {
-    await delay(MOCK_RESPONSE_DELAY_MS)
-    // ID 입력은 string | number로 생성되어 문자열로 통일
-    const postingId = String(variables.id)
-    // 시연 모드의 실서버 공고는 실서버 상세 (전시회 후 삭제)
-    if (isServerPosting(postingId)) {
-      try {
-        return HttpResponse.json({ data: { posting: await fetchServerPostingDetail(postingId) } })
-      } catch (error) {
-        return HttpResponse.json(toServerErrorBody(error))
-      }
-    }
-    const posting = createPostingSample(postingId, getSeoulIsoDate(new Date()))
-
-    if (!posting) {
-      return HttpResponse.json({
-        errors: [{ message: '공고를 찾을 수 없습니다.', extensions: { code: 'POSTING_404' } }],
-        data: null,
-      })
-    }
-    return HttpResponse.json({ data: { posting } })
-  }),
-]
-
-export {
-  createPostingSample,
-  POSTING_SAMPLE_ID,
-  postingDetailHandlers,
-  SAMPLE_POSTING_IMAGE_URL,
-  MOZIP_POSITIONS,
-}
+export { createPostingSample, POSTING_SAMPLE_ID, MOZIP_POSITIONS }

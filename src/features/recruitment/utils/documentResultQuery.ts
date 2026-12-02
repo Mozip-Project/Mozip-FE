@@ -1,3 +1,4 @@
+import { getApplicantOpinionsPath, getDocumentResultPath } from '@/features/recruitment/routes'
 import {
   DOCUMENT_RESULT_SORTS,
   DOCUMENT_RESULT_STATUSES,
@@ -12,7 +13,6 @@ import {
   parsePositionIds,
   type BoardQueryConfig,
 } from './boardQuery'
-import { getApplicantOpinionsPath, getDocumentResultPath } from './recruitmentRoutes'
 
 const DOCUMENT_RESULT_QUERY_CONFIG = {
   statuses: DOCUMENT_RESULT_STATUSES,

@@ -1,4 +1,3 @@
-import { isFilled } from '@/features/recruitment/schemas/resultNoticeMessageSchema'
 import {
   RESULT_NOTICE_TARGETS,
   type ResultNoticeMessage,
@@ -7,6 +6,7 @@ import {
   type ResultNoticeSendState,
   type ResultNoticeTarget,
 } from '@/features/recruitment/types'
+import { isFilled } from '@/utils/text'
 
 const OTHER_TARGET = {
   pass: 'fail',

@@ -1,3 +1,4 @@
+import { getDocumentReviewPath } from '@/features/recruitment/routes'
 import {
   DOCUMENT_REVIEW_SORTS,
   DOCUMENT_REVIEW_STATUSES,
@@ -12,7 +13,6 @@ import {
   parsePositionIds,
   type BoardQueryConfig,
 } from './boardQuery'
-import { getDocumentReviewPath } from './recruitmentRoutes'
 
 const DOCUMENT_REVIEW_QUERY_CONFIG = {
   statuses: DOCUMENT_REVIEW_STATUSES,

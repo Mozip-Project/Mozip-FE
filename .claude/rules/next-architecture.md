@@ -26,10 +26,10 @@
 - route group(`(name)`)은 URL 세그먼트를 만들지 않습니다.
 - API 호출은 공용 API 클라이언트 한 곳을 거칩니다. 컴포넌트에서 백엔드 주소로 직접 `fetch`하지 않습니다.
 - 도메인을 모르는 공용 코드(기본 UI, 유틸)는 도메인 코드를 import하지 않습니다. `components/ui/`는 도메인 값을 props로만 받으면 문구에 도메인 단어가 있어도 됩니다(`JobCard`, `Gnb`).
-- 도메인의 컴포넌트·`utils/`·`schemas/`는 다른 도메인에서 import하지 않습니다. 다른 도메인의 `api/`(query hook·key)·`types.ts`·`routes.ts`·`hooks/`·`server/`·`mocks/`는 import할 수 있습니다.
+- 도메인의 컴포넌트·`utils/`·`schemas/`는 다른 도메인에서 import하지 않습니다. 다른 도메인의 `api/`(query hook·key)·`types.ts`(나눈 경우 `types/`)·`routes.ts`·`hooks/`·`server/`·`mocks/`는 import할 수 있습니다.
 - 화면 경로를 만드는 함수·상수는 `utils/`가 아니라 도메인 루트의 `routes.ts`에 둡니다.
 - 두 도메인이 같이 쓰는 컴포넌트가 도메인 값을 몇 개만 알면, 그 값을 props로 받게 바꿔 `components/ui/`로 올립니다.
-- 예외: GNB·운영진 LNB처럼 여러 도메인을 조립하는 화면 틀, recruitment의 `ApplicationAnswerStep`(posting 공고 미리보기에서 사용). 예외가 늘면 이 목록에 추가하고 도메인 경계를 다시 봅니다.
+- 예외: GNB·운영진 LNB처럼 여러 도메인을 조립하는 화면 틀, recruitment의 `ApplicationAnswerStep`과 그 폼 값(`applicationAnswerSchema`, posting 공고 미리보기에서 사용). 예외가 늘면 이 목록에 추가하고 도메인 경계를 다시 봅니다.
 - 계산 함수는 두 곳 이상에서 쓰거나 분기·경계값이 있어 테스트할 가치가 있을 때만 `utils/`로 뺍니다. 도메인을 모르면 `src/utils/`, 알면 `features/<도메인>/utils/`에 두고, 한 컴포넌트만 쓰는 몇 줄짜리 계산은 컴포넌트 파일 위쪽에 둡니다. 디자인 값은 컴포넌트에서 인자로 넘깁니다.
 - `utils/`는 기능 하나에 파일 하나로 두고 하위 폴더를 만들지 않습니다. 같은 기능의 작은 파일은 한 파일로 합칩니다.
 - 타입은 컴포넌트 props와 그 컴포넌트만 쓰는 타입이면 컴포넌트 파일에, 도메인 안 두 곳 이상 또는 `utils/`·`hooks/`에서 쓰면 `features/<도메인>/types.ts`에 둡니다. `utils/`·`hooks/`는 컴포넌트 파일에서 타입을 import하지 않습니다. 서버 타입은 `@/gql/graphql`을 그대로 쓰고, `types.ts`가 300줄을 넘으면 `types/<기능>.ts`로 나눕니다.

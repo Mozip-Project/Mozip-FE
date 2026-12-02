@@ -1,11 +1,6 @@
-import {
-  RESULT_NOTICE_VARIABLES,
-  type ResultNoticeVariable,
-  type ResultNoticeVariableValues,
-} from '@/features/recruitment/types'
+import type { ResultNoticeVariable } from '@/features/recruitment/types'
 import type { MessageVariable } from '@/gql/graphql'
 import { formatMonthDayWithWeekday } from '@/utils/date'
-import { isOneOf } from '@/utils/isOneOf'
 
 const NOTICE_VARIABLE_LABEL = {
   NAME: '이름',
@@ -14,19 +9,6 @@ const NOTICE_VARIABLE_LABEL = {
   INTERVIEW_AT: '면접 일시',
   INTERVIEW_LOCATION: '면접 장소',
 } satisfies Record<MessageVariable, ResultNoticeVariable>
-
-const VARIABLE_PATTERN = /\{([^{}]+)\}/g
-
-// 값이 없거나 정의되지 않은 변수는 `{변수}` 그대로 유지
-function fillNoticeVariables(template: string, values: ResultNoticeVariableValues) {
-  return template.replace(VARIABLE_PATTERN, (token, name: string) => {
-    if (!isOneOf(RESULT_NOTICE_VARIABLES, name)) {
-      return token
-    }
-
-    return values[name] ?? token
-  })
-}
 
 // 서버 변수를 본문 변수 이름으로
 function toNoticeVariables(variables: readonly MessageVariable[]) {
@@ -48,4 +30,4 @@ function formatInterviewPeriod(ranges: readonly { date: string }[]) {
   return `${formatMonthDayWithWeekday(firstDate)} ~ ${formatMonthDayWithWeekday(lastDate)}`
 }
 
-export { fillNoticeVariables, formatInterviewPeriod, toNoticeVariables }
+export { formatInterviewPeriod, toNoticeVariables }

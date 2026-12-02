@@ -7,13 +7,15 @@ import type {
   PostingDetail,
   PostingQuestion,
   PostingQuestionPreview,
+  PostingRecruitmentPhase,
 } from '@/features/posting/types'
 import { parsePostingContentHtml } from '@/features/posting/utils/postingContent'
 import {
   getEligibility,
+  getPostingRecruitmentPhase,
   INTERVIEW_AVAILABILITY_QUESTION,
 } from '@/features/posting/utils/postingDetail'
-import { getPositionNames } from '@/features/posting/utils/postingPositions'
+import { getPositionNames } from '@/features/posting/utils/postingQuestions'
 import { toSeoulDateTime } from '@/utils/date'
 import { formatThousands } from '@/utils/number'
 import { getDefaultTime } from '@/utils/time'
@@ -36,11 +38,39 @@ function getInterviewPeriod(interviewDates: readonly string[]) {
   return startDate && endDate ? { startDate, endDate } : null
 }
 
+type RecruitmentPeriodValues = Pick<
+  PostingCreateValues,
+  'recruitStartDate' | 'recruitStartTime' | 'recruitEndDate' | 'recruitEndTime'
+>
+
+// 시각을 안 고른 날짜는 시작 00:00, 마감 23:59로 봄
+function toRecruitmentPeriod(values: RecruitmentPeriodValues) {
+  const { recruitStartDate, recruitEndDate } = values
+  return {
+    startsAt:
+      recruitStartDate &&
+      toSeoulDateTime(recruitStartDate, values.recruitStartTime ?? getDefaultTime('start')),
+    endsAt:
+      recruitEndDate &&
+      toSeoulDateTime(recruitEndDate, values.recruitEndTime ?? getDefaultTime('end')),
+  }
+}
+
+// 작성 중인 모집 일정 기준 공고 카드 상태, 모집 기간 입력 전이면 표시 안 함
+function getDraftRecruitmentPhase(
+  values: RecruitmentPeriodValues,
+  now: Date,
+): PostingRecruitmentPhase | null {
+  const { startsAt, endsAt } = toRecruitmentPeriod(values)
+  return startsAt && endsAt ? getPostingRecruitmentPhase(startsAt, endsAt, now) : null
+}
+
 function toPostingPreviewDetail(
   values: PostingCreateValues,
   hasInterview: boolean,
 ): PostingPreviewDetail {
-  const { qualifications, publicItems, recruitStartDate, recruitEndDate } = values
+  const { qualifications, publicItems } = values
+  const recruitmentPeriod = toRecruitmentPeriod(values)
   const interviewQuestions = hasInterview ? [INTERVIEW_AVAILABILITY_QUESTION] : []
 
   function getQuestionPreviews(questionSet: PostingQuestionSet | undefined) {
@@ -62,12 +92,8 @@ function toPostingPreviewDetail(
     // 1단계에서 공개하기로 한 항목만 표시
     activityArea: publicItems.includes('region') ? values.region.trim() : null,
     membershipFee: publicItems.includes('fee') && values.fee ? formatThousands(values.fee) : null,
-    recruitmentStartsAt:
-      recruitStartDate &&
-      toSeoulDateTime(recruitStartDate, values.recruitStartTime ?? getDefaultTime('start')),
-    recruitmentEndsAt:
-      recruitEndDate &&
-      toSeoulDateTime(recruitEndDate, values.recruitEndTime ?? getDefaultTime('end')),
+    recruitmentStartsAt: recruitmentPeriod.startsAt,
+    recruitmentEndsAt: recruitmentPeriod.endsAt,
     // 면접 없는 모집은 최종 발표일 하나만 입력, 지원자 화면은 서류 결과일을 결과 발표로 표시
     documentResultDate: hasInterview ? values.documentResultDate : values.finalResultDate,
     finalResultDate: values.finalResultDate,
@@ -139,5 +165,5 @@ function getPreviewApplicationForms(
   })
 }
 
-export { getPreviewApplicationForms, toPostingPreviewDetail }
+export { getDraftRecruitmentPhase, getPreviewApplicationForms, toPostingPreviewDetail }
 export type { PostingPreviewDetail, PreviewApplicationForm }

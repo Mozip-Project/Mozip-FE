@@ -1,8 +1,9 @@
 'use client'
 
 import { useId } from 'react'
-import { getSlotEndTime, groupSlotKeysByDate } from '@/features/posting/utils/interviewTimetable'
+import { INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
 import { formatMonthDayWithWeekday } from '@/utils/date'
+import { getSlotEndTime, groupSlotKeysByDate } from '@/utils/timeSlot'
 import { toggleInOrder } from '@/utils/toggleInOrder'
 import { TimeChip } from './timeChip'
 
@@ -52,7 +53,7 @@ function AvailabilityAnswerField({
                     pressed={value.includes(slotKey)}
                     onPressedChange={(isSelected) => handleSlotToggle(slotKey, isSelected)}
                   >
-                    {startTime} ~ {getSlotEndTime(startTime)}
+                    {startTime} ~ {getSlotEndTime(startTime, INTERVIEW_SLOT_MINUTES)}
                   </TimeChip>
                 )
               })}

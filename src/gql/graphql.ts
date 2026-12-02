@@ -546,39 +546,9 @@ export type PostingQueryVariables = Exact<{
 }>;
 
 
-export type PostingQuery = { posting: { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, organization: { name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> }, otherActivePostings: Array<{ id: string, title: string, recruitStartAt: string | null, recruitEndAt: string | null }> } };
+export type PostingQuery = { posting: { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, organization: { name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> } } };
 
-export type PostingDetailFieldsFragment = { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, organization: { name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> }, otherActivePostings: Array<{ id: string, title: string, recruitStartAt: string | null, recruitEndAt: string | null }> };
-
-export type DemoServerOrganizationPostingsQueryVariables = Exact<{
-  organizationId: string | number;
-}>;
-
-
-export type DemoServerOrganizationPostingsQuery = { organizationPostings: Array<{ id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultAt: string | null, finalResultAt: string | null }> };
-
-export type DemoServerDeletePostingMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type DemoServerDeletePostingMutation = { deletePosting: boolean };
-
-export type DemoServerPostingDetailQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type DemoServerPostingDetailQuery = { posting: { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, organization: { id: string, name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> } } };
-
-export type DemoServerApplicationFormQueryVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type DemoServerApplicationFormQuery = { posting: { id: string, title: string, noPosition: boolean, hasInterview: boolean, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string, startTime: string, endTime: string, closedSlots: Array<string>, position: { id: string } | null }> } };
-
-export type ManagedPostingFieldsFragment = { id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultAt: string | null, finalResultAt: string | null, bumpRank: number | null };
+export type ManagedPostingFieldsFragment = { id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultAt: string | null, finalResultAt: string | null };
 
 export type OrganizationPostingsQueryVariables = Exact<{
   organizationId: string | number;
@@ -586,7 +556,7 @@ export type OrganizationPostingsQueryVariables = Exact<{
 }>;
 
 
-export type OrganizationPostingsQuery = { organizationPostings: Array<{ id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultAt: string | null, finalResultAt: string | null, bumpRank: number | null }> };
+export type OrganizationPostingsQuery = { organizationPostings: Array<{ id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultAt: string | null, finalResultAt: string | null }> };
 
 export type ManagedPostingSummaryQueryVariables = Exact<{
   organizationId: string | number;
@@ -600,7 +570,7 @@ export type ManagedPostingDetailQueryVariables = Exact<{
 }>;
 
 
-export type ManagedPostingDetailQuery = { posting: { applicationCount: number, id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, organization: { id: string, name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> }, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, otherActivePostings: Array<{ id: string, title: string, recruitStartAt: string | null, recruitEndAt: string | null }> } };
+export type ManagedPostingDetailQuery = { posting: { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, organization: { id: string, name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> }, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }> } };
 
 export type SendNoticeMutationVariables = Exact<{
   postingId: string | number;
@@ -649,6 +619,8 @@ export type PublishPostingMutationVariables = Exact<{
 
 
 export type PublishPostingMutation = { publishPosting: { id: string, status: PostingStatus } };
+
+export type PostingDetailFieldsFragment = { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, organization: { name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> } };
 
 export type PostingApplicationFormQueryVariables = Exact<{
   id: string | number;
@@ -999,63 +971,6 @@ export const OrganizationProfileFieldsFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"OrganizationProfileFields"}) as unknown as TypedDocumentString<OrganizationProfileFieldsFragment, unknown>;
-export const PostingDetailFieldsFragmentDoc = new TypedDocumentString(`
-    fragment PostingDetailFields on Posting {
-  id
-  title
-  content
-  noPosition
-  hasInterview
-  allowEnrolled
-  allowOnLeave
-  eligibilityNote
-  region
-  fee
-  recruitStartAt
-  recruitEndAt
-  docResultAt
-  finalResultAt
-  images {
-    url
-    isRepresentative
-    sortOrder
-  }
-  positions {
-    id
-    name
-    sortOrder
-  }
-  questions {
-    id
-    title
-    sortOrder
-    position {
-      id
-    }
-  }
-  interviewTimeRanges {
-    date
-  }
-  organization {
-    name
-    type
-    logoUrl
-    tagline
-    keywords
-    fields
-    links {
-      id
-      url
-    }
-  }
-  otherActivePostings {
-    id
-    title
-    recruitStartAt
-    recruitEndAt
-  }
-}
-    `, {"fragmentName":"PostingDetailFields"}) as unknown as TypedDocumentString<PostingDetailFieldsFragment, unknown>;
 export const ManagedPostingFieldsFragmentDoc = new TypedDocumentString(`
     fragment ManagedPostingFields on Posting {
   id
@@ -1067,7 +982,6 @@ export const ManagedPostingFieldsFragmentDoc = new TypedDocumentString(`
   docResultConfirmedAt
   docResultAt
   finalResultAt
-  bumpRank
 }
     `, {"fragmentName":"ManagedPostingFields"}) as unknown as TypedDocumentString<ManagedPostingFieldsFragment, unknown>;
 export const PostingDraftFieldsFragmentDoc = new TypedDocumentString(`
@@ -1126,6 +1040,57 @@ export const PostingDraftFieldsFragmentDoc = new TypedDocumentString(`
   maxParallelInterviews
 }
     `, {"fragmentName":"PostingDraftFields"}) as unknown as TypedDocumentString<PostingDraftFieldsFragment, unknown>;
+export const PostingDetailFieldsFragmentDoc = new TypedDocumentString(`
+    fragment PostingDetailFields on Posting {
+  id
+  title
+  content
+  noPosition
+  hasInterview
+  allowEnrolled
+  allowOnLeave
+  eligibilityNote
+  region
+  fee
+  recruitStartAt
+  recruitEndAt
+  docResultAt
+  finalResultAt
+  images {
+    url
+    isRepresentative
+    sortOrder
+  }
+  positions {
+    id
+    name
+    sortOrder
+  }
+  questions {
+    id
+    title
+    sortOrder
+    position {
+      id
+    }
+  }
+  interviewTimeRanges {
+    date
+  }
+  organization {
+    name
+    type
+    logoUrl
+    tagline
+    keywords
+    fields
+    links {
+      id
+      url
+    }
+  }
+}
+    `, {"fragmentName":"PostingDetailFields"}) as unknown as TypedDocumentString<PostingDetailFieldsFragment, unknown>;
 export const MyDocEvaluationFieldsFragmentDoc = new TypedDocumentString(`
     fragment MyDocEvaluationFields on DocEvaluation {
   id
@@ -1707,123 +1672,7 @@ export const PostingDocument = new TypedDocumentString(`
       url
     }
   }
-  otherActivePostings {
-    id
-    title
-    recruitStartAt
-    recruitEndAt
-  }
 }`) as unknown as TypedDocumentString<PostingQuery, PostingQueryVariables>;
-export const DemoServerOrganizationPostingsDocument = new TypedDocumentString(`
-    query DemoServerOrganizationPostings($organizationId: ID!) {
-  organizationPostings(organizationId: $organizationId) {
-    id
-    title
-    status
-    hasInterview
-    publishedAt
-    recruitEndAt
-    docResultConfirmedAt
-    docResultAt
-    finalResultAt
-  }
-}
-    `) as unknown as TypedDocumentString<DemoServerOrganizationPostingsQuery, DemoServerOrganizationPostingsQueryVariables>;
-export const DemoServerDeletePostingDocument = new TypedDocumentString(`
-    mutation DemoServerDeletePosting($id: ID!) {
-  deletePosting(id: $id)
-}
-    `) as unknown as TypedDocumentString<DemoServerDeletePostingMutation, DemoServerDeletePostingMutationVariables>;
-export const DemoServerPostingDetailDocument = new TypedDocumentString(`
-    query DemoServerPostingDetail($id: ID!) {
-  posting(id: $id) {
-    id
-    title
-    content
-    noPosition
-    hasInterview
-    allowEnrolled
-    allowOnLeave
-    eligibilityNote
-    region
-    fee
-    recruitStartAt
-    recruitEndAt
-    docResultAt
-    finalResultAt
-    images {
-      url
-      isRepresentative
-      sortOrder
-    }
-    positions {
-      id
-      name
-      sortOrder
-    }
-    questions {
-      id
-      title
-      sortOrder
-      position {
-        id
-      }
-    }
-    interviewTimeRanges {
-      date
-    }
-    organization {
-      id
-      name
-      type
-      logoUrl
-      tagline
-      keywords
-      fields
-      links {
-        id
-        url
-      }
-    }
-  }
-}
-    `) as unknown as TypedDocumentString<DemoServerPostingDetailQuery, DemoServerPostingDetailQueryVariables>;
-export const DemoServerApplicationFormDocument = new TypedDocumentString(`
-    query DemoServerApplicationForm($id: ID!) {
-  posting(id: $id) {
-    id
-    title
-    noPosition
-    hasInterview
-    positions {
-      id
-      name
-      sortOrder
-    }
-    questions {
-      id
-      type
-      title
-      description
-      required
-      maxLength
-      sortOrder
-      position {
-        id
-      }
-    }
-    interviewTimeRanges {
-      date
-      startTime
-      endTime
-      closedSlots
-      position {
-        id
-      }
-    }
-  }
-}
-    `) as unknown as TypedDocumentString<DemoServerApplicationFormQuery, DemoServerApplicationFormQueryVariables>;
 export const OrganizationPostingsDocument = new TypedDocumentString(`
     query OrganizationPostings($organizationId: ID!, $status: [PostingStatus!]) {
   organizationPostings(organizationId: $organizationId, status: $status) {
@@ -1840,7 +1689,6 @@ export const OrganizationPostingsDocument = new TypedDocumentString(`
   docResultConfirmedAt
   docResultAt
   finalResultAt
-  bumpRank
 }`) as unknown as TypedDocumentString<OrganizationPostingsQuery, OrganizationPostingsQueryVariables>;
 export const ManagedPostingSummaryDocument = new TypedDocumentString(`
     query ManagedPostingSummary($organizationId: ID!) {
@@ -1859,7 +1707,6 @@ export const ManagedPostingDetailDocument = new TypedDocumentString(`
     query ManagedPostingDetail($id: ID!) {
   posting(id: $id) {
     ...PostingDetailFields
-    applicationCount
     organization {
       id
     }
@@ -1912,12 +1759,6 @@ export const ManagedPostingDetailDocument = new TypedDocumentString(`
       id
       url
     }
-  }
-  otherActivePostings {
-    id
-    title
-    recruitStartAt
-    recruitEndAt
   }
 }`) as unknown as TypedDocumentString<ManagedPostingDetailQuery, ManagedPostingDetailQueryVariables>;
 export const SendNoticeDocument = new TypedDocumentString(`

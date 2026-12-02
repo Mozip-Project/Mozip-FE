@@ -1,3 +1,4 @@
+import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
 import type { DocResult, FinalResult } from '@/gql/graphql'
 
 const DOCUMENT_REVIEW_PAGE_SIZE = 10
@@ -204,16 +205,7 @@ const RESULT_NOTICE_TARGET_LABEL = {
 } satisfies Record<ResultNoticeTarget, string>
 
 // TODO: 결과 안내 API 명세 확정 후 서버 변수명과 맞추기
-const RESULT_NOTICE_VARIABLES = [
-  '이름',
-  '공고명',
-  '포지션',
-  '면접 기간',
-  '면접 일시',
-  '면접 장소',
-] as const
-
-type ResultNoticeVariable = (typeof RESULT_NOTICE_VARIABLES)[number]
+type ResultNoticeVariable = '이름' | '공고명' | '포지션' | '면접 기간' | '면접 일시' | '면접 장소'
 
 // 값이 없는 변수는 미리보기에 `{변수}` 그대로 표시
 type ResultNoticeVariableValues = Partial<Record<ResultNoticeVariable, string>>
@@ -298,25 +290,6 @@ type ResultNoticeSendState =
   | { type: 'partiallySent'; unsentTarget: ResultNoticeTarget; canSendUnsent: boolean }
   | { type: 'allSent' }
 
-// TODO: 모집 단계 API 명세 확정 후 서버 enum으로 교체
-// MVP의 면접 모집은 서류 결과 안내까지, 면접 평가·최종 결과 단계는 이후 확장
-const INTERVIEW_RECRUITMENT_STAGES = [
-  'posting',
-  'application',
-  'documentReview',
-  'documentResult',
-] as const
-
-const NO_INTERVIEW_RECRUITMENT_STAGES = [
-  'posting',
-  'application',
-  'documentReview',
-  'finalResult',
-] as const
-
-type InterviewRecruitmentStage = (typeof INTERVIEW_RECRUITMENT_STAGES)[number]
-type NoInterviewRecruitmentStage = (typeof NO_INTERVIEW_RECRUITMENT_STAGES)[number]
-
 const APPLICANT_MANAGEMENT_PAGE_SIZE = 10
 
 const APPLICANT_ALL_POSITIONS_TAB = 'all'
@@ -347,21 +320,15 @@ type ApplicantManagementPage = {
   hasPositions: boolean
   resultPhase: DocumentResultPhase
 }
-type RecruitmentStage = InterviewRecruitmentStage | NoInterviewRecruitmentStage
-
-// 완료일은 해당 단계를 마친 뒤에만 존재, 마감·발표일 null은 모집 일정 입력 전인 작성 중 공고
-type RecruitmentSchedule = {
-  postingCompletedAt: string | null
-  applicationDeadline: string | null
-  documentReviewCompletedAt: string | null
-  documentResultDate: string | null
-  // 면접 모집은 MVP 단계에 없지만 최종 결과 단계 확장용으로 유지
-  finalResultDate: string | null
+// 지원서 작성 화면·공고 미리보기가 쓰는 지원서 양식
+type ApplicationFormPosting = {
+  title: string
+  // null은 포지션 없는 모집
+  positions: PostingPosition[] | null
+  // 포지션 없는 모집의 문항, 포지션별 모집은 positions 안에 있음
+  questions: PostingQuestion[]
+  requiresProfilePhoto: boolean
 }
-
-type RecruitmentProgress =
-  | { hasInterview: true; stage: InterviewRecruitmentStage; schedule: RecruitmentSchedule }
-  | { hasInterview: false; stage: NoInterviewRecruitmentStage; schedule: RecruitmentSchedule }
 
 // 지원서 작성 화면의 지원자 프로필, 휴대폰 번호는 가운데를 가린 값
 type ApplicantProfile = {
@@ -459,16 +426,14 @@ export {
   DOCUMENT_REVIEW_SORTS,
   DOCUMENT_REVIEW_STATUS_LABEL,
   DOCUMENT_REVIEW_STATUSES,
-  INTERVIEW_RECRUITMENT_STAGES,
-  NO_INTERVIEW_RECRUITMENT_STAGES,
   RESULT_NOTICE_SEND_SUBJECT,
   RESULT_NOTICE_TARGET_LABEL,
   MESSAGE_ALREADY_SENT_CODE,
   RESULT_NOTICE_POLL_INTERVAL_MS,
   RESULT_NOTICE_TARGETS,
-  RESULT_NOTICE_VARIABLES,
 }
 export type {
+  ApplicationFormPosting,
   AdjacentApplicant,
   ApplicantOpinions,
   ApplicantProfile,
@@ -493,16 +458,12 @@ export type {
   DocumentReviewQuery,
   DocumentReviewSort,
   DocumentReviewStatus,
-  InterviewRecruitmentStage,
   InterviewTimetable,
   ManagedApplicant,
   MyApplication,
   MyApplicationStage,
   RecipientDelivery,
   RecruitmentBoardQuery,
-  RecruitmentProgress,
-  RecruitmentSchedule,
-  RecruitmentStage,
   ResultNoticeDeliverySummary,
   ResultNoticeKind,
   ResultNoticeMessage,

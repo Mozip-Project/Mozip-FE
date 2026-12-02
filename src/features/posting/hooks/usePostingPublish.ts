@@ -1,9 +1,11 @@
 import { useRouter } from 'next/navigation'
 import { usePublishPostingMutation } from '@/features/posting/api/organizer/queries'
-import type { PostingCreateStep } from '@/features/posting/utils/postingCreateSteps'
+import { getPostingManageDetailPath } from '@/features/posting/routes'
+import {
+  type PostingCreateStep,
+  getFirstPublishErrorStepId,
+} from '@/features/posting/utils/postingCreateSteps'
 import type { DraftStepId } from '@/features/posting/utils/postingDraftInput'
-import { getFirstPublishErrorStepId } from '@/features/posting/utils/postingPublishError'
-import { getPostingManageDetailPath } from '@/features/recruitment/utils/recruitmentRoutes'
 import { ApiError } from '@/lib/apiError'
 import { useToast } from '@/providers/toastProvider'
 

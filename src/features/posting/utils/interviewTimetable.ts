@@ -1,23 +1,24 @@
+import { INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
 import { addDays } from '@/utils/calendar'
 import { toTimeValue } from '@/utils/time'
+import { getSlotDate, groupSlotKeysByDate, toSlotKey } from '@/utils/timeSlot'
 
 const TIMETABLE_START_HOUR = 9
 const TIMETABLE_END_HOUR = 22
-const SLOT_MINUTES = 30
 const MINUTES_PER_HOUR = 60
 
 type SlotPosition = { dateIndex: number; slotIndex: number }
 
 const TIMETABLE_SLOT_TIMES = Array.from(
-  { length: ((TIMETABLE_END_HOUR - TIMETABLE_START_HOUR) * MINUTES_PER_HOUR) / SLOT_MINUTES },
-  (_, index) => toTimeValue(TIMETABLE_START_HOUR * MINUTES_PER_HOUR + index * SLOT_MINUTES),
+  {
+    length:
+      ((TIMETABLE_END_HOUR - TIMETABLE_START_HOUR) * MINUTES_PER_HOUR) / INTERVIEW_SLOT_MINUTES,
+  },
+  (_, index) =>
+    toTimeValue(TIMETABLE_START_HOUR * MINUTES_PER_HOUR + index * INTERVIEW_SLOT_MINUTES),
 )
 
 const TIMETABLE_HOUR_LABELS = TIMETABLE_SLOT_TIMES.filter((_, index) => index % 2 === 0)
-
-function toSlotKey(date: string, time: string) {
-  return `${date}T${time}`
-}
 
 function getSlotKey(dates: string[], { dateIndex, slotIndex }: SlotPosition) {
   return toSlotKey(dates[dateIndex] ?? '', TIMETABLE_SLOT_TIMES[slotIndex] ?? '')
@@ -25,16 +26,6 @@ function getSlotKey(dates: string[], { dateIndex, slotIndex }: SlotPosition) {
 
 function isSamePosition(a: SlotPosition, b: SlotPosition) {
   return a.dateIndex === b.dateIndex && a.slotIndex === b.slotIndex
-}
-
-function getSlotDate(slotKey: string) {
-  return slotKey.slice(0, 10)
-}
-
-function getSlotEndTime(time: string) {
-  const [hours = 0, minutes = 0] = time.split(':').map(Number)
-
-  return toTimeValue(hours * MINUTES_PER_HOUR + minutes + SLOT_MINUTES)
 }
 
 // 드래그 시작·현재 칸을 꼭짓점으로 하는 사각형 범위
@@ -100,32 +91,14 @@ function getSlotBlocks(date: string, slotKeys: string[]): SlotBlock[] {
   return blocks
 }
 
-type SlotDateGroup = { date: string; slotKeys: string[] }
-
-// 날짜·시각 순으로 정렬해 날짜별로 묶음
-function groupSlotKeysByDate(slotKeys: readonly string[]): SlotDateGroup[] {
-  const groups: SlotDateGroup[] = []
-
-  for (const slotKey of [...slotKeys].sort()) {
-    const date = getSlotDate(slotKey)
-    const lastGroup = groups.at(-1)
-
-    if (lastGroup?.date === date) {
-      lastGroup.slotKeys.push(slotKey)
-    } else {
-      groups.push({ date, slotKeys: [slotKey] })
-    }
-  }
-
-  return groups
-}
-
 // 마지막 면접 뒤에는 쉬는 시간이 필요 없어 (길이 + 쉬는 시간) / (면접 + 쉬는 시간)
 function countInterviewsInBlock(block: SlotBlock, durationMinutes: number, breakMinutes: number) {
   if (durationMinutes <= 0) {
     return 0
   }
-  return Math.floor((block.length * SLOT_MINUTES + breakMinutes) / (durationMinutes + breakMinutes))
+  return Math.floor(
+    (block.length * INTERVIEW_SLOT_MINUTES + breakMinutes) / (durationMinutes + breakMinutes),
+  )
 }
 
 function countInterviews(slotKeys: string[], durationMinutes: number, breakMinutes: number) {
@@ -146,7 +119,7 @@ function countInterviews(slotKeys: string[], durationMinutes: number, breakMinut
 function hasShortSlotBlock(slotKeys: string[], durationMinutes: number) {
   return groupSlotKeysByDate(slotKeys).some(({ date, slotKeys: dateSlotKeys }) =>
     getSlotBlocks(date, dateSlotKeys).some(
-      (block) => block.length * SLOT_MINUTES < durationMinutes,
+      (block) => block.length * INTERVIEW_SLOT_MINUTES < durationMinutes,
     ),
   )
 }
@@ -157,15 +130,11 @@ export {
   countInterviewsInBlock,
   hasShortSlotBlock,
   getSlotBlocks,
-  getSlotDate,
-  getSlotEndTime,
   getSlotKey,
   getSlotRangeKeys,
-  groupSlotKeysByDate,
   hasDateGap,
   isSamePosition,
   TIMETABLE_HOUR_LABELS,
   TIMETABLE_SLOT_TIMES,
-  toSlotKey,
 }
-export type { SlotBlock, SlotDateGroup, SlotPosition }
+export type { SlotBlock, SlotPosition }

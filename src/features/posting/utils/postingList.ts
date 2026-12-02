@@ -1,4 +1,5 @@
-import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/utils/organizationProfile'
+import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/types'
+import { getPostingDetailPath } from '@/features/posting/routes'
 import {
   POSTING_ACTIVITY_FIELDS,
   POSTING_ACTIVITY_TYPES,
@@ -11,7 +12,6 @@ import {
   type PostingSort,
 } from '@/features/posting/types'
 import { isAllFilterSelected } from '@/features/posting/utils/postingListQuery'
-import { getPostingDetailPath } from '@/features/posting/utils/postingRoutes'
 import type {
   OrganizationField,
   OrganizationType,
