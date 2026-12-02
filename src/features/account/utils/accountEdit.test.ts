@@ -46,10 +46,10 @@ describe('toUpdateProfileInput', () => {
     })
   })
 
-  it('새 프로필 이미지만 바꿔도 올린 주소를 보냄', () => {
+  it('새 프로필 이미지만 바꿔도 올린 fileKey를 보냄', () => {
     expect(
-      toUpdateProfileInput(VALUES, { ...CONTEXT, uploadedImageUrl: 'https://cdn.test/me.png' }),
-    ).toEqual({ profileImageUrl: 'https://cdn.test/me.png' })
+      toUpdateProfileInput(VALUES, { ...CONTEXT, uploadedImageFileKey: 'profile-image/me.png' }),
+    ).toEqual({ profileImageUrl: 'profile-image/me.png' })
   })
 
   it('저장된 사진만 지우면 빈 주소로 기본 아바타 요청', () => {
@@ -58,13 +58,13 @@ describe('toUpdateProfileInput', () => {
     })
   })
 
-  it('지운 뒤 새 이미지를 올리면 올린 주소를 보냄', () => {
+  it('지운 뒤 새 이미지를 올리면 올린 fileKey를 보냄', () => {
     expect(
       toUpdateProfileInput(
         { ...VALUES, isProfileImageRemoved: true },
-        { ...CONTEXT, uploadedImageUrl: 'https://cdn.test/me.png' },
+        { ...CONTEXT, uploadedImageFileKey: 'profile-image/me.png' },
       ),
-    ).toEqual({ profileImageUrl: 'https://cdn.test/me.png' })
+    ).toEqual({ profileImageUrl: 'profile-image/me.png' })
   })
 
   it('새 번호는 인증 확인 때 이미 바뀌어 보내지 않음', () => {
