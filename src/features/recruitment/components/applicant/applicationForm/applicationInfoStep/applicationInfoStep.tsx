@@ -10,18 +10,18 @@ import type { PostingPosition } from '@/features/posting/types'
 import {
   GRADES,
   type ApplicationInfoValues,
-  type Grade,
 } from '@/features/recruitment/schemas/applicationInfoSchema'
 import type { ApplicantProfile } from '@/features/recruitment/types'
+import type { Grade } from '@/gql/graphql'
 import { ProfileCard } from './profileCard'
 
 const GRADE_LABEL = {
-  year1: '1학년',
-  year2: '2학년',
-  year3: '3학년',
-  year4: '4학년',
-  year5OrMore: '5학년 이상',
-  graduationDeferred: '졸업 유예',
+  FIRST: '1학년',
+  SECOND: '2학년',
+  THIRD: '3학년',
+  FOURTH: '4학년',
+  FIFTH_OR_ABOVE: '5학년 이상',
+  GRADUATION_DEFERRED: '졸업 유예',
 } satisfies Record<Grade, string>
 
 const GRADE_OPTIONS = GRADES.map((grade) => ({ value: grade, label: GRADE_LABEL[grade] }))
@@ -32,6 +32,8 @@ type ApplicationInfoStepProps = {
   positions: readonly PostingPosition[] | null
   profile: ApplicantProfile
   requiresProfilePhoto: boolean
+  onPhotoSelect: (file: File) => void
+  isPhotoUploading: boolean
 }
 
 function ApplicationInfoStep({
@@ -39,6 +41,8 @@ function ApplicationInfoStep({
   positions,
   profile,
   requiresProfilePhoto,
+  onPhotoSelect,
+  isPhotoUploading,
 }: ApplicationInfoStepProps) {
   const positionTitleId = useId()
 
@@ -82,8 +86,9 @@ function ApplicationInfoStep({
             <ProfileCard
               {...profile}
               photo={field.value}
-              onPhotoChange={field.onChange}
+              onPhotoChange={onPhotoSelect}
               isPhotoRequired={requiresProfilePhoto}
+              isPhotoUploading={isPhotoUploading}
             >
               <div className="flex items-start gap-gap-m">
                 <Controller

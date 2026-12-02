@@ -1,34 +1,17 @@
-import { type PostingQuestionActivityField, type PostingQuestion } from '@/features/posting/types'
-import type {
-  ActivityAnswer,
-  ApplicationAnswerValues,
-} from '@/features/recruitment/schemas/applicationAnswerSchema'
+import type { PostingQuestion } from '@/features/posting/types'
+import type { ApplicationAnswerValues } from '@/features/recruitment/schemas/applicationAnswerSchema'
+import type { ApplicationInfoValues } from '@/features/recruitment/schemas/applicationInfoSchema'
+import { toActivityTableContent } from '@/features/recruitment/utils/activityTable'
 import type { AnswerInput, ApplicationInput, AttachmentInput } from '@/gql/graphql'
 import { toSeoulDateTime } from '@/utils/date'
 import { getSlotDate, getSlotTime } from '@/utils/timeSlot'
 import { toWebUrl } from '@/utils/url'
 
 type ApplicationInputSource = {
-  // 포지션 없는 모집이거나 아직 고르지 않았으면 빈 문자열
-  positionId: string
+  info: Pick<ApplicationInfoValues, 'positionId' | 'department' | 'grade' | 'photoFileKey'>
   // 고른 포지션의 문항
   questions: readonly PostingQuestion[]
   answers: ApplicationAnswerValues
-}
-
-// TODO: 서버에 활동 경험 문항 유형이 생기면 답변 형식 맞춤, 지금은 활동명과 켠 항목만 담은 배열
-function toActivityContent(
-  entries: readonly ActivityAnswer[],
-  fields: readonly PostingQuestionActivityField[],
-) {
-  const rows = entries
-    .map((entry) => ({
-      name: entry.name,
-      ...Object.fromEntries(fields.map((field) => [field, entry[field]])),
-    }))
-    .filter((row) => Object.values(row).some((value) => value.trim() !== ''))
-
-  return rows.length > 0 ? JSON.stringify(rows) : null
 }
 
 function toAnswerInput(
@@ -45,7 +28,10 @@ function toAnswerInput(
     case 'activity':
       return {
         questionId,
-        content: toActivityContent(answers.activities[questionId] ?? [], question.activityFields),
+        content: toActivityTableContent(answers.activities[questionId] ?? [], [
+          'name',
+          ...question.activityFields,
+        ]),
       }
     case 'file': {
       const { files, links } = answers.files[questionId] ?? { files: [], links: [] }
@@ -67,15 +53,20 @@ function toAnswerInput(
   }
 }
 
+// 학과·학년·사진은 통째로 덮어써 빈 값도 null로
 function toApplicationInput({
-  positionId,
+  info,
   questions,
   answers,
 }: ApplicationInputSource): ApplicationInput {
   const availabilityQuestion = questions.find((question) => question.type === 'availability')
+  const department = info.department.trim()
 
   return {
-    positionId: positionId === '' ? null : positionId,
+    positionId: info.positionId === '' ? null : info.positionId,
+    department: department === '' ? null : department,
+    grade: info.grade,
+    profileImageFileKey: info.photoFileKey,
     answers: questions.flatMap((question) => toAnswerInput(question, answers) ?? []),
     availableTimes: availabilityQuestion
       ? (answers.availabilities[availabilityQuestion.id] ?? []).map((slot) =>

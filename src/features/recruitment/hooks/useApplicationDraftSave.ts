@@ -60,14 +60,15 @@ function useApplicationDraftSave({
 
     setSaveState({ status: 'saving' })
     try {
-      const { updatedAt } = await saveDraft({ postingId, input })
+      await saveDraft({ postingId, input })
       lastSavedInputKeyRef.current = inputKey
       const keepState = { keepValues: true, keepErrors: true, keepTouched: true }
 
       infoForm.reset(savedInfo, keepState)
       answerForm.reset(savedAnswers, keepState)
 
-      setSaveState({ status: 'saved', savedAt: new Date(updatedAt) })
+      // 서버 updatedAt은 답변만 바뀌면 갱신 안 됨
+      setSaveState({ status: 'saved', savedAt: new Date() })
     } catch (error) {
       if (error instanceof ApiError && AUTO_SAVE_STOP_CODES.has(error.code)) {
         isAutoSaveStoppedRef.current = true

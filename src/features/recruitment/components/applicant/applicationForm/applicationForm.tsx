@@ -17,6 +17,7 @@ import { ApplicationAnswerStep } from '@/features/recruitment/components/applica
 import { ApplicationInfoStep } from '@/features/recruitment/components/applicant/applicationForm/applicationInfoStep/applicationInfoStep'
 import { useApplicationAttachmentUpload } from '@/features/recruitment/hooks/useApplicationAttachmentUpload'
 import { useApplicationDraftSave } from '@/features/recruitment/hooks/useApplicationDraftSave'
+import { useApplicationPhotoUpload } from '@/features/recruitment/hooks/useApplicationPhotoUpload'
 import {
   ANSWER_STEP_INDEX,
   INFO_STEP_INDEX,
@@ -74,6 +75,8 @@ type ApplicationFormProps = {
   profile: ApplicantProfile
   // 이어 쓸 임시 저장 지원서, 없으면 null
   savedDraft: MyApplicationResponse | null
+  // 이어 쓰는 지원서나 마이페이지 사진 키
+  savedPhotoFileKey: string | null
 }
 
 function ApplicationForm({
@@ -84,6 +87,7 @@ function ApplicationForm({
   requiresProfilePhoto,
   profile,
   savedDraft,
+  savedPhotoFileKey,
 }: ApplicationFormProps) {
   // 포지션마다 문항이 달라 모든 포지션 문항의 답변 칸을 한 번만 생성, 포지션을 오가도 포지션별 답변 유지
   const [initialValues] = useState(() =>
@@ -94,16 +98,19 @@ function ApplicationForm({
       positions?.filter((position) => position.appliedAt === null).map((position) => position.id) ??
       null,
     requiresProfilePhoto,
-    hasSavedPhoto: profile.savedPhotoUrl !== null,
   })
   // 한 번 벗어난 필드부터 에러 표시
   const infoForm = useForm<ApplicationInfoValues>({
     mode: 'onTouched',
     resolver: zodResolver(infoSchema),
-    // 학과·학년은 이어 쓰기에서도 매번 새로 입력, 사진은 업로드 API 전이라 빈칸
-    defaultValues: { ...EMPTY_APPLICATION_INFO, positionId: initialValues.positionId },
+    defaultValues: {
+      ...EMPTY_APPLICATION_INFO,
+      ...initialValues.info,
+      photoFileKey: savedPhotoFileKey,
+    },
   })
   const infoValues = useWatch({ control: infoForm.control })
+  const { selectPhoto, isPhotoUploading } = useApplicationPhotoUpload(infoForm)
   const selectedQuestions = getPositionQuestions(positions, questions, infoValues.positionId)
   const answerSchema = createApplicationAnswerSchema(selectedQuestions)
   // 한 번 벗어난 문항부터 에러 표시
@@ -118,14 +125,14 @@ function ApplicationForm({
   const canSubmit =
     answerSchema.safeParse(answerValues).success &&
     !hasOverLimitTextAnswer(selectedQuestions, answerValues) &&
-    !hasUploadingFile(selectedQuestions, answerValues)
+    !hasUploadingFile(selectedQuestions, answerValues) &&
+    !isPhotoUploading
   const isInfoComplete = infoSchema.safeParse(infoValues).success
 
-  // TODO: 학과·학년·사진은 저장 입력에 칸이 없어 백엔드 확인 전까지 안 보냄
   // 타이머에서도 불러 렌더링 때 계산한 문항 대신 지금 고른 포지션 문항 사용
   function getApplicationInput(info: ApplicationInfoValues, answers: ApplicationAnswerValues) {
     return toApplicationInput({
-      positionId: info.positionId,
+      info,
       questions: getPositionQuestions(positions, questions, info.positionId),
       answers,
     })
@@ -254,6 +261,8 @@ function ApplicationForm({
           positions={positions}
           profile={profile}
           requiresProfilePhoto={requiresProfilePhoto}
+          onPhotoSelect={selectPhoto}
+          isPhotoUploading={isPhotoUploading}
         />
       ) : (
         <ApplicationAnswerStep

@@ -64,6 +64,10 @@ function createApplication(overrides: Partial<MyApplicationResponse> = {}): MyAp
     updatedAt: '2026-11-24T10:00:00+09:00',
     posting: { id: 'posting-1' },
     position: { id: 'planning' },
+    department: null,
+    grade: null,
+    profileImageUrl: null,
+    profileImageFileKey: null,
     availableTimes: [],
     answers: [],
     ...overrides,
@@ -102,16 +106,18 @@ describe('toApplicationFormInitialValues', () => {
       savedDraft: null,
     })
 
-    expect(values.positionId).toBe('')
+    expect(values.info).toEqual({ positionId: '', department: '', grade: null })
     expect(values.answers.texts).toEqual({ motivation: '' })
     expect(values.answers.activities.experience).toHaveLength(1)
   })
 
-  it('임시 저장한 포지션과 문항 유형별 답변, 열린 면접 칸만 채운다', () => {
+  it('임시 저장한 포지션·학과·학년과 문항 유형별 답변, 열린 면접 칸만 채운다', () => {
     const values = toApplicationFormInitialValues({
       positions: createPositions(),
       questions: [],
       savedDraft: createApplication({
+        department: '경영학과',
+        grade: 'SECOND',
         // UTC로 와도 한국 시각 칸으로 변환, 닫힌 14:00 칸은 제외
         availableTimes: [
           '2026-12-01T13:00:00+09:00',
@@ -120,19 +126,27 @@ describe('toApplicationFormInitialValues', () => {
         ],
         answers: [
           { question: { id: 'motivation' }, content: '지원 동기', attachments: [] },
+          // 열은 활동명 다음 켠 항목(활동 기간·역할) 순서
           {
             question: { id: 'experience' },
-            content: JSON.stringify([{ name: '동아리', period: '2025.03', role: '팀장' }]),
+            content: JSON.stringify([['동아리', '2025.03', '팀장']]),
             attachments: [],
           },
           {
             question: { id: 'portfolio' },
             content: null,
             attachments: [
-              { type: 'LINK', url: 'https://example.com', fileName: null, size: null },
+              {
+                type: 'LINK',
+                url: 'https://example.com',
+                fileKey: null,
+                fileName: null,
+                size: null,
+              },
               {
                 type: 'FILE',
                 url: 'https://cdn.example.com/application-attachment/2026/11/a.pdf?X-Amz-Signature=abc',
+                fileKey: 'application-attachment/2026/11/a.pdf',
                 fileName: '포트폴리오.pdf',
                 size: 2048,
               },
@@ -143,7 +157,7 @@ describe('toApplicationFormInitialValues', () => {
       }),
     })
 
-    expect(values.positionId).toBe('planning')
+    expect(values.info).toEqual({ positionId: 'planning', department: '경영학과', grade: 'SECOND' })
     expect(values.answers.texts).toEqual({ motivation: '지원 동기' })
     expect(values.answers.activities.experience).toEqual([
       {
@@ -180,11 +194,11 @@ describe('toApplicationFormInitialValues', () => {
       }),
     })
 
-    expect(values.positionId).toBe('')
+    expect(values.info.positionId).toBe('')
     expect(values.answers.texts).toEqual({ motivation: '지원 동기' })
   })
 
-  it('활동 경험 JSON을 읽을 수 없으면 빈 항목 하나로 시작한다', () => {
+  it('활동 경험 표 답변을 읽을 수 없으면 빈 항목 하나로 시작한다', () => {
     const values = toApplicationFormInitialValues({
       positions: createPositions(),
       questions: [],
@@ -198,8 +212,14 @@ describe('toApplicationFormInitialValues', () => {
     ])
   })
 
-  it('첨부 주소에서 업로드 키를 못 꺼내면 그 파일은 업로드 실패로 복원한다', () => {
-    const toFile = (url: string) => ({ type: 'FILE' as const, url, fileName: 'a.pdf', size: 10 })
+  it('첨부 파일에 업로드 키가 없으면 다시 저장할 수 없어 업로드 실패로 복원한다', () => {
+    const toFile = (fileKey: string | null) => ({
+      type: 'FILE' as const,
+      url: 'https://s3.example.com/presigned',
+      fileKey,
+      fileName: 'a.pdf',
+      size: 10,
+    })
     const values = toApplicationFormInitialValues({
       positions: createPositions(),
       questions: [],
@@ -208,11 +228,7 @@ describe('toApplicationFormInitialValues', () => {
           {
             question: { id: 'portfolio' },
             content: null,
-            attachments: [
-              toFile('https://s3.example.com/application-attachment/%ED%8C%8C%EC%9D%BC.pdf?sig=1'),
-              toFile('https://s3.example.com/bucket/application-attachment/a.pdf'),
-              toFile('application-attachment/a.pdf'),
-            ],
+            attachments: [toFile('application-attachment/파일.pdf'), toFile(null)],
           },
         ],
       }),
@@ -220,7 +236,6 @@ describe('toApplicationFormInitialValues', () => {
 
     expect(values.answers.files.portfolio?.files).toEqual([
       expect.objectContaining({ status: 'uploaded', fileKey: 'application-attachment/파일.pdf' }),
-      expect.objectContaining({ status: 'uploadFailed' }),
       expect.objectContaining({ status: 'uploadFailed' }),
     ])
   })

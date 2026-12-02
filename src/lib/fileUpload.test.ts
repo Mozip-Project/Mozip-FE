@@ -68,8 +68,8 @@ describe('uploadFile', () => {
 
   it('주소 발급이 거절되면 서버 코드를 원인으로 담은 업로드 에러', async () => {
     const error: unknown = await uploadFile(
-      createFile('me.gif', 'image/gif'),
-      'PROFILE_IMAGE',
+      createFile('certificate.gif', 'image/gif'),
+      'ENROLLMENT_CERT',
     ).catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(FileUploadError)
@@ -122,7 +122,10 @@ describe('uploadFile', () => {
   })
 
   it('MSW 기본 응답으로 올린 파일은 받은 fileUrl로 다시 조회', async () => {
-    const { fileUrl } = await uploadFile(createFile('me.png', 'image/png'), 'PROFILE_IMAGE')
+    const { fileUrl } = await uploadFile(
+      createFile('certificate.png', 'image/png'),
+      'ENROLLMENT_CERT',
+    )
     const response = await fetch(fileUrl)
 
     expect(response.status).toBe(200)
