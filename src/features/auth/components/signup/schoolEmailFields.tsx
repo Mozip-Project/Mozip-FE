@@ -2,10 +2,10 @@
 
 import { Button } from '@/components/ui/Button/button'
 import { TextField } from '@/components/ui/TextField/textField'
+import { VerificationCodeField } from '@/components/ui/VerificationCodeField/verificationCodeField'
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge/verifiedBadge'
 import { useSchoolEmailVerification } from '@/features/auth/hooks/useSchoolEmailVerification'
 import type { SignupValues } from '@/features/auth/types'
-import { VerificationCodeField } from './verificationCodeField'
-import { VerifiedBadge } from './verifiedBadge'
 import type { Control } from 'react-hook-form'
 
 type SchoolEmailFieldsProps = {

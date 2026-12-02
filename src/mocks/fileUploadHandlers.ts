@@ -4,6 +4,12 @@ import { MOCK_RESPONSE_DELAY_MS } from './responseDelay'
 
 // 실제 저장소 대신 MSW가 받는 업로드 주소
 const MOCK_STORAGE_ORIGIN = 'https://upload.mock.mozip.test'
+// 실제 저장소(S3)처럼 다른 주소에서 올리는 요청을 허용, jsdom의 XMLHttpRequest는 CORS를 검사함
+const STORAGE_CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, PUT',
+  'Access-Control-Allow-Headers': 'Content-Type',
+}
 const MB = 1024 * 1024
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg']
@@ -23,6 +29,7 @@ const UPLOAD_LIMIT_BY_PURPOSE = {
   POSTING_IMAGE: { acceptedTypes: [...IMAGE_TYPES, 'image/webp'], maxSizeBytes: 10 * MB },
   ENROLLMENT_CERT: { acceptedTypes: [...IMAGE_TYPES, PDF_TYPE], maxSizeBytes: 10 * MB },
   PROFILE_IMAGE: { acceptedTypes: [...IMAGE_TYPES, 'image/webp'], maxSizeBytes: 5 * MB },
+  ORG_PROOF: { acceptedTypes: [PDF_TYPE, ...IMAGE_TYPES], maxSizeBytes: 10 * MB },
   // 명세 초안 값
   APPLICATION_ATTACHMENT: { acceptedTypes: [PDF_TYPE], maxSizeBytes: 20 * MB },
 } satisfies Record<FileUploadPurpose, UploadLimit>
@@ -83,25 +90,33 @@ function createFileUploadHandlers(mockedPurposes: readonly FileUploadPurpose[]) 
       })
     }),
 
+    http.options(
+      `${MOCK_STORAGE_ORIGIN}/*`,
+      () => new HttpResponse(null, { status: 204, headers: STORAGE_CORS_HEADERS }),
+    ),
+
     http.put(`${MOCK_STORAGE_ORIGIN}/*`, async ({ request }) => {
       uploadedFiles.set(new URL(request.url).pathname.slice(1), await request.blob())
-      return new HttpResponse(null, { status: 200 })
+      return new HttpResponse(null, { status: 200, headers: STORAGE_CORS_HEADERS })
     }),
 
     http.get(`${MOCK_STORAGE_ORIGIN}/*`, ({ request }) => {
       const file = uploadedFiles.get(new URL(request.url).pathname.slice(1))
 
       if (!file) {
-        return new HttpResponse(null, { status: 404 })
+        return new HttpResponse(null, { status: 404, headers: STORAGE_CORS_HEADERS })
       }
-      return new HttpResponse(file, { headers: { 'Content-Type': file.type } })
+      return new HttpResponse(file, {
+        headers: { ...STORAGE_CORS_HEADERS, 'Content-Type': file.type },
+      })
     }),
   ]
 }
 
-// 단체 로고·공고 이미지·지원서 첨부·지원서 사진은 단체·공고·지원서 API와 함께 실서버로 보냄
+// 단체 로고·증빙·공고 이미지·지원서 첨부·지원서 사진은 단체·공고·지원서 API와 함께 실서버로 보냄
 const SERVER_UPLOAD_PURPOSES: readonly FileUploadPurpose[] = [
   'ORG_LOGO',
+  'ORG_PROOF',
   'POSTING_IMAGE',
   'APPLICATION_ATTACHMENT',
   'PROFILE_IMAGE',
@@ -114,13 +129,17 @@ const fileUploadHandlers = createFileUploadHandlers(
 const profileImageUploadHandlers = createFileUploadHandlers(['PROFILE_IMAGE'])
 // 로고 업로드가 필요한 테스트에서 server.use로 붙임
 const orgLogoUploadHandlers = createFileUploadHandlers(['ORG_LOGO'])
+// 단체 증빙 업로드가 필요한 테스트에서 server.use로 붙임
+const orgProofUploadHandlers = createFileUploadHandlers(['ORG_PROOF'])
 // 공고 이미지 업로드가 필요한 테스트에서 server.use로 붙임
 const postingImageUploadHandlers = createFileUploadHandlers(['POSTING_IMAGE'])
 
 export {
+  STORAGE_CORS_HEADERS,
   fileUploadHandlers,
   getUploadedFileUrl,
   orgLogoUploadHandlers,
+  orgProofUploadHandlers,
   postingImageUploadHandlers,
   profileImageUploadHandlers,
   resetUploadedFiles,

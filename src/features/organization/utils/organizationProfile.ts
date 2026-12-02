@@ -2,20 +2,18 @@ import type {
   ActivityCategory,
   OrganizationProfileValues,
 } from '@/features/organization/schemas/organizationProfileSchema'
-import { ACTIVITY_CATEGORY_BY_FIELD, ORGANIZATION_TYPE_LABEL } from '@/features/organization/types'
+import {
+  ACTIVITY_CATEGORY_BY_FIELD,
+  ORGANIZATION_SCOPE_LABEL,
+  ORGANIZATION_TYPE_LABEL,
+} from '@/features/organization/types'
 import type {
   OrganizationField,
   OrganizationProfileFieldsFragment,
-  OrganizationScope,
   ReviewStatus,
   UpdateOrganizationInput,
 } from '@/gql/graphql'
 import type { ApiError } from '@/lib/apiError'
-
-const ORGANIZATION_SCOPE_LABEL = {
-  CAMPUS: '교내',
-  UNION: '연합',
-} satisfies Record<OrganizationScope, string>
 
 // TODO: Figma는 완료만 있어 심사 중·반려 문구 디자인 확인 필요
 const REVIEW_STATUS_LABEL = {

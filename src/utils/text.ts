@@ -40,14 +40,30 @@ const HANGUL_SYLLABLE_COUNT = 11172
 const HANGUL_FINAL_COUNT = 28
 const HANGUL_FINAL_RIEUL_INDEX = 8
 
+// 끝 글자의 받침 번호, 한글 음절이 아니면 null
+function getFinalConsonantIndex(word: string) {
+  const offset = (word.trimEnd().at(-1)?.charCodeAt(0) ?? 0) - HANGUL_SYLLABLE_START
+  if (offset < 0 || offset >= HANGUL_SYLLABLE_COUNT) {
+    return null
+  }
+  return offset % HANGUL_FINAL_COUNT
+}
+
 // 받침 없음·ㄹ 받침·한글이 아닌 끝 글자는 '로', 그 외 받침은 '으로'
 function withDirectionParticle(word: string) {
-  const offset = (word.trimEnd().at(-1)?.charCodeAt(0) ?? 0) - HANGUL_SYLLABLE_START
-  const isHangulSyllable = offset >= 0 && offset < HANGUL_SYLLABLE_COUNT
-  const finalIndex = offset % HANGUL_FINAL_COUNT
-  const needsEuro = isHangulSyllable && finalIndex !== 0 && finalIndex !== HANGUL_FINAL_RIEUL_INDEX
+  const finalIndex = getFinalConsonantIndex(word)
+  const needsEuro =
+    finalIndex !== null && finalIndex !== 0 && finalIndex !== HANGUL_FINAL_RIEUL_INDEX
 
   return `${word}${needsEuro ? '으로' : '로'}`
+}
+
+// 받침이 있으면 '이', 받침 없음·한글이 아닌 끝 글자는 '가'
+function withSubjectParticle(word: string) {
+  const finalIndex = getFinalConsonantIndex(word)
+  const hasFinalConsonant = finalIndex !== null && finalIndex !== 0
+
+  return `${word}${hasFinalConsonant ? '이' : '가'}`
 }
 
 // 공백만 입력한 경우도 빈 값으로 처리
@@ -55,4 +71,11 @@ function isFilled(value: string) {
   return value.trim() !== ''
 }
 
-export { getTextLength, insertTextAt, isFilled, trimTextBeforeCaret, withDirectionParticle }
+export {
+  getTextLength,
+  insertTextAt,
+  isFilled,
+  trimTextBeforeCaret,
+  withDirectionParticle,
+  withSubjectParticle,
+}

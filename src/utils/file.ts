@@ -26,5 +26,15 @@ function formatFileSize(bytes: number) {
   return `${Math.max(1, Math.floor(bytes / BYTES_PER_KB))}KB`
 }
 
-export { formatFileSize, getFileRejection }
+// 저장소 주소의 마지막 경로를 파일 이름으로, 읽지 못하면 null
+function getFileNameFromUrl(url: string) {
+  try {
+    const lastSegment = new URL(url).pathname.split('/').at(-1) ?? ''
+    return lastSegment === '' ? null : decodeURIComponent(lastSegment)
+  } catch {
+    return null
+  }
+}
+
+export { formatFileSize, getFileNameFromUrl, getFileRejection }
 export type { FileRejection, FileRule }

@@ -61,6 +61,29 @@ export type ChangePasswordInput = {
   newPassword: string;
 };
 
+/** 학생회 세부 구분 (총학생회 / 단과대 / 학과) */
+export type CouncilLevel =
+  | 'COLLEGE'
+  | 'DEPARTMENT'
+  | 'UNIVERSITY';
+
+export type CreateOrganizationInput = {
+  /** 학생회는 선택, 그 외 단체는 넣으면 COMMON_400 (reason COUNCIL_LEVEL_NOT_ALLOWED) */
+  councilLevel?: CouncilLevel | null | undefined;
+  /** verifyOrganizationEmail로 10분 안에 인증한 메일. 인증 전이거나 10분이 지났으면 COMMON_400 (reason EMAIL_NOT_VERIFIED), 미승인되지 않은 단체가 쓰는 메일이면 ORG_409 (reason EMAIL_ALREADY_USED) */
+  email: string;
+  /** 1~50자, 앞뒤 공백은 지우고 저장. 미승인되지 않은 단체와 겹치면 ORG_409 (reason NAME_DUPLICATED). 대소문자는 무시하고 비교 */
+  name: string;
+  noTeam?: boolean;
+  /** 파일 업로드 URL 발급(POST /api/files/presigned-url, purpose=ORG_PROOF)으로 받은 fileKey */
+  proofFileKey?: string | null | undefined;
+  proofLink?: string | null | undefined;
+  /** 교내면 필수, 연합이면 넣으면 COMMON_400 (reason SCHOOL_NOT_ALLOWED) */
+  schoolId?: string | number | null | undefined;
+  scope: OrganizationScope;
+  type: OrganizationType;
+};
+
 /** 서류 평가 1건의 저장 상태 */
 export type DocEvaluationStatus =
   /** 자동 저장만 됨 */
@@ -408,6 +431,20 @@ export type ReportReason =
   | 'FALSE_INFO'
   | 'INAPPROPRIATE';
 
+/** 미승인 단체 재등록 입력. 규칙은 CreateOrganizationInput과 같고 팀 사용 여부(noTeam)는 바꾸지 않음 */
+export type ResubmitOrganizationInput = {
+  councilLevel?: CouncilLevel | null | undefined;
+  /** 지금 저장된 단체 메일과 같으면 다시 인증하지 않음. 바꾸면 새 메일을 verifyOrganizationEmail로 인증해야 함 */
+  email: string;
+  name: string;
+  /** 파일 업로드 URL 발급(POST /api/files/presigned-url, purpose=ORG_PROOF)으로 받은 fileKey */
+  proofFileKey?: string | null | undefined;
+  proofLink?: string | null | undefined;
+  schoolId?: string | number | null | undefined;
+  scope: OrganizationScope;
+  type: OrganizationType;
+};
+
 /** 관리자 심사 상태 (단체 등록, 학교 인증) */
 export type ReviewStatus =
   | 'APPROVED'
@@ -478,7 +515,7 @@ export type UpdateProfileInput = {
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, name: string, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null } }> } };
+export type MeQuery = { me: { id: string, name: string, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null, reviewStatus: ReviewStatus } }> } };
 
 export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -630,6 +667,74 @@ export type KeywordSuggestionsQueryVariables = Exact<{
 
 
 export type KeywordSuggestionsQuery = { keywordSuggestions: Array<string> };
+
+export type RegisterOrganizationSchoolQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RegisterOrganizationSchoolQuery = { me: { school: { id: string, name: string } | null } };
+
+export type RequestOrganizationEmailVerificationMutationVariables = Exact<{
+  email: string;
+}>;
+
+
+export type RequestOrganizationEmailVerificationMutation = { requestOrganizationEmailVerification: boolean };
+
+export type VerifyOrganizationEmailMutationVariables = Exact<{
+  email: string;
+  code: string;
+}>;
+
+
+export type VerifyOrganizationEmailMutation = { verifyOrganizationEmail: boolean };
+
+export type CreateOrganizationMutationVariables = Exact<{
+  input: CreateOrganizationInput;
+}>;
+
+
+export type CreateOrganizationMutation = { createOrganization: { id: string, reviewStatus: ReviewStatus } };
+
+export type ResubmitOrganizationMutationVariables = Exact<{
+  id: string | number;
+  input: ResubmitOrganizationInput;
+}>;
+
+
+export type ResubmitOrganizationMutation = { resubmitOrganization: { id: string, reviewStatus: ReviewStatus } };
+
+export type OrganizationNameAvailableQueryVariables = Exact<{
+  name: string;
+}>;
+
+
+export type OrganizationNameAvailableQuery = { organizationNameAvailable: boolean };
+
+export type MyOrganizationReviewsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyOrganizationReviewsQuery = { me: { memberships: Array<{ role: MemberRole, organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, email: string | null, reviewStatus: ReviewStatus, rejectReason: string | null, proofLink: string | null, proofFileUrl: string | null, createdAt: string, school: { name: string } | null } }> } };
+
+export type OrganizationApprovalNoticeQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type OrganizationApprovalNoticeQuery = { organization: { id: string, approvalNoticeSeenAt: string | null } };
+
+export type MarkApprovalNoticeSeenMutationVariables = Exact<{
+  organizationId: string | number;
+}>;
+
+
+export type MarkApprovalNoticeSeenMutation = { markApprovalNoticeSeen: { id: string, approvalNoticeSeenAt: string | null } };
+
+export type OrganizationOpeningQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type OrganizationOpeningQuery = { organization: { id: string, name: string, trialEndsAt: string | null } };
 
 export type ReportPostingMutationVariables = Exact<{
   postingId: string | number;
@@ -1476,6 +1581,7 @@ export const MeDocument = new TypedDocumentString(`
         id
         name
         logoUrl
+        reviewStatus
       }
     }
   }
@@ -1756,6 +1862,96 @@ export const KeywordSuggestionsDocument = new TypedDocumentString(`
   keywordSuggestions(prefix: $prefix)
 }
     `) as unknown as TypedDocumentString<KeywordSuggestionsQuery, KeywordSuggestionsQueryVariables>;
+export const RegisterOrganizationSchoolDocument = new TypedDocumentString(`
+    query RegisterOrganizationSchool {
+  me {
+    school {
+      id
+      name
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RegisterOrganizationSchoolQuery, RegisterOrganizationSchoolQueryVariables>;
+export const RequestOrganizationEmailVerificationDocument = new TypedDocumentString(`
+    mutation RequestOrganizationEmailVerification($email: String!) {
+  requestOrganizationEmailVerification(email: $email)
+}
+    `) as unknown as TypedDocumentString<RequestOrganizationEmailVerificationMutation, RequestOrganizationEmailVerificationMutationVariables>;
+export const VerifyOrganizationEmailDocument = new TypedDocumentString(`
+    mutation VerifyOrganizationEmail($email: String!, $code: String!) {
+  verifyOrganizationEmail(email: $email, code: $code)
+}
+    `) as unknown as TypedDocumentString<VerifyOrganizationEmailMutation, VerifyOrganizationEmailMutationVariables>;
+export const CreateOrganizationDocument = new TypedDocumentString(`
+    mutation CreateOrganization($input: CreateOrganizationInput!) {
+  createOrganization(input: $input) {
+    id
+    reviewStatus
+  }
+}
+    `) as unknown as TypedDocumentString<CreateOrganizationMutation, CreateOrganizationMutationVariables>;
+export const ResubmitOrganizationDocument = new TypedDocumentString(`
+    mutation ResubmitOrganization($id: ID!, $input: ResubmitOrganizationInput!) {
+  resubmitOrganization(id: $id, input: $input) {
+    id
+    reviewStatus
+  }
+}
+    `) as unknown as TypedDocumentString<ResubmitOrganizationMutation, ResubmitOrganizationMutationVariables>;
+export const OrganizationNameAvailableDocument = new TypedDocumentString(`
+    query OrganizationNameAvailable($name: String!) {
+  organizationNameAvailable(name: $name)
+}
+    `) as unknown as TypedDocumentString<OrganizationNameAvailableQuery, OrganizationNameAvailableQueryVariables>;
+export const MyOrganizationReviewsDocument = new TypedDocumentString(`
+    query MyOrganizationReviews {
+  me {
+    memberships {
+      role
+      organization {
+        id
+        name
+        type
+        scope
+        email
+        reviewStatus
+        rejectReason
+        proofLink
+        proofFileUrl
+        createdAt
+        school {
+          name
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<MyOrganizationReviewsQuery, MyOrganizationReviewsQueryVariables>;
+export const OrganizationApprovalNoticeDocument = new TypedDocumentString(`
+    query OrganizationApprovalNotice($id: ID!) {
+  organization(id: $id) {
+    id
+    approvalNoticeSeenAt
+  }
+}
+    `) as unknown as TypedDocumentString<OrganizationApprovalNoticeQuery, OrganizationApprovalNoticeQueryVariables>;
+export const MarkApprovalNoticeSeenDocument = new TypedDocumentString(`
+    mutation MarkApprovalNoticeSeen($organizationId: ID!) {
+  markApprovalNoticeSeen(organizationId: $organizationId) {
+    id
+    approvalNoticeSeenAt
+  }
+}
+    `) as unknown as TypedDocumentString<MarkApprovalNoticeSeenMutation, MarkApprovalNoticeSeenMutationVariables>;
+export const OrganizationOpeningDocument = new TypedDocumentString(`
+    query OrganizationOpening($id: ID!) {
+  organization(id: $id) {
+    id
+    name
+    trialEndsAt
+  }
+}
+    `) as unknown as TypedDocumentString<OrganizationOpeningQuery, OrganizationOpeningQueryVariables>;
 export const ReportPostingDocument = new TypedDocumentString(`
     mutation ReportPosting($postingId: ID!, $reason: ReportReason!, $detail: String) {
   reportPosting(postingId: $postingId, reason: $reason, detail: $detail)

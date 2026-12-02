@@ -4,13 +4,13 @@ import { useId, useState, type KeyboardEvent } from 'react'
 import FileTextIcon from '@/assets/icons/fileText.svg'
 import LinkIcon from '@/assets/icons/link.svg'
 import PlusIcon from '@/assets/icons/plus.svg'
+import { AttachmentRow } from '@/components/ui/AttachmentRow/attachmentRow'
 import { FileUpload } from '@/components/ui/FileUpload/fileUpload'
 import type {
   FileAnswer,
   FileAnswerFile,
 } from '@/features/recruitment/schemas/applicationAnswerSchema'
 import { formatFileSize, type FileRejection, type FileRule } from '@/utils/file'
-import { AttachmentRow } from './attachmentRow'
 import { LinkAnswerRow } from './linkAnswerRow'
 
 type FileAnswerFieldProps = {

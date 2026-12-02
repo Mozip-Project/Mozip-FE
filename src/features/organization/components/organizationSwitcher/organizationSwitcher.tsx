@@ -4,12 +4,12 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useTransition } from 'react'
 import { OrganizationSelector } from '@/components/ui/Gnb/organizationSelector'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
+import { ORGANIZATION_NEW_PATH } from '@/features/organization/routes'
 import { saveCurrentOrganization } from '@/features/organization/server/saveCurrentOrganization'
+import { getNoApprovedOrganizationPath } from '@/features/organization/utils/currentOrganization'
 import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 import type { Route } from 'next'
 
-// TODO: 회원가입의 단체 생성 화면이 생기면 그 경로로 변경
-const NO_ORGANIZATION_REDIRECT_PATH = '/'
 const POSTINGS_ENTRY_PATH = '/manage/postings' satisfies Route
 
 type OrganizationSwitcherProps = {
@@ -23,14 +23,17 @@ function OrganizationSwitcher({ savedOrganizationId }: OrganizationSwitcherProps
   const { meQuery, organizations, currentOrganizationId } =
     useCurrentOrganization(savedOrganizationId)
   const [, startTransition] = useTransition()
-  // 헤더가 모든 운영진 화면에 있어 소속 없음 이동을 여기서 한 번만 처리
-  const hasNoOrganization = meQuery.isSuccess && currentOrganizationId === null
+  // 헤더가 모든 운영진 화면에 있어 승인 단체 없음 이동을 여기서 한 번만 처리
+  const noApprovedOrganizationPath =
+    meQuery.isSuccess && currentOrganizationId === null
+      ? getNoApprovedOrganizationPath(meQuery.data.memberships)
+      : null
 
   useEffect(() => {
-    if (hasNoOrganization) {
-      router.replace(NO_ORGANIZATION_REDIRECT_PATH)
+    if (noApprovedOrganizationPath) {
+      router.replace(noApprovedOrganizationPath)
     }
-  }, [hasNoOrganization, router])
+  }, [noApprovedOrganizationPath, router])
 
   function handleOrganizationChange(organizationId: string) {
     if (organizationId === currentOrganizationId) {
@@ -45,7 +48,11 @@ function OrganizationSwitcher({ savedOrganizationId }: OrganizationSwitcherProps
     })
   }
 
-  // TODO: 새 단체 등록은 createOrganization, 대표 인수는 화면 확정 후 연결
+  function handleCreateOrganization() {
+    router.push(ORGANIZATION_NEW_PATH)
+  }
+
+  // TODO: 기존 단체 대표 인수는 MVP 범위 밖
   function showComingSoon() {
     showToast(COMING_SOON_TOAST)
   }
@@ -59,7 +66,7 @@ function OrganizationSwitcher({ savedOrganizationId }: OrganizationSwitcherProps
       organizations={organizations}
       currentOrganizationId={currentOrganizationId}
       onOrganizationChange={handleOrganizationChange}
-      onCreateOrganization={showComingSoon}
+      onCreateOrganization={handleCreateOrganization}
       onTakeOverRepresentative={showComingSoon}
     />
   )

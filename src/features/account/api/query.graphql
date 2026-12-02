@@ -8,6 +8,7 @@ query Me {
         id
         name
         logoUrl
+        reviewStatus
       }
     }
   }

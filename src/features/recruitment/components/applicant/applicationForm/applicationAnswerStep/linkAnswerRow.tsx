@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { AttachmentRow } from '@/components/ui/AttachmentRow/attachmentRow'
 import { toWebUrl } from '@/utils/url'
-import { AttachmentRow } from './attachmentRow'
 
 type LinkAnswerRowProps = {
   url: string
