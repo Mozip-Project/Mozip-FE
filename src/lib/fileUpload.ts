@@ -1,6 +1,8 @@
 import { requestRest } from './restClient'
 
 const PRESIGNED_URL_PATH = '/api/files/presigned-url'
+// 로그인 전에 호출 가능, 서버가 purpose를 PROFILE_IMAGE로 고정
+const SIGNUP_PROFILE_IMAGE_URL_PATH = '/api/files/presigned-url/signup-profile-image'
 
 // 용도마다 서버의 허용 형식·용량이 다름
 const FILE_UPLOAD_PURPOSES = [
@@ -54,17 +56,30 @@ function toPresignedUpload(data: unknown): PresignedUpload {
 // 서버를 거치지 않고 발급받은 주소로 파일을 직접 올린 뒤 fileKey 반환, 실패는 FileUploadError
 async function uploadFile(file: File, purpose: FileUploadPurpose): Promise<UploadedFile> {
   try {
-    return await sendFile(file, purpose)
+    return await sendFile(file, PRESIGNED_URL_PATH, { purpose })
   } catch (error) {
     throw new FileUploadError(error)
   }
 }
 
-async function sendFile(file: File, purpose: FileUploadPurpose): Promise<UploadedFile> {
+// 회원가입 전 프로필 사진, 받은 fileKey를 가입 요청의 profileImageUrl로 보냄
+async function uploadSignupProfileImage(file: File): Promise<UploadedFile> {
+  try {
+    return await sendFile(file, SIGNUP_PROFILE_IMAGE_URL_PATH, {})
+  } catch (error) {
+    throw new FileUploadError(error)
+  }
+}
+
+async function sendFile(
+  file: File,
+  presignedUrlPath: string,
+  extraBody: { purpose?: FileUploadPurpose },
+): Promise<UploadedFile> {
   const { uploadUrl, fileKey, fileUrl } = toPresignedUpload(
-    await requestRest(PRESIGNED_URL_PATH, {
+    await requestRest(presignedUrlPath, {
       method: 'POST',
-      body: { purpose, fileName: file.name, contentType: file.type, size: file.size },
+      body: { ...extraBody, fileName: file.name, contentType: file.type, size: file.size },
     }),
   )
 
@@ -80,5 +95,5 @@ async function sendFile(file: File, purpose: FileUploadPurpose): Promise<Uploade
   return { fileKey, fileUrl }
 }
 
-export { FILE_UPLOAD_PURPOSES, FileUploadError, uploadFile }
+export { FILE_UPLOAD_PURPOSES, FileUploadError, uploadFile, uploadSignupProfileImage }
 export type { FileUploadPurpose, UploadedFile }

@@ -408,6 +408,12 @@ export type SaveDocEvaluationInput = {
   scores?: Array<DocScoreInput> | null | undefined;
 };
 
+/** 학교 인증 메일을 worker가 실제로 보냈는지. requestSchoolEmailVerification의 true는 접수됐다는 뜻일 뿐이라 이 값으로 발송 결과를 확인함 */
+export type SchoolEmailVerificationStatus =
+  | 'FAILED'
+  | 'PENDING'
+  | 'SENT';
+
 export type UpdateNotificationSettingsInput = {
   /** null이면 바꾸지 않음 */
   marketingAgreed?: boolean | null | undefined;
@@ -501,6 +507,50 @@ export type WithdrawMutationVariables = Exact<{ [key: string]: never; }>;
 
 
 export type WithdrawMutation = { withdraw: boolean };
+
+export type SchoolsQueryVariables = Exact<{
+  keyword?: string | null | undefined;
+}>;
+
+
+export type SchoolsQuery = { schools: Array<{ id: string, name: string, emailDomain: string | null }> };
+
+export type SchoolEmailVerificationStatusQueryVariables = Exact<{
+  email: string;
+}>;
+
+
+export type SchoolEmailVerificationStatusQuery = { schoolEmailVerificationStatus: SchoolEmailVerificationStatus | null };
+
+export type RequestSchoolEmailVerificationMutationVariables = Exact<{
+  email: string;
+}>;
+
+
+export type RequestSchoolEmailVerificationMutation = { requestSchoolEmailVerification: boolean };
+
+export type VerifySchoolEmailMutationVariables = Exact<{
+  email: string;
+  code: string;
+}>;
+
+
+export type VerifySchoolEmailMutation = { verifySchoolEmail: boolean };
+
+export type RequestPhoneVerificationMutationVariables = Exact<{
+  phone: string;
+}>;
+
+
+export type RequestPhoneVerificationMutation = { requestPhoneVerification: boolean };
+
+export type VerifyPhoneMutationVariables = Exact<{
+  phone: string;
+  code: string;
+}>;
+
+
+export type VerifyPhoneMutation = { verifyPhone: boolean };
 
 export type NotificationsQueryVariables = Exact<{
   role?: Role | null | undefined;
@@ -1498,6 +1548,40 @@ export const WithdrawDocument = new TypedDocumentString(`
   withdraw
 }
     `) as unknown as TypedDocumentString<WithdrawMutation, WithdrawMutationVariables>;
+export const SchoolsDocument = new TypedDocumentString(`
+    query Schools($keyword: String) {
+  schools(keyword: $keyword) {
+    id
+    name
+    emailDomain
+  }
+}
+    `) as unknown as TypedDocumentString<SchoolsQuery, SchoolsQueryVariables>;
+export const SchoolEmailVerificationStatusDocument = new TypedDocumentString(`
+    query SchoolEmailVerificationStatus($email: String!) {
+  schoolEmailVerificationStatus(email: $email)
+}
+    `) as unknown as TypedDocumentString<SchoolEmailVerificationStatusQuery, SchoolEmailVerificationStatusQueryVariables>;
+export const RequestSchoolEmailVerificationDocument = new TypedDocumentString(`
+    mutation RequestSchoolEmailVerification($email: String!) {
+  requestSchoolEmailVerification(email: $email)
+}
+    `) as unknown as TypedDocumentString<RequestSchoolEmailVerificationMutation, RequestSchoolEmailVerificationMutationVariables>;
+export const VerifySchoolEmailDocument = new TypedDocumentString(`
+    mutation VerifySchoolEmail($email: String!, $code: String!) {
+  verifySchoolEmail(email: $email, code: $code)
+}
+    `) as unknown as TypedDocumentString<VerifySchoolEmailMutation, VerifySchoolEmailMutationVariables>;
+export const RequestPhoneVerificationDocument = new TypedDocumentString(`
+    mutation RequestPhoneVerification($phone: String!) {
+  requestPhoneVerification(phone: $phone)
+}
+    `) as unknown as TypedDocumentString<RequestPhoneVerificationMutation, RequestPhoneVerificationMutationVariables>;
+export const VerifyPhoneDocument = new TypedDocumentString(`
+    mutation VerifyPhone($phone: String!, $code: String!) {
+  verifyPhone(phone: $phone, code: $code)
+}
+    `) as unknown as TypedDocumentString<VerifyPhoneMutation, VerifyPhoneMutationVariables>;
 export const NotificationsDocument = new TypedDocumentString(`
     query Notifications($role: Role, $page: Int, $size: Int) {
   notifications(role: $role, page: $page, size: $size) {
