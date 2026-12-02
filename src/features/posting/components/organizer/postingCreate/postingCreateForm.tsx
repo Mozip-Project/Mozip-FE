@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, type ComponentProps, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import ArrowRightIcon from '@/assets/icons/arrowRight.svg'
 import { Button } from '@/components/ui/Button/button'
@@ -20,6 +21,7 @@ import {
   EMPTY_POSTING_CREATE,
   type PostingCreateValues,
 } from '@/features/posting/schemas/postingCreateValues'
+import { findFirstQuestionWithIssue } from '@/features/posting/schemas/postingFormSchema'
 import {
   getInitialFurthestIndex,
   getPostingCreateSteps,
@@ -28,15 +30,18 @@ import {
   type PostingCreateStep,
 } from '@/features/posting/utils/postingCreateSteps'
 import { getPositionNames } from '@/features/posting/utils/postingQuestions'
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm'
 import { useStickyTopBarHeight } from '@/hooks/useStickyTopBarHeight'
 import { useToast } from '@/providers/toastProvider'
-import { PostingFormStep } from './postingFormStep/postingFormStep'
+import { PostingFormStep, type QuestionIssueReveal } from './postingFormStep/postingFormStep'
 import { PostingInfoStep } from './postingInfoStep/postingInfoStep'
 import { PostingInterviewStep } from './postingInterviewStep/postingInterviewStep'
+import { PostingLeaveDialog } from './postingLeaveDialog'
 import { PostingMethodStep } from './postingMethodStep/postingMethodStep'
 import { PostingReviewStep } from './postingReviewStep/postingReviewStep'
 import { PostingScheduleStep } from './postingScheduleStep/postingScheduleStep'
 import { PublishDialog } from './publishDialog'
+import type { Route } from 'next'
 
 type PostingCreateFormProps = {
   hasInterview: boolean
@@ -44,6 +49,11 @@ type PostingCreateFormProps = {
   defaultValues?: PostingCreateValues
   // 이어서 작성할 때 불러온 공고, 없으면 첫 저장에서 공고 생성
   savedDraft?: SavedPostingDraft
+}
+
+// 고른 이미지 파일은 같은 파일인지 구분 안 함
+function toValuesKey(values: unknown) {
+  return JSON.stringify(values)
 }
 
 function PostingCreateForm({
@@ -94,21 +104,41 @@ function PostingCreateForm({
     onInvalidStep: (stepId) => moveToStep(steps.findIndex(({ id }) => id === stepId)),
   })
 
+  const [issueReveal, setIssueReveal] = useState<QuestionIssueReveal | null>(null)
+  const [savedValuesKey, setSavedValuesKey] = useState(() => toValuesKey(defaultValues))
+  const hasUnsavedChanges = toValuesKey(values) !== savedValuesKey
+  const router = useRouter()
+  const { pendingHref, cancelLeave } = useLeaveConfirm(hasUnsavedChanges)
+
   const currentStepId = steps[stepIndex]?.id
   const isReviewStep = currentStepId === 'review'
   const canGoNext = !isReviewStep && isStepComplete(currentStepId, values, hasInterview)
+  // 지원서 양식은 다음을 막지 않고 첫 빈 문항을 보여 줌
+  const isFormStep = currentStepId === 'form'
   // 서버가 제목 없는 공고를 저장하지 않아 제목이 있어야 임시 저장
   const canTemporarySave = draftSave.canSave && title.trim() !== '' && !draftSave.isSaving
   const positionNames = getPositionNames({ recruitType, positions })
 
+  function revealQuestionIssue() {
+    const issueQuestion = findFirstQuestionWithIssue(getValues('questionSets'))
+    if (issueQuestion) {
+      setIssueReveal((previous) => ({ ...issueQuestion, request: (previous?.request ?? 0) + 1 }))
+    }
+  }
+
   // 실패하면 그 단계로 이동해 안내를 보여 줌
   async function saveUnsavedSteps() {
+    const savingValuesKey = toValuesKey(getValues())
     const failedIndex = await draftSave.saveUnsavedSteps()
     if (failedIndex === null) {
+      setSavedValuesKey(savingValuesKey)
       return true
     }
     if (failedIndex !== stepIndex) {
       moveToStep(failedIndex)
+    } else if (isFormStep) {
+      // 서버가 질문 빈 문항 저장을 거절
+      revealQuestionIssue()
     }
     return false
   }
@@ -118,10 +148,7 @@ function PostingCreateForm({
     // 저장 뒤에도 계속 고칠 수 있어 보고 있는 단계는 다시 저장 대상
     draftSave.markUnsaved(currentStepId)
     if (isSaved) {
-      showToast({
-        title: '임시 저장되었습니다',
-        description: '공고 관리 탭에서 언제든 이어 쓸 수 있어요',
-      })
+      showToast({ title: '임시 저장했어요' })
     }
   }
 
@@ -130,14 +157,25 @@ function PostingCreateForm({
     if (draftSave.isSaving) {
       return
     }
+    const savingValuesKey = toValuesKey(getValues())
     if (await draftSave.saveStep(currentStepId)) {
+      // 저장 없이 떠난 단계가 남으면 아직 미저장
+      if (!draftSave.hasUnsavedSteps()) {
+        setSavedValuesKey(savingValuesKey)
+      }
       moveToStep(index)
+    } else if (isFormStep) {
+      revealQuestionIssue()
     }
   }
 
   function handleNext() {
     if (canGoNext) {
       void saveAndMoveToStep(stepIndex + 1)
+      return
+    }
+    if (isFormStep) {
+      revealQuestionIssue()
     }
   }
 
@@ -147,6 +185,14 @@ function PostingCreateForm({
       return false
     }
     return publish(draftSave.postingId)
+  }
+
+  function handleLeave() {
+    if (!pendingHref) {
+      return
+    }
+    cancelLeave()
+    router.push(pendingHref as Route)
   }
 
   function handleEditStep(stepId: EditableStepId) {
@@ -182,7 +228,7 @@ function PostingCreateForm({
             ) : (
               <Button
                 size="m"
-                disabled={!canGoNext || !draftSave.canSave || draftSave.isSaving}
+                disabled={(!canGoNext && !isFormStep) || !draftSave.canSave || draftSave.isSaving}
                 onClick={handleNext}
                 data-track-target="posting_next"
               >
@@ -200,7 +246,11 @@ function PostingCreateForm({
       {currentStepId === 'method' && <PostingMethodStep control={control} />}
       {currentStepId === 'interview' && <PostingInterviewStep control={control} />}
       {currentStepId === 'form' && (
-        <PostingFormStep control={control} positionNames={positionNames} />
+        <PostingFormStep
+          control={control}
+          positionNames={positionNames}
+          issueReveal={issueReveal}
+        />
       )}
       {isReviewStep && (
         <PostingReviewStep
@@ -210,6 +260,7 @@ function PostingCreateForm({
           onEditStep={handleEditStep}
         />
       )}
+      <PostingLeaveDialog open={pendingHref !== null} onStay={cancelLeave} onLeave={handleLeave} />
     </div>
   )
 }
@@ -235,7 +286,8 @@ function PostingCreateHeader({
   useStickyTopBarHeight(stickyHeaderRef)
 
   return (
-    <StickyTopBar className="-mb-gap-xl">
+    // 오른쪽 배경 연장은 설정 패널 그림자(블러 24px) 가림
+    <StickyTopBar className="-mb-gap-xl shadow-[24px_0_0_var(--background-color-layer-default)] after:shadow-[24px_0_0_var(--background-color-layer-default)]">
       <div ref={stickyHeaderRef} className="flex flex-col gap-gap-xl pb-gap-xl">
         <PageHeader
           title="공고 작성"

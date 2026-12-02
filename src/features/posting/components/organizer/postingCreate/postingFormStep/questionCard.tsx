@@ -1,7 +1,7 @@
+import { useId, type ReactNode } from 'react'
 import GripVerticalIcon from '@/assets/icons/gripVertical.svg'
 import { Badge } from '@/components/ui/Badge/badge'
 import { cn } from '@/lib/utils'
-import type { ReactNode } from 'react'
 
 type QuestionCardProps = {
   index: number
@@ -9,6 +9,7 @@ type QuestionCardProps = {
   description?: string
   required?: boolean
   isSelected?: boolean
+  hasIssue?: boolean
   actions?: ReactNode
   onSelect?: () => void
   children: ReactNode
@@ -20,16 +21,20 @@ function QuestionCard({
   description,
   required = false,
   isSelected = false,
+  hasIssue = false,
   actions,
   onSelect,
   children,
 }: QuestionCardProps) {
+  const issueId = useId()
+
   return (
     <article
       data-selected={isSelected ? '' : undefined}
       className={cn(
         'relative flex min-w-70 flex-col gap-gap-l rounded-l border bg-layer-default p-padding-xl',
         isSelected ? 'border-neutral-solid' : 'border-neutral-muted',
+        hasIssue && 'border-critical-solid',
       )}
     >
       {onSelect && (
@@ -38,6 +43,7 @@ function QuestionCard({
           type="button"
           aria-label={`Q${index} ${title} 편집`}
           aria-pressed={isSelected}
+          aria-describedby={hasIssue ? issueId : undefined}
           onClick={onSelect}
           className="absolute inset-0 cursor-pointer rounded-l outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:outline-solid"
         />
@@ -66,6 +72,12 @@ function QuestionCard({
           </p>
           {description && (
             <p className="text-label1 font-normal text-neutral-subtle">{description}</p>
+          )}
+          {/* 빈칸 있는 문항 빨간 테두리와 스크린 리더 문구만 */}
+          {hasIssue && (
+            <p id={issueId} className="sr-only">
+              입력이 필요한 항목이 있어요
+            </p>
           )}
         </div>
       </div>

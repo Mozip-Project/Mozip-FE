@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef, type ComponentType, type ReactNode, type SVGProps } from 'react'
-import { Controller, type Control } from 'react-hook-form'
+import { useEffect, useId, useRef, type ComponentType, type ReactNode, type SVGProps } from 'react'
+import { Controller, useWatch, type Control } from 'react-hook-form'
 import EditIcon from '@/assets/icons/edit.svg'
 import FileTextIcon from '@/assets/icons/fileText.svg'
 import FilterIcon from '@/assets/icons/filter.svg'
@@ -16,9 +16,11 @@ import type { PostingCreateValues } from '@/features/posting/schemas/postingCrea
 import {
   ACTIVITY_FIELDS,
   FILE_TYPES,
+  getQuestionIssues,
   QUESTION_MAX_LENGTH,
   type PostingQuestionType,
 } from '@/features/posting/schemas/postingFormSchema'
+import { cn } from '@/lib/utils'
 import { toDigits } from '@/utils/number'
 import { toggleInOrder } from '@/utils/toggleInOrder'
 import { ACTIVITY_FIELD_LABEL, FILE_TYPE_LABEL, QUESTION_TYPE_META } from '../questionTypes'
@@ -40,6 +42,20 @@ const REQUIRED_RULE_DESCRIPTION = {
 // TODO: 최대 개수 상한 정책 확정 후 교체
 const ACTIVITY_COUNT_RANGE = { min: 1, max: 10 }
 
+const ISSUE_TEXT_CLASS = 'text-label2 font-normal text-critical'
+const ISSUE_TARGET_ATTRIBUTE = 'data-question-issue'
+const GROUP_FOCUS_CLASS =
+  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:outline-solid'
+
+function toIssueTargetProps(issue: string | undefined) {
+  return issue ? { [ISSUE_TARGET_ATTRIBUTE]: '' } : {}
+}
+
+// 방금 추가한 문항은 칸을 벗어난 뒤부터 안내
+function getShownIssue(issue: string | undefined, isJustAdded: boolean, isTouched: boolean) {
+  return isJustAdded && !isTouched ? undefined : issue
+}
+
 const OPTION_ROW_CLASS =
   'flex items-center justify-between gap-gap-s border-t border-neutral-subtle p-padding-s first:border-t-0'
 
@@ -49,6 +65,7 @@ type QuestionSettingsProps = {
   questionIndex: number
   type: PostingQuestionType
   shouldFocusTitle?: boolean
+  shouldFocusIssue?: boolean
 }
 
 function QuestionSettings({
@@ -57,10 +74,19 @@ function QuestionSettings({
   questionIndex,
   type,
   shouldFocusTitle = false,
+  shouldFocusIssue = false,
 }: QuestionSettingsProps) {
   const name: QuestionName = `questionSets.${setIndex}.questions.${questionIndex}`
   const { label, Icon } = QUESTION_TYPE_META[type]
+  const asideRef = useRef<HTMLElement>(null)
   const titleInputRef = useRef<HTMLInputElement | null>(null)
+  const issues = getQuestionIssues(useWatch({ control, name }))
+
+  useEffect(() => {
+    if (shouldFocusIssue) {
+      asideRef.current?.querySelector<HTMLElement>(`[${ISSUE_TARGET_ATTRIBUTE}]`)?.focus()
+    }
+  }, [shouldFocusIssue])
 
   useEffect(() => {
     if (shouldFocusTitle) {
@@ -70,6 +96,7 @@ function QuestionSettings({
 
   return (
     <aside
+      ref={asideRef}
       aria-label={`Q${questionIndex + 1} 문항 설정`}
       className="flex w-100 shrink-0 flex-col gap-gap-xl rounded-xl border border-neutral-muted bg-layer-default p-padding-xl shadow-floating"
     >
@@ -87,19 +114,25 @@ function QuestionSettings({
           <Controller
             name={`${name}.title`}
             control={control}
-            render={({ field: { ref, ...field } }) => (
-              <TextField
-                ref={(element) => {
-                  ref(element)
-                  titleInputRef.current = element
-                }}
-                label="질문"
-                required
-                placeholder="질문을 입력해 주세요"
-                maxLength={QUESTION_MAX_LENGTH.title}
-                {...field}
-              />
-            )}
+            render={({ field: { ref, ...field }, fieldState }) => {
+              const issue = getShownIssue(issues.title, shouldFocusTitle, fieldState.isTouched)
+              return (
+                <TextField
+                  ref={(element) => {
+                    ref(element)
+                    titleInputRef.current = element
+                  }}
+                  label="질문"
+                  required
+                  placeholder="질문을 입력해 주세요"
+                  maxLength={QUESTION_MAX_LENGTH.title}
+                  aria-invalid={issue !== undefined}
+                  helper={issue}
+                  {...toIssueTargetProps(issue)}
+                  {...field}
+                />
+              )
+            }}
           />
           <Controller
             name={`${name}.description`}
@@ -122,20 +155,38 @@ function QuestionSettings({
             <Controller
               name={`${name}.maxLength`}
               control={control}
-              render={({ field: { onChange, ...field } }) => (
-                <TextField
-                  label="최대 글자 수"
-                  required
-                  inputMode="numeric"
-                  onChange={(event) => onChange(toDigits(event.target.value))}
-                  {...field}
-                />
-              )}
+              render={({ field: { onChange, ...field }, fieldState }) => {
+                const issue = getShownIssue(
+                  issues.maxLength,
+                  shouldFocusTitle,
+                  fieldState.isTouched,
+                )
+                return (
+                  <TextField
+                    label="최대 글자 수"
+                    required
+                    inputMode="numeric"
+                    onChange={(event) => onChange(toDigits(event.target.value))}
+                    aria-invalid={issue !== undefined}
+                    helper={issue}
+                    {...toIssueTargetProps(issue)}
+                    {...field}
+                  />
+                )
+              }}
             />
           </SettingsSection>
         </>
       )}
-      {type === 'file' && <FileSettings control={control} name={name} />}
+      {type === 'file' && (
+        <FileSettings
+          control={control}
+          name={name}
+          receiveIssue={issues.acceptsFile}
+          fileTypesIssue={issues.fileTypes}
+          isJustAdded={shouldFocusTitle}
+        />
+      )}
       {type === 'activity' && <ActivityFieldSettings control={control} name={name} />}
       <hr className="border-neutral-subtle" />
       <SettingsSection Icon={FilterIcon} title="응답 규칙">
@@ -181,12 +232,39 @@ type QuestionSettingsGroupProps = {
   name: QuestionName
 }
 
-function FileSettings({ control, name }: QuestionSettingsGroupProps) {
+type FileSettingsProps = QuestionSettingsGroupProps & {
+  receiveIssue: string | undefined
+  fileTypesIssue: string | undefined
+  isJustAdded: boolean
+}
+
+function FileSettings({
+  control,
+  name,
+  receiveIssue,
+  fileTypesIssue,
+  isJustAdded,
+}: FileSettingsProps) {
+  const receiveIssueId = useId()
+  const fileTypesIssueId = useId()
+  // 파일을 받을 때만 허용 형식 하나 이상 필수
+  const acceptsFile = useWatch({ control, name: `${name}.acceptsFile` })
+
   return (
     <>
       <hr className="border-neutral-subtle" />
-      <SettingsSection Icon={UploadIcon} title="받는 방식">
-        <div className="flex flex-col overflow-hidden rounded-[10px] border border-neutral-muted">
+      <SettingsSection Icon={UploadIcon} title="받는 방식" isRequired>
+        <div
+          role="group"
+          aria-label="받는 방식"
+          aria-describedby={receiveIssue ? receiveIssueId : undefined}
+          tabIndex={-1}
+          {...toIssueTargetProps(receiveIssue)}
+          className={cn(
+            'flex flex-col overflow-hidden rounded-[10px] border border-neutral-muted',
+            GROUP_FOCUS_CLASS,
+          )}
+        >
           {RECEIVE_OPTIONS.map(({ field: optionField, label, example }) => (
             <Controller
               key={optionField}
@@ -208,27 +286,51 @@ function FileSettings({ control, name }: QuestionSettingsGroupProps) {
             />
           ))}
         </div>
+        {receiveIssue && (
+          <p id={receiveIssueId} className={ISSUE_TEXT_CLASS}>
+            {receiveIssue}
+          </p>
+        )}
       </SettingsSection>
       <hr className="border-neutral-subtle" />
-      <SettingsSection Icon={FileTextIcon} title="허용 파일 방식">
+      <SettingsSection Icon={FileTextIcon} title="허용 파일 방식" isRequired={acceptsFile}>
         <Controller
           name={`${name}.fileTypes`}
           control={control}
-          render={({ field }) => (
-            <div role="group" aria-label="허용 파일 방식" className="flex flex-wrap gap-1.5">
-              {FILE_TYPES.map((fileType) => (
-                <Chip
-                  key={fileType}
-                  pressed={field.value.includes(fileType)}
-                  onPressedChange={(isPressed) =>
-                    field.onChange(toggleInOrder(FILE_TYPES, field.value, fileType, isPressed))
-                  }
+          render={({ field, fieldState }) => {
+            const issue = getShownIssue(fileTypesIssue, isJustAdded, fieldState.isTouched)
+            return (
+              <>
+                {/* 칩에서 포커스가 벗어나면 건드린 것으로 기록 */}
+                <div
+                  role="group"
+                  aria-label="허용 파일 방식"
+                  aria-describedby={issue ? fileTypesIssueId : undefined}
+                  tabIndex={-1}
+                  {...toIssueTargetProps(issue)}
+                  onBlur={field.onBlur}
+                  className={cn('flex flex-wrap gap-1.5 rounded-s', GROUP_FOCUS_CLASS)}
                 >
-                  {FILE_TYPE_LABEL[fileType]}
-                </Chip>
-              ))}
-            </div>
-          )}
+                  {FILE_TYPES.map((fileType) => (
+                    <Chip
+                      key={fileType}
+                      pressed={field.value.includes(fileType)}
+                      onPressedChange={(isPressed) =>
+                        field.onChange(toggleInOrder(FILE_TYPES, field.value, fileType, isPressed))
+                      }
+                    >
+                      {FILE_TYPE_LABEL[fileType]}
+                    </Chip>
+                  ))}
+                </div>
+                {issue && (
+                  <p id={fileTypesIssueId} className={ISSUE_TEXT_CLASS}>
+                    {issue}
+                  </p>
+                )}
+              </>
+            )
+          }}
         />
       </SettingsSection>
     </>
@@ -289,15 +391,25 @@ function RuleText({ label, description }: { label: string; description: string }
 type SettingsSectionProps = {
   Icon: ComponentType<SVGProps<SVGSVGElement>>
   title: string
+  isRequired?: boolean
   children: ReactNode
 }
 
-function SettingsSection({ Icon, title, children }: SettingsSectionProps) {
+function SettingsSection({ Icon, title, isRequired = false, children }: SettingsSectionProps) {
   return (
     <section className="flex flex-col gap-gap-m">
       <h3 className="flex items-center gap-gap-xs text-caption1 font-medium text-neutral-subtle">
         <Icon aria-hidden className="size-3.5 shrink-0" />
         {title}
+        {isRequired && (
+          <>
+            {' '}
+            <span className="sr-only">필수</span>
+            <span aria-hidden className="text-critical">
+              *
+            </span>
+          </>
+        )}
       </h3>
       {children}
     </section>
