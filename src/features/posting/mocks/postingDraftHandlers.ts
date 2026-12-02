@@ -64,6 +64,7 @@ function createEmptyPosting(
     activityEndedOn: null,
     noPosition: false,
     positions: [],
+    profilePhotoRequired: false,
     questions: [],
     interviewMinutes: null,
     breakMinutes: null,
@@ -162,6 +163,7 @@ function applyInput(
       : posting.images,
     noPosition,
     positions,
+    profilePhotoRequired: input.profilePhotoRequired ?? posting.profilePhotoRequired,
     questions: input.questions
       ? input.questions.map((question) => ({
           id: nextId('question'),
@@ -171,6 +173,12 @@ function applyInput(
           description: question.description ?? null,
           required: question.required,
           maxLength: question.maxLength ?? null,
+          options: question.options
+            ? {
+                columns: question.options.columns ?? null,
+                maxRows: question.options.maxRows ?? null,
+              }
+            : null,
           sortOrder: question.sortOrder,
         }))
       : detachRemovedPositions(posting.questions, positionIds),

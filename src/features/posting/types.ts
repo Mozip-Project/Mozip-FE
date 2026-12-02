@@ -97,6 +97,19 @@ type PostingQuestionBase = {
   isRequired: boolean
 }
 
+// 활동 경험 문항은 서버 TABLE
+const ACTIVITY_QUESTION_COLUMNS = ['name', 'period', 'role', 'achievement'] as const
+
+type ActivityQuestionColumn = (typeof ACTIVITY_QUESTION_COLUMNS)[number]
+
+// 서버에 저장되는 열 이름이라 문구 변경 금지
+const ACTIVITY_QUESTION_COLUMN_TITLE = {
+  name: '활동명',
+  period: '활동 기간',
+  role: '역할',
+  achievement: '주요 성과',
+} satisfies Record<ActivityQuestionColumn, string>
+
 // TODO: 지원서 API 명세 확정 후 문항 유형별 필드를 서버 응답 기준으로 교체, 지금은 운영진 공고 작성 문항 기준
 type PostingQuestion =
   | (PostingQuestionBase & { type: 'text'; maxLength: number })
@@ -199,6 +212,8 @@ type PostingListItem = {
 }
 
 export {
+  ACTIVITY_QUESTION_COLUMN_TITLE,
+  ACTIVITY_QUESTION_COLUMNS,
   INTERVIEW_SLOT_MINUTES,
   POSTING_ACTIVITY_FIELD_LABEL,
   POSTING_ACTIVITY_FIELDS,
@@ -210,6 +225,7 @@ export {
   POSTING_SORTS,
 }
 export type {
+  ActivityQuestionColumn,
   OrganizationOngoingPosting,
   PostingActivityField,
   PostingActivityType,

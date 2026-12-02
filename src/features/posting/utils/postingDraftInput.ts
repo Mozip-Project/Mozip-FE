@@ -1,10 +1,11 @@
 import type { PostingCreateValues } from '@/features/posting/schemas/postingCreateValues'
-import type { PostingQuestion } from '@/features/posting/schemas/postingFormSchema'
-import { INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
+import { ACTIVITY_FIELDS, type PostingQuestion } from '@/features/posting/schemas/postingFormSchema'
+import { ACTIVITY_QUESTION_COLUMN_TITLE, INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
 import type {
   InterviewTimeRangeInput,
   PostingDraftInput,
   QuestionInput,
+  QuestionOptionsInput,
   QuestionType,
 } from '@/gql/graphql'
 import { toSeoulDateTime } from '@/utils/date'
@@ -16,12 +17,12 @@ import type { SavedPosition } from './postingDraftValues'
 
 type DraftStepId = Exclude<PostingCreateStep['id'], 'review'>
 
-// 서버 문항 유형에 활동 경험이 없어 저장하지 않음 (백엔드 확인 중)
+// 활동 경험은 표(TABLE)로 저장
 const QUESTION_TYPE_INPUT = {
   text: 'TEXT',
-  activity: null,
+  activity: 'TABLE',
   file: 'FILE_LINK',
-} satisfies Record<PostingQuestion['type'], QuestionType | null>
+} satisfies Record<PostingQuestion['type'], QuestionType>
 
 type DraftInputContext = {
   // 새로 업로드한 대표 이미지의 fileKey. 없으면 images를 보내지 않아 서버 값 유지
@@ -48,7 +49,7 @@ function toImagesInput(values: PostingCreateValues, mainImageFileKey?: string) {
 }
 
 // 지역·회비·직접 입력 자격은 null이 지움이라 끈 항목도 null로 전송
-// 첫 저장이 공고 생성이라 면접 여부도 함께 전송
+// 첫 저장이 공고 생성이라 면접 여부·사진 필수도 전송
 function toInfoInput(
   values: PostingCreateValues,
   hasInterview: boolean,
@@ -65,6 +66,7 @@ function toInfoInput(
       ? toNullableText(values.customQualification)
       : null,
     hasInterview,
+    profilePhotoRequired: values.requiresProfilePhoto,
     ...toImagesInput(values, mainImageFileKey),
   }
 }
@@ -115,9 +117,23 @@ function toMethodInput(
   }
 }
 
+function toActivityOptionsInput({
+  activityFields,
+  maxActivityCount,
+}: PostingQuestion): QuestionOptionsInput {
+  const enabledFields = ACTIVITY_FIELDS.filter((field) => activityFields.includes(field))
+
+  return {
+    columns: [
+      ACTIVITY_QUESTION_COLUMN_TITLE.name,
+      ...enabledFields.map((field) => ACTIVITY_QUESTION_COLUMN_TITLE[field]),
+    ],
+    maxRows: maxActivityCount,
+  }
+}
+
 function toQuestionInput(
   question: PostingQuestion,
-  type: QuestionType,
   sortOrder: number,
   positionId: string | null,
 ): QuestionInput {
@@ -125,16 +141,19 @@ function toQuestionInput(
 
   return {
     positionId,
-    type,
+    type: QUESTION_TYPE_INPUT[question.type],
     title: question.title.trim(),
     description: toNullableText(question.description),
     required: question.isRequired,
-    maxLength: question.type === 'text' && Number.isFinite(maxLength) ? maxLength : null,
+    // 비운 칸은 0이 되어 서버가 거절해 null
+    maxLength: question.type === 'text' && maxLength > 0 ? maxLength : null,
+    options: question.type === 'activity' ? toActivityOptionsInput(question) : null,
     sortOrder,
   }
 }
 
 // 포지션별 모집은 문항 묶음 순서가 포지션 순서, 통합 모집은 묶음 하나에 positionId null
+// 문항별 점수는 항상 사용, 안 보내면 서버가 false로 저장
 function toFormInput(
   values: PostingCreateValues,
   savedPositions: readonly SavedPosition[],
@@ -142,16 +161,13 @@ function toFormInput(
   const isPositionRecruit = values.recruitType === 'position'
 
   return {
+    profilePhotoRequired: values.requiresProfilePhoto,
+    docScorePerQuestion: true,
     questions: values.questionSets.flatMap(({ questions }, setIndex) => {
       const positionId = isPositionRecruit ? (savedPositions[setIndex]?.id ?? null) : null
-      return questions
-        .flatMap((question) => {
-          const type = QUESTION_TYPE_INPUT[question.type]
-          return type ? [{ question, type }] : []
-        })
-        .map(({ question, type }, sortOrder) =>
-          toQuestionInput(question, type, sortOrder, positionId),
-        )
+      return questions.map((question, sortOrder) =>
+        toQuestionInput(question, sortOrder, positionId),
+      )
     }),
   }
 }
