@@ -3,12 +3,14 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+import LinkIcon from '@/assets/icons/link.svg'
 import { Button } from '@/components/ui/Button/button'
 import { Callout } from '@/components/ui/Callout/callout'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { useManagedPostingQuery } from '@/features/posting/api/organizer/queries'
+import { usePostingLinkCopy } from '@/features/posting/hooks/usePostingLinkCopy'
 import { getPostingEditPath } from '@/features/posting/routes'
 import { getPostingRecruitmentPhase, toPostingDetail } from '@/features/posting/utils/postingDetail'
 import { ApiError } from '@/lib/apiError'
@@ -31,6 +33,7 @@ function PostingManageDetailContent({
   const { meQuery, currentOrganizationId } = useCurrentOrganization(savedOrganizationId)
   const postingQuery = useManagedPostingQuery(postingId)
   const router = useRouter()
+  const { copyPostingLink } = usePostingLinkCopy(postingId)
   // 게시 전 공고는 관리할 내용이 없어 공고 작성으로
   const isDraft =
     postingQuery.data?.status === 'DRAFT' &&
@@ -81,6 +84,13 @@ function PostingManageDetailContent({
         title={detail.title}
         actions={
           <div className="flex items-center gap-gap-m">
+            {/* 마감된 공고는 지원자 공고 상세에서 열리지 않아 숨김 */}
+            {phase.status !== 'closed' && (
+              <Button variant="secondary" size="m" onClick={() => void copyPostingLink()}>
+                <LinkIcon aria-hidden />
+                링크 복사
+              </Button>
+            )}
             {/* 서버가 종료된 공고 수정을 거절해 숨김 */}
             {posting.status !== 'ENDED' && (
               <Button variant="secondary" size="m" asChild>
