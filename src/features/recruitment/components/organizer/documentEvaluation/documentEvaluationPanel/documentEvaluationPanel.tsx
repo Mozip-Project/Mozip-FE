@@ -8,6 +8,7 @@ import { SegmentGroup } from '@/components/ui/SegmentGroup/segmentGroup'
 import { SegmentOption } from '@/components/ui/SegmentGroup/segmentOption'
 import { TextArea } from '@/components/ui/TextArea/textArea'
 import {
+  useIsSavingDocEvaluation,
   useMyDocEvaluationQuery,
   useRecruitmentPostingQuery,
 } from '@/features/recruitment/api/organizer/queries'
@@ -54,6 +55,12 @@ function DocumentEvaluationPanelContent({ postingId, applicantId }: DocumentEval
     postingId,
     applicantId,
   )
+  // 이전 화면의 저장 중에 열면 저장 전 값으로 시작해 최신 평가를 덮어, 처음 열 때만 대기
+  const isSavingEvaluation = useIsSavingDocEvaluation(postingId, applicantId)
+  const [canOpenForm, setCanOpenForm] = useState(!isSavingEvaluation)
+  if (!canOpenForm && !isSavingEvaluation) {
+    setCanOpenForm(true)
+  }
 
   // 지원서가 없으면 평가할 수 없어 패널 숨김, 오류 안내는 지원서 영역에서 표시
   if (isApplicationError) {
@@ -77,7 +84,7 @@ function DocumentEvaluationPanelContent({ postingId, applicantId }: DocumentEval
     )
   }
 
-  if (!postingQuery.data || evaluationQuery.isPending || !application) {
+  if (!postingQuery.data || evaluationQuery.isPending || !application || !canOpenForm) {
     return <DocumentEvaluationPanelSkeleton />
   }
 
