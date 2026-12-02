@@ -106,7 +106,6 @@ function PostingPreview({
           organizationName={organization?.name ?? ''}
           badge={phase && <Badge {...getRecruitmentStatusBadgeProps(phase)} />}
           tags={positionNames}
-          isThumbnailUnoptimized
           thumbnailSrc={thumbnailSrc}
         />
       </div>
