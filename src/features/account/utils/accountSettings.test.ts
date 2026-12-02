@@ -31,7 +31,7 @@ const ACCOUNT: MyAccountFieldsFragment = {
     notifyResult: true,
     notifyScrap: false,
     notifyOperator: true,
-    notifyMarketing: false,
+    marketingAgreed: false,
   },
 }
 

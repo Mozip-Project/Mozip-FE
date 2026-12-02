@@ -55,7 +55,7 @@ function createInitialAccount(): MyAccountFieldsFragment {
       notifyResult: true,
       notifyScrap: true,
       notifyOperator: true,
-      notifyMarketing: false,
+      marketingAgreed: false,
     },
   }
 }
@@ -79,9 +79,16 @@ function updateMockAccount(
   return account
 }
 
-// 명세상 보낸 값으로 전체를 덮어씀
-function applyNotificationSettings(input: UpdateNotificationSettingsInput) {
-  account = { ...account, notificationSettings: { ...input } }
+// 마케팅 수신은 null이면 유지
+function applyNotificationSettings({ marketingAgreed, ...input }: UpdateNotificationSettingsInput) {
+  const { notificationSettings } = account
+  account = {
+    ...account,
+    notificationSettings: {
+      ...input,
+      marketingAgreed: marketingAgreed ?? notificationSettings.marketingAgreed,
+    },
+  }
   return account.notificationSettings
 }
 
