@@ -2,19 +2,7 @@
 # 서버에 생기면 pnpm schema:pull로 받은 schema.graphql에 있는지 확인한 뒤 여기서 삭제
 # 서버에 같은 이름이 있으면 extend로만 추가, 같은 필드를 다른 모양으로 두면 codegen 병합 충돌
 
-# 공고 관리: UP 팝업·탭 숫자, 명세에는 있으나 서버 미구현
-extend type Organization {
-  "공고 관리 탭 숫자"
-  postingCounts: PostingCounts!
-}
-
-type PostingCounts {
-  "RECRUITING ~ FINAL_RESULT"
-  published: Int!
-  draft: Int!
-  ended: Int!
-}
-
+# 공고 관리: UP 팝업, 명세에는 있으나 서버 미구현
 extend type Posting {
   "전체 공고 최신순(bumpedAt 내림차순) 순위, DRAFT·ENDED는 null"
   bumpRank: Int
@@ -38,7 +26,7 @@ type SchoolVerification {
   email: String
 }
 
-# 결과 안내: 명세의 변수 목록·면접 배정, 서버 미구현
+# 결과 안내: 명세의 변수 목록, 서버 미구현
 extend type ResultMessagePanel {
   "NAME, POSITION + 합격자 패널이고 면접 공고 타임테이블 확정이면 INTERVIEW_* 3개"
   variables: [MessageVariable!]!
@@ -51,9 +39,4 @@ enum MessageVariable {
   INTERVIEW_PERIOD
   INTERVIEW_AT
   INTERVIEW_LOCATION
-}
-
-extend type Recipient {
-  "합격자 패널 + 타임테이블 확정 후만, null = 미배정"
-  interview: Interview
 }
