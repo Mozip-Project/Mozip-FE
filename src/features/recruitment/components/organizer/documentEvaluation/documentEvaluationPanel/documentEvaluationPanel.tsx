@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useId, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
@@ -40,7 +41,13 @@ type DocumentEvaluationPanelProps = {
   applicantId: string
 }
 
-function DocumentEvaluationPanel({ postingId, applicantId }: DocumentEvaluationPanelProps) {
+// Next 화면 보존 대응, 링크로 들어오면 저장된 평가로 새로 시작하고 뒤로가기는 입력 유지
+function DocumentEvaluationPanel(props: DocumentEvaluationPanelProps) {
+  const { bfcacheId } = useRouter()
+  return <DocumentEvaluationPanelContent key={bfcacheId} {...props} />
+}
+
+function DocumentEvaluationPanelContent({ postingId, applicantId }: DocumentEvaluationPanelProps) {
   const postingQuery = useRecruitmentPostingQuery(postingId)
   const evaluationQuery = useMyDocEvaluationQuery(postingId, applicantId)
   const { application, isError: isApplicationError } = useDocumentEvaluationApplication(
@@ -122,6 +129,8 @@ function DocumentEvaluationForm({
   const { control, formState } = form
   // 저장 버튼 요청 중 바꾼 값은 저장되지 않고 다음 지원자로 넘어가 입력을 막음
   const isInputLocked = isConfirmed || formState.isSubmitting
+  // 저장한 평가는 마지막 저장 값에서 바뀐 게 있을 때만 저장 버튼 켬
+  const hasNoChangeToSave = isSaved && !formState.isDirty
 
   return (
     <section className={EVALUATION_PANEL_CLASS}>
@@ -189,7 +198,7 @@ function DocumentEvaluationForm({
               data-track-target="doc_save"
               mode={isSaved ? 'revisit' : 'next'}
               type="submit"
-              disabled={!canSubmit || formState.isSubmitting}
+              disabled={!canSubmit || formState.isSubmitting || hasNoChangeToSave}
             />
           </div>
         )}

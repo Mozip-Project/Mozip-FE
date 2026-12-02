@@ -7,6 +7,7 @@ import FilterIcon from '@/assets/icons/filter.svg'
 import LinkIcon from '@/assets/icons/link.svg'
 import UsersIcon from '@/assets/icons/users.svg'
 import { Button } from '@/components/ui/Button/button'
+import { getPostingDetailPath } from '@/features/posting/routes'
 import {
   RecruitmentBoardEmptyState,
   RecruitmentBoardFilterEmptyState,
@@ -14,6 +15,7 @@ import {
 } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardEmptyState'
 import { getDocumentResultPath } from '@/features/recruitment/routes'
 import type { DocumentReviewStatus } from '@/features/recruitment/types'
+import { ERROR_TOAST, useToast } from '@/providers/toastProvider'
 import type { Route } from 'next'
 
 type DocumentReviewEmptyStateProps = {
@@ -25,6 +27,29 @@ type DocumentReviewEmptyStateProps = {
   isPositionFiltered: boolean
   // 평가 완료 탭이 비었을 때 평가 전 첫 지원자의 평가 화면
   startReviewHref?: Route
+}
+
+// 지원자가 여는 공고 상세 주소, 도메인은 지금 접속한 주소 기준
+function PostingLinkCopyButton({ postingId }: { postingId: string }) {
+  const { showToast } = useToast()
+
+  async function handleCopy() {
+    const postingUrl = new URL(getPostingDetailPath(postingId), window.location.origin).toString()
+
+    try {
+      await navigator.clipboard.writeText(postingUrl)
+      showToast({ title: '공고 링크를 복사했어요' })
+    } catch {
+      showToast(ERROR_TOAST.temporary)
+    }
+  }
+
+  return (
+    <Button variant="secondary" size="m" onClick={() => void handleCopy()}>
+      <LinkIcon aria-hidden />
+      공고 링크 복사
+    </Button>
+  )
 }
 
 // 조건에 맞는 인원이 있으면 탭 상태, 없으면 검색어 → 포지션 필터 → 지원자 없음 순으로 원인 안내
@@ -96,13 +121,7 @@ function DocumentReviewEmptyState({
       icon={<UsersIcon className="size-7" />}
       title="아직 지원자가 없어요"
       description="지원 접수가 시작되면 이곳에 지원자가 표시돼요. 공고 링크를 공유해 지원자를 모아보세요."
-      actions={
-        // TODO: 지원자용 공고 상세 경로와 복사 완료 안내 확정 후 클립보드 복사 연결
-        <Button variant="secondary" size="m">
-          <LinkIcon aria-hidden />
-          공고 링크 복사
-        </Button>
-      }
+      actions={<PostingLinkCopyButton postingId={postingId} />}
     />
   )
 }
