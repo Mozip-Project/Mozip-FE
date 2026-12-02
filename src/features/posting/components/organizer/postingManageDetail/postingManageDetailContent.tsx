@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import { Button } from '@/components/ui/Button/button'
 import { Callout } from '@/components/ui/Callout/callout'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
@@ -30,6 +31,17 @@ function PostingManageDetailContent({
   const { meQuery, currentOrganizationId } = useCurrentOrganization(savedOrganizationId)
   const postingQuery = useManagedPostingQuery(postingId)
   const { showToast } = useToast()
+  const router = useRouter()
+  // 게시 전 공고는 관리할 내용이 없어 공고 작성으로
+  const isDraft =
+    postingQuery.data?.status === 'DRAFT' &&
+    postingQuery.data.organization.id === currentOrganizationId
+
+  useEffect(() => {
+    if (isDraft) {
+      router.replace(getPostingEditPath(postingId))
+    }
+  }, [isDraft, postingId, router])
 
   if (meQuery.isError) {
     return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
@@ -46,7 +58,7 @@ function PostingManageDetailContent({
     }
     return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
-  if (!currentOrganizationId || !postingQuery.data) {
+  if (!currentOrganizationId || !postingQuery.data || isDraft) {
     return <PostingManageDetailSkeleton />
   }
 
@@ -57,8 +69,6 @@ function PostingManageDetailContent({
   }
 
   const detail = toPostingDetail(posting)
-  // 서버는 작성 중 공고만 저장 가능
-  const isEditable = posting.status === 'DRAFT'
   // D-day는 마지막 조회 시각 기준, 다시 조회(창 복귀 등)할 때마다 갱신
   const phase = getPostingRecruitmentPhase(
     detail.recruitmentStartsAt,
@@ -72,16 +82,10 @@ function PostingManageDetailContent({
         title={detail.title}
         actions={
           <div className="flex items-center gap-gap-m">
-            {isEditable ? (
-              <Button asChild variant="secondary" size="m">
-                <Link href={getPostingEditPath(posting.id)}>공고 수정하기</Link>
-              </Button>
-            ) : (
-              // TODO: 게시된 공고 수정 방식 정해지면 연결
-              <Button variant="secondary" size="m" onClick={() => showToast(COMING_SOON_TOAST)}>
-                공고 수정하기
-              </Button>
-            )}
+            {/* TODO: 게시된 공고 수정 방식 정해지면 연결 */}
+            <Button variant="secondary" size="m" onClick={() => showToast(COMING_SOON_TOAST)}>
+              공고 수정하기
+            </Button>
             <PostingNoticeDialog
               postingId={posting.id}
               postingTitle={detail.title}
