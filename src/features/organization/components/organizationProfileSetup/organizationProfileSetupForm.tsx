@@ -57,7 +57,7 @@ function OrganizationProfileSetupForm({ organization }: OrganizationProfileSetup
       <div className="flex flex-col gap-gap-s">
         <h1 className="text-title3 font-bold text-neutral">단체 프로필을 채워 주세요</h1>
         <p className="text-body2 text-neutral-muted">
-          공고 카드와 공고 상세에 보이는 정보예요. 모든 항목을 채워 주세요.
+          공고 카드와 공고 상세에 보이는 정보예요. 모든 항목을 채워 주세요
         </p>
       </div>
       <fieldset disabled={isLocked} className="flex min-w-0 flex-col gap-gap-xl">

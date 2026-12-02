@@ -58,7 +58,7 @@ function SubmitConfirmForm({ isSubmitting, onSubmit }: SubmitConfirmFormProps) {
         checked={hasAgreed}
         onCheckedChange={(checked) => setHasAgreed(checked === true)}
       >
-        [필수] 지원서 정보를 운영진에게 제공하는 데 동의합니다.
+        [필수] 지원서 정보를 운영진에게 제공하는 데 동의합니다
       </Checkbox>
       <DialogFooter>
         <DialogClose asChild>

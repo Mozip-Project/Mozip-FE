@@ -134,7 +134,7 @@ function OrganizationInfoStep({ control, rejectedName, onNext }: OrganizationInf
           <TextField
             label="학교"
             value={school?.name ?? ''}
-            helper="학교 인증 정보로 자동 입력돼요."
+            helper="학교 인증 정보로 자동 입력돼요"
             required
             disabled
             readOnly

@@ -12,7 +12,7 @@ const meta = {
 export default meta
 type Story = StoryObj
 
-const MESSAGE = '보류 중인 4명의 최종 결과를 선택해 주세요.'
+const MESSAGE = '보류 중인 4명의 최종 결과를 선택해 주세요'
 
 function MessageLink() {
   return (

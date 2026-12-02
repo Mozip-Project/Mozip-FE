@@ -68,7 +68,7 @@ describe('OrganizationOpeningGate', () => {
     const { remount } = renderGate()
 
     expect(await screen.findByRole('heading', { name: 'UXUX가 개설됐어요' })).toBeInTheDocument()
-    expect(screen.getByText('첫 가입 단체에는 무료 체험을 드려요.')).toBeInTheDocument()
+    expect(screen.getByText('첫 가입 단체에는 무료 체험을 드려요')).toBeInTheDocument()
     expect(screen.getByText('첫 가입 무료 체험')).toBeInTheDocument()
     expect(screen.getByText('UP하기 3회 지급 (공고 상단 재노출)')).toBeInTheDocument()
     expect(screen.queryByText('운영진 홈')).not.toBeInTheDocument()
@@ -96,7 +96,7 @@ describe('OrganizationOpeningGate', () => {
 
     expect(await screen.findByRole('heading', { name: '모집단이 개설됐어요' })).toBeInTheDocument()
     expect(screen.queryByText('첫 가입 무료 체험')).not.toBeInTheDocument()
-    expect(screen.queryByText('첫 가입 단체에는 무료 체험을 드려요.')).not.toBeInTheDocument()
+    expect(screen.queryByText('첫 가입 단체에는 무료 체험을 드려요')).not.toBeInTheDocument()
   })
 
   it('단체 프로필 설정하기는 프로필 설정 화면으로 이동', async () => {

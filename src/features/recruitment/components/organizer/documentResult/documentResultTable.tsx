@@ -162,7 +162,7 @@ function TableHead({ hasPositions }: { hasPositions: boolean }) {
           <InfoPopover
             trigger={<TableHeadAction icon="info" label="평가자 의견 설명 보기" />}
             title="평가자 의견"
-            description="운영진이 남긴 합격 · 보류 · 불합격 의견 비율이에요. 막대에 마우스를 올리면 의견별 인원을 볼 수 있어요."
+            description="운영진이 남긴 합격 · 보류 · 불합격 의견 비율이에요. 막대에 마우스를 올리면 의견별 인원을 볼 수 있어요"
             side="bottom"
             align="start"
             sideOffset={10}

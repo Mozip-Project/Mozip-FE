@@ -104,7 +104,7 @@ describe('ProfileStep 기본정보 입력', () => {
     await user.type(password, 'mozip123')
     await user.tab()
     expect(
-      await screen.findByText('영문, 숫자, 특수문자를 모두 포함해 8자 이상 입력해 주세요.'),
+      await screen.findByText('영문, 숫자, 특수문자를 모두 포함해 8자 이상 입력해 주세요'),
     ).toBeInTheDocument()
     expect(password).toHaveAttribute('aria-invalid', 'true')
 
@@ -112,7 +112,7 @@ describe('ProfileStep 기본정보 입력', () => {
     await user.type(password, VALID_PASSWORD)
     await user.type(screen.getByLabelText(/비밀번호 확인/), 'mozip123?')
     await user.tab()
-    expect(await screen.findByText('비밀번호가 일치하지 않아요.')).toBeInTheDocument()
+    expect(await screen.findByText('비밀번호가 일치하지 않아요')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '가입하기' })).toBeDisabled()
   })
 
@@ -152,7 +152,7 @@ describe('ProfileStep 기본정보 입력', () => {
     )
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      '10MB 이하의 JPG · PNG 파일만 올릴 수 있어요.',
+      '10MB 이하의 JPG · PNG 파일만 올릴 수 있어요',
     )
     expect(screen.queryByText('JPG · PNG · 최대 10MB')).not.toBeInTheDocument()
   })
@@ -166,7 +166,7 @@ describe('ProfileStep 기본정보 입력', () => {
     await user.upload(screen.getByLabelText('이미지 업로드'), oversizedPhoto)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      '10MB 이하의 JPG · PNG 파일만 올릴 수 있어요.',
+      '10MB 이하의 JPG · PNG 파일만 올릴 수 있어요',
     )
   })
 

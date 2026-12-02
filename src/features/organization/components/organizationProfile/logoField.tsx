@@ -43,8 +43,8 @@ function LogoField({ value, onChange, savedLogoUrl }: LogoFieldProps) {
             title="로고 등록은 이렇게 해요"
             description={
               <ul className="list-disc pl-5.25">
-                <li>최적 사이즈는 240 × 240 px이며, 10MB 이하의 이미지만 업로드 가능합니다.</li>
-                <li>.png, .jpg, .webp, .svg 형식의 이미지를 업로드해 주세요.</li>
+                <li>최적 사이즈는 240 × 240 px이며, 10MB 이하의 이미지만 업로드 가능합니다</li>
+                <li>.png, .jpg, .webp, .svg 형식의 이미지를 업로드해 주세요</li>
               </ul>
             }
             side="bottom"

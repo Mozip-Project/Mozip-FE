@@ -9,7 +9,6 @@ import {
 import type { EmailWarning, ResultMessageRecipientFieldsFragment } from '@/gql/graphql'
 import { formatDateTimeWithWeekday } from '@/utils/date'
 
-// TODO: 주소 없음·추천 도메인 없음 경고 문구 디자이너 확인
 const MISSING_EMAIL_MESSAGE = '연락 이메일이 없어요'
 const SUSPICIOUS_EMAIL_MESSAGE = '이메일 주소를 확인해 주세요'
 

@@ -14,7 +14,7 @@ import { usePostingReportForm } from './usePostingReportForm'
 import type { ReactNode } from 'react'
 
 const POSTING_ID = 'posting-1'
-const REPORT_FAILED_MESSAGE = '신고하지 못했어요. 잠시 후 다시 시도해 주세요.'
+const REPORT_FAILED_MESSAGE = '신고하지 못했어요. 잠시 후 다시 시도해 주세요'
 
 function renderPostingReportFormHook() {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
@@ -102,7 +102,7 @@ describe('usePostingReportForm', () => {
     act(() => second.result.current.submit())
 
     await waitFor(() => expect(second.onClose).toHaveBeenCalledOnce())
-    expect(await screen.findByText('이미 신고한 공고예요.')).toBeInTheDocument()
+    expect(await screen.findByText('이미 신고한 공고예요')).toBeInTheDocument()
   })
 
   it('그 밖의 오류에는 닫지 않고 실패를 알린다', async () => {

@@ -2,7 +2,7 @@ import type { AccountEditValues } from '@/features/account/schemas/accountEditSc
 import type { ChangePasswordInput, UpdateProfileInput } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
 
-const REQUEST_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요.'
+const REQUEST_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요'
 
 type ProfileChangeContext = {
   savedName: string
@@ -10,7 +10,6 @@ type ProfileChangeContext = {
   uploadedImageFileKey?: string
 }
 
-// TODO: 휴대폰 인증·저장 오류 안내 문구 디자인 확인 필요, 지금은 서버 메시지 표시
 function getServerErrorMessage(error: Error) {
   return error instanceof ApiError ? error.message : REQUEST_FAILED_MESSAGE
 }

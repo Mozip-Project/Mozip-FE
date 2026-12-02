@@ -24,16 +24,16 @@ function getConfirmBlocker(
 ): ConfirmBlocker | null {
   if (unassignedCount > 0) {
     return {
-      message: '미배정 지원자를 모두 배정하면 확정할 수 있어요.',
-      reasonTitle: `미배정 지원자가 ${unassignedCount}명 있어요.`,
-      reasonDescription: '모두 배정해야 확정할 수 있어요.',
+      message: '미배정 지원자를 모두 배정하면 확정할 수 있어요',
+      reasonTitle: `미배정 지원자가 ${unassignedCount}명 있어요`,
+      reasonDescription: '모두 배정해야 확정할 수 있어요',
     }
   }
   if (missingInterviewerCount > 0) {
     return {
-      message: '면접관이 없는 면접이 있어요. 모든 면접에 면접관을 추가해 주세요.',
-      reasonTitle: `면접관이 없는 면접이 ${missingInterviewerCount}개 있어요.`,
-      reasonDescription: '모든 면접에 면접관을 추가해야 확정할 수 있어요.',
+      message: '면접관이 없는 면접이 있어요. 모든 면접에 면접관을 추가해 주세요',
+      reasonTitle: `면접관이 없는 면접이 ${missingInterviewerCount}개 있어요`,
+      reasonDescription: '모든 면접에 면접관을 추가해야 확정할 수 있어요',
     }
   }
   return null
@@ -74,16 +74,16 @@ function BlockedActionButton({
 const CONFIRM_COPY = {
   assign: {
     action: '확정하기',
-    readyMessage: '모두 준비됐어요. 확정하면 지원자에게 일정을 안내할 수 있어요.',
+    readyMessage: '모두 준비됐어요. 확정하면 지원자에게 일정을 안내할 수 있어요',
     dialogTitle: '타임테이블을 확정할까요?',
-    dialogDescription: '확정한 뒤에도 수정할 수 있어요.',
+    dialogDescription: '확정한 뒤에도 수정할 수 있어요',
     toast: '타임테이블을 확정했어요',
   },
   edit: {
     action: '다시 확정하기',
-    readyMessage: '모두 준비됐어요. 다시 확정하면 지원자에게 일정을 안내할 수 있어요.',
+    readyMessage: '모두 준비됐어요. 다시 확정하면 지원자에게 일정을 안내할 수 있어요',
     dialogTitle: '수정한 내용으로 다시 확정할까요?',
-    dialogDescription: '확정한 뒤에도 다시 수정할 수 있어요.',
+    dialogDescription: '확정한 뒤에도 다시 수정할 수 있어요',
     toast: '수정한 내용으로 다시 확정했어요',
   },
 } satisfies Record<Exclude<TimetableMode, 'view'>, object>
@@ -131,19 +131,18 @@ function TimetableSummaryBar({
             actions={
               <BlockedActionButton
                 label="서류 결과 및 면접 정보 안내하기"
-                reasonTitle="장소를 입력하지 않은 면접이 있어요."
-                reasonDescription="모든 면접에 장소를 입력해야 안내할 수 있어요."
+                reasonTitle="장소를 입력하지 않은 면접이 있어요"
+                reasonDescription="모든 면접에 장소를 입력해야 안내할 수 있어요"
               />
             }
           >
-            장소를 입력하지 않은 면접이 있어요. 모든 면접에 장소를 입력해 주세요.
+            장소를 입력하지 않은 면접이 있어요. 모든 면접에 장소를 입력해 주세요
           </SummaryBar>
         )}
         {mode === 'view' && missingLocationCount === 0 && (
           <SummaryBar
             status="next"
             actions={
-              // TODO: 안내 화면에 면접 일시·장소 자동 입력은 안내 화면 연동 때 처리
               <Button asChild size="m">
                 <Link
                   href={getInterviewResultNoticePath(postingId)}
@@ -154,7 +153,7 @@ function TimetableSummaryBar({
               </Button>
             }
           >
-            모든 면접에 장소를 입력했어요. 서류 결과와 면접 정보를 안내해 주세요.
+            모든 면접에 장소를 입력했어요. 서류 결과와 면접 정보를 안내해 주세요
           </SummaryBar>
         )}
         {copy && (

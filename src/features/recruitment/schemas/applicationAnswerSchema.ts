@@ -91,10 +91,10 @@ const FILE_REQUIRED_MESSAGE = '파일이나 링크를 1개 이상 올려 주세�
 const AVAILABILITY_REQUIRED_MESSAGE = '면접 가능 시간을 최소 1개 선택해 주세요'
 
 const ACTIVITY_REQUIRED_MESSAGE = {
-  name: '활동명을 입력해 주세요.',
-  period: '활동 기간을 입력해 주세요.',
-  role: '역할을 입력해 주세요.',
-  achievement: '주요 성과를 입력해 주세요.',
+  name: '활동명을 입력해 주세요',
+  period: '활동 기간을 입력해 주세요',
+  role: '역할을 입력해 주세요',
+  achievement: '주요 성과를 입력해 주세요',
 } satisfies Record<ActivityInputName, string>
 
 function createApplicationAnswerSchema(questions: readonly PostingQuestion[]) {

@@ -20,7 +20,7 @@ function OrganizationStart() {
       <div className="flex flex-col gap-gap-s">
         <h1 className="text-title3 font-bold text-neutral">어떻게 시작할까요?</h1>
         <p className="text-body2 text-neutral-muted">
-          새 단체를 등록하거나, 기존 단체의 대표자 권한을 이어받을 수 있어요.
+          새 단체를 등록하거나, 기존 단체의 대표자 권한을 이어받을 수 있어요
         </p>
       </div>
       <div className="flex gap-gap-m">

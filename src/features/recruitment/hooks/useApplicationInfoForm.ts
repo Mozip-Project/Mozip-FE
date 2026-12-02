@@ -65,7 +65,7 @@ function useApplicationInfoForm({
       }
       setValue('photo', uploadedPhotoRef.current)
       showToast({
-        title: '사진을 올리지 못했어요. 잠시 후 다시 시도해 주세요.',
+        title: '사진을 올리지 못했어요. 잠시 후 다시 시도해 주세요',
         icon: 'error',
       })
     }

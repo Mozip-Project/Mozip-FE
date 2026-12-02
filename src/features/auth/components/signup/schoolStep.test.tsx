@@ -230,12 +230,12 @@ describe('SchoolStep 학교 메일 인증', () => {
 
     expect(await screen.findByRole('button', { name: '다시 받기' })).toBeEnabled()
     const codeInput = screen.getByLabelText(/인증코드/)
-    expect(screen.getAllByText('메일이 오지 않았다면 스팸함을 확인해 주세요.')).not.toHaveLength(0)
+    expect(screen.getAllByText('메일이 오지 않았다면 스팸함을 확인해 주세요')).not.toHaveLength(0)
 
     await user.type(codeInput, '000000')
     await user.click(screen.getByRole('button', { name: '확인' }))
     expect(
-      await screen.findByText('인증코드가 맞지 않아요. 다시 확인해 주세요.'),
+      await screen.findByText('인증코드가 맞지 않아요. 다시 확인해 주세요'),
     ).toBeInTheDocument()
     expect(codeInput).toHaveAttribute('aria-invalid', 'true')
 
@@ -276,7 +276,7 @@ describe('SchoolStep 학교 메일 인증', () => {
     await user.type(getEmailInput(), TAKEN_EMAIL)
     await user.click(screen.getByRole('button', { name: '인증메일 받기' }))
 
-    expect(await screen.findByText('이미 다른 계정에서 인증한 메일이에요.')).toBeInTheDocument()
+    expect(await screen.findByText('이미 다른 계정에서 인증한 메일이에요')).toBeInTheDocument()
     expect(getEmailInput()).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('button', { name: '인증메일 받기' })).toBeDisabled()
   })

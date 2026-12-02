@@ -45,7 +45,7 @@ function EvaluatorMemoSection({ evaluators }: { evaluators: readonly EvaluatorOp
       {visibleEvaluators.length === 0 && filter !== 'all' ? (
         <p className="flex h-30 items-center justify-center rounded-l bg-neutral-weak text-body2 text-neutral-subtle">
           {DOCUMENT_RESULT_STATUS_LABEL[filter]}
-          {OPINION_SUFFIX}이 없어요.
+          {OPINION_SUFFIX}이 없어요
         </p>
       ) : (
         <ul className="grid grid-cols-2 items-start gap-gap-l">
@@ -95,7 +95,7 @@ function EvaluatorMemoCard({ evaluator }: { evaluator: EvaluatorOpinion }) {
 
 function MemoText({ evaluation }: { evaluation: EvaluatorOpinion['evaluation'] }) {
   if (!evaluation) {
-    return <p className="text-body2 text-neutral-subtle">아직 평가하지 않았어요.</p>
+    return <p className="text-body2 text-neutral-subtle">아직 평가하지 않았어요</p>
   }
   if (!evaluation.memo) {
     return <p className="text-body2 text-neutral-subtle">메모 없음</p>

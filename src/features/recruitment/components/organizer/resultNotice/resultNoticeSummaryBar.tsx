@@ -28,12 +28,12 @@ const MISSING_FIELD_LABEL = {
 } satisfies Record<ResultNoticeMissingField, string>
 
 const SINGLE_TARGET_MESSAGE = {
-  pass: '모두 합격이라 합격 메시지만 발송하면 돼요.',
-  fail: '모두 불합격이라 불합격 메시지만 발송하면 돼요.',
+  pass: '모두 합격이라 합격 메시지만 발송하면 돼요',
+  fail: '모두 불합격이라 불합격 메시지만 발송하면 돼요',
 } satisfies Record<ResultNoticeTarget, string>
 
 function getMissingInputMessage(missingField: ResultNoticeMissingField) {
-  return `${MISSING_FIELD_LABEL[missingField]}을 입력하면 발송할 수 있어요.`
+  return `${MISSING_FIELD_LABEL[missingField]}을 입력하면 발송할 수 있어요`
 }
 
 type ResultNoticeSummaryBarProps = {
@@ -118,7 +118,7 @@ function getSummaryBarContent(
     case 'reviewPending':
       return {
         status: 'blocked',
-        message: '불합격 메시지를 확인하면 모두에게 발송할 수 있어요.',
+        message: '불합격 메시지를 확인하면 모두에게 발송할 수 있어요',
         actions: (
           <SendButtons
             {...sendButtonsProps}
@@ -126,7 +126,7 @@ function getSummaryBarContent(
             canSendAll={false}
             sendAllBlockedNotice={{
               title: '불합격 메시지를 아직 확인하지 않았어요',
-              description: `${RESULT_NOTICE_TARGET_LABEL.fail} ${sendCounts.fail}명에게 발송할 메시지를 확인하면 ${totalCount}명에게 한 번에 발송할 수 있어요.`,
+              description: `${RESULT_NOTICE_TARGET_LABEL.fail} ${sendCounts.fail}명에게 발송할 메시지를 확인하면 ${totalCount}명에게 한 번에 발송할 수 있어요`,
             }}
           />
         ),
@@ -149,14 +149,14 @@ function getSummaryBarContent(
     case 'ready':
       return {
         status: 'ready',
-        message: '합격 · 불합격 메시지를 모두 확인했어요.',
+        message: '합격 · 불합격 메시지를 모두 확인했어요',
         actions: <SendButtons {...sendButtonsProps} canSendCurrent canSendAll />,
       }
 
     case 'sending':
       return {
         status: 'ready',
-        message: `${RESULT_NOTICE_SEND_SUBJECT[kind]} 발송하고 있어요.`,
+        message: `${RESULT_NOTICE_SEND_SUBJECT[kind]} 발송하고 있어요`,
         actions: <SendButtons {...sendButtonsProps} canSendCurrent={false} canSendAll={false} />,
       }
 
@@ -180,7 +180,7 @@ function getSummaryBarContent(
 
       return {
         status: 'ready',
-        message: `${RESULT_NOTICE_TARGET_LABEL[unsentTarget]}에게는 아직 발송하지 않았어요.`,
+        message: `${RESULT_NOTICE_TARGET_LABEL[unsentTarget]}에게는 아직 발송하지 않았어요`,
         actions: unsentTargetAction,
       }
     }

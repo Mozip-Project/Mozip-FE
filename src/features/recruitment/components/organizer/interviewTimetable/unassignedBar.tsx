@@ -79,7 +79,7 @@ function UnassignedBar({ applicants, moveActions }: UnassignedBarProps) {
         <InfoPopover
           sideOffset={8}
           title="지원자와 일정을 맞춘 뒤 표에 직접 배정해 주세요"
-          description="다른 지원자가 있는 시간에 배정하면 그룹 면접으로 진행되고, [+ 면접 추가]로 자리를 늘릴 수도 있어요."
+          description="다른 지원자가 있는 시간에 배정하면 그룹 면접으로 진행되고, [+ 면접 추가]로 자리를 늘릴 수도 있어요"
           trigger={
             <button
               type="button"

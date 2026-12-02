@@ -22,8 +22,7 @@ function usePostingReportForm({ postingId, onClose }: UsePostingReportFormOption
 
   // 입력을 유지한 채 다시 시도할 수 있도록 다이얼로그는 열어 둠
   function showReportFailedToast() {
-    // TODO: 실패 안내 문구 디자이너 확인
-    showToast({ title: '신고하지 못했어요. 잠시 후 다시 시도해 주세요.', icon: 'error' })
+    showToast({ title: '신고하지 못했어요. 잠시 후 다시 시도해 주세요', icon: 'error' })
   }
 
   function submit() {
@@ -40,12 +39,12 @@ function usePostingReportForm({ postingId, onClose }: UsePostingReportFormOption
             return
           }
           onClose()
-          showToast({ title: '신고가 접수됐어요. 확인 후 조치할게요.' })
+          showToast({ title: '신고가 접수됐어요. 확인 후 조치할게요' })
         },
         onError: (error) => {
           if (error instanceof ApiError && error.code === ALREADY_REPORTED_CODE) {
             onClose()
-            showToast({ title: '이미 신고한 공고예요.', icon: 'alert' })
+            showToast({ title: '이미 신고한 공고예요', icon: 'alert' })
             return
           }
           showReportFailedToast()

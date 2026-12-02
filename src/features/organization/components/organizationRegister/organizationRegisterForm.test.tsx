@@ -159,7 +159,7 @@ describe('OrganizationRegisterForm 단체 정보 단계', () => {
 
     await checkName(user, TAKEN_ORGANIZATION_NAME)
 
-    expect(await screen.findByText('이미 등록된 단체 이름이에요.')).toBeInTheDocument()
+    expect(await screen.findByText('이미 등록된 단체 이름이에요')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: /단체 이름/ })).toHaveAttribute(
       'aria-invalid',
       'true',
@@ -173,17 +173,17 @@ describe('OrganizationRegisterForm 단체 정보 단계', () => {
     const checkButton = screen.getByRole('button', { name: '중복 확인' })
 
     await user.type(nameInput, 'a'.repeat(30))
-    expect(screen.queryByText('최대 30자까지 입력할 수 있어요.')).not.toBeInTheDocument()
+    expect(screen.queryByText('최대 30자까지 입력할 수 있어요')).not.toBeInTheDocument()
     expect(checkButton).toBeEnabled()
 
     await user.type(nameInput, 'a')
     expect(nameInput).toHaveValue('a'.repeat(30))
-    expect(screen.getByText('최대 30자까지 입력할 수 있어요.')).toBeInTheDocument()
+    expect(screen.getByText('최대 30자까지 입력할 수 있어요')).toBeInTheDocument()
     expect(nameInput).toHaveAttribute('aria-invalid', 'true')
     expect(checkButton).toBeDisabled()
 
     await user.type(nameInput, '{Backspace}')
-    expect(screen.queryByText('최대 30자까지 입력할 수 있어요.')).not.toBeInTheDocument()
+    expect(screen.queryByText('최대 30자까지 입력할 수 있어요')).not.toBeInTheDocument()
     expect(checkButton).toBeEnabled()
   })
 
@@ -194,7 +194,7 @@ describe('OrganizationRegisterForm 단체 정보 단계', () => {
     await user.paste('a'.repeat(35))
 
     expect(screen.getByRole('textbox', { name: /단체 이름/ })).toHaveValue('a'.repeat(30))
-    expect(screen.getByText('최대 30자까지 입력할 수 있어요.')).toBeInTheDocument()
+    expect(screen.getByText('최대 30자까지 입력할 수 있어요')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '중복 확인' })).toBeDisabled()
   })
 
@@ -271,8 +271,8 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
   })
 
   it.each([
-    ['EMAIL_NOT_VERIFIED', 'COMMON_400', '인증 시간이 지났어요. 다시 인증해 주세요.', true],
-    ['EMAIL_ALREADY_USED', 'ORG_409', '이미 다른 단체가 쓰는 메일이에요.', false],
+    ['EMAIL_NOT_VERIFIED', 'COMMON_400', '인증 시간이 지났어요. 다시 인증해 주세요', true],
+    ['EMAIL_ALREADY_USED', 'ORG_409', '이미 다른 단체가 쓰는 메일이에요', false],
   ] as const)(
     '심사 요청이 %s로 거절되면 인증을 풀고 메일 칸에 안내한다',
     async (reason, code, message, canResend) => {
@@ -328,7 +328,7 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
 
     await user.click(screen.getByRole('button', { name: '관리자 심사 요청하기' }))
 
-    expect(await screen.findByText('이미 등록된 단체 이름이에요.')).toBeInTheDocument()
+    expect(await screen.findByText('이미 등록된 단체 이름이에요')).toBeInTheDocument()
     const nameInput = screen.getByRole('textbox', { name: /단체 이름/ })
     expect(nameInput).toHaveAttribute('aria-invalid', 'true')
     expect(nameInput).toHaveFocus()
@@ -336,7 +336,7 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
     expect(screen.getByRole('button', { name: '다음' })).toBeDisabled()
 
     await user.type(nameInput, '2')
-    expect(screen.queryByText('이미 등록된 단체 이름이에요.')).not.toBeInTheDocument()
+    expect(screen.queryByText('이미 등록된 단체 이름이에요')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '중복 확인' })).toBeEnabled()
   })
 
@@ -348,12 +348,12 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
     await user.type(emailInput, TAKEN_ORGANIZATION_EMAIL)
     await user.click(screen.getByRole('button', { name: '인증메일 받기' }))
 
-    expect(await screen.findByText('이미 다른 단체가 쓰는 메일이에요.')).toBeInTheDocument()
+    expect(await screen.findByText('이미 다른 단체가 쓰는 메일이에요')).toBeInTheDocument()
     expect(emailInput).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('button', { name: '인증메일 받기' })).toBeDisabled()
 
     await user.type(emailInput, '{Backspace}')
-    expect(screen.queryByText('이미 다른 단체가 쓰는 메일이에요.')).not.toBeInTheDocument()
+    expect(screen.queryByText('이미 다른 단체가 쓰는 메일이에요')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '인증메일 받기' })).toBeEnabled()
   })
 
@@ -380,7 +380,7 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
     await user.click(screen.getByRole('button', { name: '확인' }))
 
     expect(
-      await screen.findByText('인증코드가 맞지 않아요. 다시 확인해 주세요.'),
+      await screen.findByText('인증코드가 맞지 않아요. 다시 확인해 주세요'),
     ).toBeInTheDocument()
     expect(screen.queryByText('인증 완료')).not.toBeInTheDocument()
   })
@@ -470,7 +470,7 @@ describe('OrganizationRegisterForm 작성 도중 이탈', () => {
 
     await user.click(menuLink)
     const dialog = await screen.findByRole('dialog', { name: '단체 등록을 그만둘까요?' })
-    expect(dialog).toHaveTextContent('지금 나가면 입력한 단체 정보와 인증 내역이 사라져요.')
+    expect(dialog).toHaveTextContent('지금 나가면 입력한 단체 정보와 인증 내역이 사라져요')
 
     await user.click(screen.getByRole('button', { name: '계속 등록하기' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

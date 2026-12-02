@@ -202,11 +202,11 @@ function ResultNoticeTabs({ kind, postingId, notice, recipients }: ResultNoticeT
 const EMPTY_TARGET_TEXT = {
   pass: {
     title: '합격자가 없어요',
-    description: '이번 서류 전형은 모두 불합격이에요. 불합격자 탭에서 불합격 안내를 발송해 주세요.',
+    description: '이번 서류 전형은 모두 불합격이에요. 불합격자 탭에서 불합격 안내를 발송해 주세요',
   },
   fail: {
     title: '불합격자가 없어요',
-    description: '이번 서류 전형은 모두 합격이에요. 합격자 탭에서 합격 안내를 발송해 주세요.',
+    description: '이번 서류 전형은 모두 합격이에요. 합격자 탭에서 합격 안내를 발송해 주세요',
   },
 } satisfies Record<ResultNoticeTarget, { title: string; description: string }>
 

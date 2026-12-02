@@ -111,7 +111,7 @@ function PostingReportPrompt({ postingId, postingTitle }: PostingReportPromptPro
                 placeholder="내용을 입력해 주세요"
               />
             </div>
-            <InlineNotice tone="neutral">신고한 사실은 단체에 알려지지 않아요.</InlineNotice>
+            <InlineNotice tone="neutral">신고한 사실은 단체에 알려지지 않아요</InlineNotice>
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="secondary" disabled={isPending}>

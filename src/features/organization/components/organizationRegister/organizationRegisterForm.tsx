@@ -35,8 +35,7 @@ const DEFAULT_VALUES = {
   proofLink: '',
   proofFile: null,
 } satisfies OrganizationRegisterValues
-// TODO: 반려 사유가 비어 있을 때 문구와 안내 모양 디자이너 확인 필요
-const EMPTY_REJECT_REASON = '단체 정보를 확인하고 다시 심사를 요청해 주세요.'
+const EMPTY_REJECT_REASON = '단체 정보를 확인하고 다시 심사를 요청해 주세요'
 
 type OrganizationRegisterFormProps = {
   // 반려 단체가 있으면 이전 입력을 채워 다시 신청(Figma 주석)

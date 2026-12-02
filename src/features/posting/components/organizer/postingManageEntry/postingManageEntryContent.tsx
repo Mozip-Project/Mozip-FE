@@ -49,7 +49,7 @@ function PostingManageEntryContent({ savedOrganizationId }: PostingManageEntryCo
         className="border-0 py-60"
         icon={<MegaphoneIcon className="size-7" />}
         title="아직 관리할 모집이 없어요"
-        description="새 모집을 만들면 공고 작성부터 지원자 관리, 서류·면접 평가까지 이곳에서 진행할 수 있어요."
+        description="새 모집을 만들면 공고 작성부터 지원자 관리, 서류·면접 평가까지 이곳에서 진행할 수 있어요"
         actions={
           <PostingStartDialog>
             <Button size="m">
