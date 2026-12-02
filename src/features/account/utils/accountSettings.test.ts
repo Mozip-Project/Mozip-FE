@@ -36,6 +36,7 @@ describe('toAccountSettings', () => {
     expect(toAccountSettings(ACCOUNT).profile).toEqual({
       name: '김모집',
       maskedPhone: '010-****-5678',
+      profileImageUrl: null,
     })
   })
 
