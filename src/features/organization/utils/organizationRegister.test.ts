@@ -8,6 +8,8 @@ import {
   getOrganizationEmailError,
   isCertificationComplete,
   toCreateOrganizationInput,
+  toRejectedRegisterValues,
+  toResubmitOrganizationInput,
 } from './organizationRegister'
 
 const VALUES = {
@@ -34,6 +36,17 @@ describe('isCertificationComplete', () => {
   it('메일 인증과 확인 자료 하나 이상이 있어야 완료', () => {
     expect(isCertificationComplete({ ...VALUES, proofLink: 'instagram.com/uxux' })).toBe(true)
     expect(isCertificationComplete({ ...VALUES, proofFile: UPLOADED_FILE })).toBe(true)
+    expect(
+      isCertificationComplete({
+        ...VALUES,
+        proofFile: {
+          id: 'saved',
+          status: 'saved',
+          name: '증빙.pdf',
+          fileUrl: 'https://files.test/증빙.pdf',
+        },
+      }),
+    ).toBe(true)
     expect(
       isCertificationComplete({
         ...VALUES,
@@ -138,5 +151,59 @@ describe('getOrganizationEmailError', () => {
     ).toBe(null)
     expect(getOrganizationEmailError(new ApiError({ code: 'ORG_429', message: '' }))).toBe(null)
     expect(getOrganizationEmailError(new Error('network'))).toBe(null)
+  })
+})
+
+describe('toResubmitOrganizationInput', () => {
+  it('생성 입력과 같되 팀 사용 여부(noTeam)는 보내지 않음', () => {
+    const input = toResubmitOrganizationInput({
+      values: VALUES,
+      schoolId: '7',
+      proofFileUrl: 'https://files.test/proof.pdf',
+    })
+    expect(input).toMatchObject({ name: 'UXUX', schoolId: '7', email: 'uxux@skku.edu' })
+    expect(input).not.toHaveProperty('noTeam')
+  })
+})
+
+describe('toRejectedRegisterValues', () => {
+  const REJECTED = {
+    name: 'UXUX',
+    type: 'CLUB',
+    scope: 'UNION',
+    email: 'uxux@gmail.com',
+    proofLink: 'https://instagram.com/uxux',
+    proofFileUrl: 'https://files.test/organization-proof/UXUX%20%EB%93%B1%EB%A1%9D%EC%A6%9D.pdf',
+  } as const
+
+  it('이름은 확인을 마친 것으로, 메일은 인증된 것으로, 이전 파일은 주소의 이름으로 채움', () => {
+    expect(toRejectedRegisterValues(REJECTED)).toEqual({
+      name: 'UXUX',
+      checkedName: 'UXUX',
+      type: 'CLUB',
+      scope: 'UNION',
+      email: 'uxux@gmail.com',
+      emailCode: '',
+      verifiedEmail: 'uxux@gmail.com',
+      proofLink: 'https://instagram.com/uxux',
+      proofFile: {
+        id: REJECTED.proofFileUrl,
+        status: 'saved',
+        name: 'UXUX 등록증.pdf',
+        fileUrl: REJECTED.proofFileUrl,
+      },
+    })
+  })
+
+  it('메일·링크·파일이 없으면 비워 두고, 이름을 읽지 못하는 주소는 고정 문구', () => {
+    const values = toRejectedRegisterValues({
+      ...REJECTED,
+      email: null,
+      proofLink: null,
+      proofFileUrl: 'https://files.test/',
+    })
+    expect(values).toMatchObject({ email: '', verifiedEmail: null, proofLink: '' })
+    expect(values.proofFile).toMatchObject({ status: 'saved', name: '이전에 올린 파일' })
+    expect(toRejectedRegisterValues({ ...REJECTED, proofFileUrl: null }).proofFile).toBe(null)
   })
 })

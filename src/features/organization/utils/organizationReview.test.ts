@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { MyOrganizationReviewsQuery } from '@/gql/graphql'
 import {
   findPendingOrganization,
+  findRejectedOrganization,
   getNoPendingOrganizationPath,
   toReviewSummaryRows,
 } from './organizationReview'
@@ -15,6 +16,9 @@ const CAMPUS_ORGANIZATION = {
   scope: 'CAMPUS',
   email: null,
   reviewStatus: 'PENDING',
+  rejectReason: null,
+  proofLink: null,
+  proofFileUrl: null,
   createdAt: '2026-12-01T09:00:00Z',
   school: { name: '모집대학교' },
 } satisfies Membership['organization']
@@ -55,6 +59,26 @@ describe('findPendingOrganization', () => {
   })
 })
 
+describe('findRejectedOrganization', () => {
+  it('내가 대표자인 반려 단체 중 가장 최근에 만든 단체, 없으면 null', () => {
+    expect(
+      findRejectedOrganization([
+        createMembership({ id: 'pending' }, 'REPRESENTATIVE'),
+        createMembership({ id: 'operator', reviewStatus: 'REJECTED' }, 'OPERATOR'),
+        createMembership(
+          { id: 'old', reviewStatus: 'REJECTED', createdAt: '2026-12-01T09:00:00Z' },
+          'REPRESENTATIVE',
+        ),
+        createMembership(
+          { id: 'latest', reviewStatus: 'REJECTED', createdAt: '2026-12-02T09:00:00Z' },
+          'REPRESENTATIVE',
+        ),
+      ])?.id,
+    ).toBe('latest')
+    expect(findRejectedOrganization([createMembership({}, 'REPRESENTATIVE')])).toBe(null)
+  })
+})
+
 describe('getNoPendingOrganizationPath', () => {
   it('승인된 단체가 있으면 운영진 화면, 없으면 운영진 시작', () => {
     expect(
@@ -72,11 +96,24 @@ describe('getNoPendingOrganizationPath', () => {
 })
 
 describe('toReviewSummaryRows', () => {
+  it('반려면 상태를 반려로 바꾸고 사유 줄을 더하며, 사유가 없으면 사유 줄을 뺌', () => {
+    const rejected = { ...CAMPUS_ORGANIZATION, reviewStatus: 'REJECTED' as const }
+    expect(toReviewSummaryRows({ ...rejected, rejectReason: '증빙 부족' }).slice(-2)).toEqual([
+      { label: '상태', value: '반려', tone: 'critical' },
+      { label: '사유', value: '증빙 부족' },
+    ])
+    expect(toReviewSummaryRows(rejected).at(-1)).toEqual({
+      label: '상태',
+      value: '반려',
+      tone: 'critical',
+    })
+  })
+
   it('교내는 학교 줄을 보여 주고, 메일이 없으면 메일 줄을 뺌', () => {
     expect(toReviewSummaryRows(CAMPUS_ORGANIZATION)).toEqual([
       { label: '단체', value: 'UXUX · 동아리 · 교내' },
       { label: '학교', value: '모집대학교' },
-      { label: '상태', value: '관리자 심사 중', isPositive: true },
+      { label: '상태', value: '관리자 심사 중', tone: 'positive' },
     ])
   })
 
@@ -92,7 +129,7 @@ describe('toReviewSummaryRows', () => {
     ).toEqual([
       { label: '단체', value: 'UXUX · 학회 · 연합' },
       { label: '단체 메일', value: 'uxux@gmail.com (인증 완료)' },
-      { label: '상태', value: '관리자 심사 중', isPositive: true },
+      { label: '상태', value: '관리자 심사 중', tone: 'positive' },
     ])
   })
 })

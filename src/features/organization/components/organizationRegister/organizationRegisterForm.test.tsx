@@ -9,12 +9,15 @@ import {
   TAKEN_ORGANIZATION_EMAIL,
   TAKEN_ORGANIZATION_NAME,
 } from '@/features/organization/mocks/organizationRegisterHandlers'
+import type { ReviewOrganization } from '@/features/organization/utils/organizationReview'
 import type {
   CreateOrganizationInput,
   CreateOrganizationMutation,
   CreateOrganizationMutationVariables,
   RegisterOrganizationSchoolQuery,
   RegisterOrganizationSchoolQueryVariables,
+  ResubmitOrganizationMutation,
+  ResubmitOrganizationMutationVariables,
 } from '@/gql/graphql'
 import {
   getUploadedFileUrl,
@@ -59,12 +62,12 @@ afterAll(() => {
   vi.unstubAllEnvs()
 })
 
-function renderForm() {
+function renderForm(rejectedOrganization: ReviewOrganization | null = null) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <OrganizationRegisterForm />
+        <OrganizationRegisterForm rejectedOrganization={rejectedOrganization} />
       </ToastProvider>
     </QueryClientProvider>,
   )
@@ -488,5 +491,82 @@ describe('OrganizationRegisterForm 작성 도중 이탈', () => {
     await user.click(await screen.findByRole('button', { name: '나가기' }))
 
     expect(push).toHaveBeenCalledWith('/organizations/start')
+  })
+})
+
+describe('OrganizationRegisterForm 반려 후 재등록', () => {
+  const REJECTED_ORGANIZATION = {
+    id: 'org-rejected',
+    name: 'UXUX',
+    type: 'CLUB',
+    scope: 'UNION',
+    email: 'uxux@gmail.com',
+    reviewStatus: 'REJECTED',
+    rejectReason: '동아리 등록증이 확인되지 않아요.',
+    proofLink: null,
+    proofFileUrl: 'https://files.test/organization-proof/UXUX_등록증.pdf',
+    createdAt: '2026-12-01T09:00:00Z',
+    school: null,
+  } satisfies ReviewOrganization
+
+  it('반려 사유와 이전 입력을 채워 보여 주고, 고친 내용으로 그 단체를 다시 신청한다', async () => {
+    const requests: ResubmitOrganizationMutationVariables[] = []
+    server.use(
+      graphqlApi.mutation<ResubmitOrganizationMutation, ResubmitOrganizationMutationVariables>(
+        'ResubmitOrganization',
+        ({ variables }) => {
+          requests.push(variables)
+          return HttpResponse.json({
+            data: { resubmitOrganization: { id: String(variables.id), reviewStatus: 'PENDING' } },
+          })
+        },
+      ),
+    )
+    const user = renderForm(REJECTED_ORGANIZATION)
+
+    expect(screen.getByText('이전 심사에서 반려됐어요')).toBeInTheDocument()
+    expect(screen.getByText('동아리 등록증이 확인되지 않아요.')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: /단체 이름/ })).toHaveValue('UXUX')
+    expect(screen.getByText('사용 가능')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: '동아리' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: '연합' })).toBeChecked()
+
+    await user.click(screen.getByRole('button', { name: '다음' }))
+    expect(screen.getByRole('textbox', { name: /단체 공식 이메일/ })).toHaveValue('uxux@gmail.com')
+    expect(screen.getByText('인증 완료')).toBeInTheDocument()
+    expect(screen.getByText('UXUX_등록증.pdf')).toBeInTheDocument()
+
+    await user.type(screen.getByRole('textbox', { name: /웹사이트 링크/ }), 'instagram.com/uxux')
+    await user.click(screen.getByRole('button', { name: '관리자 심사 요청하기' }))
+
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith('/organizations/pending'))
+    expect(requests).toHaveLength(1)
+    expect(requests[0]?.id).toBe('org-rejected')
+    expect(requests[0]?.input).toMatchObject({
+      name: 'UXUX',
+      email: 'uxux@gmail.com',
+      proofLink: 'https://instagram.com/uxux',
+      proofFileUrl: REJECTED_ORGANIZATION.proofFileUrl,
+    })
+    expect(requests[0]?.input).not.toHaveProperty('noTeam')
+  })
+
+  it('이미 다시 신청된 단체면 심사 대기 화면으로 보낸다', async () => {
+    server.use(
+      graphqlApi.mutation<ResubmitOrganizationMutation, ResubmitOrganizationMutationVariables>(
+        'ResubmitOrganization',
+        () =>
+          HttpResponse.json({
+            errors: [{ message: '', extensions: { code: 'ORG_409', reason: 'NOT_REJECTED' } }],
+            data: null,
+          }),
+      ),
+    )
+    const user = renderForm(REJECTED_ORGANIZATION)
+
+    await user.click(screen.getByRole('button', { name: '다음' }))
+    await user.click(screen.getByRole('button', { name: '관리자 심사 요청하기' }))
+
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith('/organizations/pending'))
   })
 })

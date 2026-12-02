@@ -33,13 +33,13 @@ function toUniqueOrganizations(memberships: Memberships) {
   return [...organizations.values()]
 }
 
-// 승인 단체가 없을 때 갈 곳, 심사 중 단체가 있으면 심사 대기, 없으면 운영진 시작
-// TODO: 반려 단체만 있을 때(입력값을 채운 재등록) 흐름은 다음 작업
+// 승인 단체가 없을 때 갈 곳, 심사 중이거나 반려된 단체가 있으면 심사 결과 화면, 없으면 운영진 시작
 function getNoApprovedOrganizationPath(memberships: Memberships) {
-  const hasPendingOrganization = memberships.some(
-    ({ organization }) => organization.reviewStatus === 'PENDING',
+  const hasReviewedOrganization = memberships.some(
+    ({ organization }) =>
+      organization.reviewStatus === 'PENDING' || organization.reviewStatus === 'REJECTED',
   )
-  return hasPendingOrganization ? ORGANIZATION_PENDING_PATH : ORGANIZATION_START_PATH
+  return hasReviewedOrganization ? ORGANIZATION_PENDING_PATH : ORGANIZATION_START_PATH
 }
 
 export { getNoApprovedOrganizationPath, resolveCurrentOrganizationId, toUniqueOrganizations }

@@ -72,16 +72,16 @@ describe('toUniqueOrganizations', () => {
 })
 
 describe('getNoApprovedOrganizationPath', () => {
-  it('심사 중 단체가 있으면 심사 대기 화면', () => {
+  it('심사 중이거나 반려된 단체가 있으면 심사 결과 화면', () => {
     expect(getNoApprovedOrganizationPath([createMembership('1', 'PENDING')])).toBe(
+      '/organizations/pending',
+    )
+    expect(getNoApprovedOrganizationPath([createMembership('1', 'REJECTED')])).toBe(
       '/organizations/pending',
     )
   })
 
-  it('소속 단체가 없거나 반려 단체만 있으면 운영진 시작 화면', () => {
+  it('소속 단체가 없으면 운영진 시작 화면', () => {
     expect(getNoApprovedOrganizationPath([])).toBe('/organizations/start')
-    expect(getNoApprovedOrganizationPath([createMembership('1', 'REJECTED')])).toBe(
-      '/organizations/start',
-    )
   })
 })

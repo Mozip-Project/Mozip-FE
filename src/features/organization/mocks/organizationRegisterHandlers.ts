@@ -4,6 +4,8 @@ import type {
   OrganizationNameAvailableQueryVariables,
   RequestOrganizationEmailVerificationMutation,
   RequestOrganizationEmailVerificationMutationVariables,
+  ResubmitOrganizationMutation,
+  ResubmitOrganizationMutationVariables,
   VerifyOrganizationEmailMutation,
   VerifyOrganizationEmailMutationVariables,
 } from '@/gql/graphql'
@@ -95,6 +97,17 @@ const organizationRegisterHandlers = [
       }
       verification.isConfirmed = true
       return HttpResponse.json({ data: { verifyOrganizationEmail: true } })
+    },
+  ),
+
+  // 서버 배포 전이라 다시 신청만 받아 주고, 심사 상태 조회는 실서버 값 그대로
+  graphqlApi.mutation<ResubmitOrganizationMutation, ResubmitOrganizationMutationVariables>(
+    'ResubmitOrganization',
+    async ({ variables: { id } }) => {
+      await delay(MOCK_RESPONSE_DELAY_MS)
+      return HttpResponse.json({
+        data: { resubmitOrganization: { id: String(id), reviewStatus: 'PENDING' } },
+      })
     },
   ),
 ]

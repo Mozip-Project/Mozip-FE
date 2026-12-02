@@ -10,10 +10,12 @@ import {
   OrganizationProfileDocument,
   RegisterOrganizationSchoolDocument,
   RequestOrganizationEmailVerificationDocument,
+  ResubmitOrganizationDocument,
   UpdateOrganizationDocument,
   UpdateOrganizationLogoDocument,
   VerifyOrganizationEmailDocument,
   type CreateOrganizationInput,
+  type ResubmitOrganizationInput,
   type UpdateOrganizationInput,
 } from '@/gql/graphql'
 import { uploadFile } from '@/lib/fileUpload'
@@ -95,6 +97,17 @@ async function createOrganization(input: CreateOrganizationInput) {
   return data.createOrganization
 }
 
+async function resubmitOrganization({
+  id,
+  input,
+}: {
+  id: string
+  input: ResubmitOrganizationInput
+}) {
+  const data = await requestGraphQL(ResubmitOrganizationDocument, { id, input })
+  return data.resubmitOrganization
+}
+
 export {
   createOrganization,
   getApprovalNoticeSeenAt,
@@ -107,6 +120,7 @@ export {
   getRegisterOrganizationSchool,
   markApprovalNoticeSeen,
   requestOrganizationEmailVerification,
+  resubmitOrganization,
   updateOrganization,
   updateOrganizationLogo,
   verifyOrganizationEmail,

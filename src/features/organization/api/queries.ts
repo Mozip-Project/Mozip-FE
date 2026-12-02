@@ -21,6 +21,7 @@ import {
   getRegisterOrganizationSchool,
   markApprovalNoticeSeen,
   requestOrganizationEmailVerification,
+  resubmitOrganization,
   updateOrganization,
   updateOrganizationLogo,
   verifyOrganizationEmail,
@@ -151,16 +152,29 @@ function useVerifyOrganizationEmailMutation() {
 }
 
 // 새 단체가 소속에 생기므로 내 정보를 다시 받음
+// 심사 대기 화면이 새 심사 상태를 읽도록 소속 단체 정보를 다시 받음
+function invalidateMyOrganizations(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: accountKeys.me }),
+    queryClient.invalidateQueries({ queryKey: organizationKeys.myReviews }),
+  ])
+}
+
 function useCreateOrganizationMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: createOrganization,
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: accountKeys.me }),
-        queryClient.invalidateQueries({ queryKey: organizationKeys.myReviews }),
-      ]),
+    onSuccess: () => invalidateMyOrganizations(queryClient),
+  })
+}
+
+function useResubmitOrganizationMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: resubmitOrganization,
+    onSuccess: () => invalidateMyOrganizations(queryClient),
   })
 }
 
@@ -176,6 +190,7 @@ export {
   useOrganizationQuery,
   useRegisterOrganizationSchoolQuery,
   useRequestOrganizationEmailVerificationMutation,
+  useResubmitOrganizationMutation,
   useUpdateOrganizationLogoMutation,
   useUpdateOrganizationMutation,
   useVerifyOrganizationEmailMutation,

@@ -15,7 +15,7 @@ import type { AnyHandler } from 'msw'
 const handlers: AnyHandler[] = [
   ...accountHandlers,
   ...accountEditHandlers,
-  // 단체 이름 중복 확인·메일 인증은 서버에 없어 MSW, 단체 생성은 실서버
+  // 단체 이름 중복 확인·메일 인증·재신청은 서버 배포 전이라 MSW, 단체 생성은 실서버
   ...organizationRegisterHandlers,
   // 개설 완료 안내를 본 시각(approvalNoticeSeenAt)은 서버 배포 전이라 MSW, 단체 정보는 실서버
   ...organizationOpeningHandlers,

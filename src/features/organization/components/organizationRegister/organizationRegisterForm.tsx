@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { InlineNotice } from '@/components/ui/InlineNotice/inlineNotice'
 import { StepList } from '@/components/ui/StepList/stepList'
 import { useOrganizationRegisterSubmit } from '@/features/organization/hooks/useOrganizationRegisterSubmit'
 import { useProofFileUpload } from '@/features/organization/hooks/useProofFileUpload'
@@ -11,6 +12,8 @@ import type {
   OrganizationEmailError,
   OrganizationRegisterValues,
 } from '@/features/organization/types'
+import { toRejectedRegisterValues } from '@/features/organization/utils/organizationRegister'
+import type { ReviewOrganization } from '@/features/organization/utils/organizationReview'
 import { useLeaveConfirm } from '@/hooks/useLeaveConfirm'
 import { OrganizationCertificationStep } from './organizationCertificationStep'
 import { OrganizationInfoStep, isInfoStepComplete } from './organizationInfoStep'
@@ -32,22 +35,33 @@ const DEFAULT_VALUES = {
   proofLink: '',
   proofFile: null,
 } satisfies OrganizationRegisterValues
+// TODO: 반려 사유가 비어 있을 때 문구와 안내 모양 디자이너 확인 필요
+const EMPTY_REJECT_REASON = '단체 정보를 확인하고 다시 심사를 요청해 주세요.'
+
+type OrganizationRegisterFormProps = {
+  // 반려 단체가 있으면 이전 입력을 채워 다시 신청(Figma 주석)
+  rejectedOrganization: ReviewOrganization | null
+}
 
 // 단계를 오가도 입력값·인증 상태가 남도록 폼 하나로 관리
-function OrganizationRegisterForm() {
+function OrganizationRegisterForm({ rejectedOrganization }: OrganizationRegisterFormProps) {
   const { control, formState, getValues, setValue, setFocus } = useForm<OrganizationRegisterValues>(
     {
-      defaultValues: DEFAULT_VALUES,
+      defaultValues: rejectedOrganization
+        ? toRejectedRegisterValues(rejectedOrganization)
+        : DEFAULT_VALUES,
     },
   )
   const [currentIndex, setCurrentIndex] = useState(0)
   const proofFileUpload = useProofFileUpload({ getValues, setValue })
-  const [furthestIndex, setFurthestIndex] = useState(0)
+  // 이전 입력이 채워져 있으면 단체 인증 단계로 바로 갈 수 있음
+  const [furthestIndex, setFurthestIndex] = useState(rejectedOrganization ? 1 : 0)
   const [submitEmailError, setSubmitEmailError] = useState<OrganizationEmailError | null>(null)
   const [rejectedName, setRejectedName] = useState<string | null>(null)
   const router = useRouter()
   // 새로고침해도 서버 심사 상태로 다시 보이도록 심사 대기 화면은 별도 경로
   const { submitOrganization, isSubmitting } = useOrganizationRegisterSubmit({
+    rejectedOrganizationId: rejectedOrganization?.id ?? null,
     onSubmitted: () => router.replace(ORGANIZATION_PENDING_PATH),
     onEmailRejected: handleEmailRejected,
     onNameRejected: handleNameRejected,
@@ -103,6 +117,11 @@ function OrganizationRegisterForm() {
 
   return (
     <div className="flex flex-col gap-gap-xl">
+      {rejectedOrganization && (
+        <InlineNotice tone="warning" title="이전 심사에서 반려됐어요">
+          {rejectedOrganization.rejectReason ?? EMPTY_REJECT_REASON}
+        </InlineNotice>
+      )}
       <StepList
         label="새 단체 등록 단계"
         steps={ORGANIZATION_REGISTER_STEPS}

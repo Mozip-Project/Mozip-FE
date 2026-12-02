@@ -36,6 +36,10 @@ type ProofFileRowProps = {
 }
 
 function ProofFileRow({ proofFile, onRemove }: ProofFileRowProps) {
+  // 이전에 올린 파일은 크기를 몰라 이름만 보여 줌
+  if (proofFile.status === 'saved') {
+    return <AttachmentRow name={proofFile.name} status="default" onRemove={onRemove} />
+  }
   const name = proofFile.file.name
   switch (proofFile.status) {
     case 'uploading':

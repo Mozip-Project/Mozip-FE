@@ -102,6 +102,23 @@ extend type Mutation {
   requestOrganizationEmailVerification(email: String!): Boolean!
   "불일치·만료면 false, 5번 틀리면 만료. 이미 인증한 메일 ORG_409(EMAIL_ALREADY_CONFIRMED). 성공 후 10분 안에 등록"
   verifyOrganizationEmail(email: String!, code: String!): Boolean!
+  "반려(REJECTED) 단체를 고쳐 다시 심사 요청, 대표자만(COMMON_403). 상태는 PENDING, rejectReason은 지워짐. 반려 상태가 아니면 ORG_409(NOT_REJECTED), 이름·메일 규칙은 createOrganization과 같음"
+  resubmitOrganization(id: ID!, input: ResubmitOrganizationInput!): Organization!
+}
+
+"규칙은 CreateOrganizationInput과 같고 noTeam은 바꾸지 않음"
+input ResubmitOrganizationInput {
+  name: String!
+  type: OrganizationType!
+  "학생회는 선택, 그 외 단체는 넣으면 COMMON_400(COUNCIL_LEVEL_NOT_ALLOWED)"
+  councilLevel: CouncilLevel
+  scope: OrganizationScope!
+  "교내면 필수, 연합이면 넣으면 COMMON_400(SCHOOL_NOT_ALLOWED)"
+  schoolId: ID
+  proofLink: String
+  proofFileUrl: String
+  "저장된 단체 메일과 같으면 다시 인증하지 않음, 바꾸면 verifyOrganizationEmail로 인증해야 함(아니면 COMMON_400 EMAIL_NOT_VERIFIED)"
+  email: String!
 }
 
 extend type Organization {

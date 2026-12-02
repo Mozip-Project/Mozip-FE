@@ -1,12 +1,20 @@
 import type {
   OrganizationEmailError,
+  OrganizationProofFile,
   OrganizationRegisterValues,
 } from '@/features/organization/types'
 import { isValidLinkInput } from '@/features/organization/utils/organizationLink'
-import type { CreateOrganizationInput } from '@/gql/graphql'
+import type {
+  CreateOrganizationInput,
+  MyOrganizationReviewsQuery,
+  ResubmitOrganizationInput,
+} from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
+import { getFileNameFromUrl } from '@/utils/file'
 
 const SCHEME_PATTERN = /^[a-z][a-z\d+.-]*:\/\//i
+// 주소에서 이름을 읽지 못한 이전 증빙 파일
+const SAVED_PROOF_FILE_NAME = '이전에 올린 파일'
 
 type CompletionValues = Pick<
   OrganizationRegisterValues,
@@ -17,8 +25,16 @@ type CompletionValues = Pick<
 function isCertificationComplete({ verifiedEmail, proofLink, proofFile }: CompletionValues) {
   const hasValidLink = proofLink.trim() !== '' && isValidLinkInput(proofLink)
   // 올리는 중이면 끝날 때까지 심사 요청 불가
-  const hasValidFile = proofFile?.status === 'uploaded'
+  const hasValidFile = getProofFileUrl(proofFile) !== null
   return verifiedEmail !== null && (hasValidLink || hasValidFile)
+}
+
+// 다 올렸거나 이전에 올려 둔 파일만 보냄
+function getProofFileUrl(proofFile: OrganizationProofFile | null) {
+  if (proofFile?.status === 'uploaded' || proofFile?.status === 'saved') {
+    return proofFile.fileUrl
+  }
+  return null
 }
 
 // 단체 설정 링크와 같이 스킴이 없으면 https://를 붙여 보냄
@@ -30,7 +46,7 @@ function toProofLink(proofLink: string) {
   return SCHEME_PATTERN.test(trimmedLink) ? trimmedLink : `https://${trimmedLink}`
 }
 
-type CreateInputSource = {
+type RegisterInputSource = {
   values: OrganizationRegisterValues
   schoolId: string | null
   proofFileUrl: string | null
@@ -38,11 +54,12 @@ type CreateInputSource = {
 
 // 교내만 학교를 보내고 연합은 학교를 넣으면 서버가 거절
 // 학생회 세부 구분(councilLevel)은 받지 않기로 함, 백엔드가 필수 조건을 풀기로 함(12-02)
-function toCreateOrganizationInput({
+// 재등록 입력은 팀 사용 여부(noTeam)를 받지 않아 생성 입력에서만 더함
+function toResubmitOrganizationInput({
   values,
   schoolId,
   proofFileUrl,
-}: CreateInputSource): CreateOrganizationInput | null {
+}: RegisterInputSource): ResubmitOrganizationInput | null {
   const { name, type, scope, proofLink, verifiedEmail } = values
   if (type === null || scope === null || verifiedEmail === null) {
     return null
@@ -55,10 +72,43 @@ function toCreateOrganizationInput({
     type,
     scope,
     schoolId: scope === 'CAMPUS' ? schoolId : null,
-    noTeam: false,
     proofLink: toProofLink(proofLink),
     proofFileUrl,
     email: verifiedEmail,
+  }
+}
+
+function toCreateOrganizationInput(source: RegisterInputSource): CreateOrganizationInput | null {
+  const input = toResubmitOrganizationInput(source)
+  return input && { ...input, noTeam: false }
+}
+
+type RejectedOrganization = Pick<
+  MyOrganizationReviewsQuery['me']['memberships'][number]['organization'],
+  'name' | 'type' | 'scope' | 'email' | 'proofLink' | 'proofFileUrl'
+>
+
+// 반려 단체를 고쳐 다시 신청할 때 이전 입력을 채움
+// 이름은 반려 단체 것이라 다시 쓸 수 있고, 메일은 그대로 두면 다시 인증하지 않음
+function toRejectedRegisterValues(organization: RejectedOrganization): OrganizationRegisterValues {
+  const { name, type, scope, email, proofLink, proofFileUrl } = organization
+  return {
+    name,
+    checkedName: name,
+    type,
+    scope,
+    email: email ?? '',
+    emailCode: '',
+    verifiedEmail: email ?? null,
+    proofLink: proofLink ?? '',
+    proofFile: proofFileUrl
+      ? {
+          id: proofFileUrl,
+          status: 'saved',
+          name: getFileNameFromUrl(proofFileUrl) ?? SAVED_PROOF_FILE_NAME,
+          fileUrl: proofFileUrl,
+        }
+      : null,
   }
 }
 
@@ -79,4 +129,11 @@ function getOrganizationEmailError(error: unknown): OrganizationEmailError | nul
   return null
 }
 
-export { getOrganizationEmailError, isCertificationComplete, toCreateOrganizationInput }
+export {
+  getOrganizationEmailError,
+  getProofFileUrl,
+  isCertificationComplete,
+  toCreateOrganizationInput,
+  toRejectedRegisterValues,
+  toResubmitOrganizationInput,
+}

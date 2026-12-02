@@ -393,6 +393,21 @@ export type ReportReason =
   | 'FALSE_INFO'
   | 'INAPPROPRIATE';
 
+/** 규칙은 CreateOrganizationInput과 같고 noTeam은 바꾸지 않음 */
+export type ResubmitOrganizationInput = {
+  /** 학생회는 선택, 그 외 단체는 넣으면 COMMON_400(COUNCIL_LEVEL_NOT_ALLOWED) */
+  councilLevel?: CouncilLevel | null | undefined;
+  /** 저장된 단체 메일과 같으면 다시 인증하지 않음, 바꾸면 verifyOrganizationEmail로 인증해야 함(아니면 COMMON_400 EMAIL_NOT_VERIFIED) */
+  email: string;
+  name: string;
+  proofFileUrl?: string | null | undefined;
+  proofLink?: string | null | undefined;
+  /** 교내면 필수, 연합이면 넣으면 COMMON_400(SCHOOL_NOT_ALLOWED) */
+  schoolId?: string | number | null | undefined;
+  scope: OrganizationScope;
+  type: OrganizationType;
+};
+
 /** 관리자 심사 상태 (단체 등록, 학교 인증) */
 export type ReviewStatus =
   | 'APPROVED'
@@ -643,6 +658,14 @@ export type CreateOrganizationMutationVariables = Exact<{
 
 export type CreateOrganizationMutation = { createOrganization: { id: string, reviewStatus: ReviewStatus } };
 
+export type ResubmitOrganizationMutationVariables = Exact<{
+  id: string | number;
+  input: ResubmitOrganizationInput;
+}>;
+
+
+export type ResubmitOrganizationMutation = { resubmitOrganization: { id: string, reviewStatus: ReviewStatus } };
+
 export type OrganizationNameAvailableQueryVariables = Exact<{
   name: string;
 }>;
@@ -653,7 +676,7 @@ export type OrganizationNameAvailableQuery = { organizationNameAvailable: boolea
 export type MyOrganizationReviewsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyOrganizationReviewsQuery = { me: { memberships: Array<{ role: MemberRole, organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, email: string | null, reviewStatus: ReviewStatus, createdAt: string, school: { name: string } | null } }> } };
+export type MyOrganizationReviewsQuery = { me: { memberships: Array<{ role: MemberRole, organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, email: string | null, reviewStatus: ReviewStatus, rejectReason: string | null, proofLink: string | null, proofFileUrl: string | null, createdAt: string, school: { name: string } | null } }> } };
 
 export type OrganizationApprovalNoticeQueryVariables = Exact<{
   id: string | number;
@@ -1801,6 +1824,14 @@ export const CreateOrganizationDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CreateOrganizationMutation, CreateOrganizationMutationVariables>;
+export const ResubmitOrganizationDocument = new TypedDocumentString(`
+    mutation ResubmitOrganization($id: ID!, $input: ResubmitOrganizationInput!) {
+  resubmitOrganization(id: $id, input: $input) {
+    id
+    reviewStatus
+  }
+}
+    `) as unknown as TypedDocumentString<ResubmitOrganizationMutation, ResubmitOrganizationMutationVariables>;
 export const OrganizationNameAvailableDocument = new TypedDocumentString(`
     query OrganizationNameAvailable($name: String!) {
   organizationNameAvailable(name: $name)
@@ -1818,6 +1849,9 @@ export const MyOrganizationReviewsDocument = new TypedDocumentString(`
         scope
         email
         reviewStatus
+        rejectReason
+        proofLink
+        proofFileUrl
         createdAt
         school {
           name
