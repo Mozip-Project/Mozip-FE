@@ -1,11 +1,13 @@
 'use client'
 
+import Link from 'next/link'
 import { Button } from '@/components/ui/Button/button'
 import { Callout } from '@/components/ui/Callout/callout'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { useManagedPostingQuery } from '@/features/posting/api/organizer/queries'
+import { getPostingEditPath } from '@/features/posting/routes'
 import { getPostingRecruitmentPhase, toPostingDetail } from '@/features/posting/utils/postingDetail'
 import { ApiError } from '@/lib/apiError'
 import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
@@ -55,6 +57,8 @@ function PostingManageDetailContent({
   }
 
   const detail = toPostingDetail(posting)
+  // 서버는 작성 중 공고만 저장 가능
+  const isEditable = posting.status === 'DRAFT'
   // D-day는 마지막 조회 시각 기준, 다시 조회(창 복귀 등)할 때마다 갱신
   const phase = getPostingRecruitmentPhase(
     detail.recruitmentStartsAt,
@@ -68,10 +72,16 @@ function PostingManageDetailContent({
         title={detail.title}
         actions={
           <div className="flex items-center gap-gap-m">
-            {/* TODO: 공고 작성 연결(savePostingDraft) 후 작성 단계 화면으로 이동, 그 전까지 준비 중 안내 */}
-            <Button variant="secondary" size="m" onClick={() => showToast(COMING_SOON_TOAST)}>
-              공고 수정하기
-            </Button>
+            {isEditable ? (
+              <Button asChild variant="secondary" size="m">
+                <Link href={getPostingEditPath(posting.id)}>공고 수정하기</Link>
+              </Button>
+            ) : (
+              // TODO: 게시된 공고 수정 방식 정해지면 연결
+              <Button variant="secondary" size="m" onClick={() => showToast(COMING_SOON_TOAST)}>
+                공고 수정하기
+              </Button>
+            )}
             <PostingNoticeDialog
               postingId={posting.id}
               postingTitle={detail.title}

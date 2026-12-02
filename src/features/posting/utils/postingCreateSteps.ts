@@ -3,7 +3,10 @@ import { postingFormSchema } from '@/features/posting/schemas/postingFormSchema'
 import { postingInfoSchema } from '@/features/posting/schemas/postingInfoSchema'
 import { postingInterviewSchema } from '@/features/posting/schemas/postingInterviewSchema'
 import { postingMethodSchema } from '@/features/posting/schemas/postingMethodSchema'
-import { getPostingScheduleSchema } from '@/features/posting/schemas/postingScheduleSchema'
+import {
+  getPostingScheduleSchema,
+  getSavedPostingScheduleSchema,
+} from '@/features/posting/schemas/postingScheduleSchema'
 import type { ApiFieldError } from '@/lib/apiError'
 import type { DraftStepId } from './postingDraftInput'
 
@@ -55,14 +58,26 @@ function isStepComplete(
   return getStepSchema(stepId, hasInterview)?.safeParse(values).success ?? true
 }
 
-// 이어서 작성할 때 탭으로 갈 수 있는 단계: 입력 조건을 처음 통과하지 못한 단계까지
+// 모집 일정은 저장 안 되는 발표일을 빼고 검사
+function isSavedStepComplete(
+  stepId: PostingCreateStep['id'],
+  values: PostingCreateValues,
+  hasInterview: boolean,
+) {
+  if (stepId === 'schedule') {
+    return getSavedPostingScheduleSchema(hasInterview).safeParse(values).success
+  }
+  return isStepComplete(stepId, values, hasInterview)
+}
+
+// 이어서 작성할 때 탭으로 갈 수 있는 단계: 저장된 값이 처음 막히는 단계까지
 function getInitialFurthestIndex(
   steps: readonly PostingCreateStep[],
   values: PostingCreateValues,
   hasInterview: boolean,
 ) {
   const firstIncompleteIndex = steps.findIndex(
-    ({ id }) => !isStepComplete(id, values, hasInterview),
+    ({ id }) => !isSavedStepComplete(id, values, hasInterview),
   )
   return firstIncompleteIndex === -1 ? steps.length - 1 : firstIncompleteIndex
 }

@@ -66,7 +66,7 @@ function PostingStageLink({ path, ...contentProps }: LnbStageLinkProps) {
   const { postingId } = useParams<{ postingId?: string }>()
   const pathname = usePathname()
 
-  // TODO: 공고 선택 전 메뉴 표시 방식 디자인 확정 후 교체
+  // 공고를 고르기 전에는 비활성
   if (!postingId || contentProps.isDisabled) {
     return <LnbStageItem {...contentProps} isDisabled />
   }

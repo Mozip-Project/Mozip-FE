@@ -26,20 +26,26 @@ const ITEM_CLASS = cn(
 )
 
 const POSTING_PATH = {
+  edit: getPostingEditPath,
   postings: getPostingManageDetailPath,
   documents: getDocumentReviewPath,
   'documents/summary': getDocumentResultPath,
   'interviews/timetable': getInterviewTimetablePath,
 } satisfies Record<string, (postingId: string) => Route>
 
+// 공고를 안 골랐거나 작성 중이면 공고 관리 메뉴는 공고 관리 목록으로
+const POSTING_LIST_PATH = '/manage/postings' satisfies Route
+
 // 서버 렌더링 메뉴에서도 쓰도록 함수 대신 키로 전달
-type LnbSubItemPath = keyof typeof POSTING_PATH
+type LnbSubItemPath = keyof typeof POSTING_PATH | 'postingList'
 
 function getLnbSubItemHrefs(postingId: string | undefined): Partial<Record<LnbSubItemPath, Route>> {
   if (!postingId) {
-    return {}
+    return { postingList: POSTING_LIST_PATH }
   }
   return {
+    postingList: POSTING_LIST_PATH,
+    edit: POSTING_PATH.edit(postingId),
     postings: POSTING_PATH.postings(postingId),
     documents: POSTING_PATH.documents(postingId),
     'documents/summary': POSTING_PATH['documents/summary'](postingId),
@@ -68,7 +74,7 @@ function LnbSubItemLink({ label, path }: LnbSubItemProps) {
   const hrefs = getLnbSubItemHrefs(postingId)
   const href = hrefs[path]
 
-  // TODO: 공고 선택 전 메뉴 표시 방식 디자인 확정 후 교체
+  // 공고 ID를 모르면(정적 렌더링 등) 링크 없이 표시
   if (!href) {
     return (
       <span aria-disabled className={cn(ITEM_CLASS, 'text-disabled')}>
@@ -77,10 +83,8 @@ function LnbSubItemLink({ label, path }: LnbSubItemProps) {
     )
   }
 
-  // 상세 화면에서도 상위 메뉴 표시, 공고 작성·이어서 작성·지원자 관리 화면은 공고 관리 메뉴가 현재 위치가 아님
-  const stageHrefs = postingId
-    ? [getApplicantManagementPath(postingId), getPostingEditPath(postingId)]
-    : []
+  // 상세 화면에서도 상위 메뉴 표시, 새 공고 작성·지원자 관리 화면은 공고 관리 메뉴가 현재 위치가 아님
+  const stageHrefs = postingId ? [getApplicantManagementPath(postingId)] : []
   const current = getClosestActivePath(pathname, [
     ...Object.values(hrefs),
     ...stageHrefs,

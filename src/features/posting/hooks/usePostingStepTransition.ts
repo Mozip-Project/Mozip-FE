@@ -42,8 +42,12 @@ function usePostingStepTransition({
   }
 
   // 면접 시간 설정으로 들어갈 때 바뀐 발표일 기준으로 기간 밖 날짜와 그 날 시간 정리
+  // 발표일이 없으면 면접 시간이 다 지워져 생략
   function syncInterviewSchedule() {
     const { interviewDates, interviewSlots, documentResultDate, finalResultDate } = getValues()
+    if (!documentResultDate || !finalResultDate) {
+      return
+    }
     const dates = filterDatesInInterviewPeriod(interviewDates, documentResultDate, finalResultDate)
     setValue('interviewDates', dates)
     setValue(
