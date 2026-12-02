@@ -11,18 +11,8 @@ import {
   GRADES,
   type ApplicationInfoValues,
 } from '@/features/recruitment/schemas/applicationInfoSchema'
-import type { ApplicantProfile } from '@/features/recruitment/types'
-import type { Grade } from '@/gql/graphql'
+import { GRADE_LABEL, type ApplicantProfile } from '@/features/recruitment/types'
 import { ProfileCard } from './profileCard'
-
-const GRADE_LABEL = {
-  FIRST: '1학년',
-  SECOND: '2학년',
-  THIRD: '3학년',
-  FOURTH: '4학년',
-  FIFTH_OR_ABOVE: '5학년 이상',
-  GRADUATION_DEFERRED: '졸업 유예',
-} satisfies Record<Grade, string>
 
 const GRADE_OPTIONS = GRADES.map((grade) => ({ value: grade, label: GRADE_LABEL[grade] }))
 

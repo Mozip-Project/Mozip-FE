@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import { HttpResponse } from 'msw'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
+import { documentEvaluationHandlers } from '@/features/recruitment/mocks/documentReviewHandlers'
 import type { DocEvaluationApplicationDetailQuery, PostingQuestionsQuery } from '@/gql/graphql'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { server } from '@/mocks/server'
@@ -79,6 +80,8 @@ function createPostingQuestion(
 
 type ResponseOptions = {
   profileSnapshot?: unknown
+  department?: string | null
+  grade?: ApplicationDetail['grade']
   position?: ApplicationDetail['position']
   // 표 문항 열 이름처럼 공고 문항에만 있는 설정, 문항 id별
   questionOptions?: Partial<Record<string, PostingQuestion['options']>>
@@ -90,6 +93,8 @@ function respondWithAnswers(
   answers: DetailAnswer[],
   {
     profileSnapshot = null,
+    department = null,
+    grade = null,
     position = null,
     questionOptions = {},
     postingQuestions = answers.map(({ question }) => ({
@@ -107,6 +112,9 @@ function respondWithAnswers(
             id: 'application-1',
             user: { name: '정세나' },
             position,
+            department,
+            grade,
+            profileImageUrl: null,
             profileSnapshot,
             availableTimes: ['2026-10-21T13:00:00+09:00'],
             answers,
@@ -126,6 +134,11 @@ function respondWithAnswers(
     ),
   )
 }
+
+// 평가하기 화면 기본 응답, 테스트별 응답은 그 위에 덧붙임
+beforeEach(() => {
+  server.use(...documentEvaluationHandlers)
+})
 
 describe('useDocumentEvaluationApplication (MSW)', () => {
   it('모든 답변을 문항 순서대로 번호 붙인 카드로, 파일은 확장자·링크는 주소로 표시', async () => {
@@ -275,20 +288,36 @@ describe('useDocumentEvaluationApplication (MSW)', () => {
     })
   })
 
-  it('제출 시점 프로필의 학교·전화번호를 표시하고, 모양이 다르면 비움', async () => {
+  it('학교·학과·학년은 한 줄로, 전화번호·인증 메일은 제출 시점 프로필로 표시하고 모양이 다르면 비움', async () => {
     respondWithAnswers([], {
-      profileSnapshot: { name: '정세나', phone: '01012345678', school: null },
+      profileSnapshot: {
+        name: '정세나',
+        phone: '01012345678',
+        school: '성균관대학교',
+        schoolEmail: 'sena@example.com',
+        email: 'contact@example.com',
+      },
+      department: '컴퓨터공학과',
+      grade: 'THIRD',
     })
     const { result } = renderApplication('application-1')
     await waitFor(() => expect(result.current.application).toBeDefined())
 
-    expect(result.current.application).toMatchObject({ school: null, phone: '010-1234-5678' })
+    expect(result.current.application).toMatchObject({
+      affiliation: '성균관대학교 컴퓨터공학과 3학년',
+      phone: '010-1234-5678',
+      email: 'sena@example.com',
+    })
 
     respondWithAnswers([], { profileSnapshot: { phone: 1012345678 } })
     const { result: invalidResult } = renderApplication('application-2')
     await waitFor(() => expect(invalidResult.current.application).toBeDefined())
 
-    expect(invalidResult.current.application).toMatchObject({ school: null, phone: null })
+    expect(invalidResult.current.application).toMatchObject({
+      affiliation: null,
+      phone: null,
+      email: null,
+    })
   })
 
   it('공고 문항을 못 받으면 번호를 매길 수 없어 지원서 오류로 처리', async () => {

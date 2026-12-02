@@ -125,6 +125,9 @@ query DocEvaluationApplicationDetail($id: ID!) {
       id
       name
     }
+    department
+    grade
+    profileImageUrl
     profileSnapshot
     availableTimes
     answers {
@@ -516,7 +519,7 @@ query ApplicantOpinions($id: ID!) {
       id
       name
     }
-    docResult
+    profileImageUrl
     posting {
       id
       organization {

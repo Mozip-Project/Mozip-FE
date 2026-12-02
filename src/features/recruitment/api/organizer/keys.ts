@@ -59,4 +59,9 @@ const recruitmentKeys = {
     ['recruitment', 'timetableInterviewers', organizationId] as const,
 }
 
-export { recruitmentKeys }
+const recruitmentMutationKeys = {
+  saveDocEvaluation: (postingId: string, applicationId: string) =>
+    ['recruitment', postingId, 'saveDocEvaluation', applicationId] as const,
+}
+
+export { recruitmentKeys, recruitmentMutationKeys }

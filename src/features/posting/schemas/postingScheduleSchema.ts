@@ -107,11 +107,12 @@ function createPostingScheduleSchema(hasInterview: boolean, requiresResultDates:
 
     const { activityStartDate, activityEndDate } = values
 
-    if (activityStartDate && activityEndDate && activityEndDate < activityStartDate) {
+    // 서버는 같은 날 종료를 거절
+    if (activityStartDate && activityEndDate && activityEndDate <= activityStartDate) {
       context.addIssue({
         code: 'custom',
         path: ['activityEndDate'],
-        message: '활동 종료일은 시작일 이후여야 해요',
+        message: '활동 종료일은 시작일 다음 날부터 선택해 주세요',
       })
     }
   })

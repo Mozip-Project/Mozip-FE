@@ -9,11 +9,7 @@ import type {
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { MOCK_ORGANIZATION_ID } from '@/mocks/mockOrganization'
 import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
-import {
-  findApplication,
-  getApplicationEvaluations,
-  getEvaluationSummary,
-} from './organizerApplicationStore'
+import { findApplication, getApplicationEvaluations } from './organizerApplicationStore'
 
 // organizerApplicationStore의 평가 운영진 세 명(나 + 다른 두 명)과 같은 id, 이름은 모두 가상
 const EVALUATORS: OpinionEvaluatorsQuery['members'] = [
@@ -48,7 +44,7 @@ const applicantOpinionsHandlers = [
             id: application.id,
             user: { name: application.name },
             position: position ? { id: position.id, name: position.name } : null,
-            docResult: getEvaluationSummary(application, posting.status).docResult,
+            profileImageUrl: null,
             posting: { id: posting.id, organization: { id: MOCK_ORGANIZATION_ID } },
           },
           // 서버는 작성 중(DRAFT) 평가를 빼고 줌

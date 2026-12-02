@@ -44,7 +44,7 @@ describe('getPostingScheduleSchema', () => {
     ).toBe(false)
   })
 
-  it('활동 기간은 선택이지만 종료일이 시작일보다 앞서면 실패', () => {
+  it('활동 기간은 선택이지만 종료일이 시작일과 같거나 앞서면 실패', () => {
     expect(isValid({ ...FILLED_SCHEDULE, activityStartDate: '2026-11-01' })).toBe(true)
     expect(
       isValid({
@@ -53,6 +53,20 @@ describe('getPostingScheduleSchema', () => {
         activityEndDate: '2026-10-31',
       }),
     ).toBe(false)
+    expect(
+      isValid({
+        ...FILLED_SCHEDULE,
+        activityStartDate: '2026-11-01',
+        activityEndDate: '2026-11-01',
+      }),
+    ).toBe(false)
+    expect(
+      isValid({
+        ...FILLED_SCHEDULE,
+        activityStartDate: '2026-11-01',
+        activityEndDate: '2026-11-02',
+      }),
+    ).toBe(true)
   })
 
   it('발표일은 모집 마감 다음 날부터, 마감 당일 발표는 실패', () => {

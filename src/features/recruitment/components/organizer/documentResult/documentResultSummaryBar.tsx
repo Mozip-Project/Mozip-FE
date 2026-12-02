@@ -5,7 +5,7 @@ import { useRef, useState, type Ref } from 'react'
 import { Button } from '@/components/ui/Button/button'
 import { SummaryBar } from '@/components/ui/SummaryBar/summaryBar'
 import { getInterviewTimetablePath, getResultNoticePath } from '@/features/recruitment/routes'
-import type { DocumentReviewQuery } from '@/features/recruitment/types'
+import type { DocumentResultPhase, DocumentReviewQuery } from '@/features/recruitment/types'
 import type { DocumentResultTotals } from '@/features/recruitment/types/documentResult'
 import {
   getDocumentResultNextStepMessage,
@@ -30,6 +30,7 @@ type DocumentResultSummaryBarProps = {
   postingId: string
   hasInterview: boolean
   isConfirmed: boolean
+  resultPhase: DocumentResultPhase
   totals: DocumentResultTotals
   visibleHoldCount: number
   // 결과 변경 저장 전·저장 중
@@ -40,6 +41,7 @@ function DocumentResultSummaryBar({
   postingId,
   hasInterview,
   isConfirmed,
+  resultPhase,
   totals,
   visibleHoldCount,
   isSaving,
@@ -47,7 +49,11 @@ function DocumentResultSummaryBar({
   const primaryActionRef = useRef<HTMLButtonElement>(null)
   const primaryLinkRef = useRef<HTMLAnchorElement>(null)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const { status, message, canConfirm } = getDocumentResultSummary(totals, visibleHoldCount)
+  const { status, message, canConfirm } = getDocumentResultSummary(
+    totals,
+    visibleHoldCount,
+    resultPhase,
+  )
   const hasInterviewStep = hasInterviewStepAfterConfirm(hasInterview, totals.passCount)
   // 평가가 남았으면 확정 대신 서류 평가 목록의 평가 전 탭으로 안내
   const hasUnevaluated = totals.totalCount > 0 && !totals.isAllEvaluated
