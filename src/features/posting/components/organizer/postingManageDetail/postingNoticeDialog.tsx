@@ -32,14 +32,11 @@ import {
 } from '@/features/posting/schemas/postingNoticeSchema'
 import type { ResultNoticeVariable } from '@/features/recruitment/types/resultNotice'
 import { ApiError } from '@/lib/apiError'
-import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
+import { useToast } from '@/providers/toastProvider'
 
 const NOTICE_VARIABLES = ['이름', '공고명'] as const satisfies readonly ResultNoticeVariable[]
 // 사람마다 다른 이름은 예시 값으로 미리보기
 const PREVIEW_APPLICANT_NAME = '김모집'
-
-// TODO: 서버가 공지 발송(sendMessages NOTICE·ALL)을 지원하면 true로 변경
-const CAN_SEND_NOTICE = false
 
 const NOTICE_FIELDS = ['subject', 'body'] as const satisfies readonly (keyof PostingNoticeValues)[]
 
@@ -158,13 +155,7 @@ function PostingNoticeForm({
     }
   }
 
-  // TODO: 발송 완료 안내 디자인 확인 필요, 지금은 팝업 닫고 토스트
   function handleSend(values: PostingNoticeValues) {
-    // 보내기 버튼과 제목 칸 Enter 제출 모두 여기서 차단
-    if (!CAN_SEND_NOTICE) {
-      showToast(COMING_SOON_TOAST)
-      return
-    }
     if (isPending || isSendingRef.current) {
       return
     }
