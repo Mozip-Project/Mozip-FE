@@ -142,7 +142,7 @@ describe('ProfileStep 기본정보 입력', () => {
     expect(submitButton).toBeEnabled()
   })
 
-  it('사진은 JPG·PNG 5MB 이하만, 아니면 안내', async () => {
+  it('사진은 JPG·PNG 10MB 이하만, 아니면 안내', async () => {
     const user = userEvent.setup({ applyAccept: false })
     renderProfileStep()
 
@@ -152,21 +152,21 @@ describe('ProfileStep 기본정보 입력', () => {
     )
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      '5MB 이하의 JPG · PNG 파일만 올릴 수 있어요.',
+      '10MB 이하의 JPG · PNG 파일만 올릴 수 있어요.',
     )
-    expect(screen.queryByText('JPG · PNG · 최대 5MB')).not.toBeInTheDocument()
+    expect(screen.queryByText('JPG · PNG · 최대 10MB')).not.toBeInTheDocument()
   })
 
-  it('서버 제한(5MB)을 넘는 사진은 고르지 않고 안내', async () => {
+  it('10MB를 넘는 사진은 고르지 않고 안내', async () => {
     const user = userEvent.setup()
     renderProfileStep()
     const oversizedPhoto = new File(['png'], 'photo.png', { type: 'image/png' })
-    Object.defineProperty(oversizedPhoto, 'size', { value: 5 * 1024 * 1024 + 1 })
+    Object.defineProperty(oversizedPhoto, 'size', { value: 10 * 1024 * 1024 + 1 })
 
     await user.upload(screen.getByLabelText('이미지 업로드'), oversizedPhoto)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      '5MB 이하의 JPG · PNG 파일만 올릴 수 있어요.',
+      '10MB 이하의 JPG · PNG 파일만 올릴 수 있어요.',
     )
   })
 
