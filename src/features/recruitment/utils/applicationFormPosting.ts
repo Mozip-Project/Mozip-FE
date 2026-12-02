@@ -1,5 +1,10 @@
-import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
+import {
+  POSTING_FILE_TYPE_BY_SERVER_VALUE,
+  type PostingPosition,
+  type PostingQuestion,
+} from '@/features/posting/types'
 import type { ApplicationFormPosting } from '@/features/recruitment/types'
+import { toActivityColumns } from '@/features/recruitment/utils/activityTable'
 import type { MyApplicationResponse } from '@/features/recruitment/utils/applicationDraft'
 import type { PostingApplicationFormQuery } from '@/gql/graphql'
 import { getIntervalStartTimes, toSlotKey } from '@/utils/timeSlot'
@@ -10,6 +15,8 @@ type InterviewTimeRangeResponse = ApplicationFormPostingResponse['interviewTimeR
 
 // 공고 작성 명세 기본값
 const DEFAULT_TEXT_MAX_LENGTH = 500
+// 서버 설명의 활동 경험 최대 행 기본값
+const DEFAULT_MAX_ACTIVITY_COUNT = 3
 const INTERVIEW_AVAILABILITY_QUESTION_ID = 'interview-time'
 
 function bySortOrder(a: { sortOrder: number }, b: { sortOrder: number }) {
@@ -27,20 +34,30 @@ function toPostingQuestion(question: QuestionResponse): PostingQuestion | null {
   switch (question.type) {
     case 'TEXT':
       return { ...base, type: 'text', maxLength: question.maxLength ?? DEFAULT_TEXT_MAX_LENGTH }
-    // TODO: 서버 파일 문항에 파일·링크·형식 설정이 생기면 연결, 서버 첨부 허용 형식이 PDF뿐
+    // 서버가 설정 없는 문항의 첨부를 거절해 빈 설정은 받지 않음으로
     case 'FILE_LINK':
       return {
         ...base,
         type: 'file',
-        acceptsFile: true,
-        acceptsLink: true,
-        fileTypes: ['pdf'],
+        acceptsFile: question.options?.acceptFile ?? false,
+        acceptsLink: question.options?.acceptLink ?? false,
+        fileTypes: (question.options?.fileTypes ?? []).map(
+          (fileType) => POSTING_FILE_TYPE_BY_SERVER_VALUE[fileType],
+        ),
       }
-    // 활동 경험은 서버 문항 유형에 없고, 선택형·표는 공고 작성에서 만들 수 없어 지원서 화면 미지원
-    case 'ACTIVITY':
+    // 활동 경험은 표로 옴
+    case 'TABLE':
+      return {
+        ...base,
+        type: 'activity',
+        activityFields: toActivityColumns(question.options?.columns).filter(
+          (column) => column !== 'name',
+        ),
+        maxActivityCount: question.options?.maxRows ?? DEFAULT_MAX_ACTIVITY_COUNT,
+      }
+    // 선택형은 공고 작성에서 만들 수 없어 지원서 화면 미지원
     case 'SINGLE_CHOICE':
     case 'MULTI_CHOICE':
-    case 'TABLE':
       return null
   }
 }
@@ -110,8 +127,7 @@ function getQuestionsFor(
 }
 
 function toApplicationFormPosting(posting: ApplicationFormPostingResponse): ApplicationFormPosting {
-  // TODO: 서버에 공고 프로필 사진 필수 여부가 생기면 연결
-  const common = { title: posting.title, requiresProfilePhoto: false }
+  const common = { title: posting.title, requiresProfilePhoto: posting.profilePhotoRequired }
 
   if (posting.noPosition) {
     return { ...common, positions: null, questions: getQuestionsFor(posting, null) }

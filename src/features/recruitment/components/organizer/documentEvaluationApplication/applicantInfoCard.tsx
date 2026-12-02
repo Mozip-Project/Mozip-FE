@@ -5,8 +5,8 @@ import { Badge } from '@/components/ui/Badge/badge'
 
 type ApplicantInfoCardProps = {
   name: string
-  // 학교 미인증이면 null
-  school: string | null
+  photoUrl: string | null
+  affiliation: string | null
   // 포지션 없는 모집은 null
   position: string | null
   phone: string | null
@@ -14,18 +14,25 @@ type ApplicantInfoCardProps = {
 }
 
 // 제출 시점 프로필에 없는 항목은 칸을 비움
-function ApplicantInfoCard({ name, school, position, phone, email }: ApplicantInfoCardProps) {
+function ApplicantInfoCard({
+  name,
+  photoUrl,
+  affiliation,
+  position,
+  phone,
+  email,
+}: ApplicantInfoCardProps) {
   const hasContact = Boolean(phone || email)
 
   return (
     <section className="flex min-w-70 flex-col gap-gap-l rounded-l border border-neutral-muted bg-layer-default p-padding-xl">
       <div className="flex items-start gap-gap-m">
-        <Avatar size={48} />
+        <Avatar size={48} src={photoUrl} />
         <div className="flex min-w-0 flex-1 flex-col gap-gap-xxs">
           <h2 className="truncate text-headline1 font-semibold text-neutral">{name}</h2>
-          {school && (
+          {affiliation && (
             <p className="line-clamp-3 text-label1 font-medium break-words text-neutral-subtle">
-              {school}
+              {affiliation}
             </p>
           )}
         </div>

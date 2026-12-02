@@ -126,7 +126,10 @@ query OrganizationApprovalNotice($id: ID!) {
 }
 
 mutation MarkApprovalNoticeSeen($organizationId: ID!) {
-  markApprovalNoticeSeen(organizationId: $organizationId)
+  markApprovalNoticeSeen(organizationId: $organizationId) {
+    id
+    approvalNoticeSeenAt
+  }
 }
 
 query OrganizationOpening($id: ID!) {

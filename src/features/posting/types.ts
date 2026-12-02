@@ -2,10 +2,9 @@ import type {
   PostingQuestionActivityField,
   PostingFileType,
 } from '@/features/posting/schemas/postingFormSchema'
-import type { OrganizationField, OrganizationType } from '@/gql/graphql'
+import type { FileType, OrganizationField, OrganizationType } from '@/gql/graphql'
 import type { Route } from 'next'
 
-// TODO: 공고 목록 API 명세 확정 후 필터 값을 서버 enum으로 교체
 const POSTING_SCOPES = ['campus', 'union'] as const
 const POSTING_ACTIVITY_TYPES = ['club', 'society', 'studentCouncil'] as const
 const POSTING_ACTIVITY_FIELDS = [
@@ -96,6 +95,34 @@ type PostingQuestionBase = {
   description: string | null
   isRequired: boolean
 }
+
+// 활동 경험 문항은 서버 TABLE
+const ACTIVITY_QUESTION_COLUMNS = ['name', 'period', 'role', 'achievement'] as const
+
+type ActivityQuestionColumn = (typeof ACTIVITY_QUESTION_COLUMNS)[number]
+
+// 서버에 저장되는 열 이름이라 문구 변경 금지
+const ACTIVITY_QUESTION_COLUMN_TITLE = {
+  name: '활동명',
+  period: '활동 기간',
+  role: '역할',
+  achievement: '주요 성과',
+} satisfies Record<ActivityQuestionColumn, string>
+
+// 파일 문항 허용 형식의 서버 값
+const POSTING_FILE_TYPE_SERVER_VALUE = {
+  pdf: 'PDF',
+  image: 'IMAGE',
+  ppt: 'PPT',
+  mp4: 'MP4',
+} satisfies Record<PostingFileType, FileType>
+
+const POSTING_FILE_TYPE_BY_SERVER_VALUE = {
+  PDF: 'pdf',
+  IMAGE: 'image',
+  PPT: 'ppt',
+  MP4: 'mp4',
+} satisfies Record<FileType, PostingFileType>
 
 // TODO: 지원서 API 명세 확정 후 문항 유형별 필드를 서버 응답 기준으로 교체, 지금은 운영진 공고 작성 문항 기준
 type PostingQuestion =
@@ -198,18 +225,29 @@ type PostingListItem = {
   thumbnailSrc?: string
 }
 
+// 게시된 공고 수정에서 이미 지난 모집 시작·마감, 서버가 변경을 거절해 잠그고 빈 값 전송
+type RecruitTimeLock = {
+  isStartLocked: boolean
+  isEndLocked: boolean
+}
+
 export {
+  ACTIVITY_QUESTION_COLUMN_TITLE,
+  ACTIVITY_QUESTION_COLUMNS,
   INTERVIEW_SLOT_MINUTES,
   POSTING_ACTIVITY_FIELD_LABEL,
   POSTING_ACTIVITY_FIELDS,
   POSTING_ACTIVITY_TYPE_LABEL,
   POSTING_ACTIVITY_TYPES,
+  POSTING_FILE_TYPE_BY_SERVER_VALUE,
+  POSTING_FILE_TYPE_SERVER_VALUE,
   POSTING_SCOPE_LABEL,
   POSTING_SCOPES,
   POSTING_SORT_LABEL,
   POSTING_SORTS,
 }
 export type {
+  ActivityQuestionColumn,
   OrganizationOngoingPosting,
   PostingActivityField,
   PostingActivityType,
@@ -230,4 +268,5 @@ export type {
   PostingRichTextRun,
   PostingScope,
   PostingSort,
+  RecruitTimeLock,
 }

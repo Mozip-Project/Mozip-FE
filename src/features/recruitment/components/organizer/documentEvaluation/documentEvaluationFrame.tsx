@@ -31,7 +31,7 @@ type DocumentEvaluationFrameProps = {
 function DocumentEvaluationFrame({ children }: DocumentEvaluationFrameProps) {
   return (
     <div data-slot={DOCUMENT_EVALUATION_BODY_SLOT} className="flex flex-col gap-gap-xl">
-      <StickyTopBar className="-mb-gap-xl pb-gap-xl">
+      <StickyTopBar className="-mb-[calc(var(--spacing-gap-xl)-1px)] pb-[calc(var(--spacing-gap-xl)-1px)]">
         <MeasuredHeader>
           <Suspense>
             <BackToList />

@@ -44,6 +44,12 @@ async function uploadApplicationAttachment(file: File) {
   return fileKey
 }
 
+// 지원서 사진은 PROFILE_IMAGE 용도로 업로드
+async function uploadApplicationPhoto(file: File) {
+  const { fileKey } = await uploadFile(file, 'PROFILE_IMAGE')
+  return fileKey
+}
+
 async function getMyApplications() {
   const data = await requestGraphQL(MyApplicationsDocument)
   return data.myApplications
@@ -63,4 +69,5 @@ export {
   saveApplicationDraft,
   submitApplication,
   uploadApplicationAttachment,
+  uploadApplicationPhoto,
 }

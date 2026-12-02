@@ -155,8 +155,8 @@ function toPostingDetail(posting: PostingResponse): PostingDetail {
     membershipFee: formatFee(posting.fee),
     recruitmentStartsAt: posting.recruitStartAt,
     recruitmentEndsAt: posting.recruitEndAt,
-    documentResultDate: toSeoulDate(posting.docResultAt),
-    finalResultDate: toSeoulDate(posting.finalResultAt),
+    documentResultDate: toSeoulDate(posting.docResultScheduledAt),
+    finalResultDate: toSeoulDate(posting.finalResultScheduledAt),
     coverImageUrl: getCoverImageUrl(posting.images),
     content: parsePostingContentHtml(posting.content),
     positions: posting.noPosition
@@ -198,12 +198,12 @@ function getPostingScheduleRows(detail: PostingSummarySource): PostingSummaryRow
         : null,
   }
 
-  // 면접 없는 모집은 서류 결과일이 결과 발표일
+  // 면접 없는 모집은 최종 발표일 하나만 저장, 그 날짜가 결과 발표
   // TODO: 포지션 없는 모집(학생회) Figma 갱신 후 '결과 발표' 이름 확인
   if (!detail.hasInterview) {
     return [
       recruitmentPeriod,
-      { label: '결과 발표', value: formatResultDate(detail.documentResultDate) },
+      { label: '결과 발표', value: formatResultDate(detail.finalResultDate) },
     ].filter(hasValue)
   }
 

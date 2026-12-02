@@ -1,6 +1,10 @@
 import type { AttachmentItem } from '@/components/ui/AttachmentItem/attachmentItem'
-import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
-import type { DocResult, FinalResult } from '@/gql/graphql'
+import type {
+  ActivityQuestionColumn,
+  PostingPosition,
+  PostingQuestion,
+} from '@/features/posting/types'
+import type { DocResult, FinalResult, Grade } from '@/gql/graphql'
 import type { ComponentProps } from 'react'
 
 const DOCUMENT_REVIEW_PAGE_SIZE = 10
@@ -26,6 +30,15 @@ const DOCUMENT_REVIEW_SORT_LABEL = {
   nameAsc: '이름 가나다순',
   nameDesc: '이름 역순',
 } satisfies Record<DocumentReviewSort, string>
+
+const GRADE_LABEL = {
+  FIRST: '1학년',
+  SECOND: '2학년',
+  THIRD: '3학년',
+  FOURTH: '4학년',
+  FIFTH_OR_ABOVE: '5학년 이상',
+  GRADUATION_DEFERRED: '졸업 유예',
+} satisfies Record<Grade, string>
 
 // 평가 버튼, 결과 확정 뒤에는 평가 보기만 가능
 type DocumentReviewAction = 'evaluate' | 'edit' | 'view'
@@ -116,7 +129,7 @@ type ApplicationFormPosting = {
   requiresProfilePhoto: boolean
 }
 
-type ActivityColumn = 'name' | 'period' | 'role' | 'achievement'
+type ActivityColumn = ActivityQuestionColumn
 
 // 지원자가 끈 항목이나 비운 칸은 값 없음
 type Activity = Partial<Record<ActivityColumn, string>>
@@ -190,6 +203,7 @@ export {
   DOCUMENT_REVIEW_SORTS,
   DOCUMENT_REVIEW_STATUS_LABEL,
   DOCUMENT_REVIEW_STATUSES,
+  GRADE_LABEL,
 }
 export type {
   Activity,

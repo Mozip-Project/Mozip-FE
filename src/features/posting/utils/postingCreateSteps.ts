@@ -55,7 +55,7 @@ function isStepComplete(
   return getStepSchema(stepId, hasInterview)?.safeParse(values).success ?? true
 }
 
-// 이어서 작성할 때 탭으로 갈 수 있는 단계: 입력 조건을 처음 통과하지 못한 단계까지
+// 이어서 작성할 때 탭으로 갈 수 있는 단계: 저장된 값이 처음 막히는 단계까지
 function getInitialFurthestIndex(
   steps: readonly PostingCreateStep[],
   values: PostingCreateValues,

@@ -11,15 +11,40 @@ import { QuestionBuilder } from './questionBuilder'
 
 const PROFILE_TOOLTIP_OFFSET_PX = 3
 
+// request는 다음을 누를 때마다 증가
+type QuestionIssueReveal = {
+  setIndex: number
+  questionId: string
+  request: number
+}
+
 type PostingFormStepProps = {
   control: Control<PostingCreateValues>
   positionNames: string[]
+  issueReveal: QuestionIssueReveal | null
 }
 
-function PostingFormStep({ control, positionNames }: PostingFormStepProps) {
+function PostingFormStep({ control, positionNames, issueReveal }: PostingFormStepProps) {
   const [activeSetIndex, setActiveSetIndex] = useState(0)
   const [isProfilePhotoInfoOpen, setIsProfilePhotoInfoOpen] = useState(false)
+  // 단계에 들어오기 전 요청은 무시
+  const [handledRequest, setHandledRequest] = useState(issueReveal?.request ?? 0)
+  const [revealedQuestion, setRevealedQuestion] = useState<QuestionIssueReveal | null>(null)
+  const [hasRevealedIssues, setHasRevealedIssues] = useState(false)
   const hasPositionTabs = positionNames.length > 0
+
+  if (issueReveal && issueReveal.request !== handledRequest) {
+    setHandledRequest(issueReveal.request)
+    setRevealedQuestion(issueReveal)
+    setHasRevealedIssues(true)
+    setActiveSetIndex(issueReveal.setIndex)
+  }
+
+  // 탭을 직접 바꾸면 보여 준 문항 해제
+  function handleTabChange(value: string) {
+    setActiveSetIndex(Number(value))
+    setRevealedQuestion(null)
+  }
 
   // hover 외 클릭·터치로도 안내 노출, Radix 트리거의 클릭 닫힘 방지
   function handleProfilePhotoInfoClick(event: MouseEvent<HTMLButtonElement>) {
@@ -28,11 +53,7 @@ function PostingFormStep({ control, positionNames }: PostingFormStepProps) {
   }
 
   const tabs = hasPositionTabs && (
-    <Tabs
-      value={String(activeSetIndex)}
-      onValueChange={(value) => setActiveSetIndex(Number(value))}
-      className="self-stretch"
-    >
+    <Tabs value={String(activeSetIndex)} onValueChange={handleTabChange} className="self-stretch">
       <TabsList aria-label="모집 포지션" className="h-full gap-gap-s">
         {positionNames.map((positionName, index) => (
           <TabsTrigger key={`${positionName}-${index}`} value={String(index)}>
@@ -43,12 +64,16 @@ function PostingFormStep({ control, positionNames }: PostingFormStepProps) {
     </Tabs>
   )
 
-  // 탭을 바꾸면 문항 선택·드래그 상태를 새로 시작
+  // 탭을 바꾸거나 빈 문항을 보여 줄 때 선택·드래그 상태 초기화
   return (
     <QuestionBuilder
-      key={activeSetIndex}
+      key={`${activeSetIndex}-${handledRequest}`}
       control={control}
       setIndex={activeSetIndex}
+      revealedQuestionId={
+        revealedQuestion?.setIndex === activeSetIndex ? revealedQuestion.questionId : null
+      }
+      shouldMarkIssues={hasRevealedIssues}
       tabs={tabs}
       profilePhotoField={
         <Controller
@@ -87,3 +112,4 @@ function PostingFormStep({ control, positionNames }: PostingFormStepProps) {
 }
 
 export { PostingFormStep }
+export type { QuestionIssueReveal }

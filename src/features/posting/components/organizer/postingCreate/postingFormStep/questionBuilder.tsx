@@ -8,7 +8,11 @@ import { ActionMenu } from '@/components/ui/ActionMenu/actionMenu'
 import { DropdownMenuItem } from '@/components/ui/DropdownMenu/dropdownMenu'
 import { useQuestionList } from '@/features/posting/hooks/useQuestionList'
 import type { PostingCreateValues } from '@/features/posting/schemas/postingCreateValues'
-import { QUESTION_TYPES, type PostingQuestion } from '@/features/posting/schemas/postingFormSchema'
+import {
+  hasQuestionIssue,
+  QUESTION_TYPES,
+  type PostingQuestion,
+} from '@/features/posting/schemas/postingFormSchema'
 import type { QuestionTemplateId } from '@/features/posting/utils/postingQuestions'
 import { useDragAutoScroll } from '@/hooks/useDragAutoScroll'
 import { useDragReorder } from '@/hooks/useDragReorder'
@@ -28,23 +32,33 @@ const EMPTY_TITLE_TEXT = '질문을 작성해 주세요'
 type QuestionBuilderProps = {
   control: Control<PostingCreateValues>
   setIndex: number
+  revealedQuestionId: string | null
+  shouldMarkIssues: boolean
   tabs: ReactNode
   profilePhotoField: ReactNode
 }
 
-function QuestionBuilder({ control, setIndex, tabs, profilePhotoField }: QuestionBuilderProps) {
+function QuestionBuilder({
+  control,
+  setIndex,
+  revealedQuestionId,
+  shouldMarkIssues,
+  tabs,
+  profilePhotoField,
+}: QuestionBuilderProps) {
   const {
     fields,
     questions,
     selectedIndex,
     addedId,
+    revealedId,
     moveMessage,
     addQuestion,
     addTemplateQuestions,
     selectQuestion,
     moveQuestion,
     removeQuestion,
-  } = useQuestionList({ control, setIndex })
+  } = useQuestionList({ control, setIndex, revealedQuestionId })
   const addBarRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLOListElement>(null)
   const drag = useDragReorder({ listRef, onMove: moveQuestion })
@@ -73,10 +87,10 @@ function QuestionBuilder({ control, setIndex, tabs, profilePhotoField }: Questio
 
   return (
     <div className="flex flex-col gap-gap-xl">
-      {/* 공고 작성 고정 바(제목·단계 줄) 바로 아래에 이어서 고정 */}
+      {/* 공고 작성 고정 바 바로 아래에 고정, 오른쪽 배경 연장은 설정 패널 그림자 가림 */}
       <div
         ref={addBarRef}
-        className="sticky-below-gnb z-10 flex items-end justify-between border-b border-neutral-subtle bg-layer-default [--sticky-offset:var(--sticky-top-bar-height)]"
+        className="sticky-below-gnb z-10 flex items-end justify-between border-b border-neutral-subtle bg-layer-default shadow-[24px_0_0_var(--background-color-layer-default)] [--sticky-offset:var(--sticky-top-bar-height)]"
       >
         {tabs || <span />}
         <div className="flex items-center gap-gap-xs pb-1.5">
@@ -135,6 +149,10 @@ function QuestionBuilder({ control, setIndex, tabs, profilePhotoField }: Questio
                     description={question.description.trim() || undefined}
                     required={question.isRequired}
                     isSelected={isSelected}
+                    // 방금 추가한 문항은 표시 미룸
+                    hasIssue={
+                      shouldMarkIssues && field.id !== addedId && hasQuestionIssue(question)
+                    }
                     onSelect={() => selectQuestion(field.id)}
                     actions={
                       isSelected && (
@@ -179,6 +197,7 @@ function QuestionBuilder({ control, setIndex, tabs, profilePhotoField }: Questio
                       questionIndex={index}
                       type={question.type}
                       shouldFocusTitle={field.id === addedId}
+                      shouldFocusIssue={field.id === revealedId}
                     />
                   </div>
                 )}

@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query'
 import {
   MESSAGE_ALREADY_SENT_CODE,
   RESULT_NOTICE_POLL_INTERVAL_MS,
@@ -41,7 +47,7 @@ import {
   startInterviewTimetableEdit,
   updateInterview,
 } from './api'
-import { recruitmentKeys } from './keys'
+import { recruitmentKeys, recruitmentMutationKeys } from './keys'
 
 const DOC_RESULT_CONFIRMED_CODE = 'EVALUATION_423'
 
@@ -119,10 +125,11 @@ function useMyDocEvaluationQuery(postingId: string, applicationId: string) {
 
 type DocEvaluationChips = Awaited<ReturnType<typeof getDocEvaluationApplicationChips>>
 
-function useSaveDocEvaluationMutation(postingId: string) {
+function useSaveDocEvaluationMutation(postingId: string, applicationId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: recruitmentMutationKeys.saveDocEvaluation(postingId, applicationId),
     mutationFn: saveDocEvaluation,
     // 자동, 이탈, 저장 버튼 저장을 보낸 순서대로 처리해 늦게 도착한 이전 저장이 최신 평가를 덮지 않도록 처리
     scope: { id: `doc-evaluation-${postingId}` },
@@ -161,6 +168,15 @@ function useSaveDocEvaluationMutation(postingId: string) {
       }
     },
   })
+}
+
+// 화면을 떠난 뒤 끝나지 않은 이탈 저장 포함
+function useIsSavingDocEvaluation(postingId: string, applicationId: string) {
+  return (
+    useIsMutating({
+      mutationKey: recruitmentMutationKeys.saveDocEvaluation(postingId, applicationId),
+    }) > 0
+  )
 }
 
 // 조건 변경 중에는 같은 공고의 이전 목록 유지
@@ -414,6 +430,7 @@ export {
   useInterviewTimetableMutations,
   useInterviewTimetablePostingQuery,
   useInterviewTimetableQuery,
+  useIsSavingDocEvaluation,
   useMyDocEvaluationQuery,
   useOpinionEvaluatorsQuery,
   usePostingApplicationsQuery,

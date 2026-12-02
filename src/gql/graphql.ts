@@ -4,14 +4,6 @@ type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
-export type ActivityField =
-  | 'ACHIEVEMENT'
-  /** 활동명. 끄면 접힌 제목이 '활동 경험 1, 2...'로 고정 */
-  | 'NAME'
-  /** 활동 기간 YYYY.MM ~ YYYY.MM */
-  | 'PERIOD'
-  | 'ROLE';
-
 export type AnswerInput = {
   /** FILE_LINK 문항만 */
   attachments?: Array<AttachmentInput> | null | undefined;
@@ -24,8 +16,13 @@ export type ApplicationInput = {
   answers?: Array<AnswerInput> | null | undefined;
   /** 면접 가능 시간 블록의 시작 시각 목록. 면접 없는 공고면 무시 */
   availableTimes?: Array<string> | null | undefined;
+  /** 최대 100자. positionId/answers/availableTimes처럼 통째로 덮어씀 */
+  department?: string | null | undefined;
+  grade?: Grade | null | undefined;
   /** null = 포지션 없는 모집 */
   positionId?: string | number | null | undefined;
+  /** 파일 업로드 URL 발급(purpose=PROFILE_IMAGE)으로 받은 fileKey. 통째로 덮어씀 */
+  profileImageFileKey?: string | null | undefined;
 };
 
 /** 지원서 목록 정렬. 지원자 관리와 서류 평가 목록이 같이 쓴다. 취합 목록 정렬은 DocSummarySort */
@@ -71,13 +68,14 @@ export type CouncilLevel =
   | 'UNIVERSITY';
 
 export type CreateOrganizationInput = {
-  /** 학생회면 필수, 그 외 단체는 넣으면 COMMON_400 (reason COUNCIL_LEVEL_NOT_ALLOWED) */
+  /** 학생회는 선택, 그 외 단체는 넣으면 COMMON_400 (reason COUNCIL_LEVEL_NOT_ALLOWED) */
   councilLevel?: CouncilLevel | null | undefined;
-  /** 10분 안에 인증한 메일, 아니면 COMMON_400(EMAIL_NOT_VERIFIED). 다른 단체가 쓰는 메일 ORG_409(EMAIL_ALREADY_USED) */
+  /** verifyOrganizationEmail로 10분 안에 인증한 메일. 인증 전이거나 10분이 지났으면 COMMON_400 (reason EMAIL_NOT_VERIFIED), 미승인되지 않은 단체가 쓰는 메일이면 ORG_409 (reason EMAIL_ALREADY_USED) */
   email: string;
+  /** 1~50자, 앞뒤 공백은 지우고 저장. 미승인되지 않은 단체와 겹치면 ORG_409 (reason NAME_DUPLICATED). 대소문자는 무시하고 비교 */
   name: string;
   noTeam?: boolean;
-  /** 개발 서버에서 proofFileUrl 대신 받음, schema:pull 후 삭제. 파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey */
+  /** 파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey */
   proofFileKey?: string | null | undefined;
   proofFileUrl?: string | null | undefined;
   proofLink?: string | null | undefined;
@@ -141,10 +139,27 @@ export type EmailWarning =
   /** 흔한 메일 도메인 또는 학교 메일 도메인과 한 글자만 다름 (gmal.com -> gmail.com) */
   | 'SUSPICIOUS_DOMAIN';
 
+/** FILE_LINK 문항이 파일로 받을 수 있는 형식 */
+export type FileType =
+  | 'IMAGE'
+  | 'MP4'
+  | 'PDF'
+  | 'PPT';
+
 export type FinalResult =
   | 'FAIL'
   | 'PASS'
   | 'PENDING';
+
+export type Grade =
+  /** 5학년 이상 */
+  | 'FIFTH_OR_ABOVE'
+  | 'FIRST'
+  | 'FOURTH'
+  /** 졸업 유예 */
+  | 'GRADUATION_DEFERRED'
+  | 'SECOND'
+  | 'THIRD';
 
 /** 면접 칸 하나에 넣을 값. null인 필드는 그대로 둠 */
 export type InterviewInput = {
@@ -216,6 +231,12 @@ export type MyDocEvaluationStatus =
   /** 저장 버튼으로 저장함 */
   | 'SAVED';
 
+/** 공지 모달의 받는 사람 선택. 값은 MessageTarget과 같음 */
+export type NoticeRecipientType =
+  | 'ALL'
+  | 'FAIL'
+  | 'PASS';
+
 /** 알림 탭(지원자/운영진), 알림 설정 토글, 출처 라벨, 이동 화면을 type으로 정함 */
 export type NotificationType =
   | 'DOC_RESULT'
@@ -286,12 +307,16 @@ export type PostingDraftInput = {
   /** 0분 이상 */
   breakMinutes?: number | null | undefined;
   content?: string | null | undefined;
+  /** 서류 결과 발표 예정일(안내용). 생략/null = 기존 값 유지 (recruitStartAt/recruitEndAt과 같은 방식, 지울 수는 없음) */
+  docResultScheduledAt?: string | null | undefined;
   /** 4단계 questions */
   docScorePerQuestion?: boolean | null | undefined;
   /** 최대 200자. 생략 = 기존 값 유지, null = 지움 */
   eligibilityNote?: string | null | undefined;
   /** 최대 50자. 생략 = 기존 값 유지, null = 지움 */
   fee?: string | null | undefined;
+  /** 최종 결과 발표 예정일(안내용). 생략/null = 기존 값 유지 */
+  finalResultScheduledAt?: string | null | undefined;
   /** 3단계 interview */
   hasInterview?: boolean | null | undefined;
   /** 최대 5장 */
@@ -306,6 +331,8 @@ export type PostingDraftInput = {
   /** 2단계 positions */
   noPosition?: boolean | null | undefined;
   positions?: Array<PositionInput> | null | undefined;
+  /** 지원자 프로필 사진 필수 여부 */
+  profilePhotoRequired?: boolean | null | undefined;
   questions?: Array<QuestionInput> | null | undefined;
   recruitEndAt?: string | null | undefined;
   recruitStartAt?: string | null | undefined;
@@ -317,16 +344,19 @@ export type PostingDraftInput = {
   title?: string | null | undefined;
 };
 
-/** 모집 중 공고 목록 필터 */
+/** 모집 중 공고 목록 필터. 같은 필터 안의 값은 OR, 필터끼리는 AND. null 또는 빈 배열이면 전체 */
 export type PostingFilter = {
   /** 마감 3일 이내 */
   closingSoon?: boolean | null | undefined;
-  /** TODO: 기준 데이터가 아직 없어 받기만 하고 적용하지 않음 */
-  fields?: Array<string> | null | undefined;
+  /** 활동 분야. 단체 분야 중 하나라도 포함되면 표시 */
+  fields?: Array<OrganizationField> | null | undefined;
   hasInterview?: boolean | null | undefined;
   keyword?: string | null | undefined;
+  /** 활동 유형. CLUB = 동아리, ACADEMIC = 학회, STUDENT_COUNCIL = 학생회 */
   organizationTypes?: Array<OrganizationType> | null | undefined;
   schoolId?: string | number | null | undefined;
+  /** 공고 범위. CAMPUS = 교내, UNION = 연합 */
+  scopes?: Array<OrganizationScope> | null | undefined;
 };
 
 export type PostingImageInput = {
@@ -373,19 +403,26 @@ export type QuestionInput = {
 
 /** 해당 유형 값만 채움 */
 export type QuestionOptionsInput = {
+  /** FILE_LINK 파일 업로드 받기. acceptFile/acceptLink 중 하나는 true여야 함 */
+  acceptFile?: boolean | null | undefined;
+  /** FILE_LINK URL 링크 받기 */
+  acceptLink?: boolean | null | undefined;
   choices?: Array<string> | null | undefined;
+  /** TABLE 열 이름. 활동 경험이면 켠 입력 항목 이름 */
   columns?: Array<string> | null | undefined;
+  /** acceptFile이 true면 1개 이상 필요 */
+  fileTypes?: Array<FileType> | null | undefined;
   /** 1 이상 */
   maxFiles?: number | null | undefined;
-  /** 1 이상 */
+  /** 1 이상. 활동 경험 기본값은 3 */
   maxRows?: number | null | undefined;
 };
 
 export type QuestionType =
-  | 'ACTIVITY'
   | 'FILE_LINK'
   | 'MULTI_CHOICE'
   | 'SINGLE_CHOICE'
+  /** 행 단위 입력. 활동 경험 문항도 별도 유형 없이 이걸로 표현함 (options.columns/maxRows 참고) */
   | 'TABLE'
   | 'TEXT';
 
@@ -395,17 +432,16 @@ export type ReportReason =
   | 'FALSE_INFO'
   | 'INAPPROPRIATE';
 
-/** 규칙은 CreateOrganizationInput과 같고 noTeam은 바꾸지 않음 */
+/** 미승인 단체 재등록 입력. 규칙은 CreateOrganizationInput과 같고 팀 사용 여부(noTeam)는 바꾸지 않음 */
 export type ResubmitOrganizationInput = {
-  /** 학생회는 선택, 그 외 단체는 넣으면 COMMON_400(COUNCIL_LEVEL_NOT_ALLOWED) */
   councilLevel?: CouncilLevel | null | undefined;
-  /** 저장된 단체 메일과 같으면 다시 인증하지 않음, 바꾸면 verifyOrganizationEmail로 인증해야 함(아니면 COMMON_400 EMAIL_NOT_VERIFIED) */
+  /** 지금 저장된 단체 메일과 같으면 다시 인증하지 않음. 바꾸면 새 메일을 verifyOrganizationEmail로 인증해야 함 */
   email: string;
   name: string;
   /** 파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey */
   proofFileKey?: string | null | undefined;
+  proofFileUrl?: string | null | undefined;
   proofLink?: string | null | undefined;
-  /** 교내면 필수, 연합이면 넣으면 COMMON_400(SCHOOL_NOT_ALLOWED) */
   schoolId?: string | number | null | undefined;
   scope: OrganizationScope;
   type: OrganizationType;
@@ -438,8 +474,8 @@ export type SchoolEmailVerificationStatus =
   | 'SENT';
 
 export type UpdateNotificationSettingsInput = {
-  /** 이벤트 및 마케팅 */
-  notifyMarketing: boolean;
+  /** null이면 바꾸지 않음 */
+  marketingAgreed?: boolean | null | undefined;
   notifyOperator: boolean;
   notifyResult: boolean;
   notifyScrap: boolean;
@@ -472,7 +508,7 @@ export type UpdateOrganizationLogoInput = {
 export type UpdateProfileInput = {
   contactEmail?: string | null | undefined;
   department?: string | null | undefined;
-  grade?: number | null | undefined;
+  grade?: Grade | null | undefined;
   name?: string | null | undefined;
   /** 파일 업로드 URL 발급(POST /api/files/presigned-url, purpose=PROFILE_IMAGE)으로 받은 fileKey */
   profileImageUrl?: string | null | undefined;
@@ -486,21 +522,21 @@ export type MeQuery = { me: { id: string, name: string, memberships: Array<{ rol
 export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyAccountQuery = { me: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, notifyMarketing: boolean } } };
+export type MyAccountQuery = { me: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } } };
 
 export type UpdateNotificationSettingsMutationVariables = Exact<{
   input: UpdateNotificationSettingsInput;
 }>;
 
 
-export type UpdateNotificationSettingsMutation = { updateNotificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, notifyMarketing: boolean } };
+export type UpdateNotificationSettingsMutation = { updateNotificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } };
 
 export type UpdateProfileMutationVariables = Exact<{
   input: UpdateProfileInput;
 }>;
 
 
-export type UpdateProfileMutation = { updateProfile: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, notifyMarketing: boolean } } };
+export type UpdateProfileMutation = { updateProfile: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } } };
 
 export type RequestPhoneChangeMutationVariables = Exact<{
   newPhone: string;
@@ -524,7 +560,7 @@ export type ChangePasswordMutationVariables = Exact<{
 
 export type ChangePasswordMutation = { changePassword: boolean };
 
-export type MyAccountFieldsFragment = { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, notifyMarketing: boolean } };
+export type MyAccountFieldsFragment = { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } };
 
 export type WithdrawMutationVariables = Exact<{ [key: string]: never; }>;
 
@@ -693,7 +729,7 @@ export type MarkApprovalNoticeSeenMutationVariables = Exact<{
 }>;
 
 
-export type MarkApprovalNoticeSeenMutation = { markApprovalNoticeSeen: boolean };
+export type MarkApprovalNoticeSeenMutation = { markApprovalNoticeSeen: { id: string, approvalNoticeSeenAt: string | null } };
 
 export type OrganizationOpeningQueryVariables = Exact<{
   id: string | number;
@@ -733,9 +769,9 @@ export type PostingQueryVariables = Exact<{
 }>;
 
 
-export type PostingQuery = { posting: { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, organization: { name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> } } };
+export type PostingQuery = { posting: { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, organization: { name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> } } };
 
-export type ManagedPostingFieldsFragment = { id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultAt: string | null, finalResultAt: string | null };
+export type ManagedPostingFieldsFragment = { id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null };
 
 export type OrganizationPostingsQueryVariables = Exact<{
   organizationId: string | number;
@@ -743,24 +779,35 @@ export type OrganizationPostingsQueryVariables = Exact<{
 }>;
 
 
-export type OrganizationPostingsQuery = { organizationPostings: { postings: Array<{ id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultAt: string | null, finalResultAt: string | null }> } };
+export type OrganizationPostingsQuery = { organizationPostings: { postings: Array<{ id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null }> } };
 
 export type ManagedPostingSummaryQueryVariables = Exact<{
   organizationId: string | number;
 }>;
 
 
-export type ManagedPostingSummaryQuery = { organization: { id: string, upCredits: number, postingCounts: { published: number, draft: number, ended: number } } };
+export type ManagedPostingSummaryQuery = { organization: { id: string, upCredits: number } };
+
+export type PostingTabCountsQueryVariables = Exact<{
+  organizationId: string | number;
+  published: Array<PostingStatus> | PostingStatus;
+  draft: Array<PostingStatus> | PostingStatus;
+  closed: Array<PostingStatus> | PostingStatus;
+}>;
+
+
+export type PostingTabCountsQuery = { published: { totalCount: number }, draft: { totalCount: number }, closed: { totalCount: number } };
 
 export type ManagedPostingDetailQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type ManagedPostingDetailQuery = { posting: { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, organization: { id: string, name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> }, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }> } };
+export type ManagedPostingDetailQuery = { posting: { status: PostingStatus, id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, organization: { id: string, name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> }, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }> } };
 
 export type SendNoticeMutationVariables = Exact<{
   postingId: string | number;
+  recipientType: NoticeRecipientType;
   subject: string;
   body: string;
 }>;
@@ -782,14 +829,14 @@ export type DeletePostingMutationVariables = Exact<{
 
 export type DeletePostingMutation = { deletePosting: boolean };
 
-export type PostingDraftFieldsFragment = { id: string, status: PostingStatus, hasInterview: boolean, updatedAt: string, title: string, region: string | null, fee: string | null, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, content: string | null, recruitStartAt: string | null, recruitEndAt: string | null, activityStartedOn: string | null, activityEndedOn: string | null, noPosition: boolean, interviewMinutes: number | null, breakMinutes: number | null, maxApplicantsPerInterview: number | null, maxParallelInterviews: number | null, organization: { id: string }, images: Array<{ id: string, url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ id: string, date: string, startTime: string, endTime: string }> };
+export type PostingDraftFieldsFragment = { id: string, status: PostingStatus, hasInterview: boolean, updatedAt: string, title: string, region: string | null, fee: string | null, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, content: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, activityStartedOn: string | null, activityEndedOn: string | null, noPosition: boolean, profilePhotoRequired: boolean, interviewMinutes: number | null, breakMinutes: number | null, maxApplicantsPerInterview: number | null, maxParallelInterviews: number | null, organization: { id: string }, images: Array<{ id: string, url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null, options: { columns: Array<string> | null, maxRows: number | null, acceptFile: boolean | null, acceptLink: boolean | null, fileTypes: Array<FileType> | null } | null }>, interviewTimeRanges: Array<{ id: string, date: string, startTime: string, endTime: string }> };
 
 export type PostingDraftQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type PostingDraftQuery = { posting: { id: string, status: PostingStatus, hasInterview: boolean, updatedAt: string, title: string, region: string | null, fee: string | null, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, content: string | null, recruitStartAt: string | null, recruitEndAt: string | null, activityStartedOn: string | null, activityEndedOn: string | null, noPosition: boolean, interviewMinutes: number | null, breakMinutes: number | null, maxApplicantsPerInterview: number | null, maxParallelInterviews: number | null, organization: { id: string }, images: Array<{ id: string, url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ id: string, date: string, startTime: string, endTime: string }> } };
+export type PostingDraftQuery = { posting: { id: string, status: PostingStatus, hasInterview: boolean, updatedAt: string, title: string, region: string | null, fee: string | null, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, content: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, activityStartedOn: string | null, activityEndedOn: string | null, noPosition: boolean, profilePhotoRequired: boolean, interviewMinutes: number | null, breakMinutes: number | null, maxApplicantsPerInterview: number | null, maxParallelInterviews: number | null, organization: { id: string }, images: Array<{ id: string, url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null, options: { columns: Array<string> | null, maxRows: number | null, acceptFile: boolean | null, acceptLink: boolean | null, fileTypes: Array<FileType> | null } | null }>, interviewTimeRanges: Array<{ id: string, date: string, startTime: string, endTime: string }> } };
 
 export type SavePostingDraftMutationVariables = Exact<{
   organizationId: string | number;
@@ -798,7 +845,15 @@ export type SavePostingDraftMutationVariables = Exact<{
 }>;
 
 
-export type SavePostingDraftMutation = { savePostingDraft: { id: string, status: PostingStatus, hasInterview: boolean, updatedAt: string, title: string, region: string | null, fee: string | null, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, content: string | null, recruitStartAt: string | null, recruitEndAt: string | null, activityStartedOn: string | null, activityEndedOn: string | null, noPosition: boolean, interviewMinutes: number | null, breakMinutes: number | null, maxApplicantsPerInterview: number | null, maxParallelInterviews: number | null, organization: { id: string }, images: Array<{ id: string, url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ id: string, date: string, startTime: string, endTime: string }> } };
+export type SavePostingDraftMutation = { savePostingDraft: { id: string, status: PostingStatus, hasInterview: boolean, updatedAt: string, title: string, region: string | null, fee: string | null, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, content: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, activityStartedOn: string | null, activityEndedOn: string | null, noPosition: boolean, profilePhotoRequired: boolean, interviewMinutes: number | null, breakMinutes: number | null, maxApplicantsPerInterview: number | null, maxParallelInterviews: number | null, organization: { id: string }, images: Array<{ id: string, url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null, options: { columns: Array<string> | null, maxRows: number | null, acceptFile: boolean | null, acceptLink: boolean | null, fileTypes: Array<FileType> | null } | null }>, interviewTimeRanges: Array<{ id: string, date: string, startTime: string, endTime: string }> } };
+
+export type UpdatePostingMutationVariables = Exact<{
+  id: string | number;
+  input: PostingDraftInput;
+}>;
+
+
+export type UpdatePostingMutation = { updatePosting: { id: string, status: PostingStatus, hasInterview: boolean, updatedAt: string, title: string, region: string | null, fee: string | null, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, content: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, activityStartedOn: string | null, activityEndedOn: string | null, noPosition: boolean, profilePhotoRequired: boolean, interviewMinutes: number | null, breakMinutes: number | null, maxApplicantsPerInterview: number | null, maxParallelInterviews: number | null, organization: { id: string }, images: Array<{ id: string, url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null, options: { columns: Array<string> | null, maxRows: number | null, acceptFile: boolean | null, acceptLink: boolean | null, fileTypes: Array<FileType> | null } | null }>, interviewTimeRanges: Array<{ id: string, date: string, startTime: string, endTime: string }> } };
 
 export type PublishPostingMutationVariables = Exact<{
   id: string | number;
@@ -807,14 +862,14 @@ export type PublishPostingMutationVariables = Exact<{
 
 export type PublishPostingMutation = { publishPosting: { id: string, status: PostingStatus } };
 
-export type PostingDetailFieldsFragment = { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultAt: string | null, finalResultAt: string | null, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, organization: { name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> } };
+export type PostingDetailFieldsFragment = { id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }>, organization: { name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> } };
 
 export type PostingApplicationFormQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type PostingApplicationFormQuery = { posting: { id: string, title: string, noPosition: boolean, hasInterview: boolean, interviewMinutes: number | null, breakMinutes: number | null, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string, startTime: string, endTime: string, closedSlots: Array<string>, position: { id: string } | null }> } };
+export type PostingApplicationFormQuery = { posting: { id: string, title: string, noPosition: boolean, hasInterview: boolean, interviewMinutes: number | null, breakMinutes: number | null, profilePhotoRequired: boolean, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, options: { columns: Array<string> | null, maxRows: number | null, acceptFile: boolean | null, acceptLink: boolean | null, fileTypes: Array<FileType> | null } | null, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string, startTime: string, endTime: string, closedSlots: Array<string>, position: { id: string } | null }> } };
 
 export type SaveApplicationDraftMutationVariables = Exact<{
   postingId: string | number;
@@ -834,31 +889,31 @@ export type SubmitApplicationMutation = { submitApplication: { id: string } };
 export type PostingMyApplicationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type PostingMyApplicationsQuery = { myApplications: Array<{ id: string, submittedAt: string | null, updatedAt: string, availableTimes: Array<string>, posting: { id: string }, position: { id: string } | null, answers: Array<{ content: string | null, question: { id: string }, attachments: Array<{ type: AttachmentType, url: string, fileName: string | null, size: number | null }> }> }> };
+export type PostingMyApplicationsQuery = { myApplications: Array<{ id: string, submittedAt: string | null, updatedAt: string, department: string | null, grade: Grade | null, profileImageUrl: string | null, profileImageFileKey: string | null, availableTimes: Array<string>, posting: { id: string }, position: { id: string } | null, answers: Array<{ content: string | null, question: { id: string }, attachments: Array<{ type: AttachmentType, url: string, fileKey: string | null, fileName: string | null, size: number | null }> }> }> };
 
 export type ApplicantProfileQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ApplicantProfileQuery = { me: { id: string, name: string, phone: string, profileImageUrl: string | null, school: { name: string } | null } };
+export type ApplicantProfileQuery = { me: { id: string, name: string, phone: string, profileImageUrl: string | null, profileImageFileKey: string | null, schoolEmail: string | null, school: { name: string } | null } };
 
 export type SubmittedApplicationQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type SubmittedApplicationQuery = { application: { id: string, submittedAt: string | null, availableTimes: Array<string>, position: { id: string, name: string } | null, posting: { id: string, title: string, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null }> }, answers: Array<{ id: string, content: string | null, question: { id: string }, attachments: Array<{ id: string, type: AttachmentType, url: string, fileName: string | null, size: number | null }> }> } };
+export type SubmittedApplicationQuery = { application: { id: string, submittedAt: string | null, availableTimes: Array<string>, position: { id: string, name: string } | null, posting: { id: string, title: string, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, options: { columns: Array<string> | null } | null, position: { id: string } | null }> }, answers: Array<{ id: string, content: string | null, question: { id: string }, attachments: Array<{ id: string, type: AttachmentType, url: string, fileName: string | null, size: number | null }> }> } };
 
 export type MyApplicationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyApplicationsQuery = { myApplications: Array<{ id: string, status: ApplicationStatus, submittedAt: string | null, docResult: DocResult, finalResult: FinalResult, position: { id: string, name: string } | null, posting: { id: string, title: string, status: PostingStatus, hasInterview: boolean, docResultAt: string | null, finalResultAt: string | null, organization: { name: string } } }> };
+export type MyApplicationsQuery = { myApplications: Array<{ id: string, status: ApplicationStatus, submittedAt: string | null, docResult: DocResult, finalResult: FinalResult, position: { id: string, name: string } | null, posting: { id: string, title: string, status: PostingStatus, hasInterview: boolean, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, organization: { name: string } } }> };
 
 export type RecruitmentPostingQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type RecruitmentPostingQuery = { posting: { id: string, title: string, status: PostingStatus, recruitEndAt: string | null, docResultAt: string | null, hasInterview: boolean, noPosition: boolean, docResultConfirmedAt: string | null, docScorePerQuestion: boolean | null } };
+export type RecruitmentPostingQuery = { posting: { id: string, title: string, status: PostingStatus, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, hasInterview: boolean, noPosition: boolean, docResultConfirmedAt: string | null, docScorePerQuestion: boolean | null } };
 
 export type PostingApplicationsQueryVariables = Exact<{
   postingId: string | number;
@@ -895,14 +950,14 @@ export type DocEvaluationApplicationDetailQueryVariables = Exact<{
 }>;
 
 
-export type DocEvaluationApplicationDetailQuery = { application: { id: string, profileSnapshot: unknown, availableTimes: Array<string>, user: { name: string }, position: { id: string, name: string } | null, answers: Array<{ id: string, content: string | null, question: { id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, options: { activityFields: Array<ActivityField> | null } | null }, attachments: Array<{ id: string, type: AttachmentType, url: string, fileName: string | null }> }> } };
+export type DocEvaluationApplicationDetailQuery = { application: { id: string, department: string | null, grade: Grade | null, profileImageUrl: string | null, profileSnapshot: unknown, availableTimes: Array<string>, user: { name: string }, position: { id: string, name: string } | null, answers: Array<{ id: string, content: string | null, question: { id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number }, attachments: Array<{ id: string, type: AttachmentType, url: string, fileName: string | null }> }> } };
 
 export type PostingQuestionsQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type PostingQuestionsQuery = { posting: { id: string, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null, options: { activityFields: Array<ActivityField> | null } | null }> } };
+export type PostingQuestionsQuery = { posting: { id: string, questions: Array<{ id: string, type: QuestionType, title: string, description: string | null, required: boolean, maxLength: number | null, sortOrder: number, position: { id: string } | null, options: { columns: Array<string> | null } | null }> } };
 
 export type MyDocEvaluationQueryVariables = Exact<{
   applicationId: string | number;
@@ -1069,7 +1124,7 @@ export type ApplicantOpinionsQueryVariables = Exact<{
 }>;
 
 
-export type ApplicantOpinionsQuery = { application: { id: string, docResult: DocResult, user: { name: string }, position: { id: string, name: string } | null, posting: { id: string, organization: { id: string } } }, docEvaluations: Array<{ id: string, status: DocEvaluationStatus, opinion: Opinion | null, memo: string | null, submittedAt: string | null, member: { id: string }, scores: Array<{ score: number, question: { id: string } }> }> };
+export type ApplicantOpinionsQuery = { application: { id: string, profileImageUrl: string | null, user: { name: string }, position: { id: string, name: string } | null, posting: { id: string, organization: { id: string } } }, docEvaluations: Array<{ id: string, status: DocEvaluationStatus, opinion: Opinion | null, memo: string | null, submittedAt: string | null, member: { id: string }, scores: Array<{ score: number, question: { id: string } }> }> };
 
 export type OpinionEvaluatorsQueryVariables = Exact<{
   organizationId: string | number;
@@ -1128,7 +1183,7 @@ export const MyAccountFieldsFragmentDoc = new TypedDocumentString(`
     notifyResult
     notifyScrap
     notifyOperator
-    notifyMarketing
+    marketingAgreed
   }
 }
     `, {"fragmentName":"MyAccountFields"}) as unknown as TypedDocumentString<MyAccountFieldsFragment, unknown>;
@@ -1163,8 +1218,8 @@ export const ManagedPostingFieldsFragmentDoc = new TypedDocumentString(`
   publishedAt
   recruitEndAt
   docResultConfirmedAt
-  docResultAt
-  finalResultAt
+  docResultScheduledAt
+  finalResultScheduledAt
 }
     `, {"fragmentName":"ManagedPostingFields"}) as unknown as TypedDocumentString<ManagedPostingFieldsFragment, unknown>;
 export const PostingDraftFieldsFragmentDoc = new TypedDocumentString(`
@@ -1191,6 +1246,8 @@ export const PostingDraftFieldsFragmentDoc = new TypedDocumentString(`
   content
   recruitStartAt
   recruitEndAt
+  docResultScheduledAt
+  finalResultScheduledAt
   activityStartedOn
   activityEndedOn
   noPosition
@@ -1199,6 +1256,7 @@ export const PostingDraftFieldsFragmentDoc = new TypedDocumentString(`
     name
     sortOrder
   }
+  profilePhotoRequired
   questions {
     id
     position {
@@ -1209,6 +1267,13 @@ export const PostingDraftFieldsFragmentDoc = new TypedDocumentString(`
     description
     required
     maxLength
+    options {
+      columns
+      maxRows
+      acceptFile
+      acceptLink
+      fileTypes
+    }
     sortOrder
   }
   interviewMinutes
@@ -1237,8 +1302,8 @@ export const PostingDetailFieldsFragmentDoc = new TypedDocumentString(`
   fee
   recruitStartAt
   recruitEndAt
-  docResultAt
-  finalResultAt
+  docResultScheduledAt
+  finalResultScheduledAt
   images {
     url
     isRepresentative
@@ -1561,7 +1626,7 @@ export const MyAccountDocument = new TypedDocumentString(`
     notifyResult
     notifyScrap
     notifyOperator
-    notifyMarketing
+    marketingAgreed
   }
 }`) as unknown as TypedDocumentString<MyAccountQuery, MyAccountQueryVariables>;
 export const UpdateNotificationSettingsDocument = new TypedDocumentString(`
@@ -1570,7 +1635,7 @@ export const UpdateNotificationSettingsDocument = new TypedDocumentString(`
     notifyResult
     notifyScrap
     notifyOperator
-    notifyMarketing
+    marketingAgreed
   }
 }
     `) as unknown as TypedDocumentString<UpdateNotificationSettingsMutation, UpdateNotificationSettingsMutationVariables>;
@@ -1611,7 +1676,7 @@ export const UpdateProfileDocument = new TypedDocumentString(`
     notifyResult
     notifyScrap
     notifyOperator
-    notifyMarketing
+    marketingAgreed
   }
 }`) as unknown as TypedDocumentString<UpdateProfileMutation, UpdateProfileMutationVariables>;
 export const RequestPhoneChangeDocument = new TypedDocumentString(`
@@ -1874,7 +1939,10 @@ export const OrganizationApprovalNoticeDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<OrganizationApprovalNoticeQuery, OrganizationApprovalNoticeQueryVariables>;
 export const MarkApprovalNoticeSeenDocument = new TypedDocumentString(`
     mutation MarkApprovalNoticeSeen($organizationId: ID!) {
-  markApprovalNoticeSeen(organizationId: $organizationId)
+  markApprovalNoticeSeen(organizationId: $organizationId) {
+    id
+    approvalNoticeSeenAt
+  }
 }
     `) as unknown as TypedDocumentString<MarkApprovalNoticeSeenMutation, MarkApprovalNoticeSeenMutationVariables>;
 export const OrganizationOpeningDocument = new TypedDocumentString(`
@@ -1939,8 +2007,8 @@ export const PostingDocument = new TypedDocumentString(`
   fee
   recruitStartAt
   recruitEndAt
-  docResultAt
-  finalResultAt
+  docResultScheduledAt
+  finalResultScheduledAt
   images {
     url
     isRepresentative
@@ -1991,26 +2059,38 @@ export const OrganizationPostingsDocument = new TypedDocumentString(`
   publishedAt
   recruitEndAt
   docResultConfirmedAt
-  docResultAt
-  finalResultAt
+  docResultScheduledAt
+  finalResultScheduledAt
 }`) as unknown as TypedDocumentString<OrganizationPostingsQuery, OrganizationPostingsQueryVariables>;
 export const ManagedPostingSummaryDocument = new TypedDocumentString(`
     query ManagedPostingSummary($organizationId: ID!) {
   organization(id: $organizationId) {
     id
     upCredits
-    postingCounts {
-      published
-      draft
-      ended
-    }
   }
 }
     `) as unknown as TypedDocumentString<ManagedPostingSummaryQuery, ManagedPostingSummaryQueryVariables>;
+export const PostingTabCountsDocument = new TypedDocumentString(`
+    query PostingTabCounts($organizationId: ID!, $published: [PostingStatus!]!, $draft: [PostingStatus!]!, $closed: [PostingStatus!]!) {
+  published: organizationPostings(
+    organizationId: $organizationId
+    status: $published
+  ) {
+    totalCount
+  }
+  draft: organizationPostings(organizationId: $organizationId, status: $draft) {
+    totalCount
+  }
+  closed: organizationPostings(organizationId: $organizationId, status: $closed) {
+    totalCount
+  }
+}
+    `) as unknown as TypedDocumentString<PostingTabCountsQuery, PostingTabCountsQueryVariables>;
 export const ManagedPostingDetailDocument = new TypedDocumentString(`
     query ManagedPostingDetail($id: ID!) {
   posting(id: $id) {
     ...PostingDetailFields
+    status
     organization {
       id
     }
@@ -2029,8 +2109,8 @@ export const ManagedPostingDetailDocument = new TypedDocumentString(`
   fee
   recruitStartAt
   recruitEndAt
-  docResultAt
-  finalResultAt
+  docResultScheduledAt
+  finalResultScheduledAt
   images {
     url
     isRepresentative
@@ -2066,8 +2146,13 @@ export const ManagedPostingDetailDocument = new TypedDocumentString(`
   }
 }`) as unknown as TypedDocumentString<ManagedPostingDetailQuery, ManagedPostingDetailQueryVariables>;
 export const SendNoticeDocument = new TypedDocumentString(`
-    mutation SendNotice($postingId: ID!, $subject: String!, $body: String!) {
-  sendNotice(postingId: $postingId, subject: $subject, body: $body) {
+    mutation SendNotice($postingId: ID!, $recipientType: NoticeRecipientType!, $subject: String!, $body: String!) {
+  sendNotice(
+    postingId: $postingId
+    recipientType: $recipientType
+    subject: $subject
+    body: $body
+  ) {
     id
   }
 }
@@ -2114,6 +2199,8 @@ export const PostingDraftDocument = new TypedDocumentString(`
   content
   recruitStartAt
   recruitEndAt
+  docResultScheduledAt
+  finalResultScheduledAt
   activityStartedOn
   activityEndedOn
   noPosition
@@ -2122,6 +2209,7 @@ export const PostingDraftDocument = new TypedDocumentString(`
     name
     sortOrder
   }
+  profilePhotoRequired
   questions {
     id
     position {
@@ -2132,6 +2220,13 @@ export const PostingDraftDocument = new TypedDocumentString(`
     description
     required
     maxLength
+    options {
+      columns
+      maxRows
+      acceptFile
+      acceptLink
+      fileTypes
+    }
     sortOrder
   }
   interviewMinutes
@@ -2174,6 +2269,8 @@ export const SavePostingDraftDocument = new TypedDocumentString(`
   content
   recruitStartAt
   recruitEndAt
+  docResultScheduledAt
+  finalResultScheduledAt
   activityStartedOn
   activityEndedOn
   noPosition
@@ -2182,6 +2279,7 @@ export const SavePostingDraftDocument = new TypedDocumentString(`
     name
     sortOrder
   }
+  profilePhotoRequired
   questions {
     id
     position {
@@ -2192,6 +2290,13 @@ export const SavePostingDraftDocument = new TypedDocumentString(`
     description
     required
     maxLength
+    options {
+      columns
+      maxRows
+      acceptFile
+      acceptLink
+      fileTypes
+    }
     sortOrder
   }
   interviewMinutes
@@ -2205,6 +2310,76 @@ export const SavePostingDraftDocument = new TypedDocumentString(`
   maxApplicantsPerInterview
   maxParallelInterviews
 }`) as unknown as TypedDocumentString<SavePostingDraftMutation, SavePostingDraftMutationVariables>;
+export const UpdatePostingDocument = new TypedDocumentString(`
+    mutation UpdatePosting($id: ID!, $input: PostingDraftInput!) {
+  updatePosting(id: $id, input: $input) {
+    ...PostingDraftFields
+  }
+}
+    fragment PostingDraftFields on Posting {
+  id
+  status
+  hasInterview
+  updatedAt
+  organization {
+    id
+  }
+  title
+  images {
+    id
+    url
+    isRepresentative
+    sortOrder
+  }
+  region
+  fee
+  allowEnrolled
+  allowOnLeave
+  eligibilityNote
+  content
+  recruitStartAt
+  recruitEndAt
+  docResultScheduledAt
+  finalResultScheduledAt
+  activityStartedOn
+  activityEndedOn
+  noPosition
+  positions {
+    id
+    name
+    sortOrder
+  }
+  profilePhotoRequired
+  questions {
+    id
+    position {
+      id
+    }
+    type
+    title
+    description
+    required
+    maxLength
+    options {
+      columns
+      maxRows
+      acceptFile
+      acceptLink
+      fileTypes
+    }
+    sortOrder
+  }
+  interviewMinutes
+  breakMinutes
+  interviewTimeRanges {
+    id
+    date
+    startTime
+    endTime
+  }
+  maxApplicantsPerInterview
+  maxParallelInterviews
+}`) as unknown as TypedDocumentString<UpdatePostingMutation, UpdatePostingMutationVariables>;
 export const PublishPostingDocument = new TypedDocumentString(`
     mutation PublishPosting($id: ID!) {
   publishPosting(id: $id) {
@@ -2222,6 +2397,7 @@ export const PostingApplicationFormDocument = new TypedDocumentString(`
     hasInterview
     interviewMinutes
     breakMinutes
+    profilePhotoRequired
     positions {
       id
       name
@@ -2234,6 +2410,13 @@ export const PostingApplicationFormDocument = new TypedDocumentString(`
       description
       required
       maxLength
+      options {
+        columns
+        maxRows
+        acceptFile
+        acceptLink
+        fileTypes
+      }
       sortOrder
       position {
         id
@@ -2278,6 +2461,10 @@ export const PostingMyApplicationsDocument = new TypedDocumentString(`
     position {
       id
     }
+    department
+    grade
+    profileImageUrl
+    profileImageFileKey
     availableTimes
     answers {
       question {
@@ -2287,6 +2474,7 @@ export const PostingMyApplicationsDocument = new TypedDocumentString(`
       attachments {
         type
         url
+        fileKey
         fileName
         size
       }
@@ -2301,9 +2489,11 @@ export const ApplicantProfileDocument = new TypedDocumentString(`
     name
     phone
     profileImageUrl
+    profileImageFileKey
     school {
       name
     }
+    schoolEmail
   }
 }
     `) as unknown as TypedDocumentString<ApplicantProfileQuery, ApplicantProfileQueryVariables>;
@@ -2327,6 +2517,9 @@ export const SubmittedApplicationDocument = new TypedDocumentString(`
         description
         required
         maxLength
+        options {
+          columns
+        }
         sortOrder
         position {
           id
@@ -2367,8 +2560,8 @@ export const MyApplicationsDocument = new TypedDocumentString(`
       title
       status
       hasInterview
-      docResultAt
-      finalResultAt
+      docResultScheduledAt
+      finalResultScheduledAt
       organization {
         name
       }
@@ -2383,7 +2576,8 @@ export const RecruitmentPostingDocument = new TypedDocumentString(`
     title
     status
     recruitEndAt
-    docResultAt
+    docResultScheduledAt
+    finalResultScheduledAt
     hasInterview
     noPosition
     docResultConfirmedAt
@@ -2491,6 +2685,9 @@ export const DocEvaluationApplicationDetailDocument = new TypedDocumentString(`
       id
       name
     }
+    department
+    grade
+    profileImageUrl
     profileSnapshot
     availableTimes
     answers {
@@ -2503,9 +2700,6 @@ export const DocEvaluationApplicationDetailDocument = new TypedDocumentString(`
         required
         maxLength
         sortOrder
-        options {
-          activityFields
-        }
       }
       content
       attachments {
@@ -2534,7 +2728,7 @@ export const PostingQuestionsDocument = new TypedDocumentString(`
         id
       }
       options {
-        activityFields
+        columns
       }
     }
   }
@@ -3126,7 +3320,7 @@ export const ApplicantOpinionsDocument = new TypedDocumentString(`
       id
       name
     }
-    docResult
+    profileImageUrl
     posting {
       id
       organization {

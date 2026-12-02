@@ -1,7 +1,10 @@
-import type { ActivityColumn, FileLinkAttachment, QuestionCard } from '@/features/recruitment/types'
-import { parseActivityContent } from '@/features/recruitment/utils/applicationDraft'
+import type { FileLinkAttachment, QuestionCard } from '@/features/recruitment/types'
+import {
+  parseActivityTableContent,
+  toActivityColumns,
+} from '@/features/recruitment/utils/activityTable'
 import { DEFAULT_TEXT_MAX_LENGTH } from '@/features/recruitment/utils/applicationFormPosting'
-import type { ActivityField, AttachmentType, QuestionType } from '@/gql/graphql'
+import type { AttachmentType, QuestionType } from '@/gql/graphql'
 import { formatFileSize } from '@/utils/file'
 
 type AnswerAttachment = {
@@ -19,7 +22,8 @@ type CardQuestion = {
   description?: string | null
   required: boolean
   maxLength?: number | null
-  options?: { activityFields?: readonly ActivityField[] | null } | null
+  // 표 문항(활동 경험)의 열 이름
+  options?: { columns?: readonly string[] | null } | null
 }
 
 // 비운 문항은 답변 없이 전달
@@ -34,16 +38,6 @@ type QuestionCardSource = {
   question: CardQuestion
   answer: CardAnswer | undefined
 }
-
-// 문항에서 켠 항목만 열로, 순서는 표 기준
-const ACTIVITY_COLUMN_ORDER: readonly ActivityField[] = ['NAME', 'PERIOD', 'ROLE', 'ACHIEVEMENT']
-
-const ACTIVITY_COLUMN = {
-  NAME: 'name',
-  PERIOD: 'period',
-  ROLE: 'role',
-  ACHIEVEMENT: 'achievement',
-} satisfies Record<ActivityField, ActivityColumn>
 
 // 크기가 없는 응답은 확장자 표시
 function toAttachment({ id, type, url, fileName, size }: AnswerAttachment): FileLinkAttachment {
@@ -69,13 +63,6 @@ function toAttachment({ id, type, url, fileName, size }: AnswerAttachment): File
   }
 }
 
-// 설정이 없으면 모든 항목
-function toActivityColumns(activityFields: readonly ActivityField[] | null | undefined) {
-  return ACTIVITY_COLUMN_ORDER.filter(
-    (field) => !activityFields || activityFields.includes(field),
-  ).map((field) => ACTIVITY_COLUMN[field])
-}
-
 // 화면에 없는 문항 유형은 null
 function toQuestionCard({ id, number, question, answer }: QuestionCardSource): QuestionCard | null {
   const header = {
@@ -94,14 +81,17 @@ function toQuestionCard({ id, number, question, answer }: QuestionCardSource): Q
         answer: answer?.content ?? '',
         maxLength: question.maxLength ?? DEFAULT_TEXT_MAX_LENGTH,
       }
-    case 'ACTIVITY':
+    // 활동 경험은 표로 옴
+    case 'TABLE': {
+      const columns = toActivityColumns(question.options?.columns)
       return {
         type: 'activity',
         id,
         header,
-        columns: toActivityColumns(question.options?.activityFields),
-        activities: parseActivityContent(answer?.content ?? null),
+        columns,
+        activities: parseActivityTableContent(answer?.content, columns),
       }
+    }
     case 'FILE_LINK':
       return {
         type: 'fileLink',
@@ -112,7 +102,6 @@ function toQuestionCard({ id, number, question, answer }: QuestionCardSource): Q
     // 공고 작성 명세에서 빠진 유형, 지원서 작성 화면도 미지원
     case 'SINGLE_CHOICE':
     case 'MULTI_CHOICE':
-    case 'TABLE':
       return null
   }
 }
@@ -129,7 +118,7 @@ function getNumberedQuestions<TQuestion extends NumberingQuestion>(
   positionId: string | null,
 ) {
   return postingQuestions
-    .filter(({ type }) => type === 'TEXT' || type === 'ACTIVITY' || type === 'FILE_LINK')
+    .filter(({ type }) => type === 'TEXT' || type === 'TABLE' || type === 'FILE_LINK')
     .filter(({ position }) => position === null || position.id === positionId)
     .sort((a, b) => a.sortOrder - b.sortOrder)
 }

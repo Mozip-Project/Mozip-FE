@@ -64,9 +64,14 @@ const organizationOpeningHandlers = [
 
   graphqlApi.mutation<MarkApprovalNoticeSeenMutation, MarkApprovalNoticeSeenMutationVariables>(
     'MarkApprovalNoticeSeen',
-    ({ variables: { organizationId } }) => {
-      markSeen(String(organizationId))
-      return HttpResponse.json({ data: { markApprovalNoticeSeen: true } })
+    ({ variables }) => {
+      const id = String(variables.organizationId)
+      markSeen(id)
+      return HttpResponse.json({
+        data: {
+          markApprovalNoticeSeen: { id, approvalNoticeSeenAt: readSeenAtById()[id] ?? null },
+        },
+      })
     },
   ),
 ]

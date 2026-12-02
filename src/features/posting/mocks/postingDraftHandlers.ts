@@ -60,10 +60,13 @@ function createEmptyPosting(
     content: null,
     recruitStartAt: null,
     recruitEndAt: null,
+    docResultScheduledAt: null,
+    finalResultScheduledAt: null,
     activityStartedOn: null,
     activityEndedOn: null,
     noPosition: false,
     positions: [],
+    profilePhotoRequired: false,
     questions: [],
     interviewMinutes: null,
     breakMinutes: null,
@@ -152,6 +155,8 @@ function applyInput(
     activityEndedOn: resolveClearable(input.activityEndedOn, posting.activityEndedOn),
     recruitStartAt: input.recruitStartAt ?? posting.recruitStartAt,
     recruitEndAt: input.recruitEndAt ?? posting.recruitEndAt,
+    docResultScheduledAt: input.docResultScheduledAt ?? posting.docResultScheduledAt,
+    finalResultScheduledAt: input.finalResultScheduledAt ?? posting.finalResultScheduledAt,
     images: input.images
       ? input.images.map(({ fileKey, sortOrder, isRepresentative }) => ({
           id: nextId('image'),
@@ -162,6 +167,7 @@ function applyInput(
       : posting.images,
     noPosition,
     positions,
+    profilePhotoRequired: input.profilePhotoRequired ?? posting.profilePhotoRequired,
     questions: input.questions
       ? input.questions.map((question) => ({
           id: nextId('question'),
@@ -171,6 +177,15 @@ function applyInput(
           description: question.description ?? null,
           required: question.required,
           maxLength: question.maxLength ?? null,
+          options: question.options
+            ? {
+                columns: question.options.columns ?? null,
+                maxRows: question.options.maxRows ?? null,
+                acceptFile: question.options.acceptFile ?? null,
+                acceptLink: question.options.acceptLink ?? null,
+                fileTypes: question.options.fileTypes ?? null,
+              }
+            : null,
           sortOrder: question.sortOrder,
         }))
       : detachRemovedPositions(posting.questions, positionIds),
@@ -231,8 +246,8 @@ function toManagedPosting(posting: PostingDraftFieldsFragment, publishedAt: stri
     hasInterview: posting.hasInterview,
     publishedAt,
     recruitEndAt: posting.recruitEndAt,
-    docResultAt: null,
-    finalResultAt: null,
+    docResultScheduledAt: posting.docResultScheduledAt,
+    finalResultScheduledAt: posting.finalResultScheduledAt,
     docResultConfirmedAt: null,
   }
 }

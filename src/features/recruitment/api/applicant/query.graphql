@@ -6,6 +6,7 @@ query PostingApplicationForm($id: ID!) {
     hasInterview
     interviewMinutes
     breakMinutes
+    profilePhotoRequired
     positions {
       id
       name
@@ -18,6 +19,13 @@ query PostingApplicationForm($id: ID!) {
       description
       required
       maxLength
+      options {
+        columns
+        maxRows
+        acceptFile
+        acceptLink
+        fileTypes
+      }
       sortOrder
       position {
         id
@@ -61,6 +69,10 @@ query PostingMyApplications {
     position {
       id
     }
+    department
+    grade
+    profileImageUrl
+    profileImageFileKey
     availableTimes
     answers {
       question {
@@ -70,6 +82,7 @@ query PostingMyApplications {
       attachments {
         type
         url
+        fileKey
         fileName
         size
       }
@@ -84,9 +97,11 @@ query ApplicantProfile {
     name
     phone
     profileImageUrl
+    profileImageFileKey
     school {
       name
     }
+    schoolEmail
   }
 }
 
@@ -110,6 +125,9 @@ query SubmittedApplication($id: ID!) {
         description
         required
         maxLength
+        options {
+          columns
+        }
         sortOrder
         position {
           id
@@ -150,8 +168,8 @@ query MyApplications {
       title
       status
       hasInterview
-      docResultAt
-      finalResultAt
+      docResultScheduledAt
+      finalResultScheduledAt
       organization {
         name
       }

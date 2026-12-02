@@ -23,10 +23,13 @@ const EMPTY_DRAFT = {
   content: null,
   recruitStartAt: null,
   recruitEndAt: null,
+  docResultScheduledAt: null,
+  finalResultScheduledAt: null,
   activityStartedOn: null,
   activityEndedOn: null,
   noPosition: false,
   positions: [],
+  profilePhotoRequired: false,
   questions: [],
   interviewMinutes: null,
   breakMinutes: null,
@@ -49,10 +52,13 @@ const FILLED_DRAFT = {
   recruitStartAt: '2026-10-01T00:00:00+09:00',
   // UTC로 와도 한국 시각으로 복원
   recruitEndAt: '2026-10-07T09:00:00Z',
+  docResultScheduledAt: '2026-10-09T00:00:00+09:00',
+  finalResultScheduledAt: '2026-10-19T15:00:00Z',
   positions: [
     { id: 'p2', name: '개발팀', sortOrder: 1 },
     { id: 'p1', name: '디자인팀', sortOrder: 0 },
   ],
+  profilePhotoRequired: true,
   questions: [
     {
       id: 'q2',
@@ -62,6 +68,13 @@ const FILLED_DRAFT = {
       description: null,
       required: false,
       maxLength: null,
+      options: {
+        columns: null,
+        maxRows: null,
+        acceptFile: true,
+        acceptLink: false,
+        fileTypes: ['PDF', 'PPT'],
+      },
       sortOrder: 1,
     },
     {
@@ -72,6 +85,7 @@ const FILLED_DRAFT = {
       description: '편하게 적어 주세요',
       required: true,
       maxLength: 700,
+      options: null,
       sortOrder: 0,
     },
     {
@@ -82,6 +96,7 @@ const FILLED_DRAFT = {
       description: null,
       required: true,
       maxLength: null,
+      options: null,
       sortOrder: 0,
     },
     {
@@ -92,7 +107,25 @@ const FILLED_DRAFT = {
       description: null,
       required: true,
       maxLength: null,
+      options: null,
       sortOrder: 1,
+    },
+    {
+      id: 'q4',
+      position: { id: 'p2' },
+      type: 'TABLE',
+      title: '활동 경험',
+      description: null,
+      required: false,
+      maxLength: null,
+      options: {
+        columns: ['활동명', '역할'],
+        maxRows: 5,
+        acceptFile: null,
+        acceptLink: null,
+        fileTypes: null,
+      },
+      sortOrder: 2,
     },
   ],
   interviewMinutes: 30,
@@ -132,14 +165,14 @@ describe('toPostingCreateValues', () => {
     })
   })
 
-  it('모집 일정: 한국 날짜·시각으로 나눠 복원, 서버에 없는 발표일은 빈 값', () => {
+  it('모집 일정: 한국 날짜·시각으로 나눠 복원, 발표일은 날짜만', () => {
     expect(toPostingCreateValues(FILLED_DRAFT)).toMatchObject({
       recruitStartDate: '2026-10-01',
       recruitStartTime: '00:00',
       recruitEndDate: '2026-10-07',
       recruitEndTime: '18:00',
-      documentResultDate: null,
-      finalResultDate: null,
+      documentResultDate: '2026-10-09',
+      finalResultDate: '2026-10-20',
     })
   })
 
@@ -148,13 +181,45 @@ describe('toPostingCreateValues', () => {
 
     expect(values.recruitType).toBe('position')
     expect(values.positions).toEqual([{ name: '디자인팀' }, { name: '개발팀' }])
+    expect(values.requiresProfilePhoto).toBe(true)
     const [designSet, devSet] = values.questionSets
 
     expect(designSet?.questions).toMatchObject([
       { id: 'q1', type: 'text', maxLength: '700', description: '편하게 적어 주세요' },
-      { id: 'q2', type: 'file', isRequired: false },
+      {
+        id: 'q2',
+        type: 'file',
+        isRequired: false,
+        acceptsFile: true,
+        acceptsLink: false,
+        fileTypes: ['pdf', 'ppt'],
+      },
     ])
-    expect(devSet?.questions.map((question) => question.id)).toEqual(['q3'])
+    expect(devSet?.questions.map((question) => question.id)).toEqual(['q3', 'q4'])
+  })
+
+  it('최대 글자 수를 비워 저장한 텍스트 문항은 기본값 대신 빈 칸으로 복원', () => {
+    const [designSet] = toPostingCreateValues({
+      ...FILLED_DRAFT,
+      questions: FILLED_DRAFT.questions.map((question) =>
+        question.id === 'q1' ? { ...question, maxLength: null } : question,
+      ),
+    }).questionSets
+
+    expect(designSet?.questions[0]).toMatchObject({ id: 'q1', type: 'text', maxLength: '' })
+  })
+
+  it('표 문항은 활동 경험으로, 열 이름으로 켠 항목과 최대 행으로 활동 개수 복원', () => {
+    const [, devSet] = toPostingCreateValues(FILLED_DRAFT).questionSets
+
+    expect(devSet?.questions[1]).toMatchObject({
+      id: 'q4',
+      type: 'activity',
+      title: '활동 경험',
+      isRequired: false,
+      activityFields: ['role'],
+      maxActivityCount: 5,
+    })
   })
 
   it('포지션 연결이 끊긴 문항은 지워지지 않도록 첫 포지션 묶음에 복원', () => {
@@ -167,7 +232,7 @@ describe('toPostingCreateValues', () => {
     const [designSet, devSet] = values.questionSets
 
     expect(designSet?.questions.map((question) => question.id)).toEqual(['q1', 'q3', 'q2'])
-    expect(devSet?.questions).toEqual([])
+    expect(devSet?.questions.map((question) => question.id)).toEqual(['q4'])
   })
 
   it('통합 모집은 문항 묶음 하나', () => {
@@ -184,6 +249,7 @@ describe('toPostingCreateValues', () => {
       'q1',
       'q3',
       'q2',
+      'q4',
     ])
   })
 
@@ -210,15 +276,30 @@ describe('toPostingCreateValues', () => {
       { positionId: null, date: '2026-10-12', startTime: '09:00', endTime: '10:00' },
       { positionId: null, date: '2026-10-13', startTime: '13:00', endTime: '13:30' },
     ])
+    const formInput = toDraftStepInput('form', values, true, context)
+    expect(formInput.profilePhotoRequired).toBe(true)
     expect(
-      toDraftStepInput('form', values, true, context).questions?.map(({ title, positionId }) => ({
+      formInput.questions?.map(({ title, positionId, type, options }) => ({
         title,
         positionId,
+        type,
+        options,
       })),
     ).toEqual([
-      { title: '자기소개', positionId: 'p1' },
-      { title: '포트폴리오', positionId: 'p1' },
-      { title: '지원 동기', positionId: 'p2' },
+      { title: '자기소개', positionId: 'p1', type: 'TEXT', options: null },
+      {
+        title: '포트폴리오',
+        positionId: 'p1',
+        type: 'FILE_LINK',
+        options: { acceptFile: true, acceptLink: false, fileTypes: ['PDF', 'PPT'] },
+      },
+      { title: '지원 동기', positionId: 'p2', type: 'TEXT', options: null },
+      {
+        title: '활동 경험',
+        positionId: 'p2',
+        type: 'TABLE',
+        options: { columns: ['활동명', '역할'], maxRows: 5 },
+      },
     ])
   })
 })

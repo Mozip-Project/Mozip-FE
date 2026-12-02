@@ -9,14 +9,13 @@ import {
 const POSITION_RULE = {
   selectablePositionIds: ['design', 'dev'],
   requiresProfilePhoto: false,
-  hasSavedPhoto: false,
 } satisfies ApplicationInfoRule
 
 const FILLED_VALUES = {
   ...EMPTY_APPLICATION_INFO,
   positionId: 'design',
   department: '컴퓨터공학과',
-  grade: 'year3',
+  grade: 'THIRD',
 } satisfies ApplicationInfoValues
 
 function isValid(values: ApplicationInfoValues, rule: ApplicationInfoRule = POSITION_RULE) {
@@ -49,12 +48,12 @@ describe('createApplicationInfoSchema', () => {
     expect(isValid({ ...FILLED_VALUES, positionId: '' }, directRule)).toBe(true)
   })
 
-  it('사진 필수 공고는 저장된 사진이나 새로 고른 사진이 있어야 통과', () => {
+  it('사진 필수 공고는 지원서에 올린 사진 키가 있어야 통과, 고르기만 하고 올리는 중이면 실패', () => {
     const photoRule = { ...POSITION_RULE, requiresProfilePhoto: true }
     const photo = new File(['image'], 'profile.png', { type: 'image/png' })
 
     expect(isValid(FILLED_VALUES, photoRule)).toBe(false)
-    expect(isValid({ ...FILLED_VALUES, photo }, photoRule)).toBe(true)
-    expect(isValid(FILLED_VALUES, { ...photoRule, hasSavedPhoto: true })).toBe(true)
+    expect(isValid({ ...FILLED_VALUES, photo }, photoRule)).toBe(false)
+    expect(isValid({ ...FILLED_VALUES, photoFileKey: 'profile-image/a.png' }, photoRule)).toBe(true)
   })
 })

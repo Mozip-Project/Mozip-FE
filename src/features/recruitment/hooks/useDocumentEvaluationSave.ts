@@ -37,7 +37,7 @@ function useDocumentEvaluationSave({
   savedAt,
   canAutoSave,
 }: UseDocumentEvaluationSaveOptions) {
-  const { mutateAsync: saveEvaluation } = useSaveDocEvaluationMutation(postingId)
+  const { mutateAsync: saveEvaluation } = useSaveDocEvaluationMutation(postingId, applicationId)
   const [saveState, setSaveState] = useState<SaveState>(() =>
     savedAt ? { status: 'saved', savedAt: new Date(savedAt) } : { status: 'idle' },
   )

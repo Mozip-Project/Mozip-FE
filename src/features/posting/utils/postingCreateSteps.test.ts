@@ -55,6 +55,19 @@ describe('getInitialFurthestIndex', () => {
 
     expect(getInitialFurthestIndex(steps, values, false)).toBe(1)
   })
+
+  it('면접 공고는 면접 날짜 기간을 정하는 발표일이 없으면 모집 일정에서 멈춤', () => {
+    const steps = getPostingCreateSteps(true).filter(
+      ({ id }) => id === 'schedule' || id === 'review',
+    )
+    const values = {
+      ...EMPTY_POSTING_CREATE,
+      recruitStartDate: '2026-10-01',
+      recruitEndDate: '2026-10-08',
+    }
+
+    expect(getInitialFurthestIndex(steps, values, true)).toBe(0)
+  })
 })
 
 const INTERVIEW_STEP_IDS = getPostingCreateSteps(true).map(({ id }) => id)

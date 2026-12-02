@@ -5,7 +5,10 @@ import FileTextIcon from '@/assets/icons/fileText.svg'
 import { EmptyState } from '@/components/ui/EmptyState/emptyState'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { ListToolBar } from '@/components/ui/ListToolBar/listToolBar'
-import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
+import {
+  useOrganizationPostingsQuery,
+  usePostingTabCountsQuery,
+} from '@/features/posting/api/organizer/queries'
 import {
   MANAGED_POSTING_STATUS_LABEL,
   MANAGED_POSTING_STATUSES,
@@ -42,10 +45,11 @@ function PostingManageBoard({ organizationId }: PostingManageBoardProps) {
     organizationId,
     MANAGED_POSTING_TAB_STATUSES[status],
   )
-  // TODO: 서버에 Organization.postingCounts가 생기면 탭 개수(count) 다시 표시
+  const { data: tabCounts } = usePostingTabCountsQuery(organizationId)
   const tabs = MANAGED_POSTING_STATUSES.map((value) => ({
     value,
     label: MANAGED_POSTING_STATUS_LABEL[value],
+    count: tabCounts?.[value],
   }))
 
   function renderPanel() {

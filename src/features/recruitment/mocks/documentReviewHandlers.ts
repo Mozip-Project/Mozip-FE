@@ -43,12 +43,19 @@ type DetailApplication = DocEvaluationApplicationDetailQuery['application']
 function getDetailContent({
   sampleId,
   name,
-}: PostingApplication): Pick<DetailApplication, 'profileSnapshot' | 'availableTimes' | 'answers'> {
+}: PostingApplication): Pick<
+  DetailApplication,
+  'department' | 'grade' | 'profileImageUrl' | 'profileSnapshot' | 'availableTimes' | 'answers'
+> {
   return {
+    department: '컴퓨터공학과',
+    grade: 'THIRD',
+    profileImageUrl: null,
     profileSnapshot: {
       name,
       phone: '01000000000',
       school: sampleId === UNVERIFIED_SCHOOL_SAMPLE_ID ? null : '성균관대학교',
+      schoolEmail: sampleId === UNVERIFIED_SCHOOL_SAMPLE_ID ? null : 'applicant@example.com',
     },
     availableTimes: getApplicationDetailSample(sampleId).availableTimes,
     answers: getSampleAnswers(sampleId),
@@ -89,7 +96,8 @@ const APPLICATION_NOT_FOUND_ERROR = ['APPLICATION_404', '지원서를 찾을 수
 const EVALUATION_NOT_FOUND_ERROR = ['EVALUATION_404', '지원서를 찾을 수 없습니다.'] as const
 const RESULT_CONFIRMED_ERROR = ['EVALUATION_423', '이미 결과를 확정했습니다.'] as const
 
-const documentReviewHandlers = [
+// 서류 평가 목록 화면
+const documentReviewListHandlers = [
   graphqlApi.query<DocEvaluationApplicationsQuery, DocEvaluationApplicationsQueryVariables>(
     'DocEvaluationApplications',
     async ({ variables }) => {
@@ -172,6 +180,10 @@ const documentReviewHandlers = [
       })
     },
   ),
+]
+
+// 서류 평가하기 화면
+const documentEvaluationHandlers = [
   // 목록과 같은 지원자·평가 상태, 화면은 조건 없이 조회해 전체·제출 최신순
   graphqlApi.query<DocEvaluationApplicationChipsQuery, DocEvaluationApplicationChipsQueryVariables>(
     'DocEvaluationApplicationChips',
@@ -293,4 +305,4 @@ const documentReviewHandlers = [
   ),
 ]
 
-export { documentReviewHandlers }
+export { documentEvaluationHandlers, documentReviewListHandlers }

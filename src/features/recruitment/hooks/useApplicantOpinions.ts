@@ -25,8 +25,13 @@ import {
   toEvaluatorOpinions,
   toOpinionQuestions,
 } from '@/features/recruitment/utils/applicantOpinionsResponse'
+import type { DocResult } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
-import { toDocEvaluationSummaryVariables, useDocResultChanges } from './useDocumentResults'
+import {
+  DOC_RESULT,
+  toDocEvaluationSummaryVariables,
+  useDocResultChanges,
+} from './useDocumentResults'
 
 // 취합 목록에 없을 때만, 평가를 마친 운영진 평균의 평균
 function getEvaluatorsAverage(evaluators: readonly EvaluatorOpinion[]) {
@@ -38,6 +43,8 @@ function getEvaluatorsAverage(evaluators: readonly EvaluatorOpinion[]) {
 }
 
 type KeptPosition = { applicantId: string; position: ApplicantListPosition }
+
+type ChosenResult = { applicantId: string; result: DocResult }
 
 function hasApplicant(rows: readonly { application: { id: string } }[], applicantId: string) {
   return rows.some(({ application }) => application.id === applicantId)
@@ -133,12 +140,21 @@ function useApplicantOpinions(
   const position = latestPosition ?? (isKeptForApplicant ? kept.position : null)
 
   const resultChanges = useDocResultChanges(postingId)
+  // 결과를 바꿔 보던 탭에서 빠지면 목록 행이 없어 이 화면에서 마지막으로 고른 값 표시
+  const [chosen, setChosen] = useState<ChosenResult | null>(null)
   const opinions = opinionsQuery.data
   const application = opinions?.application
+  const row = list?.rows.find(({ application: { id } }) => id === applicantId)
+  // application.docResult는 발표 전까지 PENDING으로 가려져 취합 목록 행의 결과 사용
+  const savedResult: DocResult =
+    row?.docResult ?? (chosen?.applicantId === applicantId ? chosen.result : 'PENDING')
+
   function changeResult(result: DocumentResult) {
-    if (application) {
-      resultChanges.changeResult(application, result)
+    if (!application) {
+      return
     }
+    resultChanges.changeResult({ ...application, docResult: savedResult }, result)
+    setChosen({ applicantId, result: DOC_RESULT[result] })
   }
 
   const isNotFound =
@@ -170,13 +186,13 @@ function useApplicantOpinions(
     return { data: undefined, isError, isNotFound, changeResult }
   }
 
-  const row = list.rows.find(({ application: { id } }) => id === applicantId)
   const questions = toOpinionQuestions(opinions, postingQuestions)
   const evaluators = toEvaluatorOpinions(opinions, members, questions)
 
   const data: ApplicantOpinions = {
     applicantId,
     name: application.user.name,
+    photoUrl: application.profileImageUrl,
     positionName: application.position?.name ?? null,
     rank: row?.rank ?? null,
     applicantCount: list.summary.totalCount,
@@ -184,9 +200,7 @@ function useApplicantOpinions(
     // 취합 표와 같은 값, 목록에 없을 때만 평가로 계산
     averageScore: row ? row.averageScore : getEvaluatorsAverage(evaluators),
     // 저장 전·저장 중에는 고른 값
-    result: toDocumentResult(
-      resultChanges.pendingResults.get(applicantId)?.result ?? application.docResult,
-    ),
+    result: toDocumentResult(resultChanges.pendingResults.get(applicantId)?.result ?? savedResult),
     questions,
     evaluators,
     order: position?.order ?? null,

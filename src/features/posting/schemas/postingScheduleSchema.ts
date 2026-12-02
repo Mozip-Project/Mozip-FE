@@ -61,9 +61,10 @@ function toDateTime(date: string, time: string | null, timeType: 'start' | 'end'
 
 function createPostingScheduleSchema(hasInterview: boolean) {
   return postingScheduleSchema.superRefine((values, context) => {
-    const requiredDates = hasInterview
-      ? (['recruitStartDate', 'recruitEndDate', 'documentResultDate', 'finalResultDate'] as const)
-      : (['recruitStartDate', 'recruitEndDate', 'finalResultDate'] as const)
+    const resultDates = hasInterview
+      ? (['documentResultDate', 'finalResultDate'] as const)
+      : (['finalResultDate'] as const)
+    const requiredDates = ['recruitStartDate', 'recruitEndDate', ...resultDates] as const
 
     for (const key of requiredDates) {
       if (!values[key]) {
@@ -102,11 +103,12 @@ function createPostingScheduleSchema(hasInterview: boolean) {
 
     const { activityStartDate, activityEndDate } = values
 
-    if (activityStartDate && activityEndDate && activityEndDate < activityStartDate) {
+    // 서버는 같은 날 종료를 거절
+    if (activityStartDate && activityEndDate && activityEndDate <= activityStartDate) {
       context.addIssue({
         code: 'custom',
         path: ['activityEndDate'],
-        message: '활동 종료일은 시작일 이후여야 해요',
+        message: '활동 종료일은 시작일 다음 날부터 선택해 주세요',
       })
     }
   })

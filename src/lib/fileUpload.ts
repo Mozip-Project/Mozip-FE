@@ -10,7 +10,6 @@ const FILE_UPLOAD_PURPOSES = [
   'POSTING_IMAGE',
   'ENROLLMENT_CERT',
   'APPLICATION_ATTACHMENT',
-  // TODO: 백엔드에 프로필 사진 용도 추가 요청 중, 이름·형식·용량 확정되면 맞춤
   'PROFILE_IMAGE',
   'ORG_PROOF',
 ] as const

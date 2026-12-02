@@ -195,8 +195,8 @@ function createMozipPosting(
     fee: '없음',
     recruitStartAt,
     recruitEndAt,
-    docResultAt: toSeoulDateTime(addDaysToIsoDate(endDate, 3), '18:00:00'),
-    finalResultAt: toSeoulDateTime(addDaysToIsoDate(endDate, 12), '18:00:00'),
+    docResultScheduledAt: toSeoulDateTime(addDaysToIsoDate(endDate, 3), '18:00:00'),
+    finalResultScheduledAt: toSeoulDateTime(addDaysToIsoDate(endDate, 12), '18:00:00'),
     images: [
       {
         url: SAMPLE_POSTING_IMAGE_URL,
@@ -232,8 +232,8 @@ function createSwCouncilPosting(
     fee: null,
     recruitStartAt,
     recruitEndAt,
-    docResultAt: toSeoulDateTime(addDaysToIsoDate(endDate, 3), '18:00:00'),
-    finalResultAt: null,
+    docResultScheduledAt: null,
+    finalResultScheduledAt: toSeoulDateTime(addDaysToIsoDate(endDate, 3), '18:00:00'),
     images: [],
     positions: [],
     questions: [

@@ -21,8 +21,8 @@ const POSTING: ManagedPostingFieldsFragment = {
   publishedAt: '2026-10-01T10:00:00+09:00',
   recruitEndAt: '2026-10-15T23:59:00+09:00',
   docResultConfirmedAt: null,
-  docResultAt: '2026-10-18T10:00:00+09:00',
-  finalResultAt: '2026-10-27T10:00:00+09:00',
+  docResultScheduledAt: '2026-10-18T10:00:00+09:00',
+  finalResultScheduledAt: '2026-10-27T10:00:00+09:00',
 }
 
 describe('MANAGED_POSTING_TAB_STATUSES', () => {
@@ -87,8 +87,8 @@ describe('toManagedPosting', () => {
       status: 'DRAFT',
       publishedAt: null,
       recruitEndAt: null,
-      docResultAt: null,
-      finalResultAt: null,
+      docResultScheduledAt: null,
+      finalResultScheduledAt: null,
     })
 
     expect(posting.progress.schedule).toEqual({

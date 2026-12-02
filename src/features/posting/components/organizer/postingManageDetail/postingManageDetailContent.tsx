@@ -1,14 +1,17 @@
 'use client'
 
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import { Button } from '@/components/ui/Button/button'
 import { Callout } from '@/components/ui/Callout/callout'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { useManagedPostingQuery } from '@/features/posting/api/organizer/queries'
+import { getPostingEditPath } from '@/features/posting/routes'
 import { getPostingRecruitmentPhase, toPostingDetail } from '@/features/posting/utils/postingDetail'
 import { ApiError } from '@/lib/apiError'
-import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 import { PostingDetailCard } from './postingDetailCard'
 import { PostingManageDetailSkeleton } from './postingManageDetailSkeleton'
 import { PostingNoticeDialog } from './postingNoticeDialog'
@@ -27,7 +30,17 @@ function PostingManageDetailContent({
 }: PostingManageDetailContentProps) {
   const { meQuery, currentOrganizationId } = useCurrentOrganization(savedOrganizationId)
   const postingQuery = useManagedPostingQuery(postingId)
-  const { showToast } = useToast()
+  const router = useRouter()
+  // 게시 전 공고는 관리할 내용이 없어 공고 작성으로
+  const isDraft =
+    postingQuery.data?.status === 'DRAFT' &&
+    postingQuery.data.organization.id === currentOrganizationId
+
+  useEffect(() => {
+    if (isDraft) {
+      router.replace(getPostingEditPath(postingId))
+    }
+  }, [isDraft, postingId, router])
 
   if (meQuery.isError) {
     return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
@@ -44,7 +57,7 @@ function PostingManageDetailContent({
     }
     return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
-  if (!currentOrganizationId || !postingQuery.data) {
+  if (!currentOrganizationId || !postingQuery.data || isDraft) {
     return <PostingManageDetailSkeleton />
   }
 
@@ -68,10 +81,12 @@ function PostingManageDetailContent({
         title={detail.title}
         actions={
           <div className="flex items-center gap-gap-m">
-            {/* TODO: 공고 작성 연결(savePostingDraft) 후 작성 단계 화면으로 이동, 그 전까지 준비 중 안내 */}
-            <Button variant="secondary" size="m" onClick={() => showToast(COMING_SOON_TOAST)}>
-              공고 수정하기
-            </Button>
+            {/* 서버가 종료된 공고 수정을 거절해 숨김 */}
+            {posting.status !== 'ENDED' && (
+              <Button variant="secondary" size="m" asChild>
+                <Link href={getPostingEditPath(posting.id)}>공고 수정하기</Link>
+              </Button>
+            )}
             <PostingNoticeDialog
               postingId={posting.id}
               postingTitle={detail.title}

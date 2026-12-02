@@ -64,6 +64,18 @@ type Application {
   position: Position
   user: User!
   status: ApplicationStatus!
+  department: String
+  grade: Grade
+
+  """
+  조회마다 새로 발급되는 GET presigned URL
+  """
+  profileImageUrl: String
+
+  """
+  이어 쓰기 저장 때 AttachmentInput.url처럼 그대로 다시 보냄
+  """
+  profileImageFileKey: String
 
   """
   제출 시점 프로필
@@ -93,6 +105,17 @@ input ApplicationInput {
   면접 가능 시간 블록의 시작 시각 목록. 면접 없는 공고면 무시
   """
   availableTimes: [DateTime!]
+
+  """
+  최대 100자. positionId/answers/availableTimes처럼 통째로 덮어씀
+  """
+  department: String
+  grade: Grade
+
+  """
+  파일 업로드 URL 발급(purpose=PROFILE_IMAGE)으로 받은 fileKey. 통째로 덮어씀
+  """
+  profileImageFileKey: String
 }
 
 """
@@ -139,6 +162,11 @@ type Attachment {
   FILE은 조회마다 새로 발급되는 GET presigned URL(오래 저장하지 말고 다시 조회해서 사용), LINK는 지원자가 입력한 링크 그대로
   """
   url: String!
+
+  """
+  FILE만 값이 있고 LINK는 null. 이어 쓰기 저장 때는 이 값을 그대로 AttachmentInput.url에 다시 보내면 됨
+  """
+  fileKey: String
   fileName: String
 
   """
@@ -214,11 +242,14 @@ enum CouncilLevel {
 }
 
 input CreateOrganizationInput {
+  """
+  1~50자, 앞뒤 공백은 지우고 저장. 미승인되지 않은 단체와 겹치면 ORG_409 (reason NAME_DUPLICATED). 대소문자는 무시하고 비교
+  """
   name: String!
   type: OrganizationType!
 
   """
-  학생회면 필수, 그 외 단체는 넣으면 COMMON_400 (reason COUNCIL_LEVEL_NOT_ALLOWED)
+  학생회는 선택, 그 외 단체는 넣으면 COMMON_400 (reason COUNCIL_LEVEL_NOT_ALLOWED)
   """
   councilLevel: CouncilLevel
   scope: OrganizationScope!
@@ -230,6 +261,11 @@ input CreateOrganizationInput {
   noTeam: Boolean! = false
   proofLink: String
   proofFileUrl: String
+
+  """
+  verifyOrganizationEmail로 10분 안에 인증한 메일. 인증 전이거나 10분이 지났으면 COMMON_400 (reason EMAIL_NOT_VERIFIED), 미승인되지 않은 단체가 쓰는 메일이면 ORG_409 (reason EMAIL_ALREADY_USED)
+  """
+  email: String!
 }
 
 """
@@ -546,6 +582,16 @@ type Experience {
   endedOn: Date
 }
 
+"""
+FILE_LINK 문항이 파일로 받을 수 있는 형식
+"""
+enum FileType {
+  PDF
+  IMAGE
+  PPT
+  MP4
+}
+
 enum FinalResult {
   PENDING
   PASS
@@ -592,6 +638,23 @@ type FinalResultTabCounts {
   all: Int!
   pass: Int!
   fail: Int!
+}
+
+enum Grade {
+  FIRST
+  SECOND
+  THIRD
+  FOURTH
+
+  """
+  5학년 이상
+  """
+  FIFTH_OR_ABOVE
+
+  """
+  졸업 유예
+  """
+  GRADUATION_DEFERRED
 }
 
 type Health {
@@ -1069,9 +1132,23 @@ type Me {
   학교 인증 승인 시 채움, null = 미인증 (공고 열람만 가능)
   """
   school: School
+
+  """
+  학교 메일 인증으로 인증한 메일. 학교 미인증이거나 메일 외 방식으로 인증했으면 null
+  """
+  schoolEmail: String
+
+  """
+  조회마다 새로 발급되는 GET presigned URL
+  """
   profileImageUrl: String
+
+  """
+  이어 쓰기 저장(updateProfile.profileImageUrl) 때 그대로 다시 보냄
+  """
+  profileImageFileKey: String
   department: String
-  grade: Int
+  grade: Grade
   contactEmail: String
   marketingAgreed: Boolean!
   termsAgreedAt: DateTime!
@@ -1126,7 +1203,9 @@ type Message {
   subject: String!
 
   """
-  {이름} {포지션} {면접 기간} {활동 기간} 변수는 발송 시 지원자별로 치환
+  {이름} {포지션} {면접 기간} {면접 일시} {면접 장소} {활동 기간} {공고명} 변수는 발송 시 지원자별로 치환.
+  {면접 일시}는 그 지원자가 배정된 면접의 시작 시각(예: 10/21 (수) 13:00), {면접 장소}는 그 면접의 장소,
+  {면접 기간}은 공고 면접 가능 날짜의 처음과 끝(예: 10/21 (수) ~ 10/23 (금), 하루면 10/21 (수))
   """
   body: String!
 
@@ -1197,7 +1276,7 @@ type MessageTemplate {
   subject: String!
 
   """
-  {이름} 변수가 들어 있음
+  {이름} 변수가 들어 있음. 면접 공고의 서류 합격 문구에는 {면접 일시} {면접 장소}도 들어 있음
   """
   body: String!
 }
@@ -1224,7 +1303,8 @@ type Mutation {
 
   """
   지원서 제출. 이후 수정·철회 불가.
-  필수 문항 누락·글자 수·선택지·첨부 개수 위반이거나 면접 공고인데 availableTimes를 안 골랐으면 APPLICATION_400(fieldErrors),
+  필수 문항 누락·글자 수·선택지·첨부 개수 위반이거나 면접 공고인데 availableTimes를 안 골랐거나 profilePhotoRequired인데
+  프로필 사진이 없으면 APPLICATION_400(fieldErrors),
   지원 자격(학교 인증) 미충족이면 APPLICATION_403(reason: SCHOOL_NOT_VERIFIED),
   모집 마감이면 POSTING_409(reason: NOT_RECRUITING), 이미 제출했으면 APPLICATION_409(reason: ALREADY_SUBMITTED)
   """
@@ -1237,6 +1317,14 @@ type Mutation {
   입력이 틀리면 COMMON_400이고 reason은 OPINION_REQUIRED, SCORE_REQUIRED, INVALID_SCORE, MEMO_TOO_LONG, QUESTION_NOT_IN_POSTING
   """
   saveDocEvaluation(input: SaveDocEvaluationInput!, submit: Boolean!): SaveDocEvaluationPayload!
+
+  """
+  포지션별 서류 평가자 지정. 보낸 목록으로 이 공고의 평가자 전체를 교체하고 교체된 전체 목록을 돌려준다. 빈 배열이면 전부 해제.
+  이번에 새로 지정된 운영진에게만 EVALUATION_REQUEST 알림을 보낸다.
+  공고 없으면 POSTING_404, 운영진 아니면 COMMON_403, 서류 결과 확정 뒤면 EVALUATION_423.
+  입력이 틀리면 COMMON_400이고 reason은 POSTING_NOT_PUBLISHED, POSITION_NOT_IN_POSTING, POSITION_DUPLICATED, MEMBER_NOT_IN_ORGANIZATION
+  """
+  assignReviewers(postingId: ID!, input: [ReviewerInput!]!): [Reviewer!]!
 
   """
   지원자 한 명의 서류 결과 지정. 같은 값을 다시 보내도 성공.
@@ -1376,7 +1464,7 @@ type Mutation {
 
   """
   안내 메시지 초안 저장 (운영진). (공고, type, target)마다 하나라 있으면 덮어쓰고 없으면 만듦.
-  {이름} {포지션} 변수는 치환하지 않고 그대로 저장함.
+  {이름} 같은 변수는 치환하지 않고 그대로 저장함.
   공고 단체의 운영진이 아니면 COMMON_403, 공고가 없으면 POSTING_404.
   COMMON_400 reason: UNSUPPORTED_TYPE(type이 DOC_RESULT, FINAL_RESULT가 아님), INVALID_TARGET(target이 PASS/FAIL이 아님),
   SUBJECT_REQUIRED, SUBJECT_TOO_LONG(제목 1~100자), BODY_REQUIRED, BODY_TOO_LONG(본문 1~1,000자).
@@ -1399,9 +1487,31 @@ type Mutation {
   DUPLICATE_TARGET(같은 대상이 두 번), INVALID_TARGET(ALL 포함).
   MESSAGE_409 reason: RESULT_NOT_CONFIRMED(그 type의 결과 확정 전), ALREADY_SENT(그 대상이 이미 SENDING 또는 SENT).
   MESSAGE_422 reason: MESSAGE_NOT_SAVED(초안 없음), EMPTY_MESSAGE(제목 또는 본문이 빈 값),
-  NO_RECIPIENTS(받는 사람 0명), NO_SENDABLE_RECIPIENTS(전원 이메일 경고)
+  NO_RECIPIENTS(받는 사람 0명), NO_SENDABLE_RECIPIENTS(전원 이메일 경고).
+  면접 공고의 DOC_RESULT에서 PASS를 보낼 때만 TIMETABLE_NOT_CONFIRMED(타임테이블 확정 전),
+  TIMETABLE_EDITING(확정 후 수정 중), INTERVIEW_LOCATION_MISSING(장소가 빈 면접이 있음)
   """
   sendMessages(postingId: ID!, type: MessageType!, targets: [MessageTarget!]!): ResultMessages!
+
+  """
+  지원자 공지 발송 (운영진). 초안 저장 없이 이 호출 하나로 Message(type: NOTICE)를 만들고 바로 발송을 시작함.
+  같은 공고에 여러 번 보낼 수 있음(ALREADY_SENT 없음). recipientType은 ALL(제출된 지원서 전원),
+  PASS/FAIL(공고가 FINAL_RESULT, ENDED면 최종 결과, 그 전이면 서류 결과 기준). 이메일 경고가 있는 지원자는
+  메일에서만 빠지고 MOZIP 알림은 받는 사람 전원에게 보냄. {이름} {공고명} 변수는 발송 시 지원자별로 치환.
+  같은 지원자가 같은 공고의 다른 포지션에 지원서를 여러 장 냈어도 공지는 지원자당 한 통만 감
+  공고 단체의 운영진이 아니면 COMMON_403, 공고가 없으면 POSTING_404.
+  COMMON_400 reason: SUBJECT_REQUIRED, SUBJECT_TOO_LONG(제목 1~100자), BODY_REQUIRED, BODY_TOO_LONG(본문 1~1,000자).
+  MESSAGE_409 reason: POSTING_NOT_PUBLISHED(게시 전(DRAFT) 공고).
+  MESSAGE_422 reason: NO_RECIPIENTS(받는 사람 0명, 결과가 아직 없는 단계에서 PASS/FAIL을 부른 경우도 포함),
+  NO_SENDABLE_RECIPIENTS(받는 사람 전원 이메일 경고).
+  응답은 SENDING 상태의 Message
+  """
+  sendNotice(
+    postingId: ID!
+    recipientType: NoticeRecipientType!
+    subject: String!
+    body: String!
+  ): Message!
 
   """
   단체 로고를 변경합니다. fileKey는 파일 업로드 URL 발급(POST /api/files/presigned-url, purpose=ORG_LOGO)으로 받아 S3에 업로드를 마친 값입니다.
@@ -1409,9 +1519,29 @@ type Mutation {
   updateOrganizationLogo(input: UpdateOrganizationLogoInput!): Organization!
 
   """
-  단체를 만들고 호출자를 대표자로 등록, 심사 상태는 PENDING
+  단체 메일 인증번호 발송. 6자리, 5분 유효, 60초 안에 다시 요청하면 ORG_429. 새로 요청하면 이전 인증번호와 인증 완료 상태는 지워짐. 메일 형식이 틀리면 COMMON_400 (reason EMAIL_INVALID), 미승인되지 않은 단체가 쓰는 메일이면 ORG_409 (reason EMAIL_ALREADY_USED). true는 발송 작업이 접수됐다는 뜻
+  """
+  requestOrganizationEmailVerification(email: String!): Boolean!
+
+  """
+  단체 메일 인증번호 확인. 맞으면 true이고 10분 안에 createOrganization이나 resubmitOrganization을 호출해야 함. 틀리거나 만료됐으면 false, 5번 틀리면 만료됨. 이미 인증을 마친 메일이면 ORG_409 (reason EMAIL_ALREADY_CONFIRMED)
+  """
+  verifyOrganizationEmail(email: String!, code: String!): Boolean!
+
+  """
+  단체를 만들고 호출자를 대표자로 등록, 심사 상태는 PENDING. 운영팀 디스코드에 심사 요청이 감
   """
   createOrganization(input: CreateOrganizationInput!): Organization!
+
+  """
+  미승인된 단체의 등록 정보를 고쳐 다시 심사 요청, 대표자만 (아니면 COMMON_403). 없으면 ORG_404, 미승인 상태가 아니면 ORG_409 (reason NOT_REJECTED). 심사 상태는 PENDING이 되고 rejectReason은 지워짐. 운영팀 디스코드에 이전 사유와 함께 재심사 요청이 감
+  """
+  resubmitOrganization(id: ID!, input: ResubmitOrganizationInput!): Organization!
+
+  """
+  개설 완료(승인) 안내를 봤다고 기록, 소속 운영진만 (아니면 COMMON_403). 없으면 ORG_404, 승인 전이면 ORG_409 (reason NOT_APPROVED). 이미 봤으면 처음 본 시각을 그대로 둠
+  """
+  markApprovalNoticeSeen(organizationId: ID!): Organization!
 
   """
   단체 프로필 수정, 그 단체의 운영진만 가능 (아니면 COMMON_403). 없으면 ORG_404
@@ -1478,6 +1608,16 @@ type Mutation {
   publishPosting(id: ID!): Posting!
 
   """
+  게시된 공고(RECRUITING ~ FINAL_RESULT) 수정. 상태는 그대로 유지함.
+  input은 savePostingDraft와 같은 타입이지만 1단계(기본 정보)와 2단계(모집 일정, 발표 예정일 포함)만 반영함.
+  positions/hasInterview/questions는 보내도 무시함(포지션·면접·문항은 제출된 지원서와 얽혀 있어 범위 밖).
+  저장 전에 publishPosting과 같은 전체 검증을 함(실패하면 POSTING_400, 아무것도 저장 안 됨).
+  DRAFT면 POSTING_409(reason: NOT_PUBLISHED), ENDED면 POSTING_409(reason: POSTING_ENDED).
+  이미 지난 recruitStartAt을 바꾸거나 recruitEndAt을 지난 시각으로 바꾸면 COMMON_400
+  """
+  updatePosting(id: ID!, input: PostingDraftInput!): Posting!
+
+  """
   공고 진행 단계를 정해진 순서로만 한 단계 전환하거나, DRAFT로 되돌림.
   RECRUITING -> DOC_REVIEW -> DOC_RESULT_NOTICE -> (비면접은 건너뜀) INTERVIEW -> FINAL_RESULT -> ENDED.
   to가 DRAFT면 현재 단계와 무관하게 허용함. savePostingDraft로 다시 수정하려면 이걸로 먼저 DRAFT로 되돌려야 함.
@@ -1511,7 +1651,7 @@ type Mutation {
   markNotificationsRead(ids: [ID!]!): Boolean!
 
   """
-  알림 수신 설정 변경
+  알림 수신 설정 변경. marketingAgreed도 값이 실제로 바뀔 때만 marketingAgreedAt(동의/철회 시각)을 갱신
   """
   updateNotificationSettings(input: UpdateNotificationSettingsInput!): NotificationSettings!
 
@@ -1596,6 +1736,15 @@ enum MyDocEvaluationStatus {
   SAVED
 }
 
+"""
+공지 모달의 받는 사람 선택. 값은 MessageTarget과 같음
+"""
+enum NoticeRecipientType {
+  ALL
+  PASS
+  FAIL
+}
+
 type Notification {
   id: ID!
   type: NotificationType!
@@ -1635,6 +1784,16 @@ type NotificationSettings {
   대표자 인수 요청, 평가 마감 알림
   """
   notifyOperator: Boolean!
+
+  """
+  마케팅 정보 수신 (회원가입 때 받은 마케팅 수신 동의와 같은 값)
+  """
+  marketingAgreed: Boolean!
+
+  """
+  마케팅 정보 수신 동의 또는 철회 시각
+  """
+  marketingAgreedAt: DateTime!
 }
 
 """
@@ -1688,7 +1847,7 @@ type Organization {
   type: OrganizationType!
 
   """
-  학생회가 아니면 null
+  학생회가 아니면 null. 학생회도 세부 구분 없이 등록했으면 null
   """
   councilLevel: CouncilLevel
   scope: OrganizationScope!
@@ -1710,7 +1869,7 @@ type Organization {
   description: String
 
   """
-  단체 메일
+  단체 메일. 등록할 때 인증한 메일이 들어가고 소문자로 저장됨
   """
   email: String
   noTeam: Boolean!
@@ -1730,6 +1889,11 @@ type Organization {
   미승인 사유. REJECTED일 때만 값이 있고 소속 운영진에게만 보인다. 그 외에는 null
   """
   rejectReason: String
+
+  """
+  개설 완료(승인) 안내를 처음 확인한 시각. 아직 안 봤으면 null. 소속 운영진에게만 보이고 그 외에는 null
+  """
+  approvalNoticeSeenAt: DateTime
   trialEndsAt: DateTime
 
   """
@@ -1975,6 +2139,11 @@ type Posting {
   allowOnLeave: Boolean!
 
   """
+  지원자 프로필 사진 필수 여부. true면 제출 시 프로필 사진이 없으면 APPLICATION_400(fieldErrors)
+  """
+  profilePhotoRequired: Boolean!
+
+  """
   지원 자격 직접 입력 (예: 1~3학년, 졸업 예정자 가능)
   """
   eligibilityNote: String
@@ -2001,10 +2170,24 @@ type Posting {
   recruitEndAt: DateTime
 
   """
-  서류 결과 / 면접 일정 안내일
+  서류 평가 단계로 실제 넘어간 시각 (advanceStatus가 채움). 지원자에게 안내하는 예정일은 docResultScheduledAt
   """
   docResultAt: DateTime
+
+  """
+  최종 결과 단계로 실제 넘어간 시각 (advanceStatus가 채움). 지원자에게 안내하는 예정일은 finalResultScheduledAt
+  """
   finalResultAt: DateTime
+
+  """
+  서류 결과 발표 예정일(안내용). 면접 공고는 게시 시 필수
+  """
+  docResultScheduledAt: DateTime
+
+  """
+  최종 결과 발표 예정일(안내용). 게시 시 필수
+  """
+  finalResultScheduledAt: DateTime
 
   """
   서류 평가 결과 확정 시각, null = 확정 전
@@ -2147,6 +2330,11 @@ input PostingDraftInput {
   allowOnLeave: Boolean
 
   """
+  지원자 프로필 사진 필수 여부
+  """
+  profilePhotoRequired: Boolean
+
+  """
   최대 200자. 생략 = 기존 값 유지, null = 지움
   """
   eligibilityNote: String
@@ -2162,6 +2350,16 @@ input PostingDraftInput {
   activityEndedOn: Date
   recruitStartAt: DateTime
   recruitEndAt: DateTime
+
+  """
+  서류 결과 발표 예정일(안내용). 생략/null = 기존 값 유지 (recruitStartAt/recruitEndAt과 같은 방식, 지울 수는 없음)
+  """
+  docResultScheduledAt: DateTime
+
+  """
+  최종 결과 발표 예정일(안내용). 생략/null = 기존 값 유지
+  """
+  finalResultScheduledAt: DateTime
 
   """
   최대 5장
@@ -2209,17 +2407,26 @@ input PostingDraftInput {
 }
 
 """
-모집 중 공고 목록 필터
+모집 중 공고 목록 필터. 같은 필터 안의 값은 OR, 필터끼리는 AND. null 또는 빈 배열이면 전체
 """
 input PostingFilter {
   keyword: String
   schoolId: ID
+
+  """
+  공고 범위. CAMPUS = 교내, UNION = 연합
+  """
+  scopes: [OrganizationScope!]
+
+  """
+  활동 유형. CLUB = 동아리, ACADEMIC = 학회, STUDENT_COUNCIL = 학생회
+  """
   organizationTypes: [OrganizationType!]
 
   """
-  TODO: 기준 데이터가 아직 없어 받기만 하고 적용하지 않음
+  활동 분야. 단체 분야 중 하나라도 포함되면 표시
   """
-  fields: [String!]
+  fields: [OrganizationField!]
   hasInterview: Boolean
 
   """
@@ -2368,6 +2575,11 @@ type Query {
   myDocEvaluation(applicationId: ID!): DocEvaluation
 
   """
+  이 공고의 서류 평가자 목록, 공고 단체 운영진만. 지정 순서대로 나온다. 공고 없으면 POSTING_404, 운영진 아니면 COMMON_403
+  """
+  reviewers(postingId: ID!): [Reviewer!]!
+
+  """
   서류 평가 취합 목록. 공고 단체 운영진만 조회 가능하고 아니면 COMMON_403. 공고가 없으면 POSTING_404.
   page가 1보다 작거나 positionIds에 이 공고의 포지션이 아닌 id가 있으면 COMMON_400.
   sort를 비우면 점수를 쓰는 공고는 SCORE_DESC, 아니면 PASS_OPINION_DESC. keyword는 지원자 이름 검색
@@ -2460,6 +2672,11 @@ type Query {
   운영진 관리 표. 그 단체 운영진만 조회 가능 (아니면 COMMON_403), 없으면 ORG_404. 내보내진 운영진은 빼고 대표자 먼저, 그 뒤 합류일 오름차순
   """
   members(organizationId: ID!): [Member!]!
+
+  """
+  단체 이름을 쓸 수 있으면 true. 앞뒤 공백을 지우고 대소문자를 무시해 전체 단체와 비교하며 미승인 단체 이름은 다시 쓸 수 있음. 비었거나 50자를 넘으면 false
+  """
+  organizationNameAvailable(name: String!): Boolean!
 
   """
   공고 상세. DRAFT는 그 단체 운영진만 조회 가능 (아니면 POSTING_404로 숨김)
@@ -2567,12 +2784,12 @@ type QuestionOptions {
   choices: [String!]
 
   """
-  TABLE 열 이름
+  TABLE 열 이름. 활동 경험이면 켠 입력 항목 이름 (예: ["활동명", "활동 기간", "역할", "주요 성과"])
   """
   columns: [String!]
 
   """
-  TABLE 최대 행
+  TABLE 최대 행. 활동 경험 기본값은 3
   """
   maxRows: Int
 
@@ -2580,6 +2797,21 @@ type QuestionOptions {
   FILE_LINK 최대 개수
   """
   maxFiles: Int
+
+  """
+  FILE_LINK 파일 업로드 받기
+  """
+  acceptFile: Boolean
+
+  """
+  FILE_LINK URL 링크 받기
+  """
+  acceptLink: Boolean
+
+  """
+  FILE_LINK 허용 파일 형식
+  """
+  fileTypes: [FileType!]
 }
 
 """
@@ -2587,10 +2819,14 @@ type QuestionOptions {
 """
 input QuestionOptionsInput {
   choices: [String!]
+
+  """
+  TABLE 열 이름. 활동 경험이면 켠 입력 항목 이름
+  """
   columns: [String!]
 
   """
-  1 이상
+  1 이상. 활동 경험 기본값은 3
   """
   maxRows: Int
 
@@ -2598,6 +2834,21 @@ input QuestionOptionsInput {
   1 이상
   """
   maxFiles: Int
+
+  """
+  FILE_LINK 파일 업로드 받기. acceptFile/acceptLink 중 하나는 true여야 함
+  """
+  acceptFile: Boolean
+
+  """
+  FILE_LINK URL 링크 받기
+  """
+  acceptLink: Boolean
+
+  """
+  acceptFile이 true면 1개 이상 필요
+  """
+  fileTypes: [FileType!]
 }
 
 enum QuestionType {
@@ -2605,6 +2856,10 @@ enum QuestionType {
   SINGLE_CHOICE
   MULTI_CHOICE
   FILE_LINK
+
+  """
+  행 단위 입력. 활동 경험 문항도 별도 유형 없이 이걸로 표현함 (options.columns/maxRows 참고)
+  """
   TABLE
 }
 
@@ -2633,6 +2888,11 @@ type Recipient {
   null = 아직 보내지 않음 (발송 전이거나 이메일 경고로 빠짐)
   """
   delivery: MessageDelivery
+
+  """
+  배정된 면접. 면접 공고의 서류 결과(DOC_RESULT) 합격자 패널에만 채움. 미리보기의 {면접 일시} {면접 장소}에 씀. 배정 전이면 null
+  """
+  interview: Interview
 }
 
 """
@@ -2673,6 +2933,24 @@ type RepresentativeTransfer {
   status: TransferStatus!
   respondedAt: DateTime
   createdAt: DateTime!
+}
+
+"""
+미승인 단체 재등록 입력. 규칙은 CreateOrganizationInput과 같고 팀 사용 여부(noTeam)는 바꾸지 않음
+"""
+input ResubmitOrganizationInput {
+  name: String!
+  type: OrganizationType!
+  councilLevel: CouncilLevel
+  scope: OrganizationScope!
+  schoolId: ID
+  proofLink: String
+  proofFileUrl: String
+
+  """
+  지금 저장된 단체 메일과 같으면 다시 인증하지 않음. 바꾸면 새 메일을 verifyOrganizationEmail로 인증해야 함
+  """
+  email: String!
 }
 
 """
@@ -2755,6 +3033,21 @@ type Reviewer {
   """
   position: Position
   member: Member!
+}
+
+"""
+포지션 하나의 서류 평가자
+"""
+input ReviewerInput {
+  """
+  null이면 전체 포지션. 포지션 없는 모집은 항상 null. 한 요청에 같은 값이 두 번 나오면 POSITION_DUPLICATED
+  """
+  positionId: ID
+
+  """
+  이 단체 소속 운영진의 Member id. 같은 id가 두 번 나오면 한 번만 지정한다
+  """
+  memberIds: [ID!]!
 }
 
 """
@@ -2897,6 +3190,11 @@ input UpdateNotificationSettingsInput {
   notifyResult: Boolean!
   notifyScrap: Boolean!
   notifyOperator: Boolean!
+
+  """
+  null이면 바꾸지 않음
+  """
+  marketingAgreed: Boolean
 }
 
 """
@@ -2947,7 +3245,7 @@ input UpdateProfileInput {
   """
   profileImageUrl: String
   department: String
-  grade: Int
+  grade: Grade
   contactEmail: String
 }
 
@@ -2969,7 +3267,7 @@ type User {
   school: School
   profileImageUrl: String
   department: String
-  grade: Int
+  grade: Grade
   contactEmail: String
   marketingAgreed: Boolean!
   termsAgreedAt: DateTime!

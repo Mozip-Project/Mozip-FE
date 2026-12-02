@@ -81,7 +81,12 @@ function useDocumentEvaluationForm({
   async function saveAndMove() {
     const isRevisit = isSaved
     const payload = await submitEvaluation()
-    if (!payload || isRevisit) {
+    if (!payload) {
+      return
+    }
+    // 저장한 값을 수정 여부 비교 기준으로
+    form.reset(form.getValues())
+    if (isRevisit) {
       return
     }
 

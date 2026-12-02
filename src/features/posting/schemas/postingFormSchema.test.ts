@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { createQuestion, resizeQuestionSets } from '@/features/posting/utils/postingQuestions'
-import { EMPTY_POSTING_FORM, postingFormSchema, type PostingQuestionSet } from './postingFormSchema'
+import {
+  EMPTY_POSTING_FORM,
+  findFirstQuestionWithIssue,
+  getQuestionIssues,
+  postingFormSchema,
+  type PostingQuestionSet,
+} from './postingFormSchema'
 
 function isValid(questionSets: PostingQuestionSet[]) {
   return postingFormSchema.safeParse({ ...EMPTY_POSTING_FORM, questionSets }).success
@@ -40,5 +46,41 @@ describe('postingFormSchema', () => {
     )
     expect(isValid([{ questions: [{ ...file, fileTypes: [] }] }])).toBe(false)
     expect(isValid([{ questions: [{ ...file, acceptsFile: false, fileTypes: [] }] }])).toBe(true)
+  })
+})
+
+describe('getQuestionIssues', () => {
+  it('문항 유형에 맞는 빠진 입력만 문구와 함께 모음', () => {
+    expect(getQuestionIssues({ ...createQuestion('text'), maxLength: '' })).toEqual({
+      title: '질문을 입력해 주세요',
+      maxLength: '최대 글자 수를 입력해 주세요',
+    })
+    expect(
+      getQuestionIssues({
+        ...createQuestion('file', '포트폴리오'),
+        acceptsFile: false,
+        acceptsLink: false,
+      }),
+    ).toEqual({ acceptsFile: '받는 방식을 선택해 주세요' })
+    expect(getQuestionIssues(createQuestion('activity', '활동 경험'))).toEqual({})
+  })
+})
+
+describe('findFirstQuestionWithIssue', () => {
+  it('포지션 탭 순서, 탭 안 문항 순서로 처음 빈칸이 있는 문항', () => {
+    const filled = createQuestion('text', '자기소개')
+    const emptyTitle = createQuestion('text')
+    const emptyFileTypes = createQuestion('file', '포트폴리오')
+
+    expect(
+      findFirstQuestionWithIssue([
+        { questions: [filled] },
+        { questions: [filled, emptyFileTypes, emptyTitle] },
+      ]),
+    ).toEqual({ setIndex: 1, questionId: emptyFileTypes.id })
+  })
+
+  it('빈칸이 없으면 null', () => {
+    expect(findFirstQuestionWithIssue(resizeQuestionSets([], 2))).toBeNull()
   })
 })

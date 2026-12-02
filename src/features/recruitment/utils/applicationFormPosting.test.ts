@@ -12,6 +12,7 @@ function createQuestion(overrides: Partial<QuestionResponse> & { id: string }): 
     description: null,
     required: true,
     maxLength: 500,
+    options: null,
     sortOrder: 0,
     position: null,
     ...overrides,
@@ -26,6 +27,7 @@ function createPosting(overrides: Partial<PostingResponse> = {}): PostingRespons
     hasInterview: false,
     interviewMinutes: null,
     breakMinutes: null,
+    profilePhotoRequired: false,
     positions: [],
     questions: [],
     interviewTimeRanges: [],
@@ -76,23 +78,78 @@ describe('toApplicationFormPosting', () => {
   it('문항 유형별 설정을 화면 값으로 바꾸고 지원하지 않는 유형은 뺀다', () => {
     const result = toApplicationFormPosting(
       createPosting({
+        profilePhotoRequired: true,
         questions: [
           createQuestion({ id: 'text', maxLength: null }),
-          createQuestion({ id: 'activity', type: 'ACTIVITY' }),
-          createQuestion({ id: 'file', type: 'FILE_LINK' }),
-          createQuestion({ id: 'table', type: 'TABLE' }),
+          createQuestion({ id: 'choice', type: 'SINGLE_CHOICE' }),
+          createQuestion({
+            id: 'file',
+            type: 'FILE_LINK',
+            options: {
+              columns: null,
+              maxRows: null,
+              acceptFile: true,
+              acceptLink: false,
+              fileTypes: ['IMAGE', 'PDF'],
+            },
+          }),
+          createQuestion({ id: 'file-no-options', type: 'FILE_LINK', sortOrder: 1 }),
         ],
       }),
     )
 
+    expect(result.requiresProfilePhoto).toBe(true)
     expect(result.questions).toEqual([
       expect.objectContaining({ id: 'text', type: 'text', maxLength: 500 }),
       expect.objectContaining({
         id: 'file',
         type: 'file',
         acceptsFile: true,
-        acceptsLink: true,
-        fileTypes: ['pdf'],
+        acceptsLink: false,
+        fileTypes: ['image', 'pdf'],
+      }),
+      expect.objectContaining({
+        id: 'file-no-options',
+        type: 'file',
+        acceptsFile: false,
+        acceptsLink: false,
+        fileTypes: [],
+      }),
+    ])
+  })
+
+  it('표 문항은 활동 경험, 활동명 외에 아는 열 이름만 켠 항목, 최대 행이 없으면 3개', () => {
+    const result = toApplicationFormPosting(
+      createPosting({
+        questions: [
+          createQuestion({
+            id: 'activity',
+            type: 'TABLE',
+            options: {
+              columns: ['활동명', '주요 성과', '모르는 열', '활동 기간'],
+              maxRows: 5,
+              acceptFile: null,
+              acceptLink: null,
+              fileTypes: null,
+            },
+          }),
+          createQuestion({ id: 'no-options', type: 'TABLE', sortOrder: 1 }),
+        ],
+      }),
+    )
+
+    expect(result.questions).toEqual([
+      expect.objectContaining({
+        id: 'activity',
+        type: 'activity',
+        activityFields: ['period', 'achievement'],
+        maxActivityCount: 5,
+      }),
+      expect.objectContaining({
+        id: 'no-options',
+        type: 'activity',
+        activityFields: [],
+        maxActivityCount: 3,
       }),
     ])
   })

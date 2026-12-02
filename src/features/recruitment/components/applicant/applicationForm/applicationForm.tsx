@@ -1,12 +1,12 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import ArrowRightIcon from '@/assets/icons/arrowRight.svg'
 import { BackLink } from '@/components/ui/BackLink/backLink'
 import { Button } from '@/components/ui/Button/button'
+import { LeaveConfirmDialog } from '@/components/ui/LeaveConfirmDialog/leaveConfirmDialog'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { SaveStatus } from '@/components/ui/SaveStatus/saveStatus'
 import { StepList } from '@/components/ui/StepList/stepList'
@@ -17,6 +17,7 @@ import { ApplicationAnswerStep } from '@/features/recruitment/components/applica
 import { ApplicationInfoStep } from '@/features/recruitment/components/applicant/applicationForm/applicationInfoStep/applicationInfoStep'
 import { useApplicationAttachmentUpload } from '@/features/recruitment/hooks/useApplicationAttachmentUpload'
 import { useApplicationDraftSave } from '@/features/recruitment/hooks/useApplicationDraftSave'
+import { useApplicationInfoForm } from '@/features/recruitment/hooks/useApplicationInfoForm'
 import {
   ANSWER_STEP_INDEX,
   INFO_STEP_INDEX,
@@ -27,11 +28,7 @@ import {
   createApplicationAnswerSchema,
   type ApplicationAnswerValues,
 } from '@/features/recruitment/schemas/applicationAnswerSchema'
-import {
-  createApplicationInfoSchema,
-  EMPTY_APPLICATION_INFO,
-  type ApplicationInfoValues,
-} from '@/features/recruitment/schemas/applicationInfoSchema'
+import type { ApplicationInfoValues } from '@/features/recruitment/schemas/applicationInfoSchema'
 import type { ApplicantProfile } from '@/features/recruitment/types'
 import {
   hasOverLimitTextAnswer,
@@ -42,11 +39,8 @@ import {
   type MyApplicationResponse,
 } from '@/features/recruitment/utils/applicationDraft'
 import { toApplicationInput } from '@/features/recruitment/utils/applicationInput'
-import { useLeaveConfirm } from '@/hooks/useLeaveConfirm'
 import { useStickyTopBarHeight } from '@/hooks/useStickyTopBarHeight'
-import { ApplicationLeaveDialog } from './applicationLeaveDialog'
 import { ApplicationSubmitDialog } from './applicationSubmitDialog'
-import type { Route } from 'next'
 
 const APPLICATION_STEPS = [
   { id: 'info', label: '지원 정보 확인' },
@@ -74,6 +68,8 @@ type ApplicationFormProps = {
   profile: ApplicantProfile
   // 이어 쓸 임시 저장 지원서, 없으면 null
   savedDraft: MyApplicationResponse | null
+  // 이어 쓰는 지원서나 마이페이지 사진 키
+  savedPhotoFileKey: string | null
 }
 
 function ApplicationForm({
@@ -84,26 +80,19 @@ function ApplicationForm({
   requiresProfilePhoto,
   profile,
   savedDraft,
+  savedPhotoFileKey,
 }: ApplicationFormProps) {
   // 포지션마다 문항이 달라 모든 포지션 문항의 답변 칸을 한 번만 생성, 포지션을 오가도 포지션별 답변 유지
   const [initialValues] = useState(() =>
     toApplicationFormInitialValues({ positions, questions, savedDraft }),
   )
-  const infoSchema = createApplicationInfoSchema({
-    selectablePositionIds:
-      positions?.filter((position) => position.appliedAt === null).map((position) => position.id) ??
-      null,
-    requiresProfilePhoto,
-    hasSavedPhoto: profile.savedPhotoUrl !== null,
-  })
-  // 한 번 벗어난 필드부터 에러 표시
-  const infoForm = useForm<ApplicationInfoValues>({
-    mode: 'onTouched',
-    resolver: zodResolver(infoSchema),
-    // 학과·학년은 이어 쓰기에서도 매번 새로 입력, 사진은 업로드 API 전이라 빈칸
-    defaultValues: { ...EMPTY_APPLICATION_INFO, positionId: initialValues.positionId },
-  })
-  const infoValues = useWatch({ control: infoForm.control })
+  const { infoForm, infoValues, isInfoComplete, selectPhoto, isPhotoUploading } =
+    useApplicationInfoForm({
+      positions,
+      requiresProfilePhoto,
+      initialInfo: initialValues.info,
+      savedPhotoFileKey,
+    })
   const selectedQuestions = getPositionQuestions(positions, questions, infoValues.positionId)
   const answerSchema = createApplicationAnswerSchema(selectedQuestions)
   // 한 번 벗어난 문항부터 에러 표시
@@ -118,14 +107,13 @@ function ApplicationForm({
   const canSubmit =
     answerSchema.safeParse(answerValues).success &&
     !hasOverLimitTextAnswer(selectedQuestions, answerValues) &&
-    !hasUploadingFile(selectedQuestions, answerValues)
-  const isInfoComplete = infoSchema.safeParse(infoValues).success
+    !hasUploadingFile(selectedQuestions, answerValues) &&
+    !isPhotoUploading
 
-  // TODO: 학과·학년·사진은 저장 입력에 칸이 없어 백엔드 확인 전까지 안 보냄
   // 타이머에서도 불러 렌더링 때 계산한 문항 대신 지금 고른 포지션 문항 사용
   function getApplicationInput(info: ApplicationInfoValues, answers: ApplicationAnswerValues) {
     return toApplicationInput({
-      positionId: info.positionId,
+      info,
       questions: getPositionQuestions(positions, questions, info.positionId),
       answers,
     })
@@ -148,11 +136,6 @@ function ApplicationForm({
   const [isWaitingForSave, setIsWaitingForSave] = useState(false)
   const [isSubmitDialogOpen, setIsSubmitDialogOpen] = useState(false)
 
-  const router = useRouter()
-  // 마지막 임시 저장 뒤 바뀐 값이 있을 때만 이탈 확인
-  const { pendingHref, cancelLeave } = useLeaveConfirm(
-    infoForm.formState.isDirty || answerForm.formState.isDirty,
-  )
   const stickyHeaderRef = useRef<HTMLDivElement>(null)
   useStickyTopBarHeight(stickyHeaderRef)
 
@@ -184,14 +167,6 @@ function ApplicationForm({
     submit(getApplicationInput(infoForm.getValues(), answerForm.getValues()), () =>
       setIsSubmitDialogOpen(false),
     )
-  }
-
-  function handleLeave() {
-    if (!pendingHref) {
-      return
-    }
-    cancelLeave()
-    router.push(pendingHref as Route)
   }
 
   return (
@@ -254,6 +229,8 @@ function ApplicationForm({
           positions={positions}
           profile={profile}
           requiresProfilePhoto={requiresProfilePhoto}
+          onPhotoSelect={selectPhoto}
+          isPhotoUploading={isPhotoUploading}
         />
       ) : (
         <ApplicationAnswerStep
@@ -269,10 +246,11 @@ function ApplicationForm({
         isSubmitting={isWaitingForSave || isSubmitting}
         onSubmit={() => void handleSubmitConfirm()}
       />
-      <ApplicationLeaveDialog
-        open={pendingHref !== null}
-        onStay={cancelLeave}
-        onLeave={handleLeave}
+      {/* 마지막 임시 저장 뒤 바뀐 값이 있을 때만 이탈 확인, 사진은 업로드가 끝나야 폼 값이 바뀜 */}
+      <LeaveConfirmDialog
+        shouldConfirm={
+          infoForm.formState.isDirty || answerForm.formState.isDirty || isPhotoUploading
+        }
       />
     </div>
   )

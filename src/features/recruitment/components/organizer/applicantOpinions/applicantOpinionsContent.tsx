@@ -14,6 +14,7 @@ import type {
   DocumentResultQuery,
 } from '@/features/recruitment/types/documentResult'
 import { countEvaluated, isAllEvaluated } from '@/features/recruitment/utils/applicantOpinions'
+import { getDocumentResultPhase } from '@/features/recruitment/utils/applicantResult'
 import {
   getApplicantOpinionsHref,
   getDocumentResultHref,
@@ -91,6 +92,10 @@ function ApplicantOpinionsDetail({
   // 서류 평가하기 읽기 전용과 같은 기준, 결과를 확정한 공고는 결과 선택 대신 배지
   const { data: posting } = useRecruitmentPostingQuery(postingId)
   const isResultConfirmed = Boolean(posting?.docResultConfirmedAt)
+  // 서류 평가 단계 전에는 서버가 결과 지정을 받지 않음
+  const isBeforeReview =
+    posting !== undefined &&
+    getDocumentResultPhase(posting.status, posting.docResultConfirmedAt ?? null) === 'beforeReview'
   const [tab, setTab] = useState<OpinionTab>('evaluations')
   const tabsRef = useRef<HTMLDivElement>(null)
   const { evaluators } = opinions
@@ -125,17 +130,19 @@ function ApplicantOpinionsDetail({
       onValueChange={handleTabChange}
       className="flex flex-col gap-gap-xl"
     >
-      <StickyTopBar className="-mb-gap-xl flex flex-col gap-gap-xl pb-gap-xl">
+      {/* 아래 간격을 배경으로 가리되 1px 덜 가려 카드 윗선이 덮이지 않게 */}
+      <StickyTopBar className="-mb-[calc(var(--spacing-gap-xl)-1px)] flex flex-col gap-gap-xl pb-[calc(var(--spacing-gap-xl)-1px)]">
         <ApplicantOpinionsHeader
           backHref={getDocumentResultHref(postingId, summaryQuery)}
           name={opinions.name}
+          photoUrl={opinions.photoUrl}
           positionName={opinions.positionName}
           rank={opinions.rank}
           applicantCount={opinions.applicantCount}
           averageScore={opinions.averageScore}
           result={opinions.result}
           isResultConfirmed={isResultConfirmed}
-          isResultLocked={!isEvaluationComplete}
+          isResultLocked={isBeforeReview || !isEvaluationComplete}
           onResultChange={onResultChange}
         />
         <TabsList

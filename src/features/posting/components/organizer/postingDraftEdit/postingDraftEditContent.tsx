@@ -1,9 +1,9 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import FileTextIcon from '@/assets/icons/fileText.svg'
 import { EmptyState } from '@/components/ui/EmptyState/emptyState'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
-import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { usePostingDraftQuery } from '@/features/posting/api/organizer/queries'
 import {
@@ -11,6 +11,8 @@ import {
   toPostingCreateValues,
 } from '@/features/posting/utils/postingDraftValues'
 import { ApiError } from '@/lib/apiError'
+import { PostingDraftEditSkeleton } from './postingDraftEditSkeleton'
+import { PublishedPostingEditForm } from './publishedPostingEditForm'
 import { PostingCreateForm } from '../postingCreate/postingCreateForm'
 
 const POSTING_NOT_FOUND_CODE = 'POSTING_404'
@@ -20,10 +22,12 @@ type PostingDraftEditContentProps = {
   savedOrganizationId: string | undefined
 }
 
-// 저장된 작성 중 공고를 불러와 입력을 마치지 못한 첫 단계부터 이어서 작성
+// 작성 중 공고는 입력을 마치지 못한 첫 단계부터 이어서 작성
+// 게시된 공고는 공고 정보, 모집 일정만 수정
 function PostingDraftEditContent({ postingId, savedOrganizationId }: PostingDraftEditContentProps) {
   const { meQuery, currentOrganizationId } = useCurrentOrganization(savedOrganizationId)
   const draftQuery = usePostingDraftQuery(postingId)
+  const { bfcacheId } = useRouter()
 
   // 재조회 실패는 이전 단체 정보로 폼 유지
   if (meQuery.isError && !meQuery.data) {
@@ -41,17 +45,31 @@ function PostingDraftEditContent({ postingId, savedOrganizationId }: PostingDraf
     }
     return <ErrorState kind="temporary" homeHref="/manage" className="page-min-height" />
   }
+  // 작성 중, 게시된 공고에 따라 제목이 달라 불러오기 전에는 제목 없이 표시
   if (!currentOrganizationId || !draftQuery.data) {
-    return <PageHeader title="공고 작성" />
+    return <PostingDraftEditSkeleton />
   }
 
   const posting = draftQuery.data
   if (posting.organization.id !== currentOrganizationId) {
     return <PostingDraftNotFound />
   }
-  // 서버는 작성 중 공고만 저장 가능
+  if (posting.status === 'ENDED') {
+    return <PostingDraftUnavailable title="종료된 공고는 수정할 수 없어요" />
+  }
   if (posting.status !== 'DRAFT') {
-    return <PostingDraftUnavailable title="이미 게시된 공고예요" />
+    // Next 화면 보존 대응, 링크로 들어오면 첫 단계부터 새로 시작하고 뒤로가기는 입력 유지
+    return (
+      <PublishedPostingEditForm
+        key={bfcacheId}
+        postingId={posting.id}
+        hasInterview={posting.hasInterview}
+        recruitStartAt={posting.recruitStartAt}
+        recruitEndAt={posting.recruitEndAt}
+        savedOrganizationId={savedOrganizationId}
+        defaultValues={toPostingCreateValues(posting)}
+      />
+    )
   }
 
   return (
@@ -77,7 +95,7 @@ function PostingDraftNotFound() {
   )
 }
 
-// TODO: 게시된 공고 안내 디자인 확인 필요
+// TODO: 종료된 공고 안내 디자인 확인 필요
 function PostingDraftUnavailable({ title }: { title: string }) {
   return (
     <div className="flex flex-col gap-gap-xl">

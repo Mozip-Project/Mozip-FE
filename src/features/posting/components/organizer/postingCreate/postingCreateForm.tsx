@@ -1,9 +1,10 @@
 'use client'
 
-import { useRef, type ComponentProps, type ReactNode } from 'react'
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import ArrowRightIcon from '@/assets/icons/arrowRight.svg'
 import { Button } from '@/components/ui/Button/button'
+import { LeaveConfirmDialog } from '@/components/ui/LeaveConfirmDialog/leaveConfirmDialog'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { SaveStatus } from '@/components/ui/SaveStatus/saveStatus'
 import { StepList } from '@/components/ui/StepList/stepList'
@@ -20,6 +21,7 @@ import {
   EMPTY_POSTING_CREATE,
   type PostingCreateValues,
 } from '@/features/posting/schemas/postingCreateValues'
+import { findFirstQuestionWithIssue } from '@/features/posting/schemas/postingFormSchema'
 import {
   getInitialFurthestIndex,
   getPostingCreateSteps,
@@ -30,7 +32,7 @@ import {
 import { getPositionNames } from '@/features/posting/utils/postingQuestions'
 import { useStickyTopBarHeight } from '@/hooks/useStickyTopBarHeight'
 import { useToast } from '@/providers/toastProvider'
-import { PostingFormStep } from './postingFormStep/postingFormStep'
+import { PostingFormStep, type QuestionIssueReveal } from './postingFormStep/postingFormStep'
 import { PostingInfoStep } from './postingInfoStep/postingInfoStep'
 import { PostingInterviewStep } from './postingInterviewStep/postingInterviewStep'
 import { PostingMethodStep } from './postingMethodStep/postingMethodStep'
@@ -44,6 +46,13 @@ type PostingCreateFormProps = {
   defaultValues?: PostingCreateValues
   // 이어서 작성할 때 불러온 공고, 없으면 첫 저장에서 공고 생성
   savedDraft?: SavedPostingDraft
+}
+
+// File은 JSON으로 {}가 되어 이미지 교체를 놓치므로 파일 정보로 구분
+function toValuesKey(values: unknown) {
+  return JSON.stringify(values, (_key, value: unknown) =>
+    value instanceof File ? [value.name, value.size, value.lastModified] : value,
+  )
 }
 
 function PostingCreateForm({
@@ -94,21 +103,50 @@ function PostingCreateForm({
     onInvalidStep: (stepId) => moveToStep(steps.findIndex(({ id }) => id === stepId)),
   })
 
+  const [issueReveal, setIssueReveal] = useState<QuestionIssueReveal | null>(null)
+  const [savedValuesKey, setSavedValuesKey] = useState(() => toValuesKey(defaultValues))
+  const hasUnsavedChanges = toValuesKey(values) !== savedValuesKey
+
   const currentStepId = steps[stepIndex]?.id
   const isReviewStep = currentStepId === 'review'
   const canGoNext = !isReviewStep && isStepComplete(currentStepId, values, hasInterview)
+  // 지원서 양식은 다음을 막지 않고 첫 빈 문항을 보여 줌
+  const isFormStep = currentStepId === 'form'
   // 서버가 제목 없는 공고를 저장하지 않아 제목이 있어야 임시 저장
   const canTemporarySave = draftSave.canSave && title.trim() !== '' && !draftSave.isSaving
   const positionNames = getPositionNames({ recruitType, positions })
 
+  function revealQuestionIssue() {
+    const issueQuestion = findFirstQuestionWithIssue(getValues('questionSets'))
+    if (issueQuestion) {
+      setIssueReveal((previous) => ({ ...issueQuestion, request: (previous?.request ?? 0) + 1 }))
+    }
+  }
+
+  // 저장 중 고친 값은 요청에 없으므로 보고 있는 단계를 다시 저장 대상으로 남김
+  function updateSavedValuesKey(savingValuesKey: string) {
+    if (toValuesKey(getValues()) !== savingValuesKey) {
+      draftSave.markUnsaved(currentStepId)
+    }
+    // 저장 없이 떠난 단계가 남으면 아직 미저장
+    if (!draftSave.hasUnsavedSteps()) {
+      setSavedValuesKey(savingValuesKey)
+    }
+  }
+
   // 실패하면 그 단계로 이동해 안내를 보여 줌
   async function saveUnsavedSteps() {
+    const savingValuesKey = toValuesKey(getValues())
     const failedIndex = await draftSave.saveUnsavedSteps()
     if (failedIndex === null) {
+      updateSavedValuesKey(savingValuesKey)
       return true
     }
     if (failedIndex !== stepIndex) {
       moveToStep(failedIndex)
+    } else if (isFormStep) {
+      // 서버가 질문 빈 문항 저장을 거절
+      revealQuestionIssue()
     }
     return false
   }
@@ -118,10 +156,7 @@ function PostingCreateForm({
     // 저장 뒤에도 계속 고칠 수 있어 보고 있는 단계는 다시 저장 대상
     draftSave.markUnsaved(currentStepId)
     if (isSaved) {
-      showToast({
-        title: '임시 저장되었습니다',
-        description: '공고 관리 탭에서 언제든 이어 쓸 수 있어요',
-      })
+      showToast({ title: '임시 저장했어요' })
     }
   }
 
@@ -130,14 +165,22 @@ function PostingCreateForm({
     if (draftSave.isSaving) {
       return
     }
+    const savingValuesKey = toValuesKey(getValues())
     if (await draftSave.saveStep(currentStepId)) {
+      updateSavedValuesKey(savingValuesKey)
       moveToStep(index)
+    } else if (isFormStep) {
+      revealQuestionIssue()
     }
   }
 
   function handleNext() {
     if (canGoNext) {
       void saveAndMoveToStep(stepIndex + 1)
+      return
+    }
+    if (isFormStep) {
+      revealQuestionIssue()
     }
   }
 
@@ -156,6 +199,7 @@ function PostingCreateForm({
   return (
     <div className="flex flex-col gap-gap-xl">
       <PostingCreateHeader
+        title="공고 작성"
         steps={steps}
         stepIndex={stepIndex}
         stepSelection={{
@@ -182,7 +226,7 @@ function PostingCreateForm({
             ) : (
               <Button
                 size="m"
-                disabled={!canGoNext || !draftSave.canSave || draftSave.isSaving}
+                disabled={(!canGoNext && !isFormStep) || !draftSave.canSave || draftSave.isSaving}
                 onClick={handleNext}
                 data-track-target="posting_next"
               >
@@ -200,7 +244,11 @@ function PostingCreateForm({
       {currentStepId === 'method' && <PostingMethodStep control={control} />}
       {currentStepId === 'interview' && <PostingInterviewStep control={control} />}
       {currentStepId === 'form' && (
-        <PostingFormStep control={control} positionNames={positionNames} />
+        <PostingFormStep
+          control={control}
+          positionNames={positionNames}
+          issueReveal={issueReveal}
+        />
       )}
       {isReviewStep && (
         <PostingReviewStep
@@ -210,21 +258,25 @@ function PostingCreateForm({
           onEditStep={handleEditStep}
         />
       )}
+      <LeaveConfirmDialog shouldConfirm={hasUnsavedChanges} />
     </div>
   )
 }
 
 type PostingCreateHeaderProps = {
+  title: string
   steps: readonly PostingCreateStep[]
   stepIndex: number
   stepSelection: ComponentProps<typeof StepList>['stepSelection']
-  saveState: ComponentProps<typeof SaveStatus>
+  // 게시된 공고 수정은 임시 저장이 없어 생략
+  saveState?: ComponentProps<typeof SaveStatus>
   // 임시 저장·다음(검토 단계는 게시) 버튼
   actions: ReactNode
 }
 
 // 스크롤해도 제목·단계 목록이 보이도록 상단 고정
 function PostingCreateHeader({
+  title,
   steps,
   stepIndex,
   stepSelection,
@@ -235,24 +287,25 @@ function PostingCreateHeader({
   useStickyTopBarHeight(stickyHeaderRef)
 
   return (
-    <StickyTopBar className="-mb-gap-xl">
+    // 오른쪽 배경 연장은 설정 패널 그림자(블러 24px) 가림
+    <StickyTopBar className="-mb-gap-xl shadow-[24px_0_0_var(--background-color-layer-default)] after:shadow-[24px_0_0_var(--background-color-layer-default)]">
       <div ref={stickyHeaderRef} className="flex flex-col gap-gap-xl pb-gap-xl">
         <PageHeader
-          title="공고 작성"
+          title={title}
           actions={<div className="flex items-center gap-gap-m">{actions}</div>}
         />
         <div className="flex items-center justify-between gap-gap-l">
           <StepList
-            label="공고 작성 단계"
+            label={`${title} 단계`}
             steps={steps}
             currentIndex={stepIndex}
             stepSelection={stepSelection}
           />
-          <SaveStatus {...saveState} />
+          {saveState && <SaveStatus {...saveState} />}
         </div>
       </div>
     </StickyTopBar>
   )
 }
 
-export { PostingCreateForm }
+export { PostingCreateForm, PostingCreateHeader }

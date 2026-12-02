@@ -2,19 +2,7 @@
 # 서버에 생기면 pnpm schema:pull로 받은 schema.graphql에 있는지 확인한 뒤 여기서 삭제
 # 서버에 같은 이름이 있으면 extend로만 추가, 같은 필드를 다른 모양으로 두면 codegen 병합 충돌
 
-# 공고 관리: UP 팝업·탭 숫자·공지 발송, 명세에는 있으나 서버 미구현
-extend type Organization {
-  "공고 관리 탭 숫자"
-  postingCounts: PostingCounts!
-}
-
-type PostingCounts {
-  "RECRUITING ~ FINAL_RESULT"
-  published: Int!
-  draft: Int!
-  ended: Int!
-}
-
+# 공고 관리: UP 팝업, 명세에는 있으나 서버 미구현
 extend type Posting {
   "전체 공고 최신순(bumpedAt 내림차순) 순위, DRAFT·ENDED는 null"
   bumpRank: Int
@@ -23,26 +11,6 @@ extend type Posting {
 extend type Mutation {
   "잔여권 1 차감 후 최신순 맨 위로, 잔여권 없으면 PAYMENT_402, RECRUITING이 아니면 POSTING_409"
   bumpPosting(id: ID!): Posting!
-  "제출 지원자 전원에게 바로 발송, 제목 1~100자·본문 1~1,000자, DRAFT면 MESSAGE_409, 받는 사람 없으면 MESSAGE_422"
-  sendNotice(postingId: ID!, subject: String!, body: String!): Message!
-}
-
-# 공고 작성 명세의 활동 경험 문항, 서버 QuestionType은 아직 이전 유형(SINGLE_CHOICE·TABLE 등)
-extend enum QuestionType {
-  ACTIVITY
-}
-
-enum ActivityField {
-  "활동명. 끄면 접힌 제목이 '활동 경험 1, 2...'로 고정"
-  NAME
-  "활동 기간 YYYY.MM ~ YYYY.MM"
-  PERIOD
-  ROLE
-  ACHIEVEMENT
-}
-
-extend type QuestionOptions {
-  activityFields: [ActivityField!]
 }
 
 # 계정: 학교 인증 내역, 11/20 스키마의 SchoolVerification 중 화면이 쓰는 필드만
@@ -58,18 +26,7 @@ type SchoolVerification {
   email: String
 }
 
-# 계정: 마케팅 알림, 서버는 Me.marketingAgreed만 있고 바꾸는 입력 없음
-extend type NotificationSettings {
-  "이벤트 및 마케팅"
-  notifyMarketing: Boolean!
-}
-
-extend input UpdateNotificationSettingsInput {
-  "이벤트 및 마케팅"
-  notifyMarketing: Boolean!
-}
-
-# 결과 안내: 명세의 변수 목록·면접 배정, 서버 미구현
+# 결과 안내: 명세의 변수 목록, 서버 미구현
 extend type ResultMessagePanel {
   "NAME, POSITION + 합격자 패널이고 면접 공고 타임테이블 확정이면 INTERVIEW_* 3개"
   variables: [MessageVariable!]!
@@ -84,52 +41,13 @@ enum MessageVariable {
   INTERVIEW_LOCATION
 }
 
-extend type Recipient {
-  "합격자 패널 + 타임테이블 확정 후만, null = 미배정"
-  interview: Interview
-}
-
-# 단체 등록: 단체 메일 인증·email은 백엔드 PR #164(머지 전), 나머지는 서버·명세 없는 프론트 가정
-extend type Query {
-  "백엔드 PR #164(머지 전). 앞뒤 공백 빼고 대소문자 무시해 심사 중·승인 단체와 비교, 겹치면 false. 반려 단체 이름은 true, 비었거나 50자 넘으면 false"
-  organizationNameAvailable(name: String!): Boolean!
-}
-
-extend type Mutation {
-  "백엔드 PR #164(머지 전). 개설 완료 안내를 본 것으로 기록, 반환 타입은 명세 확인 전 Boolean!로 가정"
-  markApprovalNoticeSeen(organizationId: ID!): Boolean!
-  "6자리·5분 유효, 새로 요청하면 이전 코드·인증 완료 지워짐. 60초 안 재요청 ORG_429, 형식 오류 COMMON_400(EMAIL_INVALID), 다른 단체가 쓰는 메일 ORG_409(EMAIL_ALREADY_USED)"
-  requestOrganizationEmailVerification(email: String!): Boolean!
-  "불일치·만료면 false, 5번 틀리면 만료. 이미 인증한 메일 ORG_409(EMAIL_ALREADY_CONFIRMED). 성공 후 10분 안에 등록"
-  verifyOrganizationEmail(email: String!, code: String!): Boolean!
-  "반려(REJECTED) 단체를 고쳐 다시 심사 요청, 대표자만(COMMON_403). 상태는 PENDING, rejectReason은 지워짐. 반려 상태가 아니면 ORG_409(NOT_REJECTED), 이름·메일 규칙은 createOrganization과 같음"
-  resubmitOrganization(id: ID!, input: ResubmitOrganizationInput!): Organization!
-}
-
-"규칙은 CreateOrganizationInput과 같고 noTeam은 바꾸지 않음"
-input ResubmitOrganizationInput {
-  name: String!
-  type: OrganizationType!
-  "학생회는 선택, 그 외 단체는 넣으면 COMMON_400(COUNCIL_LEVEL_NOT_ALLOWED)"
-  councilLevel: CouncilLevel
-  scope: OrganizationScope!
-  "교내면 필수, 연합이면 넣으면 COMMON_400(SCHOOL_NOT_ALLOWED)"
-  schoolId: ID
-  proofLink: String
+# 단체 등록: 서버가 proofFileUrl 대신 받는 증빙 키, schema:pull 후 삭제
+extend input CreateOrganizationInput {
   "파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey"
   proofFileKey: String
-  "저장된 단체 메일과 같으면 다시 인증하지 않음, 바꾸면 verifyOrganizationEmail로 인증해야 함(아니면 COMMON_400 EMAIL_NOT_VERIFIED)"
-  email: String!
 }
 
-extend type Organization {
-  "백엔드 PR #164(머지 전). 개설 완료 안내를 처음 본 시각, 안 봤으면 null. 소속 운영진에게만 보임"
-  approvalNoticeSeenAt: DateTime
-}
-
-extend input CreateOrganizationInput {
-  "개발 서버에서 proofFileUrl 대신 받음, schema:pull 후 삭제. 파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey"
+extend input ResubmitOrganizationInput {
+  "파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey"
   proofFileKey: String
-  "10분 안에 인증한 메일, 아니면 COMMON_400(EMAIL_NOT_VERIFIED). 다른 단체가 쓰는 메일 ORG_409(EMAIL_ALREADY_USED)"
-  email: String!
 }

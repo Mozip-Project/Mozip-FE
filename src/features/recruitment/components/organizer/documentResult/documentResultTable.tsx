@@ -34,6 +34,8 @@ const SKELETON_ROW_KEYS = Array.from({ length: DOCUMENT_RESULT_PAGE_SIZE }, (_, 
 type DocumentResultTableProps = {
   getApplicantHref: (applicantId: string) => Route
   isConfirmed: boolean
+  // 서류 평가 단계 전에는 결과 선택 막음
+  isBeforeReview: boolean
   hasPositions: boolean
   applicants: readonly DocumentResultApplicant[]
   onResultChange: (applicantId: string, result: DocumentResult) => void
@@ -45,6 +47,7 @@ type DocumentResultTableProps = {
 function DocumentResultTable({
   getApplicantHref,
   isConfirmed,
+  isBeforeReview,
   hasPositions,
   applicants,
   onResultChange,
@@ -119,7 +122,7 @@ function DocumentResultTable({
                         data-track-target="doc_result_change"
                         aria-label={`${name} 최종 결과`}
                         value={result}
-                        disabled={!applicant.isEvaluationComplete}
+                        disabled={isBeforeReview || !applicant.isEvaluationComplete}
                         onValueChange={(nextResult) => onResultChange(id, nextResult)}
                       />
                     </span>

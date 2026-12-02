@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
+import { documentReviewListHandlers } from '@/features/recruitment/mocks/documentReviewHandlers'
 import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruitmentPostingHandlers'
 import { parseDocumentReviewQuery } from '@/features/recruitment/utils/documentReviewQuery'
 import { server } from '@/mocks/server'
@@ -30,7 +31,7 @@ function renderReview(postingId: string, searchParams: Record<string, string> = 
 }
 
 beforeEach(() => {
-  server.use(...recruitmentPostingHandlers)
+  server.use(...recruitmentPostingHandlers, ...documentReviewListHandlers)
 })
 
 describe('useDocumentReview (MSW)', () => {

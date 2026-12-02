@@ -54,7 +54,7 @@ function createApplication(docEvaluations: DocEvaluation[]): ApplicantOpinionsQu
       id: 'application-1',
       user: { name: '지원자' },
       position: { id: 'design', name: '디자인' },
-      docResult: 'PENDING',
+      profileImageUrl: null,
       posting: { id: 'posting-1', organization: { id: 'organization-1' } },
     },
     docEvaluations,

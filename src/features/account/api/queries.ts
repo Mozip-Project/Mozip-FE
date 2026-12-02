@@ -76,13 +76,13 @@ function useUpdateNotificationSettingsMutation() {
         throw new Error('계정 설정 조회 전에는 알림 설정을 바꿀 수 없음')
       }
       // 입력 타입에 없는 필드가 섞이지 않도록 네 값만 골라 전송
-      const { notifyResult, notifyScrap, notifyOperator, notifyMarketing } =
+      const { notifyResult, notifyScrap, notifyOperator, marketingAgreed } =
         applyNotificationSettingChanges(confirmedSettings, [{ key, isEnabled }])
       return updateNotificationSettings({
         notifyResult,
         notifyScrap,
         notifyOperator,
-        notifyMarketing,
+        marketingAgreed,
       })
     },
     onMutate: async (change) => {

@@ -53,9 +53,9 @@ function getPublishedSchedule(postingId: string, today: string) {
     publishedAt: startAt,
     recruitStartAt: startAt,
     recruitEndAt: toSeoulDateTime(endDate, '23:59:59'),
-    docResultAt: toSeoulDateTime(addDaysToIsoDate(endDate, 3), '18:00:00'),
+    docResultScheduledAt: toSeoulDateTime(addDaysToIsoDate(endDate, 3), '18:00:00'),
     interviewDates: [6, 7, 8].map((days) => addDaysToIsoDate(endDate, days)),
-    finalResultAt: toSeoulDateTime(addDaysToIsoDate(endDate, 12), '18:00:00'),
+    finalResultScheduledAt: toSeoulDateTime(addDaysToIsoDate(endDate, 12), '18:00:00'),
   }
 }
 
@@ -65,7 +65,11 @@ function toManagedPostingFields(
   today: string,
 ): ManagedPostingFieldsFragment {
   const schedule = getPublishedSchedule(id, today)
-  const docResultAt = schedule?.docResultAt ?? null
+  // 서버 규칙대로 면접 없는 공고는 최종 발표일만
+  const docResultScheduledAt = hasInterview ? (schedule?.docResultScheduledAt ?? null) : null
+  const resultScheduledAt = hasInterview
+    ? docResultScheduledAt
+    : (schedule?.finalResultScheduledAt ?? null)
 
   return {
     id,
@@ -74,9 +78,9 @@ function toManagedPostingFields(
     hasInterview,
     publishedAt: schedule?.publishedAt ?? null,
     recruitEndAt: schedule?.recruitEndAt ?? null,
-    docResultAt,
-    finalResultAt: schedule?.finalResultAt ?? null,
-    docResultConfirmedAt: isDocumentResultConfirmed(status) ? docResultAt : null,
+    docResultScheduledAt,
+    finalResultScheduledAt: schedule?.finalResultScheduledAt ?? null,
+    docResultConfirmedAt: isDocumentResultConfirmed(status) ? resultScheduledAt : null,
   }
 }
 
@@ -192,21 +196,8 @@ const managedPostingHandlers = [
         return HttpResponse.json(errorBody(...NOT_MEMBER_ERROR))
       }
 
-      const countOf = (predicate: (posting: ManagedPostingFieldsFragment) => boolean) =>
-        state.postings.filter(predicate).length
-
       return HttpResponse.json({
-        data: {
-          organization: {
-            id: organizationId,
-            upCredits: state.upCredits,
-            postingCounts: {
-              published: countOf(({ status }) => status !== 'DRAFT' && status !== 'ENDED'),
-              draft: countOf(({ status }) => status === 'DRAFT'),
-              ended: countOf(({ status }) => status === 'ENDED'),
-            },
-          },
-        },
+        data: { organization: { id: organizationId, upCredits: state.upCredits } },
       })
     },
   ),
@@ -268,14 +259,15 @@ const managedPostingHandlers = [
         return HttpResponse.json(errorBody(...POSTING_NOT_FOUND_ERROR))
       }
 
-      const organizationId = findPosting(postingId)?.organizationId ?? OTHER_ORGANIZATION_ID
+      const found = findPosting(postingId)
+      const organizationId = found?.organizationId ?? OTHER_ORGANIZATION_ID
       const schedule = getPublishedSchedule(postingId, today)
       const homeSchedule = schedule
         ? {
             recruitStartAt: schedule.recruitStartAt,
             recruitEndAt: schedule.recruitEndAt,
-            docResultAt: schedule.docResultAt,
-            finalResultAt: schedule.finalResultAt,
+            docResultScheduledAt: schedule.docResultScheduledAt,
+            finalResultScheduledAt: schedule.finalResultScheduledAt,
             interviewTimeRanges: posting.hasInterview
               ? schedule.interviewDates.map((date) => ({ date }))
               : [],
@@ -286,6 +278,8 @@ const managedPostingHandlers = [
           posting: {
             ...posting,
             ...homeSchedule,
+            // 운영진 홈에 없는 샘플은 게시된 공고로
+            status: found?.posting.status ?? 'RECRUITING',
             organization: { ...posting.organization, id: organizationId },
           },
         },

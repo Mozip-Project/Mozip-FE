@@ -105,6 +105,19 @@ describe('usePostingStepTransition', () => {
     ])
   })
 
+  it('발표일이 비어 있으면 저장된 면접 시간을 지우지 않음', () => {
+    const { result, rerender } = renderTransition(FORM_INDEX, {
+      ...SCHEDULE_VALUES,
+      documentResultDate: null,
+      finalResultDate: null,
+    })
+
+    rerender({ requestedStepIndex: INTERVIEW_INDEX })
+
+    expect(result.current.getValues('interviewDates')).toEqual(SCHEDULE_VALUES.interviewDates)
+    expect(result.current.getValues('interviewSlots')).toEqual(SCHEDULE_VALUES.interviewSlots)
+  })
+
   it('뒤 단계에서 앞 단계로 돌아갈 때는 정리하지 않음', () => {
     const { result, rerender, onStepEnter } = renderTransition(INTERVIEW_INDEX, SCHEDULE_VALUES)
 

@@ -170,7 +170,7 @@ function PostingNoticeForm({
     }
     isSendingRef.current = true
     sendNotice(
-      { postingId, ...values },
+      { postingId, recipientType: 'ALL', ...values },
       {
         onSuccess: () => {
           onSent()

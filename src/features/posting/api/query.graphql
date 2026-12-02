@@ -12,8 +12,8 @@ fragment PostingDetailFields on Posting {
   fee
   recruitStartAt
   recruitEndAt
-  docResultAt
-  finalResultAt
+  docResultScheduledAt
+  finalResultScheduledAt
   images {
     url
     isRepresentative

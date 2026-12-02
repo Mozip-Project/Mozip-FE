@@ -33,6 +33,10 @@ function getInterviewResultNoticePath(postingId: string) {
   return `/manage/postings/${postingId}/interviews/timetable/notice` as Route
 }
 
+function getSubmittedApplicationPath(applicationId: string) {
+  return `/applications/${applicationId}` as Route
+}
+
 export {
   getApplicantManagementPath,
   getApplicantOpinionsPath,
@@ -42,4 +46,5 @@ export {
   getInterviewResultNoticePath,
   getInterviewTimetablePath,
   getResultNoticePath,
+  getSubmittedApplicationPath,
 }
