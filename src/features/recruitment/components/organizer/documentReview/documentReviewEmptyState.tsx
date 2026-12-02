@@ -24,6 +24,7 @@ type DocumentReviewEmptyStateProps = {
   totalCount: number
   keyword: string
   isPositionFiltered: boolean
+  canSharePosting: boolean
   // 평가 완료 탭이 비었을 때 평가 전 첫 지원자의 평가 화면
   startReviewHref?: Route
 }
@@ -46,6 +47,7 @@ function DocumentReviewEmptyState({
   totalCount,
   keyword,
   isPositionFiltered,
+  canSharePosting,
   startReviewHref,
 }: DocumentReviewEmptyStateProps) {
   if (totalCount > 0) {
@@ -108,7 +110,7 @@ function DocumentReviewEmptyState({
       icon={<UsersIcon className="size-7" />}
       title="아직 지원자가 없어요"
       description="지원 접수가 시작되면 이곳에 지원자가 표시돼요. 공고 링크를 공유해 지원자를 모아보세요"
-      actions={<PostingLinkCopyButton postingId={postingId} />}
+      actions={canSharePosting && <PostingLinkCopyButton postingId={postingId} />}
     />
   )
 }

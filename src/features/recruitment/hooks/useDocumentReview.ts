@@ -77,6 +77,11 @@ function toPositionOptions({ positionCounts }: DocEvaluationApplicationPage) {
   }))
 }
 
+// 공개 공고 상세의 마감 판단과 같이 마감일이 없으면 마감으로 처리
+function isRecruitEnded(recruitEndAt: string | null | undefined, now: Date) {
+  return !recruitEndAt || Date.parse(recruitEndAt) < now.getTime()
+}
+
 function useDocumentReview(postingId: string, query: DocumentReviewQuery) {
   const variables = toDocEvaluationApplicationsVariables(postingId, query)
   const postingQuery = useRecruitmentPostingQuery(postingId)
@@ -111,6 +116,7 @@ function useDocumentReview(postingId: string, query: DocumentReviewQuery) {
           currentPage: applications.page,
           totalPages: applications.totalPages,
           hasPositions: !posting.noPosition,
+          isRecruitEnded: isRecruitEnded(posting.recruitEndAt, new Date()),
         }
       : undefined
 

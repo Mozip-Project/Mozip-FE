@@ -79,6 +79,8 @@ type DocumentReviewApplicantPage = {
   currentPage: number
   totalPages: number
   hasPositions: boolean
+  // 마감 공고는 공개 공고 상세가 열리지 않아 링크 공유 불가
+  isRecruitEnded: boolean
 }
 
 type ScoreQuestion = {
