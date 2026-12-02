@@ -10,12 +10,20 @@ const HEADER_APPLY_CTA_ID = 'posting-header-apply-cta'
 
 type PostingApplyBarProps = {
   postingId: string
+  // 빈 배열은 포지션 없는 모집
+  positionIds: readonly string[]
   title: string
   recruitmentEndsAt: string
   phase: PostingRecruitmentPhase
 }
 
-function PostingApplyBar({ postingId, title, recruitmentEndsAt, phase }: PostingApplyBarProps) {
+function PostingApplyBar({
+  postingId,
+  positionIds,
+  title,
+  recruitmentEndsAt,
+  phase,
+}: PostingApplyBarProps) {
   return (
     <PostingApplyBarReveal targetId={HEADER_APPLY_CTA_ID}>
       <div className="flex items-center gap-gap-l rounded-l border border-neutral-subtle bg-layer-default px-padding-xl py-padding-m shadow-floating">
@@ -30,7 +38,7 @@ function PostingApplyBar({ postingId, title, recruitmentEndsAt, phase }: Posting
           </p>
         </div>
 
-        <PostingApplyButton postingId={postingId} />
+        <PostingApplyButton postingId={postingId} positionIds={positionIds} />
       </div>
     </PostingApplyBarReveal>
   )
