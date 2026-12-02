@@ -134,8 +134,6 @@ function RecruitmentStageGuide({ postingId, title, progress }: RecruitmentStageG
   const actionLabel = STAGE_ACTION_LABEL[stage]
   const actionHref = getStageActionHref(stage, postingId)
   const accessibleActionLabel = `${title} ${actionLabel}`
-  // TODO: 지원자·평가 화면(recruitment) 실서버 연결 후 막기 해제, 이어서 작성하기만 연결됨
-  const isComingSoon = stage !== 'posting'
 
   return (
     <SummaryBar
@@ -143,17 +141,11 @@ function RecruitmentStageGuide({ postingId, title, progress }: RecruitmentStageG
       shouldAnnounce={false}
       className="border-0 bg-neutral-weak shadow-none"
       actions={
-        isComingSoon ? (
-          <ComingSoonButton variant="secondary" size="m" aria-label={accessibleActionLabel}>
+        <Button asChild variant="secondary" size="m">
+          <Link href={actionHref} aria-label={accessibleActionLabel}>
             {actionLabel}
-          </ComingSoonButton>
-        ) : (
-          <Button asChild variant="secondary" size="m">
-            <Link href={actionHref} aria-label={accessibleActionLabel}>
-              {actionLabel}
-            </Link>
-          </Button>
-        )
+          </Link>
+        </Button>
       }
     >
       {getRecruitmentStageGuideMessage(progress)}

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
+import { documentResultHandlers } from '@/features/recruitment/mocks/documentResultHandlers'
 import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruitmentPostingHandlers'
 import { parseDocumentResultQuery } from '@/features/recruitment/utils/documentResultQuery'
 import { graphqlApi } from '@/mocks/graphqlApi'
@@ -71,7 +72,7 @@ function holdSetDocResultResponse() {
 }
 
 beforeEach(() => {
-  server.use(...recruitmentPostingHandlers)
+  server.use(...recruitmentPostingHandlers, ...documentResultHandlers)
 })
 
 describe('useDocumentResults 결과 변경 (MSW)', () => {

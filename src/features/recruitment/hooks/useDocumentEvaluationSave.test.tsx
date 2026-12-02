@@ -2,9 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { HttpResponse } from 'msw'
 import { useForm } from 'react-hook-form'
-import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
 import { recruitmentKeys } from '@/features/recruitment/api/organizer/keys'
+import { documentEvaluationHandlers } from '@/features/recruitment/mocks/documentReviewHandlers'
 import type { DocumentEvaluationValues } from '@/features/recruitment/schemas/documentEvaluationSchema'
 import type {
   DocEvaluationApplicationChipsQuery,
@@ -114,6 +115,11 @@ function renderSave(applicationId: string, canAutoSave: boolean) {
 
   return { ...rendered, queryClient }
 }
+
+// 평가하기 화면 기본 응답, 테스트별 응답은 그 위에 덧붙임
+beforeEach(() => {
+  server.use(...documentEvaluationHandlers)
+})
 
 describe('useDocumentEvaluationSave (MSW)', () => {
   it('저장 버튼은 저장 완료로 보내고, 칩은 재조회 없이 체크 상태로 갱신', async () => {
