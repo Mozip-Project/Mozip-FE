@@ -1,6 +1,9 @@
 import { InlineNotice, InlineNoticeAction } from '@/components/ui/InlineNotice/inlineNotice'
 import type { FailedRecipientsByTarget } from '@/features/recruitment/hooks/useResultNoticeSend'
-import { RESULT_NOTICE_TARGETS, type ResultNoticeTarget } from '@/features/recruitment/types'
+import {
+  RESULT_NOTICE_TARGETS,
+  type ResultNoticeTarget,
+} from '@/features/recruitment/types/resultNotice'
 
 type DeliveryFailureNoticeProps = {
   currentTarget: ResultNoticeTarget

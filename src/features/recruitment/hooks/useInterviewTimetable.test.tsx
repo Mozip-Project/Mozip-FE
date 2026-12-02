@@ -141,7 +141,7 @@ describe('useInterviewTimetable 서버 반영', () => {
         'UpdateInterview',
         () =>
           HttpResponse.json({
-            errors: [{ message: '최대 인원 초과', extensions: { code: 'INTERVIEW_409' } }],
+            errors: [{ message: '면접관 시간 겹침', extensions: { code: 'INTERVIEW_409' } }],
             data: null,
           }),
         { once: true },
@@ -190,7 +190,7 @@ describe('useInterviewTimetable 확정·수정', () => {
 
   it('확정 → 수정 → 수정 취소하면 확정 때 배정으로 돌아옴', async () => {
     const { result, postingId } = await renderTimetable()
-    act(() => result.current.addTrack(DATE))
+    act(() => result.current.addTrack())
     assignAllUnassigned(result)
 
     let isSaved = false

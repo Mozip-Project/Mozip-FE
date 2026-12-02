@@ -14,10 +14,6 @@ const MB = 1024 * 1024
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg']
 const PDF_TYPE = 'application/pdf'
-const PPT_TYPES = [
-  'application/vnd.ms-powerpoint',
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-]
 
 type UploadLimit = {
   acceptedTypes: readonly string[]
@@ -25,7 +21,6 @@ type UploadLimit = {
 }
 
 // 백엔드가 알려 준 용도별 제한
-// TODO: 지원서 첨부는 백엔드 답변이 없어 공고 파일 질문에서 고를 수 있는 형식 전체로 가정
 const UPLOAD_LIMIT_BY_PURPOSE = {
   ORG_LOGO: {
     acceptedTypes: [...IMAGE_TYPES, 'image/webp', 'image/svg+xml'],
@@ -37,10 +32,8 @@ const UPLOAD_LIMIT_BY_PURPOSE = {
   PROFILE_IMAGE: { acceptedTypes: IMAGE_TYPES, maxSizeBytes: 10 * MB },
   // 백엔드 미정, 단체 등록 화면 기준(PDF·JPG·PNG, 10MB)으로 가정
   ORGANIZATION_PROOF: { acceptedTypes: [PDF_TYPE, ...IMAGE_TYPES], maxSizeBytes: 10 * MB },
-  APPLICATION_ATTACHMENT: {
-    acceptedTypes: [PDF_TYPE, ...IMAGE_TYPES, ...PPT_TYPES, 'video/mp4'],
-    maxSizeBytes: 10 * MB,
-  },
+  // 명세 초안 값
+  APPLICATION_ATTACHMENT: { acceptedTypes: [PDF_TYPE], maxSizeBytes: 20 * MB },
 } satisfies Record<FileUploadPurpose, UploadLimit>
 
 type PresignedUrlRequest = {
@@ -122,22 +115,29 @@ function createFileUploadHandlers(mockedPurposes: readonly FileUploadPurpose[]) 
   ]
 }
 
-// 단체 로고는 단체 프로필 API와 함께 실서버로 보냄
-const SERVER_UPLOAD_PURPOSES: readonly FileUploadPurpose[] = ['ORG_LOGO']
+// 단체 로고·공고 이미지·지원서 첨부는 단체·공고·지원서 API와 함께 실서버로 보냄
+const SERVER_UPLOAD_PURPOSES: readonly FileUploadPurpose[] = [
+  'ORG_LOGO',
+  'POSTING_IMAGE',
+  'APPLICATION_ATTACHMENT',
+]
 
 const fileUploadHandlers = createFileUploadHandlers(
   FILE_UPLOAD_PURPOSES.filter((purpose) => !SERVER_UPLOAD_PURPOSES.includes(purpose)),
 )
-// 시연 모드용, 서버에 아직 없는 프로필 사진·단체 증빙 용도만 MSW가 받음 (전시회 후 삭제)
-const profileImageUploadHandlers = createFileUploadHandlers(['PROFILE_IMAGE', 'ORGANIZATION_PROOF'])
+// 프로필 사진 업로드만 확인하는 테스트에서 server.use로 붙임
+const profileImageUploadHandlers = createFileUploadHandlers(['PROFILE_IMAGE'])
 // 로고 업로드가 필요한 테스트에서 server.use로 붙임
 const orgLogoUploadHandlers = createFileUploadHandlers(['ORG_LOGO'])
+// 공고 이미지 업로드가 필요한 테스트에서 server.use로 붙임
+const postingImageUploadHandlers = createFileUploadHandlers(['POSTING_IMAGE'])
 
 export {
   STORAGE_CORS_HEADERS,
   fileUploadHandlers,
   getUploadedFileUrl,
   orgLogoUploadHandlers,
+  postingImageUploadHandlers,
   profileImageUploadHandlers,
   resetUploadedFiles,
 }

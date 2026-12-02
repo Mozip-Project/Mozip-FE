@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { toApplicationFormPosting } from '@/features/recruitment/utils/applicationFormPosting'
 import {
   getApplicantProfile,
   getMyApplications,
@@ -7,6 +8,7 @@ import {
   getSubmittedApplication,
   saveApplicationDraft,
   submitApplication,
+  uploadApplicationAttachment,
 } from './api'
 import { applicantApplicationKeys } from './keys'
 
@@ -22,6 +24,7 @@ function usePostingApplicationFormQuery(postingId: string) {
   return useQuery({
     queryKey: applicantApplicationKeys.form(postingId),
     queryFn: () => getPostingApplicationForm(postingId),
+    select: toApplicationFormPosting,
   })
 }
 
@@ -62,6 +65,10 @@ function useSubmitApplicationMutation() {
   return useMutation({ mutationFn: submitApplication, scope: APPLICATION_SAVE_SCOPE })
 }
 
+function useUploadApplicationAttachmentMutation() {
+  return useMutation({ mutationFn: uploadApplicationAttachment })
+}
+
 export {
   useApplicantProfileQuery,
   useMyApplicationsQuery,
@@ -70,4 +77,5 @@ export {
   useSaveApplicationDraftMutation,
   useSubmitApplicationMutation,
   useSubmittedApplicationQuery,
+  useUploadApplicationAttachmentMutation,
 }

@@ -35,12 +35,13 @@ mutation UpdateProfile($input: UpdateProfileInput!) {
   }
 }
 
-mutation RequestPhoneChange($phone: String!) {
-  requestPhoneChange(phone: $phone)
+mutation RequestPhoneChange($newPhone: String!) {
+  requestPhoneChange(newPhone: $newPhone)
 }
 
-mutation VerifyPhoneChange($phone: String!, $code: String!) {
-  verifyPhoneChange(phone: $phone, code: $code)
+# 서버가 확인과 함께 번호를 바꿈, 불일치·만료는 에러 없이 false
+mutation VerifyPhoneChange($newPhone: String!, $code: String!) {
+  verifyPhoneChange(newPhone: $newPhone, code: $code)
 }
 
 mutation ChangePassword($input: ChangePasswordInput!) {

@@ -28,6 +28,6 @@
 
 ## 영향 범위
 
-- `src/app/manage/postings/`, `src/features/recruitment/utils/recruitmentRoutes.ts`, LNB(`recruitmentNav/`)
+- `src/app/manage/postings/`, `src/features/recruitment/routes.ts`, `src/features/posting/routes.ts`, LNB(`recruitmentNav/`)
 - 공고 선택 전 LNB의 문구·비활성 표시는 디자인 확정 후 교체합니다.
 - 단체 쿠키 저장과 `organizationPostings` 연결은 별도 작업입니다. 쿠키를 누가 만들고 무엇을 담는지는 [018](./018-organization-cookie.md)을 따릅니다.

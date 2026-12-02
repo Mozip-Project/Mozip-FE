@@ -1,11 +1,11 @@
 'use client'
 
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
-import { ApplicationAnswerCards } from '@/features/recruitment/components/applicationAnswerCards/applicationAnswerCards'
-import { AvailabilityCard } from '@/features/recruitment/components/applicationAnswerCards/availabilityCard'
-import { DocumentEvaluationApplicationSkeleton } from '@/features/recruitment/components/organizer/documentEvaluation/documentEvaluationSkeleton'
+import { AvailabilityCard } from '@/features/recruitment/components/submittedAnswerCards/availabilityCard'
+import { SubmittedAnswerCards } from '@/features/recruitment/components/submittedAnswerCards/submittedAnswerCards'
 import { useDocumentEvaluationApplication } from '@/features/recruitment/hooks/useDocumentEvaluationApplication'
 import { ApplicantInfoCard } from './applicantInfoCard'
+import { DocumentEvaluationApplicationSkeleton } from './documentEvaluationApplicationSkeleton'
 
 type DocumentEvaluationApplicationProps = {
   postingId: string
@@ -43,7 +43,7 @@ function DocumentEvaluationApplication({
         // TODO: 제출 시점 프로필에 이메일 추가 요청 필요
         email={null}
       />
-      <ApplicationAnswerCards questionCards={application.questionCards} />
+      <SubmittedAnswerCards questionCards={application.questionCards} />
       <AvailabilityCard slots={application.availableSlots} />
     </>
   )

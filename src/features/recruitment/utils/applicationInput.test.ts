@@ -30,6 +30,7 @@ const QUESTIONS: PostingQuestion[] = [
     id: 'interview-time',
     type: 'availability',
     interviewSlots: ['2026-12-01T13:00', '2026-12-01T13:30'],
+    interviewMinutes: 30,
   },
 ]
 
@@ -52,7 +53,17 @@ describe('toApplicationInput', () => {
         },
         files: {
           portfolio: {
-            files: [],
+            files: [
+              {
+                id: 'f1',
+                name: '포트폴리오.pdf',
+                size: 10,
+                status: 'uploaded',
+                fileKey: 'application-attachment/1.pdf',
+              },
+              { id: 'f2', name: '올리는중.pdf', size: 10, status: 'uploading' },
+              { id: 'f3', name: '실패.pdf', size: 10, status: 'uploadFailed' },
+            ],
             links: [
               { id: 'l1', url: 'behance.net/mozip' },
               { id: 'l2', url: '잘못된 주소' },
@@ -74,7 +85,13 @@ describe('toApplicationInput', () => {
             { name: '동아리', period: '2025.03 ~ 2025.06', achievement: '' },
           ]),
         },
-        { questionId: 'portfolio', attachments: [{ url: 'https://behance.net/mozip' }] },
+        {
+          questionId: 'portfolio',
+          attachments: [
+            { type: 'FILE', url: 'application-attachment/1.pdf', fileName: '포트폴리오.pdf' },
+            { type: 'LINK', url: 'https://behance.net/mozip' },
+          ],
+        },
       ],
       availableTimes: ['2026-12-01T13:30:00+09:00', '2026-12-01T13:00:00+09:00'],
     })

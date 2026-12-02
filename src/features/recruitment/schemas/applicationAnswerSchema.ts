@@ -13,12 +13,22 @@ type ActivityAnswer = {
 
 type ActivityInputName = Exclude<keyof ActivityAnswer, 'id'>
 
+// 오류 상태(rejected·uploadFailed)는 삭제 전까지 오류 줄로 표시
 type FileAnswerFile = {
   id: string
-  file: File
-  // 형식·크기 규칙에 맞지 않아 올리지 못한 파일, 삭제 전까지 오류 줄로 표시
-  rejection: FileRejection | null
-}
+  name: string
+  // 임시 저장에서 복원한 파일은 서버가 크기를 안 주면 null
+  size: number | null
+} &
+  // 공고 미리보기처럼 올리지 않는 화면에서 고른 파일
+  (
+    | { status: 'selected' }
+    | { status: 'uploading' }
+    // 저장 입력에 보내는 업로드 키(application-attachment/…)
+    | { status: 'uploaded'; fileKey: string }
+    | { status: 'rejected'; rejection: FileRejection }
+    | { status: 'uploadFailed' }
+  )
 
 type FileAnswerLink = {
   id: string

@@ -5,7 +5,7 @@ import {
   type ResultNoticeRecipient,
   type ResultNoticeTarget,
   type ResultNoticeVariableValues,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import type { EmailWarning, ResultMessageRecipientFieldsFragment } from '@/gql/graphql'
 import { formatDateTimeWithWeekday } from '@/utils/date'
 

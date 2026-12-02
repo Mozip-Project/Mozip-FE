@@ -1,11 +1,11 @@
 'use client'
 
 import { useParams, useSearchParams } from 'next/navigation'
+import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import {
   RecruitmentBoard,
   type RecruitmentBoardQueryChange,
 } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoard'
-import { RecruitmentBoardLoadError } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardLoadError'
 import { useDocumentReview } from '@/features/recruitment/hooks/useDocumentReview'
 import {
   DOCUMENT_REVIEW_SORT_LABEL,
@@ -47,7 +47,7 @@ function DocumentReviewContent() {
 
   // 목록 조건은 URL에만 두고 서버 렌더링 없이 갱신, 조건 변경 시 1페이지로
   function handleQueryChange(
-    change: RecruitmentBoardQueryChange<DocumentReviewStatus, DocumentReviewSort, string>,
+    change: RecruitmentBoardQueryChange<DocumentReviewStatus, DocumentReviewSort>,
   ) {
     let positions = query.positions
     if (change.positions) {
@@ -112,7 +112,7 @@ function DocumentReviewList({
   startReviewHref,
 }: DocumentReviewListProps) {
   if (isError) {
-    return <RecruitmentBoardLoadError />
+    return <ErrorState kind="temporary" homeHref="/manage" />
   }
 
   if (!data) {

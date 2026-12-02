@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { CurrentOrganizationOpeningGate } from '@/features/organization/components/organizationOpening/currentOrganizationOpeningGate'
-import { CurrentPostingManageHome } from '@/features/posting/components/postingManage/currentPostingManageHome'
-import { PostingManageHomeSkeleton } from '@/features/posting/components/postingManage/postingManageHomeSkeleton'
+import { CurrentPostingManageHome } from '@/features/posting/components/organizer/postingManageHome/currentPostingManageHome'
+import { PostingManageHomeSkeleton } from '@/features/posting/components/organizer/postingManageHome/postingManageHomeSkeleton'
 
 export default function ManageHomePage() {
   return (

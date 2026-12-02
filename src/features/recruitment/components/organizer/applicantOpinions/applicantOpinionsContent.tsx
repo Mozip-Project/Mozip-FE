@@ -12,7 +12,7 @@ import type {
   ApplicantOpinions,
   DocumentResult,
   DocumentResultQuery,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import { countEvaluated, isAllEvaluated } from '@/features/recruitment/utils/applicantOpinions'
 import {
   getApplicantOpinionsHref,

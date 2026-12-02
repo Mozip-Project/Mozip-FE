@@ -2,7 +2,7 @@ import { useController, type Control } from 'react-hook-form'
 import {
   useRequestOrganizationEmailVerificationMutation,
   useVerifyOrganizationEmailMutation,
-} from '@/features/organization/api/organizer/queries'
+} from '@/features/organization/api/queries'
 import type {
   OrganizationEmailError,
   OrganizationRegisterValues,

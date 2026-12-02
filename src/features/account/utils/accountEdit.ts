@@ -1,14 +1,11 @@
 import type { AccountEditValues } from '@/features/account/schemas/accountEditSchema'
 import type { ChangePasswordInput, UpdateProfileInput } from '@/gql/graphql'
 import { ApiError } from '@/lib/apiError'
-import { toPhoneDigits } from '@/utils/phone'
 
 const REQUEST_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요.'
 
 type ProfileChangeContext = {
   savedName: string
-  /** 인증을 마친 새 번호(화면 형식), 없으면 null */
-  verifiedPhone: string | null
   /** 새로 고른 프로필 이미지를 올리고 받은 주소, 없으면 기존 이미지 유지 */
   uploadedImageUrl?: string
 }
@@ -37,22 +34,21 @@ function getProfileImageUrlInput(isProfileImageRemoved: boolean, uploadedImageUr
   return isProfileImageRemoved ? '' : undefined
 }
 
-// 바뀐 이름·인증한 번호·새 프로필 이미지(또는 지움)만 보내고, 모두 그대로면 요청하지 않음
+// 바뀐 이름·새 프로필 이미지(또는 지움)만 보내고, 모두 그대로면 요청하지 않음
+// 번호는 인증 확인 때 서버가 이미 바꿔 보내지 않음
 function toUpdateProfileInput(
-  { name, newPhone, isProfileImageRemoved }: AccountEditValues,
-  { savedName, verifiedPhone, uploadedImageUrl }: ProfileChangeContext,
+  { name, isProfileImageRemoved }: AccountEditValues,
+  { savedName, uploadedImageUrl }: ProfileChangeContext,
 ): UpdateProfileInput | null {
   const trimmedName = name.trim()
   const isNameChanged = trimmedName !== savedName
-  const isPhoneChanged = newPhone !== '' && newPhone === verifiedPhone
   const profileImageUrl = getProfileImageUrlInput(isProfileImageRemoved, uploadedImageUrl)
 
-  if (!isNameChanged && !isPhoneChanged && profileImageUrl === undefined) {
+  if (!isNameChanged && profileImageUrl === undefined) {
     return null
   }
   return {
     ...(isNameChanged ? { name: trimmedName } : {}),
-    ...(isPhoneChanged ? { phone: toPhoneDigits(newPhone) } : {}),
     ...(profileImageUrl === undefined ? {} : { profileImageUrl }),
   }
 }

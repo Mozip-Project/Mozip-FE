@@ -19,7 +19,7 @@ async function getOrganizationPostings(organizationId: string, status: readonly 
     organizationId,
     status: [...status],
   })
-  return data.organizationPostings
+  return data.organizationPostings.postings
 }
 
 async function getManagedPostingSummary(organizationId: string) {

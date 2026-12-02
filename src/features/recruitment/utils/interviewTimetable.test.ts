@@ -3,7 +3,7 @@ import type {
   InterviewTimetable,
   TimetableApplicant,
   TimetableInterview,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import {
   addTrack,
   formatAvailability,
@@ -49,9 +49,10 @@ function createApplicant(
 
 function createTimetable(overrides: Partial<InterviewTimetable> = {}): InterviewTimetable {
   return {
+    trackCount: 2,
     days: [
-      { date: DAY_1, times: ['13:00', '13:25'], trackCount: 2 },
-      { date: DAY_2, times: ['13:00'], trackCount: 1 },
+      { date: DAY_1, times: ['13:00', '13:25'] },
+      { date: DAY_2, times: ['13:00'] },
     ],
     interviews: [
       createInterview({ id: 'a', applicantIds: ['kim'], interviewerIds: ['host'] }),
@@ -317,10 +318,8 @@ describe('그 밖의 타임테이블 계산', () => {
     expect(getAssignedCount(createTimetable(), DAY_2)).toBe(0)
   })
 
-  it('면접 추가는 그 날짜에만 열 추가', () => {
-    expect(addTrack(createTimetable(), DAY_2).days.map(({ trackCount }) => trackCount)).toEqual([
-      2, 2,
-    ])
+  it('면접 추가는 모든 날짜에 열 하나 추가', () => {
+    expect(addTrack(createTimetable()).trackCount).toBe(3)
   })
 
   it('면접관 변경은 해당 면접에만 반영', () => {
@@ -338,7 +337,7 @@ describe('그 밖의 타임테이블 계산', () => {
 
   it('하루짜리 타임테이블은 날짜 하나만 표시', () => {
     const timetable = createTimetable({
-      days: [{ date: DAY_1, times: ['13:00'], trackCount: 2 }],
+      days: [{ date: DAY_1, times: ['13:00'] }],
     })
 
     expect(formatTimetableSummary(timetable)).toBe('10/21 (수) · 3명')

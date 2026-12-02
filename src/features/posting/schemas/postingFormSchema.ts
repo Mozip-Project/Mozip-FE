@@ -32,7 +32,7 @@ const postingFormSchema = z.object({
 type PostingQuestion = z.infer<typeof postingQuestionSchema>
 type PostingQuestionType = (typeof QUESTION_TYPES)[number]
 type PostingFileType = (typeof FILE_TYPES)[number]
-type PostingActivityField = (typeof ACTIVITY_FIELDS)[number]
+type PostingQuestionActivityField = (typeof ACTIVITY_FIELDS)[number]
 type PostingFormValues = z.infer<typeof postingFormSchema>
 type PostingQuestionSet = PostingFormValues['questionSets'][number]
 
@@ -87,7 +87,7 @@ export {
   requiredPostingFormSchema as postingFormSchema,
 }
 export type {
-  PostingActivityField,
+  PostingQuestionActivityField,
   PostingFileType,
   PostingFormValues,
   PostingQuestion,

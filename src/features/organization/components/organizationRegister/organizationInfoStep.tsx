@@ -7,13 +7,13 @@ import { SegmentGroup } from '@/components/ui/SegmentGroup/segmentGroup'
 import { SegmentOption } from '@/components/ui/SegmentGroup/segmentOption'
 import { TextField } from '@/components/ui/TextField/textField'
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge/verifiedBadge'
-import { useRegisterOrganizationSchoolQuery } from '@/features/organization/api/organizer/queries'
+import { useRegisterOrganizationSchoolQuery } from '@/features/organization/api/queries'
 import { useOrganizationNameCheck } from '@/features/organization/hooks/useOrganizationNameCheck'
-import type { OrganizationRegisterValues } from '@/features/organization/types'
 import {
   ORGANIZATION_SCOPE_LABEL,
   ORGANIZATION_TYPE_LABEL,
-} from '@/features/organization/utils/organizationProfile'
+  type OrganizationRegisterValues,
+} from '@/features/organization/types'
 import { isOneOf } from '@/utils/isOneOf'
 
 const ORGANIZATION_TYPES = ['CLUB', 'ACADEMIC', 'STUDENT_COUNCIL'] as const

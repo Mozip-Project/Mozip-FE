@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/Badge/badge'
-import type { EvaluatorEvaluation } from '@/features/recruitment/types'
-import { DocumentResultBadge } from '../documentResult/documentResultControls'
+import { DocumentResultBadge } from '@/features/recruitment/components/organizer/documentResultControls'
+import type { EvaluatorEvaluation } from '@/features/recruitment/types/documentResult'
 
 type EvaluatorOpinionBadgeProps = {
   evaluation: EvaluatorEvaluation | null

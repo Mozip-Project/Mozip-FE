@@ -10,7 +10,7 @@ import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import {
   useMarkOrganizationOpeningNoticeSeenMutation,
   useOrganizationOpeningQuery,
-} from '@/features/organization/api/organizer/queries'
+} from '@/features/organization/api/queries'
 import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 import { withSubjectParticle } from '@/utils/text'
 

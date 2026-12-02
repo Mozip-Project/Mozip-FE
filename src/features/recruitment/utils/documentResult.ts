@@ -2,7 +2,7 @@ import type {
   DocumentResultQuery,
   DocumentResultStatus,
   DocumentResultTotals,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import type { DocEvaluationSummaryQuery, DocResult } from '@/gql/graphql'
 
 type DocEvaluationSummaryPage = DocEvaluationSummaryQuery['docEvaluationSummary']
@@ -73,9 +73,7 @@ function applyDocResultChange(
   return {
     ...page,
     rows: page.rows.map((row) =>
-      row.application.id === applicationId
-        ? { ...row, application: { ...row.application, docResult: to } }
-        : row,
+      row.application.id === applicationId ? { ...row, docResult: to } : row,
     ),
     tabCounts: isCounted
       ? moveCount<keyof DocEvaluationSummaryPage['tabCounts']>(

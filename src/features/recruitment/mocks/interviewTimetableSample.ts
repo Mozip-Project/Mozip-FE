@@ -3,7 +3,7 @@ import type {
   TimetableApplicant,
   TimetableInterview,
   TimetableInterviewer,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 
 const DAY_1 = '2026-10-21'
 const DAY_2 = '2026-10-22'
@@ -131,7 +131,8 @@ const SAMPLE_INTERVIEWS: TimetableInterview[] = SAMPLE_ASSIGNMENTS.map(
 )
 
 const SAMPLE_INTERVIEW_TIMETABLE: InterviewTimetable = {
-  days: [DAY_1, DAY_2, DAY_3].map((date) => ({ date, times: TIMES, trackCount: 2 })),
+  trackCount: 2,
+  days: [DAY_1, DAY_2, DAY_3].map((date) => ({ date, times: TIMES })),
   interviews: SAMPLE_INTERVIEWS,
   unassignedApplicantIds: UNASSIGNED_APPLICANTS.map(({ id }) => id),
 }

@@ -4,7 +4,7 @@ import type {
   TimetableApplicant,
   TimetableMoveItem,
   TimetableMoveTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import {
   addTrack,
   getAvailableEmptySlotKeys,
@@ -177,7 +177,7 @@ function useInterviewTimetable({
     cancelMove,
     moveTo,
     isMoving,
-    addTrack: (date: string) => changeTimetable((current) => addTrack(current, date)),
+    addTrack: () => changeTimetable(addTrack),
     changeInterviewers: (interviewId: string, interviewerIds: string[]) =>
       changeTimetable((current) => setInterviewers(current, interviewId, interviewerIds)),
     regenerate: () => {

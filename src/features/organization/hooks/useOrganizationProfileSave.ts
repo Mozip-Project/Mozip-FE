@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import {
   useUpdateOrganizationLogoMutation,
   useUpdateOrganizationMutation,
-} from '@/features/organization/api/organizer/queries'
+} from '@/features/organization/api/queries'
 import type { OrganizationProfileValues } from '@/features/organization/schemas/organizationProfileSchema'
 import {
   getSaveErrorMessage,

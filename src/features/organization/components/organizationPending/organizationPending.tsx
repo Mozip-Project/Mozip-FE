@@ -7,7 +7,7 @@ import { useEffect } from 'react'
 import stickerDeadline from '@/assets/images/stickerDeadline.svg'
 import { Button } from '@/components/ui/Button/button'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
-import { useMyOrganizationReviewsQuery } from '@/features/organization/api/organizer/queries'
+import { useMyOrganizationReviewsQuery } from '@/features/organization/api/queries'
 import {
   findPendingOrganization,
   getNoPendingOrganizationPath,

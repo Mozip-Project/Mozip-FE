@@ -1,7 +1,7 @@
 import {
   useCreateOrganizationMutation,
   useRegisterOrganizationSchoolQuery,
-} from '@/features/organization/api/organizer/queries'
+} from '@/features/organization/api/queries'
 import type {
   OrganizationEmailError,
   OrganizationRegisterValues,

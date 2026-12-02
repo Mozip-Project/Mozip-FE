@@ -1,5 +1,5 @@
 import { delay, HttpResponse } from 'msw'
-import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingDetailHandlers'
+import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingSample'
 import {
   getEvaluationSummary,
   getPostingApplications,
@@ -138,9 +138,7 @@ const applicantManagementHandlers = [
             rows: list
               .slice(pageStart, pageStart + APPLICANT_MANAGEMENT_PAGE_SIZE)
               .map(({ id, name, position, docResult, finalResult }) => ({
-                id,
-                user: { name },
-                position: position && { name: position.name },
+                application: { id, user: { name }, position: position && { name: position.name } },
                 docResult,
                 finalResult,
               })),

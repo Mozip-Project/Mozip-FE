@@ -14,10 +14,9 @@ import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
 import { getMockAccount, updateMockAccount } from './accountHandlers'
 import type { GraphQLResponseBody } from 'msw/graphql'
 
-// 명세: 3분 유효, 같은 번호 1분에 1회, 인증 후 10분 안에 저장
-const VERIFICATION_CODE_VALID_MS = 3 * 60 * 1000
+// 서버 설명: 인증번호 5분 유효, 반복 요청 제한 간격은 명세(1분) 기준
+const VERIFICATION_CODE_VALID_MS = 5 * 60 * 1000
 const PHONE_REQUEST_INTERVAL_MS = 60 * 1000
-const VERIFIED_PHONE_VALID_MS = 10 * 60 * 1000
 
 // 명세는 개발 환경 고정 인증번호만 정하고 번호는 없어 임의로 정함
 const MOCK_VERIFICATION_CODE = '123456'
@@ -27,12 +26,10 @@ const REGISTERED_PHONES = ['01000000001', '01000000002', '01000000003']
 const INITIAL_PASSWORD = 'mozip1234!'
 
 let phoneRequestedAt = new Map<string, number>()
-let phoneVerifiedAt = new Map<string, number>()
 let currentPassword = INITIAL_PASSWORD
 
 function resetAccountEdit() {
   phoneRequestedAt = new Map()
-  phoneVerifiedAt = new Map()
   currentPassword = INITIAL_PASSWORD
 }
 
@@ -51,33 +48,33 @@ function errorResponse(code: string, message: string) {
 const accountEditHandlers = [
   graphqlApi.mutation<RequestPhoneChangeMutation, RequestPhoneChangeMutationVariables>(
     'RequestPhoneChange',
-    async ({ variables: { phone } }) => {
+    async ({ variables: { newPhone } }) => {
       await delay(MOCK_RESPONSE_DELAY_MS)
 
-      if (phone === getMockAccount().phone || REGISTERED_PHONES.includes(phone)) {
+      if (newPhone === getMockAccount().phone || REGISTERED_PHONES.includes(newPhone)) {
         return errorResponse('USER_001', '이미 가입된 휴대폰 번호입니다.')
       }
-      if (isWithin(phoneRequestedAt.get(phone), PHONE_REQUEST_INTERVAL_MS)) {
+      if (isWithin(phoneRequestedAt.get(newPhone), PHONE_REQUEST_INTERVAL_MS)) {
         return errorResponse('USER_429', '잠시 후 다시 요청해 주세요.')
       }
-      phoneRequestedAt.set(phone, Date.now())
+      phoneRequestedAt.set(newPhone, Date.now())
       return HttpResponse.json({ data: { requestPhoneChange: true } })
     },
   ),
 
   graphqlApi.mutation<VerifyPhoneChangeMutation, VerifyPhoneChangeMutationVariables>(
     'VerifyPhoneChange',
-    async ({ variables: { phone, code } }) => {
+    async ({ variables: { newPhone, code } }) => {
       await delay(MOCK_RESPONSE_DELAY_MS)
 
+      // 서버는 불일치·만료를 에러 없이 false로, 맞으면 바로 번호 변경
       const isCodeValid =
         code === MOCK_VERIFICATION_CODE &&
-        isWithin(phoneRequestedAt.get(phone), VERIFICATION_CODE_VALID_MS)
-      if (!isCodeValid) {
-        return errorResponse('USER_400', '인증번호가 일치하지 않거나 만료되었습니다.')
+        isWithin(phoneRequestedAt.get(newPhone), VERIFICATION_CODE_VALID_MS)
+      if (isCodeValid) {
+        updateMockAccount({ phone: newPhone })
       }
-      phoneVerifiedAt.set(phone, Date.now())
-      return HttpResponse.json({ data: { verifyPhoneChange: true } })
+      return HttpResponse.json({ data: { verifyPhoneChange: isCodeValid } })
     },
   ),
 
@@ -101,13 +98,8 @@ const accountEditHandlers = [
           data: null,
         })
       }
-      if (input.phone && !isWithin(phoneVerifiedAt.get(input.phone), VERIFIED_PHONE_VALID_MS)) {
-        return errorResponse('USER_403', '인증되지 않은 휴대폰 번호입니다.')
-      }
-
       const account = updateMockAccount({
         ...(name ? { name } : {}),
-        ...(input.phone ? { phone: input.phone } : {}),
         // 명세상 빈 문자열이면 기본 아바타, 보내지 않으면 유지
         ...(input.profileImageUrl != null
           ? { profileImageUrl: input.profileImageUrl || null }

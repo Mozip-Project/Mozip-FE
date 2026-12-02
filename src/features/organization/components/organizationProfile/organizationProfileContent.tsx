@@ -2,7 +2,7 @@
 
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import { useOrganizationQuery } from '@/features/organization/api/organizer/queries'
+import { useOrganizationQuery } from '@/features/organization/api/queries'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { OrganizationProfileForm } from './organizationProfileForm'
 import { OrganizationProfileSkeleton } from './organizationProfileSkeleton'

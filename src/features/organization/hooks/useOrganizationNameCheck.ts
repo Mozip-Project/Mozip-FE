@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { useController, type Control } from 'react-hook-form'
-import { useCheckOrganizationNameMutation } from '@/features/organization/api/organizer/queries'
+import { useCheckOrganizationNameMutation } from '@/features/organization/api/queries'
 import type { OrganizationRegisterValues } from '@/features/organization/types'
 import { ERROR_TOAST, useToast } from '@/providers/toastProvider'
 

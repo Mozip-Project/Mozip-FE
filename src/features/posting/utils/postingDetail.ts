@@ -145,14 +145,8 @@ function toPostingDetail(posting: PostingResponse): PostingDetail {
       fields: organization.fields,
       keywords: organization.keywords,
       links: organization.links.map(({ url }) => url),
-      ongoingPostings: posting.otherActivePostings.map(
-        ({ id, title, recruitStartAt, recruitEndAt }) => ({
-          postingId: id,
-          title,
-          recruitmentStartsAt: recruitStartAt,
-          recruitmentEndsAt: recruitEndAt,
-        }),
-      ),
+      // TODO: 서버에 otherActivePostings가 생기면 같은 단체 진행 중 공고로 채우기
+      ongoingPostings: [],
     },
     hasInterview: posting.hasInterview,
     interviewPeriod: posting.hasInterview ? getInterviewPeriod(posting.interviewTimeRanges) : null,

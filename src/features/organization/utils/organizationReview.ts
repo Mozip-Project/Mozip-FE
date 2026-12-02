@@ -1,8 +1,5 @@
 import { ORGANIZATION_START_PATH } from '@/features/organization/routes'
-import {
-  ORGANIZATION_SCOPE_LABEL,
-  ORGANIZATION_TYPE_LABEL,
-} from '@/features/organization/utils/organizationProfile'
+import { ORGANIZATION_SCOPE_LABEL, ORGANIZATION_TYPE_LABEL } from '@/features/organization/types'
 import type { MyOrganizationReviewsQuery } from '@/gql/graphql'
 import type { Route } from 'next'
 

@@ -18,7 +18,8 @@ function useApplicationSubmit(postingId: string) {
     router.replace(MY_APPLICATIONS_PATH)
   }
 
-  function submit(input: ApplicationInput) {
+  // onFail: 제출 실패 시 화면 쪽 처리(제출 확인 창 닫기 등)
+  function submit(input: ApplicationInput, onFail?: () => void) {
     submitApplication(
       { postingId, input },
       {
@@ -32,8 +33,8 @@ function useApplicationSubmit(postingId: string) {
             moveToMyApplications()
             return
           }
-          // 입력을 유지한 채 다시 시도할 수 있도록 다이얼로그는 열어 둠
           // TODO: 실패 안내 문구·오류 코드별 안내 디자이너 확인
+          onFail?.()
           showToast({
             title: '지원서를 제출하지 못했어요. 잠시 후 다시 시도해 주세요.',
             icon: 'error',

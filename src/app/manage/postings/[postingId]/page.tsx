@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
-import { CurrentPostingManageDetail } from '@/features/posting/components/postingManageDetail/currentPostingManageDetail'
-import { PostingManageDetailSkeleton } from '@/features/posting/components/postingManageDetail/postingManageDetailSkeleton'
+import { CurrentPostingManageDetail } from '@/features/posting/components/organizer/postingManageDetail/currentPostingManageDetail'
+import { PostingManageDetailSkeleton } from '@/features/posting/components/organizer/postingManageDetail/postingManageDetailSkeleton'
 
 export default function PostingManageDetailPage({
   params,

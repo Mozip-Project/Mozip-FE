@@ -5,7 +5,7 @@ import { useParams, usePathname } from 'next/navigation'
 import { Suspense, useId, useState, type ReactNode } from 'react'
 import ChevronDownIcon from '@/assets/icons/chevronDown.svg'
 import { ARIA_CURRENT } from '@/components/ui/ActiveLink/activeLink'
-import { getApplicantManagementPath } from '@/features/recruitment/utils/recruitmentRoutes'
+import { getApplicantManagementPath } from '@/features/recruitment/routes'
 import { cn } from '@/lib/utils'
 import { getActivePathMatch } from '@/utils/activePath'
 

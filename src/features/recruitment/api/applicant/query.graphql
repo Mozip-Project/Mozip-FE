@@ -4,7 +4,8 @@ query PostingApplicationForm($id: ID!) {
     title
     noPosition
     hasInterview
-    profilePhotoRequired
+    interviewMinutes
+    breakMinutes
     positions {
       id
       name
@@ -20,13 +21,6 @@ query PostingApplicationForm($id: ID!) {
       sortOrder
       position {
         id
-      }
-      options {
-        activityFields
-        maxEntries
-        acceptFile
-        acceptLink
-        fileTypes
       }
     }
     interviewTimeRanges {
@@ -55,26 +49,29 @@ mutation SubmitApplication($id: ID!) {
 }
 
 # 로그인 쿠키가 필요해 브라우저에서 조회, 임시 저장 답변은 이어 쓰기에 사용
-query PostingMyApplications($id: ID!) {
-  posting(id: $id) {
+# 공고별 조회가 서버에 없어 전체를 받아 api.ts에서 공고로 거름
+query PostingMyApplications {
+  myApplications {
     id
-    myApplications {
+    submittedAt
+    updatedAt
+    posting {
       id
-      submittedAt
-      updatedAt
-      position {
+    }
+    position {
+      id
+    }
+    availableTimes
+    answers {
+      question {
         id
       }
-      availableTimes
-      answers {
-        question {
-          id
-        }
-        content
-        attachments {
-          type
-          url
-        }
+      content
+      attachments {
+        type
+        url
+        fileName
+        size
       }
     }
   }
@@ -89,13 +86,6 @@ query ApplicantProfile {
     profileImageUrl
     school {
       name
-    }
-    schoolVerification {
-      schoolName
-      email
-      school {
-        name
-      }
     }
   }
 }
@@ -124,9 +114,6 @@ query SubmittedApplication($id: ID!) {
         position {
           id
         }
-        options {
-          activityFields
-        }
       }
     }
     answers {
@@ -140,6 +127,7 @@ query SubmittedApplication($id: ID!) {
         type
         url
         fileName
+        size
       }
     }
   }

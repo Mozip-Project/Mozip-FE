@@ -1,6 +1,6 @@
 'use client'
 
-import { useOrganizationOpeningNoticeSeenQuery } from '@/features/organization/api/organizer/queries'
+import { useOrganizationOpeningNoticeSeenQuery } from '@/features/organization/api/queries'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { OrganizationOpening } from './organizationOpening'
 import type { ReactNode } from 'react'

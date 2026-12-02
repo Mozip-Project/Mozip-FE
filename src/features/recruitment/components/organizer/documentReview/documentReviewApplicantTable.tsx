@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button/button'
 import { TableCell, TableHeadCell } from '@/components/ui/Table/table'
+import { getApplicantReviewPath } from '@/features/recruitment/routes'
 import {
   DOCUMENT_REVIEW_PAGE_SIZE,
   type DocumentReviewAction,
   type DocumentReviewApplicant,
 } from '@/features/recruitment/types'
-import { getApplicantReviewPath } from '@/features/recruitment/utils/recruitmentRoutes'
 import { cn } from '@/lib/utils'
 import { formatMonthDayWithWeekday } from '@/utils/date'
 import type { ReactNode } from 'react'

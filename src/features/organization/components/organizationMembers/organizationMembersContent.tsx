@@ -1,7 +1,7 @@
 'use client'
 
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
-import { useOrganizationMembersQuery } from '@/features/organization/api/organizer/queries'
+import { useOrganizationMembersQuery } from '@/features/organization/api/queries'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { toOrganizationMembers } from '@/features/organization/utils/organizationMember'
 import { MemberTable, MemberTableSkeleton } from './memberTable'

@@ -66,9 +66,15 @@ function withSubjectParticle(word: string) {
   return `${word}${hasFinalConsonant ? '이' : '가'}`
 }
 
+// 공백만 입력한 경우도 빈 값으로 처리
+function isFilled(value: string) {
+  return value.trim() !== ''
+}
+
 export {
   getTextLength,
   insertTextAt,
+  isFilled,
   trimTextBeforeCaret,
   withDirectionParticle,
   withSubjectParticle,

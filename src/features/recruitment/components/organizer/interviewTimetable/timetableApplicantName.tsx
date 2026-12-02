@@ -1,4 +1,4 @@
-import type { TimetableApplicant } from '@/features/recruitment/types'
+import type { TimetableApplicant } from '@/features/recruitment/types/interviewTimetable'
 import { cn } from '@/lib/utils'
 
 type TimetableApplicantNameProps = {
