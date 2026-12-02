@@ -5,7 +5,8 @@ import { useRef, useState, type Ref } from 'react'
 import { Button } from '@/components/ui/Button/button'
 import { SummaryBar } from '@/components/ui/SummaryBar/summaryBar'
 import { getInterviewTimetablePath, getResultNoticePath } from '@/features/recruitment/routes'
-import type { DocumentResultTotals, DocumentReviewQuery } from '@/features/recruitment/types'
+import type { DocumentReviewQuery } from '@/features/recruitment/types'
+import type { DocumentResultTotals } from '@/features/recruitment/types/documentResult'
 import {
   getDocumentResultNextStepMessage,
   getDocumentResultSummary,

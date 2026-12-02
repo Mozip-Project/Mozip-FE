@@ -5,8 +5,8 @@ import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { InlineNotice } from '@/components/ui/InlineNotice/inlineNotice'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 import { useSubmittedApplicationQuery } from '@/features/recruitment/api/applicant/queries'
-import { ApplicationAnswerCards } from '@/features/recruitment/components/applicationAnswerCards/applicationAnswerCards'
-import { AvailabilityCard } from '@/features/recruitment/components/applicationAnswerCards/availabilityCard'
+import { AvailabilityCard } from '@/features/recruitment/components/submittedAnswerCards/availabilityCard'
+import { SubmittedAnswerCards } from '@/features/recruitment/components/submittedAnswerCards/submittedAnswerCards'
 import { APPLICATION_NOT_FOUND_CODE } from '@/features/recruitment/types'
 import { toSubmittedApplication } from '@/features/recruitment/utils/submittedApplication'
 import { ApiError } from '@/lib/apiError'
@@ -58,7 +58,7 @@ function SubmittedApplication({ params }: SubmittedApplicationProps) {
         <h2 id={ANSWERS_HEADING_ID} className="sr-only">
           문항과 답변
         </h2>
-        <ApplicationAnswerCards questionCards={questionCards} />
+        <SubmittedAnswerCards questionCards={questionCards} />
         {availableSlots.length > 0 && <AvailabilityCard slots={availableSlots} />}
       </section>
     </div>

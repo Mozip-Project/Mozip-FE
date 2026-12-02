@@ -1,4 +1,4 @@
-import type { AdjacentApplicant } from '@/features/recruitment/types'
+import type { AdjacentApplicant } from '@/features/recruitment/types/documentResult'
 
 type ApplicantListPage = {
   applicantIds: readonly string[]

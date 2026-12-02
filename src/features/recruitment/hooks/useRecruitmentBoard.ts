@@ -1,38 +1,28 @@
 import { useRef } from 'react'
 import { scrollToStickyBarTop } from '@/components/ui/StickyTopBar/stickyTopBar'
-import type { DocumentReviewPosition, RecruitmentBoardQuery } from '@/features/recruitment/types'
+import type { RecruitmentBoardQuery } from '@/features/recruitment/types'
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import type { Route } from 'next'
 
-type RecruitmentBoardQueryChange<
-  TStatus extends string,
-  TSort extends string,
-  TPosition extends string = DocumentReviewPosition,
-> = Partial<Omit<RecruitmentBoardQuery<TStatus, TSort, TPosition>, 'page'>>
+type RecruitmentBoardQueryChange<TStatus extends string, TSort extends string> = Partial<
+  Omit<RecruitmentBoardQuery<TStatus, TSort>, 'page'>
+>
 
-type UseRecruitmentBoardOptions<
-  TStatus extends string,
-  TSort extends string,
-  TPosition extends string,
-> = {
-  query: RecruitmentBoardQuery<TStatus, TSort, TPosition>
+type UseRecruitmentBoardOptions<TStatus extends string, TSort extends string> = {
+  query: RecruitmentBoardQuery<TStatus, TSort>
   defaultStatus: TStatus | undefined
-  positionOptions: readonly { value: TPosition; count?: number }[]
-  onQueryChange: (change: RecruitmentBoardQueryChange<TStatus, TSort, TPosition>) => void
+  positionOptions: readonly { value: string; count?: number }[]
+  onQueryChange: (change: RecruitmentBoardQueryChange<TStatus, TSort>) => void
   onPageNavigate: (href: Route) => void
 }
 
-function useRecruitmentBoard<
-  TStatus extends string,
-  TSort extends string,
-  TPosition extends string,
->({
+function useRecruitmentBoard<TStatus extends string, TSort extends string>({
   query,
   defaultStatus,
   positionOptions,
   onQueryChange,
   onPageNavigate,
-}: UseRecruitmentBoardOptions<TStatus, TSort, TPosition>) {
+}: UseRecruitmentBoardOptions<TStatus, TSort>) {
   const sectionRef = useRef<HTMLElement>(null)
   const searchFieldRef = useRef<HTMLDivElement>(null)
   const positionMenuRef = useRef<HTMLDivElement>(null)
@@ -61,7 +51,7 @@ function useRecruitmentBoard<
     scrollToTableTop()
   }
 
-  function applyQueryChange(change: RecruitmentBoardQueryChange<TStatus, TSort, TPosition>) {
+  function applyQueryChange(change: RecruitmentBoardQueryChange<TStatus, TSort>) {
     search.cancelPendingSearch()
     onQueryChange({ keyword: search.keyword, ...change })
     scrollToTableTop()

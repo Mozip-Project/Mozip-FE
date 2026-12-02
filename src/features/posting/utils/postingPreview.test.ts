@@ -53,6 +53,8 @@ const VALUES: PostingCreateValues = {
   recruitType: 'position',
   positions: [{ name: '디자인' }, { name: '개발' }],
   questionSets: [{ questions: [TEXT_QUESTION] }, { questions: [TEXT_QUESTION, FILE_QUESTION] }],
+  interviewDuration: '30',
+  interviewBreak: '0',
   interviewDates: ['2026-10-22', '2026-10-21'],
   interviewSlots: ['2026-10-22T13:00', '2026-10-21T13:00'],
 }
@@ -112,6 +114,7 @@ describe('getPreviewApplicationForms', () => {
     expect(development?.questions.map(({ type }) => type)).toEqual(['text', 'file', 'availability'])
     expect(development?.questions.at(-1)).toMatchObject({
       interviewSlots: ['2026-10-21T13:00', '2026-10-22T13:00'],
+      interviewMinutes: 30,
     })
   })
 

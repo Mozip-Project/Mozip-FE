@@ -14,7 +14,6 @@ function createQuestion(overrides: Partial<QuestionResponse> & { id: string }): 
     maxLength: 500,
     sortOrder: 0,
     position: null,
-    options: null,
     ...overrides,
   }
 }
@@ -25,7 +24,8 @@ function createPosting(overrides: Partial<PostingResponse> = {}): PostingRespons
     title: '14기 모집',
     noPosition: true,
     hasInterview: false,
-    profilePhotoRequired: false,
+    interviewMinutes: null,
+    breakMinutes: null,
     positions: [],
     questions: [],
     interviewTimeRanges: [],
@@ -37,7 +37,6 @@ describe('toApplicationFormPosting', () => {
   it('포지션 없는 모집은 문항을 sortOrder 순으로 바로 넘긴다', () => {
     const result = toApplicationFormPosting(
       createPosting({
-        profilePhotoRequired: true,
         questions: [
           createQuestion({ id: 'second', sortOrder: 1 }),
           createQuestion({ id: 'first', sortOrder: 0 }),
@@ -46,7 +45,6 @@ describe('toApplicationFormPosting', () => {
     )
 
     expect(result.positions).toBeNull()
-    expect(result.requiresProfilePhoto).toBe(true)
     expect(result.questions.map((question) => question.id)).toEqual(['first', 'second'])
   })
 
@@ -80,28 +78,8 @@ describe('toApplicationFormPosting', () => {
       createPosting({
         questions: [
           createQuestion({ id: 'text', maxLength: null }),
-          createQuestion({
-            id: 'activity',
-            type: 'ACTIVITY',
-            options: {
-              activityFields: ['NAME', 'PERIOD', 'ACHIEVEMENT'],
-              maxEntries: null,
-              acceptFile: null,
-              acceptLink: null,
-              fileTypes: null,
-            },
-          }),
-          createQuestion({
-            id: 'file',
-            type: 'FILE_LINK',
-            options: {
-              activityFields: null,
-              maxEntries: null,
-              acceptFile: true,
-              acceptLink: null,
-              fileTypes: ['PDF', 'MP4'],
-            },
-          }),
+          createQuestion({ id: 'activity', type: 'ACTIVITY' }),
+          createQuestion({ id: 'file', type: 'FILE_LINK' }),
           createQuestion({ id: 'table', type: 'TABLE' }),
         ],
       }),
@@ -110,25 +88,21 @@ describe('toApplicationFormPosting', () => {
     expect(result.questions).toEqual([
       expect.objectContaining({ id: 'text', type: 'text', maxLength: 500 }),
       expect.objectContaining({
-        id: 'activity',
-        type: 'activity',
-        activityFields: ['period', 'achievement'],
-        maxActivityCount: 3,
-      }),
-      expect.objectContaining({
         id: 'file',
         type: 'file',
         acceptsFile: true,
-        acceptsLink: false,
-        fileTypes: ['pdf', 'mp4'],
+        acceptsLink: true,
+        fileTypes: ['pdf'],
       }),
     ])
   })
 
-  it('면접 있는 공고는 블록을 30분 칸으로 펼친 면접 가능 시간 문항을 마지막에 붙인다', () => {
+  it('면접 있는 공고는 시간대를 면접 시간 칸으로 펼친 면접 가능 시간 문항을 마지막에 붙인다', () => {
     const result = toApplicationFormPosting(
       createPosting({
         hasInterview: true,
+        interviewMinutes: 30,
+        breakMinutes: 0,
         questions: [createQuestion({ id: 'motivation' })],
         interviewTimeRanges: [
           {
@@ -163,11 +137,37 @@ describe('toApplicationFormPosting', () => {
     )
   })
 
+  it('면접 칸은 면접 + 쉬는 시간 간격, 면접 설정이 비어 있으면 칸 없음', () => {
+    const range = {
+      date: '2026-12-08',
+      startTime: '11:00:00',
+      endTime: '13:00:00',
+      closedSlots: ['11:40:00'],
+      position: null,
+    }
+    const getSlots = (minutes: Pick<PostingResponse, 'interviewMinutes' | 'breakMinutes'>) =>
+      toApplicationFormPosting(
+        createPosting({ hasInterview: true, interviewTimeRanges: [range], ...minutes }),
+      ).questions.at(-1)
+
+    expect(getSlots({ interviewMinutes: 30, breakMinutes: 10 })).toEqual(
+      expect.objectContaining({
+        interviewSlots: ['2026-12-08T11:00', '2026-12-08T12:20'],
+        interviewMinutes: 30,
+      }),
+    )
+    expect(getSlots({ interviewMinutes: null, breakMinutes: null })).toEqual(
+      expect.objectContaining({ interviewSlots: [] }),
+    )
+  })
+
   it('포지션별 면접 시간은 그 포지션 블록과 공통 블록만 쓴다', () => {
     const result = toApplicationFormPosting(
       createPosting({
         noPosition: false,
         hasInterview: true,
+        interviewMinutes: 30,
+        breakMinutes: 0,
         positions: [{ id: 'dev', name: '개발', sortOrder: 0 }],
         interviewTimeRanges: [
           {

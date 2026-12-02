@@ -2,7 +2,7 @@ import type {
   DocumentResultQuery,
   DocumentResultStatus,
   DocumentResultTotals,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import type { DocEvaluationSummaryQuery, DocResult } from '@/gql/graphql'
 
 type DocEvaluationSummaryPage = DocEvaluationSummaryQuery['docEvaluationSummary']

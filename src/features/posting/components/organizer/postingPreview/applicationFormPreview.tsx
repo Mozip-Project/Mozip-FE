@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { BackLink } from '@/components/ui/BackLink/backLink'
 import { Chip } from '@/components/ui/Chip/chip'
 import type { PreviewApplicationForm } from '@/features/posting/utils/postingPreview'
-import { ApplicationAnswerStep } from '@/features/recruitment/components/applicant/applicationAnswerStep/applicationAnswerStep'
+import { ApplicationAnswerStep } from '@/features/recruitment/components/applicant/applicationForm/applicationAnswerStep/applicationAnswerStep'
 import {
   createEmptyApplicationAnswers,
   type ApplicationAnswerValues,

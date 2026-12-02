@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { InterviewTimetable, TimetableInterview } from '@/features/recruitment/types'
+import type {
+  InterviewTimetable,
+  TimetableInterview,
+} from '@/features/recruitment/types/interviewTimetable'
 import { addTrack, moveApplicants, setInterviewers, setTrackLocation } from './interviewTimetable'
 import { getTimetableOperations, replaceInterviewId } from './interviewTimetableSync'
 

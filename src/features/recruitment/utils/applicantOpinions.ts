@@ -1,4 +1,4 @@
-import type { DocumentResult, EvaluatorOpinion } from '@/features/recruitment/types'
+import type { DocumentResult, EvaluatorOpinion } from '@/features/recruitment/types/documentResult'
 
 const HIGH_SCORE_MIN = 4
 const LOW_SCORE_MAX = 2

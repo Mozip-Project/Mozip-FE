@@ -5,11 +5,14 @@ import {
   createEmptyApplicationAnswers,
   type ActivityAnswer,
   type ApplicationAnswerValues,
+  type FileAnswerFile,
   type FileAnswerLink,
 } from '@/features/recruitment/schemas/applicationAnswerSchema'
 import type { PostingMyApplicationsQuery } from '@/gql/graphql'
+import { getSeoulIsoDate, getSeoulTime } from '@/utils/date'
+import { toSlotKey } from '@/utils/timeSlot'
 
-type MyApplicationResponse = PostingMyApplicationsQuery['posting']['myApplications'][number]
+type MyApplicationResponse = PostingMyApplicationsQuery['myApplications'][number]
 type AnswerResponse = MyApplicationResponse['answers'][number]
 type AvailabilityQuestion = Extract<PostingQuestion, { type: 'availability' }>
 
@@ -26,9 +29,6 @@ type ApplicationFormInitialValuesSource = {
   questions: readonly PostingQuestion[]
   savedDraft: MyApplicationResponse | null
 }
-
-// 한국 시간은 서머타임이 없어 고정 오프셋 사용
-const SEOUL_UTC_OFFSET_MS = 9 * 60 * 60 * 1000
 
 // toApplicationInput이 보내는 활동 경험 JSON 모양, 문항에서 끈 항목은 빠져 있음
 const ACTIVITY_CONTENT_SCHEMA = z.array(
@@ -69,16 +69,42 @@ function toActivityAnswers(content: string | null): ActivityAnswer[] | null {
   return rows.map((row) => ({ ...createEmptyActivityAnswer(), ...row }))
 }
 
+// 서버 업로드 용도(APPLICATION_ATTACHMENT)의 키 접두사
+const ATTACHMENT_KEY_PREFIX = 'application-attachment/'
+
+// 조회 응답엔 키가 없고 GET presigned 주소만 있어 주소 경로에서 키를 꺼냄, 못 꺼내면 null
+// TODO: 백엔드가 Attachment에 fileKey를 내려 주면 그 값으로 교체
+function toFileKey(url: string) {
+  try {
+    const fileKey = decodeURIComponent(new URL(url).pathname.slice(1))
+    return fileKey.startsWith(ATTACHMENT_KEY_PREFIX) ? fileKey : null
+  } catch {
+    return null
+  }
+}
+
+// 키를 못 꺼낸 파일은 다시 저장할 수 없어 업로드 실패로 표시
+function toRestoredFile({
+  url,
+  fileName,
+  size,
+}: AnswerResponse['attachments'][number]): FileAnswerFile {
+  const file = { id: crypto.randomUUID(), name: fileName ?? '첨부 파일', size }
+  const fileKey = toFileKey(url)
+
+  return fileKey ? { ...file, status: 'uploaded', fileKey } : { ...file, status: 'uploadFailed' }
+}
+
+function toUploadedFiles(attachments: AnswerResponse['attachments']): FileAnswerFile[] {
+  return attachments.flatMap((attachment) =>
+    attachment.type === 'FILE' ? [toRestoredFile(attachment)] : [],
+  )
+}
+
 function toFileLinks(attachments: AnswerResponse['attachments']): FileAnswerLink[] {
-  return attachments.flatMap((attachment) => {
-    switch (attachment.type) {
-      case 'LINK':
-        return [{ id: crypto.randomUUID(), url: attachment.url }]
-      // TODO: 파일 업로드 API 생기면 올린 파일도 복원
-      case 'FILE':
-        return []
-    }
-  })
+  return attachments.flatMap(({ type, url }) =>
+    type === 'LINK' ? [{ id: crypto.randomUUID(), url }] : [],
+  )
 }
 
 function fillAnswer(
@@ -98,7 +124,10 @@ function fillAnswer(
       break
     }
     case 'file':
-      answers.files[question.id] = { files: [], links: toFileLinks(answer.attachments) }
+      answers.files[question.id] = {
+        files: toUploadedFiles(answer.attachments),
+        links: toFileLinks(answer.attachments),
+      }
       break
     // 면접 가능 시간은 답변이 아니라 availableTimes로 옴
     case 'availability':
@@ -106,9 +135,10 @@ function fillAnswer(
   }
 }
 
-// 'YYYY-MM-DDTHH:mm' 한국 시각
+// 서버 시각을 한국 시각 칸 키로
 function toSeoulSlot(dateTime: string) {
-  return new Date(Date.parse(dateTime) + SEOUL_UTC_OFFSET_MS).toISOString().slice(0, 16)
+  const date = new Date(dateTime)
+  return toSlotKey(getSeoulIsoDate(date), getSeoulTime(date))
 }
 
 // 임시 저장한 지원서가 있으면 그 답변으로, 없으면 빈 답변으로 폼 시작값 생성

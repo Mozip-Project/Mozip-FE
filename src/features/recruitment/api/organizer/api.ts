@@ -1,4 +1,4 @@
-import type { ResultNoticeTarget } from '@/features/recruitment/types'
+import type { ResultNoticeTarget } from '@/features/recruitment/types/resultNotice'
 import {
   AddInterviewTrackDocument,
   CancelInterviewTimetableEditDocument,

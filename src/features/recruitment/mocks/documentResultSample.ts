@@ -1,9 +1,10 @@
-import type { DocumentResult, DocumentReviewPosition } from '@/features/recruitment/types'
+import type { DocumentResult } from '@/features/recruitment/types/documentResult'
 
 type DocumentResultSampleApplicant = {
   id: string
   name: string
-  position: DocumentReviewPosition
+  // 샘플 공고의 포지션 ID
+  position: 'design' | 'development' | 'planning'
   opinionCounts: Record<DocumentResult, number>
   averageScore: number
   result: DocumentResult

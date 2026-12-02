@@ -10,7 +10,6 @@ import {
   type LnbStageStatus,
 } from '@/features/recruitment/utils/recruitmentNavStatus'
 import type { PostingStatus } from '@/gql/graphql'
-import { Lnb } from './lnb'
 import { LnbStageGroup, LnbStageItem, LnbStageLink } from './lnbStageItem'
 import { LnbSubButton, LnbSubItem } from './lnbSubItem'
 import type { ReactNode } from 'react'
@@ -29,6 +28,20 @@ type RecruitmentNavViewProps = {
 const EMPTY_STATUS_LABEL = '—'
 
 const INTERVIEW_AVAILABLE_STATUSES = new Set<PostingStatus>(['INTERVIEW', 'FINAL_RESULT', 'ENDED'])
+
+type LnbProps = {
+  switcher: ReactNode
+  children: ReactNode
+}
+
+function Lnb({ switcher, children }: LnbProps) {
+  return (
+    <nav data-slot="lnb" aria-label="모집 메뉴" className="flex flex-col gap-gap-l">
+      {switcher}
+      <ul className="flex flex-col gap-gap-xxs">{children}</ul>
+    </nav>
+  )
+}
 
 function toStatusProps(status: LnbStageStatus | null) {
   return { statusLabel: status?.label, isStatusHighlighted: status?.isHighlighted ?? false }

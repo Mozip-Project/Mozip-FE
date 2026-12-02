@@ -1,12 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import type { RecipientFocusRequest } from '@/features/recruitment/components/organizer/resultNotice/recipientTable'
 import {
   resultNoticeFormSchema,
   type ResultNoticeFormValues,
 } from '@/features/recruitment/schemas/resultNoticeMessageSchema'
-import { RESULT_NOTICE_TARGETS, type ResultNoticeTarget } from '@/features/recruitment/types'
+import {
+  type RecipientFocusRequest,
+  RESULT_NOTICE_TARGETS,
+  type ResultNoticeTarget,
+} from '@/features/recruitment/types/resultNotice'
 import {
   getPendingTargets,
   getResultNoticeSendState,

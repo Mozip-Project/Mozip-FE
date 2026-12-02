@@ -3,7 +3,7 @@ import type {
   EvaluatorEvaluation,
   EvaluatorOpinion,
   OpinionQuestion,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import type {
   ApplicantOpinionsQuery,
   DocResult,
@@ -11,7 +11,7 @@ import type {
   OpinionEvaluatorsQuery,
   PostingQuestionsQuery,
 } from '@/gql/graphql'
-import { getNumberedQuestions } from './applicationAnswerCard'
+import { getNumberedQuestions } from './submittedAnswerCard'
 
 type OpinionsApplication = ApplicantOpinionsQuery['application']
 type DocEvaluation = OpinionsApplication['docEvaluations'][number]

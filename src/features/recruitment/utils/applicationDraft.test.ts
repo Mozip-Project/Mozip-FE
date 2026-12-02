@@ -41,6 +41,7 @@ const PLANNING_QUESTIONS: PostingQuestion[] = [
     title: '면접 가능 시간 선택',
     type: 'availability',
     interviewSlots: ['2026-12-01T13:00', '2026-12-01T13:30'],
+    interviewMinutes: 30,
   },
 ]
 
@@ -61,6 +62,7 @@ function createApplication(overrides: Partial<MyApplicationResponse> = {}): MyAp
     id: 'application-1',
     submittedAt: null,
     updatedAt: '2026-11-24T10:00:00+09:00',
+    posting: { id: 'posting-1' },
     position: { id: 'planning' },
     availableTimes: [],
     answers: [],
@@ -127,8 +129,13 @@ describe('toApplicationFormInitialValues', () => {
             question: { id: 'portfolio' },
             content: null,
             attachments: [
-              { type: 'LINK', url: 'https://example.com' },
-              { type: 'FILE', url: 'https://cdn.example.com/file.pdf' },
+              { type: 'LINK', url: 'https://example.com', fileName: null, size: null },
+              {
+                type: 'FILE',
+                url: 'https://cdn.example.com/application-attachment/2026/11/a.pdf?X-Amz-Signature=abc',
+                fileName: '포트폴리오.pdf',
+                size: 2048,
+              },
             ],
           },
           { question: { id: 'deleted-question' }, content: '삭제된 문항', attachments: [] },
@@ -148,7 +155,15 @@ describe('toApplicationFormInitialValues', () => {
       },
     ])
     expect(values.answers.files.portfolio).toEqual({
-      files: [],
+      files: [
+        {
+          id: expect.any(String) as unknown,
+          name: '포트폴리오.pdf',
+          size: 2048,
+          status: 'uploaded',
+          fileKey: 'application-attachment/2026/11/a.pdf',
+        },
+      ],
       links: [{ id: expect.any(String) as unknown, url: 'https://example.com' }],
     })
     expect(values.answers.availabilities).toEqual({
@@ -181,5 +196,56 @@ describe('toApplicationFormInitialValues', () => {
     expect(values.answers.activities.experience).toEqual([
       { id: expect.any(String) as unknown, name: '', period: '', role: '', achievement: '' },
     ])
+  })
+
+  it('첨부 주소에서 업로드 키를 못 꺼내면 그 파일은 업로드 실패로 복원한다', () => {
+    const toFile = (url: string) => ({ type: 'FILE' as const, url, fileName: 'a.pdf', size: 10 })
+    const values = toApplicationFormInitialValues({
+      positions: createPositions(),
+      questions: [],
+      savedDraft: createApplication({
+        answers: [
+          {
+            question: { id: 'portfolio' },
+            content: null,
+            attachments: [
+              toFile('https://s3.example.com/application-attachment/%ED%8C%8C%EC%9D%BC.pdf?sig=1'),
+              toFile('https://s3.example.com/bucket/application-attachment/a.pdf'),
+              toFile('application-attachment/a.pdf'),
+            ],
+          },
+        ],
+      }),
+    })
+
+    expect(values.answers.files.portfolio?.files).toEqual([
+      expect.objectContaining({ status: 'uploaded', fileKey: 'application-attachment/파일.pdf' }),
+      expect.objectContaining({ status: 'uploadFailed' }),
+      expect.objectContaining({ status: 'uploadFailed' }),
+    ])
+  })
+
+  it('UTC로 저장된 면접 시간은 한국 날짜가 바뀌는 칸도 맞게 고른다', () => {
+    const values = toApplicationFormInitialValues({
+      positions: null,
+      questions: [
+        {
+          ...BASE,
+          id: 'interview-time',
+          title: '면접 가능 시간 선택',
+          type: 'availability',
+          interviewSlots: ['2026-12-01T00:00', '2026-12-01T00:30'],
+          interviewMinutes: 30,
+        },
+      ],
+      savedDraft: createApplication({
+        position: null,
+        availableTimes: ['2026-11-30T15:00:00Z', '2026-11-30T15:30:00Z'],
+      }),
+    })
+
+    expect(values.answers.availabilities).toEqual({
+      'interview-time': ['2026-12-01T00:00', '2026-12-01T00:30'],
+    })
   })
 })

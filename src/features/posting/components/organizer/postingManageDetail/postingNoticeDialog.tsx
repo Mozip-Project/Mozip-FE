@@ -30,7 +30,7 @@ import {
   postingNoticeSchema,
   type PostingNoticeValues,
 } from '@/features/posting/schemas/postingNoticeSchema'
-import type { ResultNoticeVariable } from '@/features/recruitment/types'
+import type { ResultNoticeVariable } from '@/features/recruitment/types/resultNotice'
 import { ApiError } from '@/lib/apiError'
 import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 

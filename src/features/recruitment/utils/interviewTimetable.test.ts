@@ -3,7 +3,7 @@ import type {
   InterviewTimetable,
   TimetableApplicant,
   TimetableInterview,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import {
   addTrack,
   formatAvailability,

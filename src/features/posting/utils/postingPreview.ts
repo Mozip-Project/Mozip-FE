@@ -15,10 +15,12 @@ import {
   getPostingRecruitmentPhase,
   INTERVIEW_AVAILABILITY_QUESTION,
 } from '@/features/posting/utils/postingDetail'
+import { toTimeRanges } from '@/features/posting/utils/postingDraftInput'
 import { getPositionNames } from '@/features/posting/utils/postingQuestions'
 import { toSeoulDateTime } from '@/utils/date'
 import { formatThousands } from '@/utils/number'
 import { getDefaultTime } from '@/utils/time'
+import { getIntervalStartTimes, toSlotKey } from '@/utils/timeSlot'
 
 // 단체·대표 이미지는 작성 값에 없어 화면에서 따로 전달
 type PostingPreviewDetail = Omit<PostingDetail, 'id' | 'organization' | 'coverImageUrl'>
@@ -136,6 +138,24 @@ function toApplicantQuestion(question: PostingFormQuestion): PostingQuestion {
   }
 }
 
+// 지원서 작성 화면처럼 연 시간대를 '면접 + 쉬는 시간' 간격으로 잘라 칸 시작 시각
+function getPreviewInterviewSlots(
+  slotKeys: string[],
+  interviewMinutes: number,
+  breakMinutes: number,
+) {
+  return toTimeRanges(slotKeys)
+    .flatMap(({ date, startTime, endTime }) =>
+      getIntervalStartTimes(
+        startTime,
+        endTime,
+        interviewMinutes,
+        interviewMinutes + breakMinutes,
+      ).map((time) => toSlotKey(date, time)),
+    )
+    .sort()
+}
+
 // 지원자가 포지션을 골랐을 때 보는 문항, 면접 있는 모집은 끝에 면접 가능 시간
 function getPreviewApplicationForms(
   values: PostingCreateValues,
@@ -143,6 +163,9 @@ function getPreviewApplicationForms(
 ): PreviewApplicationForm[] {
   const positionNames = getPositionNames(values)
   const formNames = positionNames.length > 0 ? positionNames : [null]
+  // 면접 단계를 마친 뒤 열리는 미리보기라 둘 다 고른 상태
+  const interviewMinutes = Number(values.interviewDuration)
+  const breakMinutes = Number(values.interviewBreak)
 
   return formNames.map((positionName, index) => {
     const id = String(index)
@@ -159,7 +182,12 @@ function getPreviewApplicationForms(
       title: '면접 가능 시간 선택',
       description: '면접에 참석할 수 있는 시간을 모두 골라 주세요.',
       isRequired: true,
-      interviewSlots: values.interviewSlots.toSorted(),
+      interviewSlots: getPreviewInterviewSlots(
+        values.interviewSlots,
+        interviewMinutes,
+        breakMinutes,
+      ),
+      interviewMinutes,
     }
     return { id, positionName, questions: [...questions, availabilityQuestion] }
   })
