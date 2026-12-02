@@ -48,9 +48,11 @@ type PostingCreateFormProps = {
   savedDraft?: SavedPostingDraft
 }
 
-// 고른 이미지 파일은 같은 파일인지 구분 안 함
+// File은 JSON으로 {}가 되어 이미지 교체를 놓치므로 파일 정보로 구분
 function toValuesKey(values: unknown) {
-  return JSON.stringify(values)
+  return JSON.stringify(values, (_key, value: unknown) =>
+    value instanceof File ? [value.name, value.size, value.lastModified] : value,
+  )
 }
 
 function PostingCreateForm({
@@ -121,12 +123,23 @@ function PostingCreateForm({
     }
   }
 
+  // 저장 중 고친 값은 요청에 없으므로 보고 있는 단계를 다시 저장 대상으로 남김
+  function updateSavedValuesKey(savingValuesKey: string) {
+    if (toValuesKey(getValues()) !== savingValuesKey) {
+      draftSave.markUnsaved(currentStepId)
+    }
+    // 저장 없이 떠난 단계가 남으면 아직 미저장
+    if (!draftSave.hasUnsavedSteps()) {
+      setSavedValuesKey(savingValuesKey)
+    }
+  }
+
   // 실패하면 그 단계로 이동해 안내를 보여 줌
   async function saveUnsavedSteps() {
     const savingValuesKey = toValuesKey(getValues())
     const failedIndex = await draftSave.saveUnsavedSteps()
     if (failedIndex === null) {
-      setSavedValuesKey(savingValuesKey)
+      updateSavedValuesKey(savingValuesKey)
       return true
     }
     if (failedIndex !== stepIndex) {
@@ -154,10 +167,7 @@ function PostingCreateForm({
     }
     const savingValuesKey = toValuesKey(getValues())
     if (await draftSave.saveStep(currentStepId)) {
-      // 저장 없이 떠난 단계가 남으면 아직 미저장
-      if (!draftSave.hasUnsavedSteps()) {
-        setSavedValuesKey(savingValuesKey)
-      }
+      updateSavedValuesKey(savingValuesKey)
       moveToStep(index)
     } else if (isFormStep) {
       revealQuestionIssue()
