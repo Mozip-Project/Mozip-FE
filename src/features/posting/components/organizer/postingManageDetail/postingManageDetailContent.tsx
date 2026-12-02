@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { Button } from '@/components/ui/Button/button'
@@ -11,7 +12,6 @@ import { useManagedPostingQuery } from '@/features/posting/api/organizer/queries
 import { getPostingEditPath } from '@/features/posting/routes'
 import { getPostingRecruitmentPhase, toPostingDetail } from '@/features/posting/utils/postingDetail'
 import { ApiError } from '@/lib/apiError'
-import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
 import { PostingDetailCard } from './postingDetailCard'
 import { PostingManageDetailSkeleton } from './postingManageDetailSkeleton'
 import { PostingNoticeDialog } from './postingNoticeDialog'
@@ -30,7 +30,6 @@ function PostingManageDetailContent({
 }: PostingManageDetailContentProps) {
   const { meQuery, currentOrganizationId } = useCurrentOrganization(savedOrganizationId)
   const postingQuery = useManagedPostingQuery(postingId)
-  const { showToast } = useToast()
   const router = useRouter()
   // 게시 전 공고는 관리할 내용이 없어 공고 작성으로
   const isDraft =
@@ -82,10 +81,12 @@ function PostingManageDetailContent({
         title={detail.title}
         actions={
           <div className="flex items-center gap-gap-m">
-            {/* TODO: 게시된 공고 수정 방식 정해지면 연결 */}
-            <Button variant="secondary" size="m" onClick={() => showToast(COMING_SOON_TOAST)}>
-              공고 수정하기
-            </Button>
+            {/* 서버가 종료된 공고 수정을 거절해 숨김 */}
+            {posting.status !== 'ENDED' && (
+              <Button variant="secondary" size="m" asChild>
+                <Link href={getPostingEditPath(posting.id)}>공고 수정하기</Link>
+              </Button>
+            )}
             <PostingNoticeDialog
               postingId={posting.id}
               postingTitle={detail.title}

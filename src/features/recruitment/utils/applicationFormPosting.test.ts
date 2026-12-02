@@ -82,7 +82,18 @@ describe('toApplicationFormPosting', () => {
         questions: [
           createQuestion({ id: 'text', maxLength: null }),
           createQuestion({ id: 'choice', type: 'SINGLE_CHOICE' }),
-          createQuestion({ id: 'file', type: 'FILE_LINK' }),
+          createQuestion({
+            id: 'file',
+            type: 'FILE_LINK',
+            options: {
+              columns: null,
+              maxRows: null,
+              acceptFile: true,
+              acceptLink: false,
+              fileTypes: ['IMAGE', 'PDF'],
+            },
+          }),
+          createQuestion({ id: 'file-no-options', type: 'FILE_LINK', sortOrder: 1 }),
         ],
       }),
     )
@@ -94,8 +105,15 @@ describe('toApplicationFormPosting', () => {
         id: 'file',
         type: 'file',
         acceptsFile: true,
-        acceptsLink: true,
-        fileTypes: ['pdf'],
+        acceptsLink: false,
+        fileTypes: ['image', 'pdf'],
+      }),
+      expect.objectContaining({
+        id: 'file-no-options',
+        type: 'file',
+        acceptsFile: false,
+        acceptsLink: false,
+        fileTypes: [],
       }),
     ])
   })
@@ -107,7 +125,13 @@ describe('toApplicationFormPosting', () => {
           createQuestion({
             id: 'activity',
             type: 'TABLE',
-            options: { columns: ['활동명', '주요 성과', '모르는 열', '활동 기간'], maxRows: 5 },
+            options: {
+              columns: ['활동명', '주요 성과', '모르는 열', '활동 기간'],
+              maxRows: 5,
+              acceptFile: null,
+              acceptLink: null,
+              fileTypes: null,
+            },
           }),
           createQuestion({ id: 'no-options', type: 'TABLE', sortOrder: 1 }),
         ],

@@ -51,8 +51,8 @@ function toProgress(posting: ManagedPostingFieldsFragment): RecruitmentProgress 
     postingCompletedAt: toSeoulDate(posting.publishedAt),
     applicationDeadline: toSeoulDate(posting.recruitEndAt),
     documentReviewCompletedAt: toSeoulDate(posting.docResultConfirmedAt),
-    documentResultDate: toSeoulDate(posting.docResultAt),
-    finalResultDate: toSeoulDate(posting.finalResultAt),
+    documentResultDate: toSeoulDate(posting.docResultScheduledAt),
+    finalResultDate: toSeoulDate(posting.finalResultScheduledAt),
   }
   const homeStage = getHomeStage(posting.status)
 

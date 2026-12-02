@@ -22,6 +22,9 @@ query PostingApplicationForm($id: ID!) {
       options {
         columns
         maxRows
+        acceptFile
+        acceptLink
+        fileTypes
       }
       sortOrder
       position {
@@ -94,6 +97,7 @@ query ApplicantProfile {
     name
     phone
     profileImageUrl
+    profileImageFileKey
     school {
       name
     }
@@ -164,8 +168,8 @@ query MyApplications {
       title
       status
       hasInterview
-      docResultAt
-      finalResultAt
+      docResultScheduledAt
+      finalResultScheduledAt
       organization {
         name
       }

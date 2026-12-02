@@ -14,7 +14,11 @@ import {
   INTERVIEW_DURATIONS,
   INTERVIEW_ROOM_COUNTS,
 } from '@/features/posting/schemas/postingInterviewSchema'
-import { ACTIVITY_QUESTION_COLUMN_TITLE, INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
+import {
+  ACTIVITY_QUESTION_COLUMN_TITLE,
+  INTERVIEW_SLOT_MINUTES,
+  POSTING_FILE_TYPE_BY_SERVER_VALUE,
+} from '@/features/posting/types'
 import type { PostingDraftFieldsFragment } from '@/gql/graphql'
 import { getSeoulIsoDate, getSeoulTime } from '@/utils/date'
 import { getSlotEndTime, toSlotKey } from '@/utils/timeSlot'
@@ -54,7 +58,22 @@ function toActivityQuestion(serverQuestion: ServerQuestion): PostingQuestion {
   }
 }
 
-// 화면에서 만들 수 없는 선택형은 복원하지 않음. 파일 문항 설정은 서버에 없어 기본값
+// 설정 없이 저장된 문항은 새 문항 기본값
+function toFileQuestion(serverQuestion: ServerQuestion): PostingQuestion {
+  const question = createQuestion('file')
+  const options = serverQuestion.options
+
+  return {
+    ...question,
+    acceptsFile: options?.acceptFile ?? question.acceptsFile,
+    acceptsLink: options?.acceptLink ?? question.acceptsLink,
+    fileTypes: (options?.fileTypes ?? []).map(
+      (fileType) => POSTING_FILE_TYPE_BY_SERVER_VALUE[fileType],
+    ),
+  }
+}
+
+// 화면에서 만들 수 없는 선택형은 복원하지 않음
 function toQuestion(serverQuestion: ServerQuestion): PostingQuestion | null {
   const base = {
     id: serverQuestion.id,
@@ -72,7 +91,7 @@ function toQuestion(serverQuestion: ServerQuestion): PostingQuestion | null {
         maxLength: serverQuestion.maxLength === null ? '' : String(serverQuestion.maxLength),
       }
     case 'FILE_LINK':
-      return { ...createQuestion('file'), ...base }
+      return { ...toFileQuestion(serverQuestion), ...base }
     case 'TABLE':
       return { ...toActivityQuestion(serverQuestion), ...base }
     case 'SINGLE_CHOICE':
@@ -131,7 +150,7 @@ function toRecruitType(posting: PostingDraftFieldsFragment) {
   return posting.noPosition ? ('integrated' as const) : null
 }
 
-// 서버에 없는 서류·최종 발표일은 빈 값. 면접 날짜는 저장된 시간대의 날짜로
+// 면접 날짜는 저장된 시간대의 날짜로
 function toPostingCreateValues(posting: PostingDraftFieldsFragment): PostingCreateValues {
   const positions = posting.positions.toSorted(bySortOrder)
   const mainImage =
@@ -161,6 +180,8 @@ function toPostingCreateValues(posting: PostingDraftFieldsFragment): PostingCrea
     recruitStartTime: toSeoulTime(posting.recruitStartAt),
     recruitEndDate: toSeoulDate(posting.recruitEndAt),
     recruitEndTime: toSeoulTime(posting.recruitEndAt),
+    documentResultDate: toSeoulDate(posting.docResultScheduledAt),
+    finalResultDate: toSeoulDate(posting.finalResultScheduledAt),
     activityStartDate: posting.activityStartedOn,
     activityEndDate: posting.activityEndedOn,
     recruitType: toRecruitType(posting),

@@ -52,8 +52,8 @@ const BASE_RESPONSE = {
   fee: null,
   recruitStartAt: STARTS_AT,
   recruitEndAt: ENDS_AT,
-  docResultAt: null,
-  finalResultAt: null,
+  docResultScheduledAt: null,
+  finalResultScheduledAt: null,
   images: [],
   positions: [],
   questions: [],
@@ -192,8 +192,8 @@ describe('toPostingDetail', () => {
     const detail = toPostingDetail({
       ...BASE_RESPONSE,
       // UTC 10/17 15:00 = 한국 10/18 00:00
-      docResultAt: '2026-10-17T15:00:00Z',
-      finalResultAt: '2026-10-27T18:00:00+09:00',
+      docResultScheduledAt: '2026-10-17T15:00:00Z',
+      finalResultScheduledAt: '2026-10-27T18:00:00+09:00',
     })
 
     expect(detail.documentResultDate).toBe('2026-10-18')
@@ -351,18 +351,18 @@ describe('getPostingScheduleRows', () => {
     ])
   })
 
-  it('면접 없는 모집은 모집 기간과 서류 결과일을 결과 발표로 표시', () => {
+  it('면접 없는 모집은 모집 기간과 최종 발표일을 결과 발표로 표시', () => {
     expect(
       getPostingScheduleRows({ ...BASE_DETAIL, hasInterview: false, interviewPeriod: null }),
     ).toEqual([
       { label: '모집 기간', value: '10/1 (목) 00:00 ~ 10/15 (목) 23:59' },
-      { label: '결과 발표', value: '10/18 (일)' },
+      { label: '결과 발표', value: '10/27 (화)' },
     ])
   })
 
   it('면접 없는 모집의 결과 발표일이 없으면 추후 안내', () => {
     expect(
-      getPostingScheduleRows({ ...BASE_DETAIL, hasInterview: false, documentResultDate: null })[1],
+      getPostingScheduleRows({ ...BASE_DETAIL, hasInterview: false, finalResultDate: null })[1],
     ).toEqual({ label: '결과 발표', value: '추후 안내' })
   })
 

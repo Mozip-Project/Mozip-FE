@@ -132,8 +132,8 @@ function createResponse(
       title: '14기 신입부원 모집',
       status: 'RECRUITING',
       hasInterview: true,
-      docResultAt: '2026-10-18T18:00:00+09:00',
-      finalResultAt: '2026-10-27T18:00:00+09:00',
+      docResultScheduledAt: '2026-10-18T18:00:00+09:00',
+      finalResultScheduledAt: '2026-10-27T18:00:00+09:00',
       organization: { name: '가상 동아리' },
       ...posting,
     },
@@ -185,7 +185,7 @@ describe('toMyApplications', () => {
   })
 
   it('발표일이 없으면 null', () => {
-    const { applications } = toMyApplications([createResponse({}, { docResultAt: null })])
+    const { applications } = toMyApplications([createResponse({}, { docResultScheduledAt: null })])
 
     expect(applications[0]?.resultDate).toBeNull()
   })

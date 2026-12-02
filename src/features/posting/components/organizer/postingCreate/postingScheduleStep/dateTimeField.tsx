@@ -26,6 +26,9 @@ type DateTimeFieldProps = {
   onTimeChange: (time: string) => void
   minDate?: string | null
   required?: boolean
+  disabled?: boolean
+  // 잠긴 이유 등 묶음 설명 id
+  describedBy?: string
   className?: string
 }
 
@@ -38,6 +41,8 @@ function DateTimeField({
   onTimeChange,
   minDate,
   required = false,
+  disabled = false,
+  describedBy,
   className,
 }: DateTimeFieldProps) {
   const labelId = useId()
@@ -55,6 +60,7 @@ function DateTimeField({
     <div
       role="group"
       aria-labelledby={labelId}
+      aria-describedby={describedBy}
       className={cn('flex flex-col gap-gap-s', className)}
     >
       <FieldLabel id={labelId} label={label} required={required} />
@@ -66,6 +72,7 @@ function DateTimeField({
           value={date}
           onValueChange={handleDateChange}
           minDate={minDate}
+          disabled={disabled}
         />
         <SelectField
           className="w-41 shrink-0"
@@ -75,6 +82,7 @@ function DateTimeField({
           options={TIME_OPTIONS[timeType]}
           value={time}
           onValueChange={onTimeChange}
+          disabled={disabled}
         />
       </div>
     </div>

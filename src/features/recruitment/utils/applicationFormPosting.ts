@@ -1,4 +1,8 @@
-import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
+import {
+  POSTING_FILE_TYPE_BY_SERVER_VALUE,
+  type PostingPosition,
+  type PostingQuestion,
+} from '@/features/posting/types'
 import type { ApplicationFormPosting } from '@/features/recruitment/types'
 import { toActivityColumns } from '@/features/recruitment/utils/activityTable'
 import type { MyApplicationResponse } from '@/features/recruitment/utils/applicationDraft'
@@ -30,14 +34,16 @@ function toPostingQuestion(question: QuestionResponse): PostingQuestion | null {
   switch (question.type) {
     case 'TEXT':
       return { ...base, type: 'text', maxLength: question.maxLength ?? DEFAULT_TEXT_MAX_LENGTH }
-    // TODO: 서버 파일 문항에 파일·링크·형식 설정이 생기면 연결, 서버 첨부 허용 형식이 PDF뿐
+    // 서버가 설정 없는 문항의 첨부를 거절해 빈 설정은 받지 않음으로
     case 'FILE_LINK':
       return {
         ...base,
         type: 'file',
-        acceptsFile: true,
-        acceptsLink: true,
-        fileTypes: ['pdf'],
+        acceptsFile: question.options?.acceptFile ?? false,
+        acceptsLink: question.options?.acceptLink ?? false,
+        fileTypes: (question.options?.fileTypes ?? []).map(
+          (fileType) => POSTING_FILE_TYPE_BY_SERVER_VALUE[fileType],
+        ),
       }
     // 활동 경험은 표로 옴
     case 'TABLE':

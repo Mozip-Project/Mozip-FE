@@ -27,6 +27,7 @@ type SelectFieldProps<TValue extends string> = {
   // 메뉴가 닫힌 상태에서 포커스가 필드를 벗어날 때 호출
   onBlur?: () => void
   errorMessage?: string
+  disabled?: boolean
   className?: string
 }
 
@@ -42,6 +43,7 @@ function SelectField<TValue extends string>({
   onOpenChange,
   onBlur,
   errorMessage,
+  disabled = false,
   className,
 }: SelectFieldProps<TValue>) {
   const id = useId()
@@ -68,9 +70,11 @@ function SelectField<TValue extends string>({
     <div className={cn('flex flex-col gap-gap-s', className)}>
       <FieldLabel id={labelId} label={label} required={required} isHidden={isLabelHidden} />
       <DropdownMenu open={isMenuOpen} onOpenChange={handleOpenChange}>
-        <DropdownMenuTrigger asChild>
+        {/* Radix는 pointerdown으로 열어 button disabled만으로는 열림 차단 불가 */}
+        <DropdownMenuTrigger asChild disabled={disabled}>
           <button
             type="button"
+            disabled={disabled}
             aria-labelledby={`${labelId} ${valueId}`}
             // button 역할은 aria-invalid 미지원, 오류는 aria-describedby로 전달
             data-invalid={errorMessage ? '' : undefined}

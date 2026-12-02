@@ -56,22 +56,6 @@ describe('getInitialFurthestIndex', () => {
     expect(getInitialFurthestIndex(steps, values, false)).toBe(1)
   })
 
-  it('비면접 공고는 서버에 저장되지 않는 발표일이 비어 있어도 모집 기간이 있으면 모집 일정 통과', () => {
-    const steps = getPostingCreateSteps(false).filter(
-      ({ id }) => id === 'schedule' || id === 'review',
-    )
-    const values = {
-      ...EMPTY_POSTING_CREATE,
-      recruitStartDate: '2026-10-01',
-      recruitEndDate: '2026-10-08',
-    }
-
-    expect(getInitialFurthestIndex(steps, values, false)).toBe(1)
-    expect(getInitialFurthestIndex(steps, { ...values, recruitEndDate: null }, false)).toBe(0)
-    // 단계 이동 검사는 발표일을 그대로 요구
-    expect(isStepComplete('schedule', values, false)).toBe(false)
-  })
-
   it('면접 공고는 면접 날짜 기간을 정하는 발표일이 없으면 모집 일정에서 멈춤', () => {
     const steps = getPostingCreateSteps(true).filter(
       ({ id }) => id === 'schedule' || id === 'review',

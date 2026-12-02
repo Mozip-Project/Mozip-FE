@@ -16,7 +16,8 @@ import { QUESTION_TYPE_META } from '../questionTypes'
 type ReviewCardProps = {
   Icon: ComponentType<SVGProps<SVGSVGElement>>
   title: string
-  onEdit: () => void
+  // 없으면 수정 버튼 숨김
+  onEdit?: () => void
   children: ReactNode
 }
 
@@ -33,9 +34,11 @@ function ReviewCard({ Icon, title, onEdit, children }: ReviewCardProps) {
         <h2 id={titleId} className="min-w-0 flex-1 text-body1 font-semibold text-neutral">
           {title}
         </h2>
-        <Button variant="secondary" size="s" aria-label={`${title} 수정`} onClick={onEdit}>
-          수정
-        </Button>
+        {onEdit && (
+          <Button variant="secondary" size="s" aria-label={`${title} 수정`} onClick={onEdit}>
+            수정
+          </Button>
+        )}
       </div>
       {children}
     </section>
@@ -46,7 +49,7 @@ function Divider() {
   return <hr className="border-neutral-subtle" />
 }
 
-type CardProps = { onEdit: () => void }
+type CardProps = { onEdit?: () => void }
 
 function PostingInfoReview({ rows, onEdit }: CardProps & { rows: ReviewRow[] }) {
   return (

@@ -1,6 +1,11 @@
 import type { PostingCreateValues } from '@/features/posting/schemas/postingCreateValues'
 import { ACTIVITY_FIELDS, type PostingQuestion } from '@/features/posting/schemas/postingFormSchema'
-import { ACTIVITY_QUESTION_COLUMN_TITLE, INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
+import {
+  type RecruitTimeLock,
+  ACTIVITY_QUESTION_COLUMN_TITLE,
+  INTERVIEW_SLOT_MINUTES,
+  POSTING_FILE_TYPE_SERVER_VALUE,
+} from '@/features/posting/types'
 import type {
   InterviewTimeRangeInput,
   PostingDraftInput,
@@ -16,6 +21,8 @@ import type { PostingCreateStep } from './postingCreateSteps'
 import type { SavedPosition } from './postingDraftValues'
 
 type DraftStepId = Exclude<PostingCreateStep['id'], 'review'>
+
+const RESULT_DATE_TIME = '00:00'
 
 // 활동 경험은 표(TABLE)로 저장
 const QUESTION_TYPE_INPUT = {
@@ -71,8 +78,12 @@ function toInfoInput(
   }
 }
 
-// 서류·최종 발표일은 서버에 저장할 필드가 없어 보내지 않음 (백엔드 확인 중)
-function toScheduleInput(values: PostingCreateValues): PostingDraftInput {
+// 발표일은 날짜만 골라 한국 0시로, 서류 발표일은 면접 공고만 사용
+function toResultDateTime(date: string | null) {
+  return date ? toSeoulDateTime(date, RESULT_DATE_TIME) : null
+}
+
+function toScheduleInput(values: PostingCreateValues, hasInterview: boolean): PostingDraftInput {
   const { recruitStartDate, recruitEndDate } = values
 
   return {
@@ -82,6 +93,8 @@ function toScheduleInput(values: PostingCreateValues): PostingDraftInput {
     recruitEndAt: recruitEndDate
       ? toSeoulDateTime(recruitEndDate, values.recruitEndTime ?? getDefaultTime('end'))
       : null,
+    docResultScheduledAt: hasInterview ? toResultDateTime(values.documentResultDate) : null,
+    finalResultScheduledAt: toResultDateTime(values.finalResultDate),
     activityStartedOn: values.activityStartDate,
     activityEndedOn: values.activityEndDate,
   }
@@ -132,6 +145,29 @@ function toActivityOptionsInput({
   }
 }
 
+function toFileOptionsInput({
+  acceptsFile,
+  acceptsLink,
+  fileTypes,
+}: PostingQuestion): QuestionOptionsInput {
+  return {
+    acceptFile: acceptsFile,
+    acceptLink: acceptsLink,
+    fileTypes: fileTypes.map((fileType) => POSTING_FILE_TYPE_SERVER_VALUE[fileType]),
+  }
+}
+
+function toQuestionOptionsInput(question: PostingQuestion) {
+  switch (question.type) {
+    case 'activity':
+      return toActivityOptionsInput(question)
+    case 'file':
+      return toFileOptionsInput(question)
+    case 'text':
+      return null
+  }
+}
+
 function toQuestionInput(
   question: PostingQuestion,
   sortOrder: number,
@@ -147,7 +183,7 @@ function toQuestionInput(
     required: question.isRequired,
     // 비운 칸은 0이 되어 서버가 거절해 null
     maxLength: question.type === 'text' && maxLength > 0 ? maxLength : null,
-    options: question.type === 'activity' ? toActivityOptionsInput(question) : null,
+    options: toQuestionOptionsInput(question),
     sortOrder,
   }
 }
@@ -213,7 +249,7 @@ function toDraftStepInput(
     case 'info':
       return toInfoInput(values, hasInterview, context.mainImageFileKey)
     case 'schedule':
-      return toScheduleInput(values)
+      return toScheduleInput(values, hasInterview)
     case 'method':
       return toMethodInput(values, context.savedPositions)
     case 'form':
@@ -223,5 +259,26 @@ function toDraftStepInput(
   }
 }
 
-export { toDraftStepInput, toTimeRanges }
+type PublishedPostingInputContext = {
+  mainImageFileKey?: string
+  recruitTimeLock: RecruitTimeLock
+}
+
+// 게시된 공고 수정은 공고 정보·모집 일정만 반영
+function toPublishedPostingInput(
+  values: PostingCreateValues,
+  hasInterview: boolean,
+  { mainImageFileKey, recruitTimeLock }: PublishedPostingInputContext,
+): PostingDraftInput {
+  const scheduleInput = toScheduleInput(values, hasInterview)
+
+  return {
+    ...toInfoInput(values, hasInterview, mainImageFileKey),
+    ...scheduleInput,
+    recruitStartAt: recruitTimeLock.isStartLocked ? null : scheduleInput.recruitStartAt,
+    recruitEndAt: recruitTimeLock.isEndLocked ? null : scheduleInput.recruitEndAt,
+  }
+}
+
+export { toDraftStepInput, toPublishedPostingInput, toTimeRanges }
 export type { DraftInputContext, DraftStepId }
