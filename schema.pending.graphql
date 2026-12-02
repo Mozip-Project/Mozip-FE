@@ -1,251 +1,8 @@
-# 서버에 아직 없는 query·mutation의 명세 기준 임시 정의, 응답은 MSW handler
+# 개발 서버 스키마(schema.graphql)에 없는 정의만, 이 정의를 쓰는 operation 응답은 MSW handler
 # 서버에 생기면 pnpm schema:pull로 받은 schema.graphql에 있는지 확인한 뒤 여기서 삭제
-# 서버에 Mutation 타입이 생기면 아래 type Mutation을 extend type Mutation으로 변경
+# 서버에 같은 이름이 있으면 extend로만 추가, 같은 필드를 다른 모양으로 두면 codegen 병합 충돌
 
-extend type Query {
-  "role 생략 시 지원자·운영진 전체. 최신순, 받은 개수가 size보다 적으면 마지막 페이지"
-  notifications(role: Role, page: Int = 0, size: Int = 20): [Notification!]!
-  me: Me!
-  "대표자 먼저, 그 뒤 합류일 오름차순. 내보내진 운영진 제외"
-  members(organizationId: ID!): [Member!]!
-  "심사 전이거나 반려된 단체는 소속 운영진이 아니면 ORG_404"
-  organization(id: ID!): Organization! @public
-  "심사 승인된 단체 키워드 중 접두 일치 상위 10개(많이 쓴 순), 빈 접두어거나 20자를 넘으면 빈 목록"
-  keywordSuggestions(prefix: String!): [String!]!
-  "모집 중인 공고 카드, 기본 정렬은 bumpedAt 최신순"
-  postings(
-    filter: PostingFilter
-    sort: PostingSort = LATEST
-    page: Int = 0
-    size: Int = 20
-  ): PostingPage! @public
-  posting(id: ID!): Posting! @public
-  "개발 서버에 있으나 로컬 schema.graphql이 예전 것이라 서버 정의 그대로 둠. 상위 20개, keyword가 비면 빈 배열"
-  schools(keyword: String): [School!]! @public
-  "requestSchoolEmailVerification 뒤 실제 발송 상태, 요청한 적 없거나 5분 지나면 null"
-  schoolEmailVerificationStatus(email: String!): SchoolEmailVerificationStatus @public
-  "공고 관리 탭: 진행 중 [RECRUITING, DOC_REVIEW, DOC_RESULT_NOTICE, INTERVIEW, FINAL_RESULT] / 작성 중 [DRAFT] / 종료 [ENDED]"
-  organizationPostings(organizationId: ID!, status: [PostingStatus!]): [Posting!]!
-  "지원자 관리: 제출된 지원서만 10행씩. positionId null = 전체, keyword는 이름 부분 일치"
-  postingApplications(
-    postingId: ID!
-    positionId: ID
-    keyword: String
-    sort: ApplicationSort = SUBMITTED_DESC
-    page: Int = 1
-  ): PostingApplicationPage!
-  "서류 평가 목록: 제출된 지원서만 10행씩, 탭은 로그인한 운영진의 평가 상태 기준. positionIds null·빈 배열 = 전체"
-  docEvaluationApplications(
-    postingId: ID!
-    tab: DocEvaluationTab = ALL
-    positionIds: [ID!]
-    keyword: String
-    sort: ApplicationSort = SUBMITTED_DESC
-    page: Int = 1
-  ): DocEvaluationApplicationPage!
-  "서류 평가하기 칩: 목록과 같은 조건·순서로 페이지 없이 전부"
-  docEvaluationApplicationChips(
-    postingId: ID!
-    tab: DocEvaluationTab = ALL
-    positionIds: [ID!]
-    keyword: String
-    sort: ApplicationSort = SUBMITTED_DESC
-  ): [DocEvaluationApplicationRow!]!
-  "내 지원: status 생략 시 전체, 만든 시각 최신순, 페이지 없음. docResult·finalResult는 결과 공개 단계 전까지 PENDING"
-  myApplications(status: ApplicationStatus): [Application!]!
-  "지원서 상세: 개발 서버에는 있으나 schema:pull 충돌 이슈로 pull 전까지 임시 정의. 본인 또는 그 공고 단체 운영진만"
-  application(id: ID!): Application!
-  "서류 평가하기 패널: 로그인한 운영진의 그 지원서 평가, 평가 전이면 null. 확정 후에도 그대로 내려줌"
-  myDocEvaluation(applicationId: ID!): DocEvaluation
-  "서류 평가 취합: 제출된 지원서만 10행씩, 탭은 application.docResult 기준(PENDING은 ALL에만). summary는 필터와 무관한 공고 전체"
-  docEvaluationSummary(
-    postingId: ID!
-    tab: DocResultTab = ALL
-    positionIds: [ID!]
-    keyword: String
-    "null이면 점수 쓰는 공고 SCORE_DESC, 아니면 PASS_OPINION_DESC"
-    sort: DocSummarySort
-    page: Int = 1
-  ): DocEvaluationSummaryPage!
-  "결과 안내: 합격자·불합격자 탭을 한 번에. type은 DOC_RESULT(FINAL_RESULT는 화면 나오면), NOTICE면 COMMON_400, 서류 결과 확정 전이면 MESSAGE_409"
-  resultMessages(postingId: ID!, type: MessageType!): ResultMessages!
-  "면접 타임테이블: 칸(시각 + 열)은 면접 가능 시간·1회 시간·쉬는 시간으로 계산, 지원자가 있는 칸만 interviews에 옴"
-  interviewTimetable(postingId: ID!): InterviewTimetable!
-}
-
-# 면접 타임테이블: Notion 명세(11-21) + 11-29·11-30 백엔드 답변 기준, "임시"는 명세에 없어 프론트가 정한 형태
-type InterviewTimetable {
-  "null이면 미확정"
-  confirmedAt: DateTime
-  "임시: 확정 후 수정 모드 여부"
-  isEditing: Boolean!
-  days: [InterviewDay!]!
-  "서류 합격자 중 배정 안 된 사람"
-  unassigned: [Application!]!
-}
-
-type InterviewDay {
-  date: Date!
-  "임시 위치: 날짜별 열 수, addInterviewTrack로 늘린 열 포함"
-  trackCount: Int!
-  slots: [InterviewSlot!]!
-}
-
-type InterviewSlot {
-  startAt: DateTime!
-  "운영진이 끈 블록"
-  closed: Boolean!
-  "같은 시각의 열 중 지원자가 있는 칸만, 빈 칸은 오지 않음. 공고 전체에 칸이 없으면 자동 배정 전이라 프론트가 generateInterviewTimetable 한 번 요청"
-  interviews: [Interview!]!
-}
-
-input InterviewInput {
-  applicationIds: [ID!]
-  interviewerMemberIds: [ID!]
-  location: String
-  "임시 위치: interviewId 없이 빈 칸에 처음 넣을 때만"
-  startAt: DateTime
-  "임시 위치: interviewId 없이 빈 칸에 처음 넣을 때만"
-  track: Int
-}
-
-enum DocResultTab {
-  "PENDING 포함"
-  ALL
-  PASS
-  HOLD
-  FAIL
-}
-
-enum DocSummarySort {
-  SCORE_DESC
-  SCORE_ASC
-  NAME_ASC
-  NAME_DESC
-  "점수 안 쓰는 공고 기본"
-  PASS_OPINION_DESC
-}
-
-type DocEvaluationSummaryPage {
-  rows: [DocEvaluationSummaryRow!]!
-  "탭 + 포지션 필터 + 검색어 적용"
-  totalCount: Int!
-  "포지션 필터 + 검색어 적용, 탭 조건 제외. hold가 하단 바 보류 인원"
-  tabCounts: DocResultTabCounts!
-  "검색어만 적용. 포지션 없는 모집은 빈 배열"
-  positionCounts: [PositionCount!]!
-  page: Int!
-  "0이면 빈 화면, 페이지 번호 숨김"
-  totalPages: Int!
-  "공고 전체, 필터 무관"
-  summary: DocResultSummary!
-}
-
-type DocEvaluationSummaryRow {
-  application: Application!
-  "평가 완료된 지원자끼리 평균 내림차순, 미완료면 null"
-  rank: Int
-  "소수 1자리. 점수 안 쓰는 공고면 null, 진행 중이면 저장된 평가만으로"
-  averageScore: Float
-  opinionCounts: OpinionCounts!
-  "운영진 전원 SAVED, false면 결과 토글 비활성"
-  evaluationComplete: Boolean!
-}
-
-type OpinionCounts {
-  pass: Int!
-  hold: Int!
-  fail: Int!
-  "아직 SAVED 안 한 운영진 수"
-  notEvaluated: Int!
-}
-
-type DocResultTabCounts {
-  all: Int!
-  pass: Int!
-  hold: Int!
-  fail: Int!
-}
-
-type DocResultSummary {
-  "제출 지원서 수"
-  totalCount: Int!
-  "전원 평가 완료된 지원서 수"
-  evaluatedCount: Int!
-  allEvaluated: Boolean!
-  passCount: Int!
-  holdCount: Int!
-  failCount: Int!
-  "결과 안 고른 수"
-  pendingCount: Int!
-  "allEvaluated && holdCount == 0 && pendingCount == 0 && totalCount > 0"
-  canConfirm: Boolean!
-  "null이면 확정 전"
-  docResultConfirmedAt: DateTime
-}
-
-enum DocEvaluationTab {
-  ALL
-  "내 평가가 NONE 또는 DRAFT"
-  NOT_EVALUATED
-  "내 평가가 SAVED"
-  EVALUATED
-}
-
-enum MyDocEvaluationStatus {
-  NONE
-  "자동 저장만 됨, 목록에서는 평가 전"
-  DRAFT
-  SAVED
-}
-
-type DocEvaluationApplicationPage {
-  rows: [DocEvaluationApplicationRow!]!
-  "탭 + 포지션 필터 + 검색어 적용"
-  totalCount: Int!
-  "포지션 필터 + 검색어 적용, 탭 조건 제외"
-  tabCounts: DocEvaluationTabCounts!
-  "검색어만 적용. 포지션 없는 모집은 빈 배열"
-  positionCounts: [PositionCount!]!
-  page: Int!
-  "0이면 빈 화면, 페이지 번호 숨김"
-  totalPages: Int!
-}
-
-type DocEvaluationApplicationRow {
-  application: Application!
-  myEvaluationStatus: MyDocEvaluationStatus!
-}
-
-type DocEvaluationTabCounts {
-  all: Int!
-  notEvaluated: Int!
-  evaluated: Int!
-}
-
-enum ApplicationSort {
-  SUBMITTED_DESC
-  SUBMITTED_ASC
-  NAME_ASC
-  NAME_DESC
-}
-
-type PostingApplicationPage {
-  rows: [Application!]!
-  "전체 탭 숫자, 검색어 적용·포지션 탭 무시"
-  totalCount: Int!
-  "포지션 탭 숫자, 검색어 적용. 포지션 없는 모집은 빈 배열"
-  positionCounts: [PositionCount!]!
-  page: Int!
-  "0이면 빈 화면, 페이지 번호 숨김"
-  totalPages: Int!
-}
-
-type PositionCount {
-  position: Position!
-  count: Int!
-}
-
+# 공고 관리: UP 팝업·탭 숫자·공지 발송, 명세에는 있으나 서버 미구현
 extend type Organization {
   "공고 관리 탭 숫자"
   postingCounts: PostingCounts!
@@ -258,7 +15,19 @@ type PostingCounts {
   ended: Int!
 }
 
-# 공고 작성(savePostingDraft) 명세의 문항 설정, 서버 스키마는 아직 이전 유형(SINGLE_CHOICE·TABLE 등)
+extend type Posting {
+  "전체 공고 최신순(bumpedAt 내림차순) 순위, DRAFT·ENDED는 null"
+  bumpRank: Int
+}
+
+extend type Mutation {
+  "잔여권 1 차감 후 최신순 맨 위로, 잔여권 없으면 PAYMENT_402, RECRUITING이 아니면 POSTING_409"
+  bumpPosting(id: ID!): Posting!
+  "제출 지원자 전원에게 바로 발송, 제목 1~100자·본문 1~1,000자, DRAFT면 MESSAGE_409, 받는 사람 없으면 MESSAGE_422"
+  sendNotice(postingId: ID!, subject: String!, body: String!): Message!
+}
+
+# 공고 작성 명세의 활동 경험 문항, 서버 QuestionType은 아직 이전 유형(SINGLE_CHOICE·TABLE 등)
 extend enum QuestionType {
   ACTIVITY
 }
@@ -272,419 +41,38 @@ enum ActivityField {
   ACHIEVEMENT
 }
 
-enum FileType {
-  PDF
-  IMAGE
-  PPT
-  MP4
-}
-
 extend type QuestionOptions {
   activityFields: [ActivityField!]
-  "ACTIVITY 최대 개수 (기본 3)"
-  maxEntries: Int
-  acceptFile: Boolean
-  acceptLink: Boolean
-  "acceptFile일 때 1개 이상"
-  fileTypes: [FileType!]
 }
 
-extend type Posting {
-  "같은 단체의 RECRUITING 공고, 현재 공고 제외"
-  otherActivePostings: [Posting!]!
-  "비로그인·운영진이면 빈 배열, 포지션 없는 모집은 최대 1개"
-  myApplications: [Application!]!
-  profilePhotoRequired: Boolean!
-  "제출된 지원서 수"
-  applicationCount: Int!
-  "전체 공고 최신순(bumpedAt 내림차순) 순위, DRAFT·ENDED는 null"
-  bumpRank: Int
-}
-
-type Me {
-  id: ID!
-  "로그인 ID, 화면에서 가운데 4자리 마스킹"
-  phone: String!
-  name: String!
-  "null이면 기본 아바타"
-  profileImageUrl: String
-  email: String
-  "null이면 학교 인증 전"
-  school: School
+# 계정: 학교 인증 내역, 11/20 스키마의 SchoolVerification 중 화면이 쓰는 필드만
+extend type Me {
   "승인된 인증. email이 인증 이메일, 재학증명서면 null"
   schoolVerification: SchoolVerification
-  lastRole: Role!
-  memberships: [Member!]!
-  notificationSettings: NotificationSettings!
 }
 
-extend type Notification {
-  "이 알림이 속한 탭(지원자/운영진)의 읽지 않은 개수"
-  unreadCount: Int!
+type SchoolVerification {
+  school: School
+  "목록에 없는 학교 직접 입력"
+  schoolName: String
+  email: String
 }
 
-type NotificationSettings {
-  "지원 결과 및 면접 일정"
-  notifyResult: Boolean!
-  "스크랩 공고 모집 시작"
-  notifyScrap: Boolean!
-  "운영진 활동 알림"
-  notifyOperator: Boolean!
+# 계정: 마케팅 알림, 서버는 Me.marketingAgreed만 있고 바꾸는 입력 없음
+extend type NotificationSettings {
   "이벤트 및 마케팅"
   notifyMarketing: Boolean!
 }
 
-"모두 필수, 보낸 값으로 전체를 덮어씀"
-input UpdateNotificationSettingsInput {
-  notifyResult: Boolean!
-  notifyScrap: Boolean!
-  notifyOperator: Boolean!
+extend input UpdateNotificationSettingsInput {
   "이벤트 및 마케팅"
   notifyMarketing: Boolean!
 }
 
-type Mutation {
-  markNotificationsRead(ids: [ID!]!): Boolean!
-  reportPosting(postingId: ID!, reason: ReportReason!, detail: String): Boolean!
-  "단체명은 받지 않음, 그 단체 운영진만(아니면 COMMON_403)"
-  updateOrganization(id: ID!, input: UpdateOrganizationInput!): Organization!
-  "fileKey는 presigned-url(purpose=ORG_LOGO)로 업로드를 마친 값"
-  updateOrganizationLogo(input: UpdateOrganizationLogoInput!): Organization!
-  updateNotificationSettings(input: UpdateNotificationSettingsInput!): NotificationSettings!
-  "대표자로 있는 단체가 남아 있으면 USER_409, 성공 후 프론트가 /auth/logout 호출"
-  withdraw: Boolean!
-  "phone은 verifyPhoneChange를 10분 안에 통과한 번호만, 아니면 USER_403"
-  updateProfile(input: UpdateProfileInput!): Me!
-  "인증번호 6자리 SMS, 3분 유효. 같은 번호 1분에 1회(USER_429), 가입된 번호면 USER_001"
-  requestPhoneChange(phone: String!): Boolean!
-  "불일치 또는 만료면 USER_400"
-  verifyPhoneChange(phone: String!, code: String!): Boolean!
-  "현재 비밀번호 불일치는 AUTH_001, 성공하면 다른 기기 로그인 끊김"
-  changePassword(input: ChangePasswordInput!): Boolean!
-  "개발 서버에 있음. 로그인 없이 호출, 인증번호 5분 유효. 가입된 번호면 USER_001, 반복 요청 USER_429"
-  requestPhoneVerification(phone: String!): Boolean! @public
-  "개발 서버에 있음. 불일치·만료는 false, 성공하면 10분 안에 같은 번호로 가입"
-  verifyPhone(phone: String!, code: String!): Boolean! @public
-  "개발 서버에 있음. 메일 도메인으로 학교를 찾아 인증번호 발송(5분 유효), 못 찾으면 SCHOOL_404, 이미 쓰인 메일 SCHOOL_409(EMAIL_ALREADY_VERIFIED), 반복 요청 SCHOOL_429"
-  requestSchoolEmailVerification(email: String!): Boolean! @public
-  "개발 서버에 있음. 성공하면 10분 안에 같은 메일로 가입, 불일치·만료는 false"
-  verifySchoolEmail(email: String!, code: String!): Boolean! @public
-  "공고 하나에 한 사람당 1개, 첫 호출에 DRAFT로 생성하고 이후 덮어씀. 모집 기간 밖 POSTING_409, 제출 뒤 APPLICATION_409"
-  saveApplicationDraft(postingId: ID!, input: ApplicationInput!): Application!
-  "필수 문항 검증 후 SUBMITTED, 제출 시점 프로필 복사. 미작성 APPLICATION_400(fieldErrors는 questionId별), 마감 POSTING_409, 이미 제출 APPLICATION_409, 자격 불충족 USER_403"
-  submitApplication(id: ID!): Application!
-  "잔여권 1 차감 후 최신순 맨 위로, 잔여권 없으면 PAYMENT_402, RECRUITING이 아니면 POSTING_409"
-  bumpPosting(id: ID!): Posting!
-  "DRAFT만 삭제 가능, 아니면 POSTING_409"
-  deletePosting(id: ID!): Boolean!
-  "제출 지원자 전원에게 바로 발송, 제목 1~100자·본문 1~1,000자, DRAFT면 MESSAGE_409, 받는 사람 없으면 MESSAGE_422"
-  sendNotice(postingId: ID!, subject: String!, body: String!): Message!
-  """
-  공고 작성 저장. id가 없으면 새 DRAFT 생성(title 필수), 있으면 이어서 저장
-  input은 보내는 필드만 반영, DRAFT가 아니면 POSTING_409(NOT_DRAFT)
-  """
-  savePostingDraft(organizationId: ID!, id: ID, input: PostingDraftInput!): Posting!
-  "DRAFT → RECRUITING. 필수 값 누락은 POSTING_400(fieldErrors의 field가 basicStep·positionsStep·interviewStep·questionsStep), 이미 게시면 POSTING_409, 이용권 없으면 ORG_402"
-  publishPosting(id: ID!): Posting!
-  "취합 화면 최종 결과 변경, 여러 명 가능. 평가 미완료 지원자 포함 또는 이미 확정이면 EVALUATION_409"
-  setDocResult(applicationIds: [ID!]!, result: DocResult!): [Application!]!
-  "확정 조건 미충족 EVALUATION_422(extensions.reason: NOT_ALL_EVALUATED / RESULT_NOT_SELECTED / HOLD_REMAINING / NO_APPLICANTS), 이미 확정 EVALUATION_423"
-  confirmDocResult(postingId: ID!): ConfirmDocResultPayload!
-  "submit false는 자동 저장(DRAFT, 빈 값 허용), true는 저장 버튼(SAVED, 의견·문항별 점수 필수). 확정 후 EVALUATION_423, 검증 실패 COMMON_400"
-  saveDocEvaluation(input: SaveDocEvaluationInput!, submit: Boolean!): SaveDocEvaluationPayload!
-  "결과 안내 초안, (공고, type, target)마다 하나라 있으면 덮어씀. 제목 1~100자·본문 1~1,000자 아니면 COMMON_400, 확정 전이거나 SENDING·SENT면 MESSAGE_409. 변수는 글자 그대로 저장"
-  saveMessage(
-    postingId: ID!
-    type: MessageType!
-    "DOC_RESULT·FINAL_RESULT는 PASS / FAIL, NOTICE는 ALL"
-    target: MessageTarget!
-    subject: String!
-    body: String!
-  ): Message!
-  "대상마다 DRAFT 초안과 받는 사람 1명 이상 필요. 같은 대상 두 번 MESSAGE_409, 큐 적재 실패면 롤백 후 에러, 합격 본문 면접 변수인데 타임테이블 미확정·미배정이면 MESSAGE_422(extensions.reason: TIMETABLE_NOT_CONFIRMED / INTERVIEW_NOT_ASSIGNED). 응답은 발송 시작 직후 상태, 이후 resultMessages 폴링"
-  sendMessages(postingId: ID!, type: MessageType!, targets: [MessageTarget!]!): ResultMessages!
-  "서류 합격자 가능 시간으로 자동 배정. 미확정이면 기존 배정·면접관·장소를 지우고 다시 만듦(늘린 열은 유지). 확정 후면 수정 모드여도 TIMETABLE_CONFIRMED, 서류 결과 미확정 INTERVIEW_409, 가능 시간 구간 없음 INTERVIEW_400"
-  generateInterviewTimetable(postingId: ID!): InterviewTimetable!
-  "임시 인자·반환: 날짜에 열 하나 추가, 다시 생성해도 유지"
-  addInterviewTrack(postingId: ID!, date: Date!): InterviewTimetable!
-  """
-  칸의 지원자·면접관·장소 변경, 칸 이동도 이 mutation. interviewId 없으면 input.startAt·track으로 새 칸 생성, 지원자 없으면 APPLICANTS_REQUIRED
-  이동은 도착 칸에만 보내면 서버가 원래 칸에서 빼고, 비게 된 칸은 면접관과 함께 삭제. 있는 칸에 applicationIds 빈 배열이면 칸 삭제·지원자 미배정
-  최대 인원 초과 INTERVIEW_409. 임시: postingId 인자와 interviewId nullable
-  """
-  updateInterview(postingId: ID!, interviewId: ID, input: InterviewInput!): Interview!
-  "임시 인자·반환: 확정 후 수정 모드 시작, 다시 확정은 confirmInterviewTimetable"
-  startInterviewTimetableEdit(postingId: ID!): InterviewTimetable!
-  "임시 인자·반환: 수정 모드에서 고친 내용 버리고 확정 상태로 되돌림"
-  cancelInterviewTimetableEdit(postingId: ID!): InterviewTimetable!
-  "timetableConfirmedAt 채움, 수정 모드면 고친 내용으로 다시 확정. 미배정 서류 합격자가 있으면 INTERVIEW_409"
-  confirmInterviewTimetable(postingId: ID!, interviewGuide: String): Posting!
-}
-
-# 명세의 발송 중 상태, 개발 서버 스키마엔 아직 없어 백엔드 확인 필요
-extend enum MessageStatus {
-  SENDING
-}
-
-"""
-보내지 않거나 null이면 기존 값 유지
-단, semester·region·fee·eligibilityNote·activityStartedOn·activityEndedOn은 생략하면 유지, null이면 지움
-"""
-input PostingDraftInput {
-  "최대 100자"
-  title: String
-  content: String
-  "최대 20자"
-  semester: String
-  "최대 100자"
-  region: String
-  "최대 50자"
-  fee: String
-  allowEnrolled: Boolean
-  allowOnLeave: Boolean
-  "최대 200자"
-  eligibilityNote: String
-  activityStartedOn: Date
-  activityEndedOn: Date
-  recruitStartAt: DateTime
-  recruitEndAt: DateTime
-  "최대 5장, 통째로 교체"
-  images: [PostingImageInput!]
-  noPosition: Boolean
-  "통째로 교체, 저장할 때마다 포지션 id가 새로 생김"
-  positions: [PositionInput!]
-  hasInterview: Boolean
-  "1분 이상"
-  interviewMinutes: Int
-  "0분 이상"
-  breakMinutes: Int
-  assignRule: AssignRule
-  "1명 이상"
-  maxApplicantsPerInterview: Int
-  "1개 이상"
-  maxParallelInterviews: Int
-  "통째로 교체, 같은 날짜 안에서 겹치면 COMMON_400"
-  interviewTimeRanges: [InterviewTimeRangeInput!]
-  docScorePerQuestion: Boolean
-  "통째로 교체"
-  questions: [QuestionInput!]
-}
-
-input PostingImageInput {
-  "presigned-url 업로드 응답의 fileKey"
-  fileKey: String!
-  sortOrder: Int!
-  "여러 장에 true면 COMMON_400, 하나도 없으면 첫 번째 사진"
-  isRepresentative: Boolean = false
-}
-
-input PositionInput {
-  teamId: ID
-  "최대 50자"
-  name: String!
-  "null = 모집 인원 미정, 1 이상"
-  headcount: Int
-  sortOrder: Int!
-}
-
-input QuestionInput {
-  "null = 공통 문항, 같은 저장 이후의 포지션 id"
-  positionId: ID
-  type: QuestionType!
-  "최대 200자"
-  title: String!
-  "최대 500자"
-  description: String
-  required: Boolean!
-  "TEXT 글자 수 제한, 1 이상"
-  maxLength: Int
-  options: QuestionOptionsInput
-  sortOrder: Int!
-}
-
-"해당 유형 값만 채움"
-input QuestionOptionsInput {
-  choices: [String!]
-  columns: [String!]
-  maxRows: Int
-  maxFiles: Int
-}
-
-input InterviewTimeRangeInput {
-  "null = 포지션 없는 모집 또는 전체 공통"
-  positionId: ID
-  date: Date!
-  startTime: LocalTime!
-  endTime: LocalTime!
-  closedSlots: [LocalTime!]
-}
-
-extend type DocEvaluation {
-  "DRAFT / SAVED, NONE은 안 나옴"
-  status: MyDocEvaluationStatus!
-}
-
-# 지원서 상세(application) 명세의 운영진 평가 목록, 운영진 의견 페이지에서 사용
-extend type Application {
-  "운영진에게만, 자동 저장 중(DRAFT)인 평가도 포함"
-  docEvaluations: [DocEvaluation!]!
-}
-
-input SaveDocEvaluationInput {
-  applicationId: ID!
-  "submit true면 필수"
-  opinion: Opinion
-  "posting.docScorePerQuestion = true일 때만, submit true면 전 문항 필수"
-  scores: [DocScoreInput!]
-  "최대 300자"
-  memo: String
-}
-
-input DocScoreInput {
-  "그 지원서 포지션에 적용되는 문항만"
-  questionId: ID!
-  "1~5"
-  score: Int!
-}
-
-type SaveDocEvaluationPayload {
-  evaluation: DocEvaluation!
-  "공고 전체에서 내 평가가 NONE/DRAFT인 지원서 수, 0이면 전체 완료"
-  remainingCount: Int!
-  "제출일 최신순 첫 미평가 지원서, 칩 순서로 다음이 없을 때만 사용"
-  nextUnevaluatedApplicationId: ID
-}
-
-type ConfirmDocResultPayload {
-  "docResultConfirmedAt 채워짐"
-  posting: Posting!
-  summary: DocResultSummary!
-}
-
-input ApplicationInput {
-  positionId: ID
-  answers: [AnswerInput!]!
-  "면접 있는 공고만"
-  availableTimes: [DateTime!]
-}
-
-input AnswerInput {
-  questionId: ID!
-  "TEXT는 입력 그대로, ACTIVITY는 JSON 문자열"
-  content: String
-  attachments: [AttachmentInput!]
-}
-
-"명세에 정의 없이 'fileKey 또는 url'만 있어 두 필드로 둠, 백엔드 확인 필요"
-input AttachmentInput {
-  fileKey: String
-  url: String
-}
-
-input UpdateProfileInput {
-  name: String
-  "업로드한 파일 URL, 빈 문자열이면 기본 아바타"
-  profileImageUrl: String
-  "로그인 ID가 바뀜"
-  phone: String
-  "아래 4개는 지원자 프로필용, 정보 수정 화면에는 없음"
-  email: String
-  birthYear: Int
-  grade: Int
-  major: String
-}
-
-input ChangePasswordInput {
-  currentPassword: String!
-  "회원가입과 같은 규칙 (8~64자, 영문+숫자)"
-  newPassword: String!
-}
-
-"키워드·분야·링크는 보낸 목록으로 전체 교체, 로고는 updateOrganizationLogo로 따로"
-input UpdateOrganizationInput {
-  "최대 40자"
-  tagline: String!
-  description: String
-  "빈 문자열은 null로 저장"
-  email: String
-  "학생회가 아니면 1개 이상(reason FIELDS_REQUIRED), 학생회는 빈 목록(reason FIELDS_NOT_ALLOWED)"
-  fields: [OrganizationField!]!
-  "1~10개, 중복은 하나로 합침"
-  keywords: [String!]!
-  "1~10개. 스킴이 없으면 https://를 붙이고 type은 호스트로 추정, 잘못된 주소는 reason LINK_URL_INVALID"
-  links: [String!]!
-}
-
-input UpdateOrganizationLogoInput {
-  organizationId: ID!
-  fileKey: String!
-}
-
-input PostingFilter {
-  keyword: String
-  schoolId: ID
-  organizationTypes: [OrganizationType!]
-  fields: [String!]
-  hasInterview: Boolean
-  "마감 3일 이내"
-  closingSoon: Boolean
-}
-
-enum PostingSort {
-  LATEST
-  CLOSING_SOON
-  POPULAR
-}
-
-type PostingPage {
-  items: [PostingCard!]!
-  totalCount: Int!
-  hasNext: Boolean!
-}
-
-type PostingCard {
-  id: ID!
-  title: String!
-  "명세는 OrganizationSummary(이름, 로고, 학교, 학생회 구분)지만 정의가 없어 Organization 사용, 백엔드 확인 필요"
-  organization: Organization!
-  "대표 이미지"
-  thumbnailUrl: String
-  recruitEndAt: DateTime!
-  hasInterview: Boolean!
-  scrapCount: Int!
-  "비로그인이면 false"
-  scrapped: Boolean!
-  "카드 태그로 표시, 포지션 없는 모집은 빈 배열"
-  positions: [Position]!
-}
-
-type ResultMessages {
-  "docResultConfirmedAt, hasInterview, timetableConfirmedAt, interviewTimeRanges({면접 기간} 미리보기)"
-  posting: Posting!
-  pass: ResultMessagePanel!
-  fail: ResultMessagePanel!
-}
-
-type ResultMessagePanel {
-  target: MessageTarget!
-  "저장된 초안 또는 발송한 메시지, null = 아직 안 열어본 탭(메시지 미확인)"
-  message: Message
-  "기본 문구, 처음 열 때와 초기화. 면접 변수를 쓸 수 있으면 면접 일정 문구"
-  template: MessageTemplate!
+# 결과 안내: 명세의 변수 목록·면접 배정, 서버 미구현
+extend type ResultMessagePanel {
   "NAME, POSITION + 합격자 패널이고 면접 공고 타임테이블 확정이면 INTERVIEW_* 3개"
   variables: [MessageVariable!]!
-  "탭 숫자, 0이면 빈 화면·발송 조건에서 제외"
-  recipientCount: Int!
-  "이메일 경고를 뺀 수"
-  sendableCount: Int!
-  "SUCCESS + FAILED, 발송 중 진행률 분자"
-  processedCount: Int!
-  "SUCCESS"
-  deliveredCount: Int!
-  "FAILED"
-  failedCount: Int!
-  "전원, 이름 정렬. 처음 5명·더 보기·접기는 프론트"
-  recipients: [Recipient!]!
 }
 
 enum MessageVariable {
@@ -696,35 +84,7 @@ enum MessageVariable {
   INTERVIEW_LOCATION
 }
 
-type MessageTemplate {
-  subject: String!
-  body: String!
-}
-
-type Recipient {
-  "id, user.name, position.name"
-  application: Application!
-  "user.contactEmail, null = MISSING"
-  email: String
-  "null = 정상, 있으면 발송에서 빠짐"
-  emailWarning: EmailWarning
-  "SUSPICIOUS_DOMAIN일 때만"
-  suggestedDomain: String
+extend type Recipient {
   "합격자 패널 + 타임테이블 확정 후만, null = 미배정"
   interview: Interview
-  "null = 아직 안 보냄(발송 전이거나 경고로 빠짐)"
-  delivery: MessageDelivery
-}
-
-enum EmailWarning {
-  "흔한 도메인과 편집 거리 1 이내"
-  SUSPICIOUS_DOMAIN
-  "연락 이메일 없음"
-  MISSING
-}
-
-enum SchoolEmailVerificationStatus {
-  PENDING
-  SENT
-  FAILED
 }

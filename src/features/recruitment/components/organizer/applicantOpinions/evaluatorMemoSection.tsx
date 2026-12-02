@@ -5,7 +5,7 @@ import {
   DOCUMENT_RESULT_STATUS_LABEL,
   DOCUMENT_RESULTS,
   type EvaluatorOpinion,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import {
   countEvaluated,
   countOpinions,

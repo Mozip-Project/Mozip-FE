@@ -4,10 +4,8 @@ import {
   countInterviews,
   countInterviewsInBlock,
   getSlotBlocks,
-  getSlotEndTime,
   getSlotKey,
   getSlotRangeKeys,
-  groupSlotKeysByDate,
   hasDateGap,
   hasShortSlotBlock,
   isSamePosition,
@@ -24,7 +22,6 @@ describe('interviewTimetable', () => {
     expect(TIMETABLE_SLOT_TIMES.at(-1)).toBe('21:30')
     expect(TIMETABLE_HOUR_LABELS).toHaveLength(13)
     expect(TIMETABLE_HOUR_LABELS.at(-1)).toBe('21:00')
-    expect(getSlotEndTime('21:30')).toBe('22:00')
   })
 
   it('칸 위치를 날짜·시간 키로 변환하고 같은 칸인지 비교', () => {
@@ -101,25 +98,5 @@ describe('interviewTimetable', () => {
     expect(countInterviewsInBlock({ startIndex: 0, length: 2 }, 30, 0)).toBe(2)
     expect(blocks.map((block) => countInterviewsInBlock(block, 30, 0))).toEqual([3, 1])
     expect(countInterviewsInBlock({ startIndex: 0, length: 4 }, 40, 10)).toBe(2)
-  })
-})
-
-describe('groupSlotKeysByDate', () => {
-  it('날짜별로 묶고 날짜·시각 순으로 정렬', () => {
-    expect(
-      groupSlotKeysByDate([
-        '2026-10-22T14:00',
-        '2026-10-21T13:30',
-        '2026-10-21T13:00',
-        '2026-10-22T13:30',
-      ]),
-    ).toEqual([
-      { date: '2026-10-21', slotKeys: ['2026-10-21T13:00', '2026-10-21T13:30'] },
-      { date: '2026-10-22', slotKeys: ['2026-10-22T13:30', '2026-10-22T14:00'] },
-    ])
-  })
-
-  it('칸이 없으면 빈 배열', () => {
-    expect(groupSlotKeysByDate([])).toEqual([])
   })
 })

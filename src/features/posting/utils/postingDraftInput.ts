@@ -1,5 +1,6 @@
 import type { PostingCreateValues } from '@/features/posting/schemas/postingCreateValues'
 import type { PostingQuestion } from '@/features/posting/schemas/postingFormSchema'
+import { INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
 import type {
   InterviewTimeRangeInput,
   PostingDraftInput,
@@ -8,12 +9,8 @@ import type {
 } from '@/gql/graphql'
 import { toSeoulDateTime } from '@/utils/date'
 import { getDefaultTime } from '@/utils/time'
-import {
-  getSlotBlocks,
-  getSlotEndTime,
-  groupSlotKeysByDate,
-  TIMETABLE_SLOT_TIMES,
-} from './interviewTimetable'
+import { getSlotEndTime, groupSlotKeysByDate } from '@/utils/timeSlot'
+import { getSlotBlocks, TIMETABLE_SLOT_TIMES } from './interviewTimetable'
 import type { PostingCreateStep } from './postingCreateSteps'
 import type { SavedPosition } from './postingDraftValues'
 
@@ -166,7 +163,14 @@ function toTimeRanges(slotKeys: string[]): InterviewTimeRangeInput[] {
       const startTime = TIMETABLE_SLOT_TIMES[startIndex]
       const lastSlotTime = TIMETABLE_SLOT_TIMES[startIndex + length - 1]
       return startTime && lastSlotTime
-        ? [{ positionId: null, date, startTime, endTime: getSlotEndTime(lastSlotTime) }]
+        ? [
+            {
+              positionId: null,
+              date,
+              startTime,
+              endTime: getSlotEndTime(lastSlotTime, INTERVIEW_SLOT_MINUTES),
+            },
+          ]
         : []
     }),
   )
@@ -203,5 +207,5 @@ function toDraftStepInput(
   }
 }
 
-export { toDraftStepInput }
+export { toDraftStepInput, toTimeRanges }
 export type { DraftInputContext, DraftStepId }

@@ -1,6 +1,6 @@
 import { delay, HttpResponse } from 'msw'
-import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingDetailHandlers'
-import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types'
+import { MOZIP_POSITIONS } from '@/features/posting/mocks/postingSample'
+import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types/documentResult'
 import type {
   ConfirmDocResultMutation,
   ConfirmDocResultMutationVariables,
@@ -201,8 +201,8 @@ const documentResultHandlers = [
                       id: row.positionId,
                       name: MOZIP_POSITIONS.find(({ id }) => id === row.positionId)?.name ?? '',
                     },
-                docResult: row.docResult,
               },
+              docResult: row.docResult,
               rank: row.rank,
               averageScore: row.averageScore,
               opinionCounts: row.opinionCounts,
@@ -232,28 +232,25 @@ const documentResultHandlers = [
     'SetDocResult',
     async ({ variables }) => {
       await delay(MOCK_RESPONSE_DELAY_MS)
-      const { applicationIds, result } = variables
-      const ids = (Array.isArray(applicationIds) ? applicationIds : [applicationIds]).map(String)
-      const targets = ids.map(findApplication)
+      const id = String(variables.applicationId)
+      const { result } = variables
+      const target = findApplication(id)
 
-      if (targets.some((target) => !target)) {
+      if (!target) {
         return HttpResponse.json(errorBody('APPLICATION_404', '지원서를 찾을 수 없습니다.'))
       }
 
-      const isLocked = targets.some(
-        (target) =>
-          !target ||
-          target.posting.docResultConfirmedAt ||
-          !getEvaluationSummary(target.application, target.posting.status).evaluationComplete,
-      )
+      const isLocked =
+        target.posting.docResultConfirmedAt ||
+        !getEvaluationSummary(target.application, target.posting.status).evaluationComplete
       if (isLocked) {
         return HttpResponse.json(errorBody(...RESULT_LOCKED_ERROR))
       }
 
-      ids.forEach((id) => setDocResultOverride(id, result))
+      setDocResultOverride(id, result)
 
       return HttpResponse.json({
-        data: { setDocResult: ids.map((id) => ({ id, docResult: result })) },
+        data: { setDocResult: { application: { id }, docResult: result } },
       })
     },
   ),

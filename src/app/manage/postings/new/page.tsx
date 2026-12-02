@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import { PostingCreateContent } from '@/features/posting/components/postingCreate/postingCreateContent'
+import { PostingCreateContent } from '@/features/posting/components/organizer/postingCreate/postingCreateContent'
 
 export default function PostingCreatePage({ searchParams }: PageProps<'/manage/postings/new'>) {
   return (

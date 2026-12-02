@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { scrollToStickyBarTop } from '@/components/ui/StickyTopBar/stickyTopBar'
 import { useDocEvaluationApplicationChipsQuery } from '@/features/recruitment/api/organizer/queries'
-import { getApplicantReviewPath } from '@/features/recruitment/utils/recruitmentRoutes'
+import { getApplicantReviewPath } from '@/features/recruitment/routes'
 
 // 칩 줄과 지원서·패널을 묶은 영역, 맨 위가 고정된 칩 줄 위치
 const DOCUMENT_EVALUATION_BODY_SLOT = 'document-evaluation-body'

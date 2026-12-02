@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { useInterviewTimetableMutations } from '@/features/recruitment/api/organizer/queries'
-import type { InterviewTimetable } from '@/features/recruitment/types'
+import type { InterviewTimetable } from '@/features/recruitment/types/interviewTimetable'
 import {
+  findInterviewIdAt,
   toInterviewTimetable,
   type TimetableStatus,
 } from '@/features/recruitment/utils/interviewTimetableResponse'
@@ -76,21 +77,23 @@ function useInterviewTimetableSync({
   async function runOperation(operation: TimetableOperation) {
     switch (operation.type) {
       case 'addTrack':
-        await addTrack.mutateAsync(operation.date)
+        await addTrack.mutateAsync()
         return
       case 'update':
-        await update.mutateAsync({
-          interviewId: toServerId(operation.interviewId),
-          input: operation.input,
-        })
+        await update.mutateAsync({ ...operation.input, id: toServerId(operation.interviewId) })
         return
       case 'create': {
-        const created = await update.mutateAsync({ interviewId: null, input: operation.input })
+        const timetable = await update.mutateAsync(operation.input)
+        const createdId = findInterviewIdAt(timetable, operation.slot)
+        // 못 찾으면 실패로 보고 서버 값으로 되돌림
+        if (!createdId) {
+          throw new Error('생성한 면접 칸을 응답에서 찾지 못함')
+        }
         const previousServerId = serverIdsRef.current.get(operation.localId)
-        serverIdsRef.current.set(operation.localId, created.id)
+        serverIdsRef.current.set(operation.localId, createdId)
         onInterviewCreated(
           previousServerId ? [operation.localId, previousServerId] : [operation.localId],
-          created.id,
+          createdId,
         )
         return
       }

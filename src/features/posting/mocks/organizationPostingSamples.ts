@@ -14,8 +14,6 @@ type OrganizationPostingSample = {
   noPosition: boolean
   // 오늘 기준 모집 마감까지 남은 날, 작성 중은 일정 입력 전이라 null
   endInDays: number | null
-  // 최신순 순위, 진행 중 공고만 존재
-  bumpRank: number | null
   applicantCount: number
 }
 
@@ -32,7 +30,6 @@ const ORGANIZATION_POSTING_SAMPLES = [
     hasInterview: true,
     noPosition: false,
     endInDays: -2,
-    bumpRank: 24,
     applicantCount: 48,
   },
   // 면접·파트 없는 모집의 결과 확정
@@ -43,7 +40,6 @@ const ORGANIZATION_POSTING_SAMPLES = [
     hasInterview: false,
     noPosition: true,
     endInDays: -5,
-    bumpRank: 40,
     applicantCount: 18,
   },
 ] satisfies OrganizationPostingSample[]

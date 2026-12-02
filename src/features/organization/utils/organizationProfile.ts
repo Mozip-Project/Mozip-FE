@@ -2,21 +2,15 @@ import type {
   ActivityCategory,
   OrganizationProfileValues,
 } from '@/features/organization/schemas/organizationProfileSchema'
+import { ACTIVITY_CATEGORY_BY_FIELD, ORGANIZATION_TYPE_LABEL } from '@/features/organization/types'
 import type {
   OrganizationField,
   OrganizationProfileFieldsFragment,
   OrganizationScope,
-  OrganizationType,
   ReviewStatus,
   UpdateOrganizationInput,
 } from '@/gql/graphql'
 import type { ApiError } from '@/lib/apiError'
-
-const ORGANIZATION_TYPE_LABEL = {
-  CLUB: '동아리',
-  ACADEMIC: '학회',
-  STUDENT_COUNCIL: '학생회',
-} satisfies Record<OrganizationType, string>
 
 const ORGANIZATION_SCOPE_LABEL = {
   CAMPUS: '교내',
@@ -52,21 +46,7 @@ function toOrganizationSummary(
   }
 }
 
-const ACTIVITY_CATEGORY_BY_FIELD = {
-  ACADEMIC_STUDY: '학술 · 스터디',
-  IT_DEV: 'IT · 개발',
-  DESIGN_MEDIA: '디자인 · 미디어',
-  PERFORMANCE_MUSIC: '공연 · 음악',
-  SPORTS: '체육 · 스포츠',
-  CULTURE_HOBBY: '문화 · 취미',
-  VOLUNTEER: '봉사 · 사회참여',
-  LANGUAGE_GLOBAL: '어학 · 국제교류',
-  STARTUP_BUSINESS: '창업 · 비즈니스',
-  RELIGION: '종교',
-  ETC: '기타',
-} satisfies Record<OrganizationField, ActivityCategory>
-
-// 위 표를 뒤집은 값, fromEntries가 키 타입을 잃어 단언하고 왕복 테스트로 누락 확인
+// ACTIVITY_CATEGORY_BY_FIELD를 뒤집은 값, fromEntries가 키 타입을 잃어 단언하고 왕복 테스트로 누락 확인
 const FIELD_BY_ACTIVITY_CATEGORY = Object.fromEntries(
   Object.entries(ACTIVITY_CATEGORY_BY_FIELD).map(([field, category]) => [category, field]),
 ) as Record<ActivityCategory, OrganizationField>
@@ -139,8 +119,6 @@ function getSaveErrorMessage({ reason, message }: Pick<ApiError, 'reason' | 'mes
 }
 
 export {
-  ACTIVITY_CATEGORY_BY_FIELD,
-  ORGANIZATION_TYPE_LABEL,
   getSaveErrorMessage,
   isStudentCouncil,
   toOrganizationProfileValues,

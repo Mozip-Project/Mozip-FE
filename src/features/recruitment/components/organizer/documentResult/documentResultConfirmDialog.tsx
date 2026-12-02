@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/Dialog/dialog'
 import { Toast, ToastProvider, ToastViewport } from '@/components/ui/Toast/toast'
 import { useConfirmDocResultMutation } from '@/features/recruitment/api/organizer/queries'
-import type { DocumentResult } from '@/features/recruitment/types'
+import type { DocumentResult } from '@/features/recruitment/types/documentResult'
 import { ApiError } from '@/lib/apiError'
 
 // 두 번 클릭 하거나 다른 운영진이 먼저 확정한 경우, 재조회로 확정 후 화면이 되므로 실패 안내 없이 닫기

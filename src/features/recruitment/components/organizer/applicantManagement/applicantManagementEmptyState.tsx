@@ -1,7 +1,9 @@
 import UsersIcon from '@/assets/icons/users.svg'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
-import { RecruitmentBoardEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardEmptyState'
-import { RecruitmentBoardSearchEmptyState } from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardSearchEmptyState'
+import {
+  RecruitmentBoardEmptyState,
+  RecruitmentBoardSearchEmptyState,
+} from '@/features/recruitment/components/organizer/recruitmentBoard/recruitmentBoardEmptyState'
 
 type ApplicantManagementEmptyStateProps = {
   keyword: string

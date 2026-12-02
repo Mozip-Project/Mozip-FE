@@ -5,8 +5,8 @@ import { InfoPopover } from '@/components/ui/InfoPopover/infoPopover'
 import { SummaryBar } from '@/components/ui/SummaryBar/summaryBar'
 import { Toast, ToastProvider, ToastViewport } from '@/components/ui/Toast/toast'
 import type { TimetableMode } from '@/features/recruitment/hooks/useInterviewTimetable'
-import { getInterviewResultNoticePath } from '@/features/recruitment/utils/recruitmentRoutes'
-import { ConfirmTimetableDialog } from './confirmTimetableDialog'
+import { getInterviewResultNoticePath } from '@/features/recruitment/routes'
+import { ConfirmTimetableDialog } from './timetableDialogs'
 
 // 하단 바 위 12px에 막힌 이유 표시, 버튼이 바 안에서 17px 아래라 둘을 더한 값
 const BLOCKED_REASON_OFFSET_PX = 29

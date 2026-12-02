@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { useKeywordSuggestionsQuery } from '@/features/organization/api/organizer/queries'
+import { useKeywordSuggestionsQuery } from '@/features/organization/api/queries'
 import { KEYWORD_MAX_COUNT } from '@/features/organization/schemas/organizationProfileSchema'
 import { useDebounce } from '@/hooks/useDebounce'
 

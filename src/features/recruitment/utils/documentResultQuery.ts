@@ -1,31 +1,24 @@
+import { getApplicantOpinionsPath, getDocumentResultPath } from '@/features/recruitment/routes'
 import {
   DOCUMENT_RESULT_SORTS,
   DOCUMENT_RESULT_STATUSES,
   type DocumentResultQuery,
   type DocumentResultSort,
   type DocumentResultStatus,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import type { SearchParamsSource } from '@/utils/searchParams'
-import {
-  getBoardHref,
-  parseBoardQuery,
-  parsePositionIds,
-  type BoardQueryConfig,
-} from './boardQuery'
-import { getApplicantOpinionsPath, getDocumentResultPath } from './recruitmentRoutes'
+import { getBoardHref, parseBoardQuery, type BoardQueryConfig } from './boardQuery'
 
 const DOCUMENT_RESULT_QUERY_CONFIG = {
   statuses: DOCUMENT_RESULT_STATUSES,
   sorts: DOCUMENT_RESULT_SORTS,
   defaultStatus: 'all',
   defaultSort: 'rankDesc',
-  isPositionFiltered: (positions) => positions.length > 0,
-} satisfies BoardQueryConfig<DocumentResultStatus, DocumentResultSort, string>
+} satisfies BoardQueryConfig<DocumentResultStatus, DocumentResultSort>
 
 function parseDocumentResultQuery(searchParams: SearchParamsSource): DocumentResultQuery {
   return {
     ...parseBoardQuery(searchParams, DOCUMENT_RESULT_QUERY_CONFIG),
-    positions: parsePositionIds(searchParams),
   }
 }
 

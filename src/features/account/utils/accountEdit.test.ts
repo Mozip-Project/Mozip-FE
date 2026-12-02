@@ -12,7 +12,7 @@ const VALUES: AccountEditValues = {
   newPassword: '',
   newPasswordConfirm: '',
 }
-const CONTEXT = { savedName: '김모집', verifiedPhone: null }
+const CONTEXT = { savedName: '김모집' }
 
 describe('toChangePasswordInput', () => {
   it('비밀번호 칸이 비어 있으면 변경하지 않음', () => {
@@ -32,7 +32,7 @@ describe('toChangePasswordInput', () => {
 })
 
 describe('toUpdateProfileInput', () => {
-  it('이름과 번호가 그대로면 요청하지 않음', () => {
+  it('이름과 사진이 그대로면 요청하지 않음', () => {
     expect(toUpdateProfileInput(VALUES, CONTEXT)).toBeNull()
   })
 
@@ -44,15 +44,6 @@ describe('toUpdateProfileInput', () => {
     expect(toUpdateProfileInput({ ...VALUES, name: ' 이모집 ' }, CONTEXT)).toEqual({
       name: '이모집',
     })
-  })
-
-  it('인증한 번호만 숫자로 바꿔 보냄', () => {
-    expect(
-      toUpdateProfileInput(
-        { ...VALUES, newPhone: '010-9876-5432' },
-        { ...CONTEXT, verifiedPhone: '010-9876-5432' },
-      ),
-    ).toEqual({ phone: '01098765432' })
   })
 
   it('새 프로필 이미지만 바꿔도 올린 주소를 보냄', () => {
@@ -76,12 +67,7 @@ describe('toUpdateProfileInput', () => {
     ).toEqual({ profileImageUrl: 'https://cdn.test/me.png' })
   })
 
-  it('인증하지 않은 번호는 보내지 않음', () => {
-    expect(
-      toUpdateProfileInput(
-        { ...VALUES, newPhone: '010-9876-5432' },
-        { ...CONTEXT, verifiedPhone: '010-1111-2222' },
-      ),
-    ).toBeNull()
+  it('새 번호는 인증 확인 때 이미 바뀌어 보내지 않음', () => {
+    expect(toUpdateProfileInput({ ...VALUES, newPhone: '010-9876-5432' }, CONTEXT)).toBeNull()
   })
 })

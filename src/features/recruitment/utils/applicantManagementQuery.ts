@@ -1,3 +1,4 @@
+import { getApplicantManagementPath } from '@/features/recruitment/routes'
 import {
   APPLICANT_ALL_POSITIONS_TAB,
   DOCUMENT_REVIEW_SORTS,
@@ -13,7 +14,6 @@ import {
   parseBoardQuery,
   type BoardQueryConfig,
 } from './boardQuery'
-import { getApplicantManagementPath } from './recruitmentRoutes'
 
 const POSITION_PARAM = 'part'
 

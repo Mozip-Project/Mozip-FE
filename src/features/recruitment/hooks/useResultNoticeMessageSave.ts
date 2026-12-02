@@ -8,7 +8,7 @@ import {
   MESSAGE_ALREADY_SENT_CODE,
   RESULT_NOTICE_TARGETS,
   type ResultNoticeTarget,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/resultNotice'
 import type { MessageStatus } from '@/gql/graphql'
 import { useAutoSave } from '@/hooks/useAutoSave'
 import { ApiError } from '@/lib/apiError'

@@ -1,10 +1,12 @@
 import type {
   InterviewTimetable,
   TimetableApplicant,
+  TimetableDay,
   TimetableInterview,
   TimetableInterviewer,
+  TimetableSlot,
   TimetableSlotTime,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/interviewTimetable'
 import type {
   InterviewTimetableFieldsFragment,
   TimetableApplicationFieldsFragment,
@@ -47,32 +49,48 @@ function toTimetableInterview(interview: TimetableInterviewFieldsFragment): Time
   }
 }
 
+// 서버는 전체 블록을 시간순 한 목록으로 줘 한국 날짜별로 묶음
+function toTimetableDays(slots: InterviewTimetableFieldsFragment['slots']): TimetableDay[] {
+  const timesByDate = new Map<string, string[]>()
+  for (const { startAt } of slots) {
+    const { date, time } = toSlotTime(startAt)
+    timesByDate.set(date, [...(timesByDate.get(date) ?? []), time])
+  }
+  return [...timesByDate].map(([date, times]) => ({ date, times }))
+}
+
 // 배정된 지원자와 미배정 지원자를 합쳐 화면의 지원자 목록으로, 확정·수정 상태도 함께
 function toInterviewTimetable(fields: InterviewTimetableFieldsFragment) {
-  const interviews = fields.days.flatMap(({ slots }) =>
-    slots.flatMap(({ interviews }) => interviews),
-  )
-  const applications = [...interviews.flatMap(({ applicants }) => applicants), ...fields.unassigned]
+  const applications = [
+    ...fields.interviews.flatMap(({ applicants }) => applicants),
+    ...fields.unassignedApplicants,
+  ]
   const applicants = [
     ...new Map(applications.map((application) => [application.id, application])).values(),
   ].map(toTimetableApplicant)
 
   const timetable: InterviewTimetable = {
-    days: fields.days.map(({ date, trackCount, slots }) => ({
-      date,
-      times: slots.map(({ startAt }) => toSlotTime(startAt).time),
-      trackCount,
-    })),
-    interviews: interviews.map(toTimetableInterview),
-    unassignedApplicantIds: fields.unassigned.map(({ id }) => id),
+    trackCount: fields.trackCount,
+    days: toTimetableDays(fields.slots),
+    interviews: fields.interviews.map(toTimetableInterview),
+    unassignedApplicantIds: fields.unassignedApplicants.map(({ id }) => id),
   }
 
   const status: TimetableStatus = {
     isConfirmed: fields.confirmedAt !== null,
-    isEditing: fields.isEditing,
+    isEditing: fields.editing,
   }
 
   return { timetable, applicants, status }
+}
+
+// 칸 생성 응답은 타임테이블 전체라 보낸 자리(날짜·시각·열)의 칸 id를 찾음
+function findInterviewIdAt(fields: InterviewTimetableFieldsFragment, slot: TimetableSlot) {
+  return fields.interviews
+    .map(toTimetableInterview)
+    .find(
+      ({ date, time, track }) => date === slot.date && time === slot.time && track === slot.track,
+    )?.id
 }
 
 function toTimetableInterviewer(member: TimetableMember): TimetableInterviewer {
@@ -84,5 +102,5 @@ function toTimetableInterviewer(member: TimetableMember): TimetableInterviewer {
   }
 }
 
-export { toInterviewTimetable, toTimetableInterviewer }
+export { findInterviewIdAt, toInterviewTimetable, toTimetableInterviewer }
 export type { TimetableStatus }

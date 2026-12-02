@@ -139,6 +139,13 @@ function useVerifyPhoneChangeMutation() {
   })
 }
 
+// 번호는 인증 때 서버가 이미 바꿔 저장 뒤 다시 조회
+// 인증 직후 받으면 번호를 key로 쓰는 정보 수정 폼이 다시 그려져 입력이 사라짐
+function useRefreshMyAccount() {
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: accountKeys.myAccount })
+}
+
 function useChangePasswordMutation() {
   return useMutation({ mutationFn: changePassword })
 }
@@ -161,6 +168,7 @@ export {
   useChangePasswordMutation,
   useMeQuery,
   useMyAccountQuery,
+  useRefreshMyAccount,
   useRequestPhoneChangeMutation,
   useUpdateNotificationSettingsMutation,
   useUpdateProfileMutation,

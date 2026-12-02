@@ -1,8 +1,7 @@
 import type {
-  PostingActivityField as PostingQuestionActivityField,
+  PostingQuestionActivityField,
   PostingFileType,
 } from '@/features/posting/schemas/postingFormSchema'
-import type { RecruitmentProgress } from '@/features/recruitment/types'
 import type { OrganizationField, OrganizationType } from '@/gql/graphql'
 import type { Route } from 'next'
 
@@ -75,30 +74,8 @@ type PostingListQuery = PostingFilterValues & {
   page: number
 }
 
-// TODO: 공고 관리 API 명세 확정 후 상태 값을 서버 enum으로 교체
-const MANAGED_POSTING_STATUSES = ['published', 'draft', 'closed'] as const
-
-type ManagedPostingStatus = (typeof MANAGED_POSTING_STATUSES)[number]
-
-const MANAGED_POSTING_STATUS_LABEL = {
-  published: '진행 중',
-  draft: '작성 중',
-  closed: '종료된 공고',
-} satisfies Record<ManagedPostingStatus, string>
-
-// UP하면 최신순 맨 위로 이동
-const POSTING_UP_RANK = 1
-
-type ManagedPostingBase = {
-  id: string
-  title: string
-  progress: RecruitmentProgress
-}
-
-// 최신순 순위는 진행 중 공고만 존재, UP은 지원 접수 중인 공고만 가능
-type ManagedPosting =
-  | (ManagedPostingBase & { status: 'published'; latestRank: number | null; canUp: boolean })
-  | (ManagedPostingBase & { status: Exclude<ManagedPostingStatus, 'published'> })
+// 공고 작성 명세의 면접 블록 단위
+const INTERVIEW_SLOT_MINUTES = 30
 
 // 줄바꿈(br)은 text 안의 \n
 type PostingRichTextRun = {
@@ -135,7 +112,12 @@ type PostingQuestion =
       fileTypes: PostingFileType[]
     })
   // 운영진이 면접 단계에서 연 30분 칸 시작 시각('YYYY-MM-DDTHH:mm')
-  | (PostingQuestionBase & { type: 'availability'; interviewSlots: string[] })
+  | (PostingQuestionBase & {
+      type: 'availability'
+      // 면접 칸 시작 시각('YYYY-MM-DDTHH:mm'), 칸 길이는 interviewMinutes
+      interviewSlots: string[]
+      interviewMinutes: number
+    })
 
 type PostingPosition = {
   id: string
@@ -217,8 +199,7 @@ type PostingListItem = {
 }
 
 export {
-  MANAGED_POSTING_STATUS_LABEL,
-  MANAGED_POSTING_STATUSES,
+  INTERVIEW_SLOT_MINUTES,
   POSTING_ACTIVITY_FIELD_LABEL,
   POSTING_ACTIVITY_FIELDS,
   POSTING_ACTIVITY_TYPE_LABEL,
@@ -227,17 +208,15 @@ export {
   POSTING_SCOPES,
   POSTING_SORT_LABEL,
   POSTING_SORTS,
-  POSTING_UP_RANK,
 }
 export type {
-  ManagedPosting,
-  ManagedPostingStatus,
   OrganizationOngoingPosting,
   PostingActivityField,
   PostingActivityType,
   PostingApplication,
   PostingContentBlock,
   PostingDetail,
+  PostingFileType,
   PostingFilterValues,
   PostingListItem,
   PostingListQuery,
@@ -245,6 +224,7 @@ export type {
   PostingPosition,
   PostingPositionPreview,
   PostingQuestion,
+  PostingQuestionActivityField,
   PostingQuestionPreview,
   PostingRecruitmentPhase,
   PostingRichTextRun,

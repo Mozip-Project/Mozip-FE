@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { DocumentResult, EvaluatorOpinion } from '@/features/recruitment/types'
+import type { DocumentResult, EvaluatorOpinion } from '@/features/recruitment/types/documentResult'
 import {
   countEvaluated,
   countOpinions,

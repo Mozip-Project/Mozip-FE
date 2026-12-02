@@ -15,7 +15,6 @@ function createQuestion(id: string, question: Partial<PostingQuestion> = {}): Po
     maxLength: 500,
     sortOrder: 0,
     position: null,
-    options: null,
     ...question,
   }
 }
@@ -105,7 +104,7 @@ describe('toSubmittedApplication', () => {
     ])
   })
 
-  it('첨부는 파일·링크 표시 모양으로 변환', () => {
+  it('첨부는 파일·링크 표시 모양으로 변환, 파일은 크기가 없으면 확장자 표시', () => {
     const { questionCards } = toSubmittedApplication(
       createApplication({
         posting: {
@@ -119,8 +118,21 @@ describe('toSubmittedApplication', () => {
             question: { id: 'files' },
             content: null,
             attachments: [
-              { id: 'f1', type: 'FILE', url: '/files/1', fileName: '포트폴리오.pdf' },
-              { id: 'l1', type: 'LINK', url: 'https://example.com/work', fileName: null },
+              {
+                id: 'f1',
+                type: 'FILE',
+                url: '/files/1',
+                fileName: '포트폴리오.pdf',
+                size: 2 * 1024 * 1024,
+              },
+              { id: 'f2', type: 'FILE', url: '/files/2', fileName: '이력서.pdf', size: null },
+              {
+                id: 'l1',
+                type: 'LINK',
+                url: 'https://example.com/work',
+                fileName: null,
+                size: null,
+              },
             ],
           },
         ],
@@ -129,7 +141,8 @@ describe('toSubmittedApplication', () => {
 
     expect(questionCards[0]).toMatchObject({
       attachments: [
-        { id: 'f1', type: 'file', name: '포트폴리오.pdf', meta: 'PDF', href: '/files/1' },
+        { id: 'f1', type: 'file', name: '포트폴리오.pdf', meta: '2MB', href: '/files/1' },
+        { id: 'f2', type: 'file', name: '이력서.pdf', meta: 'PDF', href: '/files/2' },
         {
           id: 'l1',
           type: 'link',

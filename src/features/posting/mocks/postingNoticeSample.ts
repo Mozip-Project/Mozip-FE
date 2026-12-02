@@ -1,4 +1,4 @@
-import type { ResultNoticeMessage } from '@/features/recruitment/types'
+import type { ResultNoticeMessage } from '@/features/recruitment/types/resultNotice'
 
 // Figma 공지 보내기 기본 입력값, 실제 기본 문구 확정 전 샘플
 const POSTING_NOTICE_SAMPLE_MESSAGE: ResultNoticeMessage = {

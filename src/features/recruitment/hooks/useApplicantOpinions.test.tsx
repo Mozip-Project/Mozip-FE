@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { HttpResponse } from 'msw'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
-import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types'
+import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruitmentPostingHandlers'
+import { DOCUMENT_RESULT_PAGE_SIZE } from '@/features/recruitment/types/documentResult'
 import { parseDocumentResultQuery } from '@/features/recruitment/utils/documentResultQuery'
 import { DocEvaluationSummaryDocument, type DocResultTab } from '@/gql/graphql'
 import { requestGraphQL } from '@/lib/graphqlClient'
@@ -45,6 +46,10 @@ async function getFirstPageRows(tab: DocResultTab = 'ALL') {
   })
   return docEvaluationSummary.rows
 }
+
+beforeEach(() => {
+  server.use(...recruitmentPostingHandlers)
+})
 
 describe('useApplicantOpinions', () => {
   it('취합 목록과 같은 이름·순위·평균, 같은 페이지 앞뒤 지원자', async () => {

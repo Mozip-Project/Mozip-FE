@@ -1,50 +1,16 @@
-import type {
-  PostingActivityField,
-  PostingFileType,
-} from '@/features/posting/schemas/postingFormSchema'
 import type { PostingPosition, PostingQuestion } from '@/features/posting/types'
-import type {
-  ActivityField,
-  FileType,
-  PostingApplicationFormQuery,
-  PostingMyApplicationsQuery,
-} from '@/gql/graphql'
+import type { ApplicationFormPosting } from '@/features/recruitment/types'
+import type { MyApplicationResponse } from '@/features/recruitment/utils/applicationDraft'
+import type { PostingApplicationFormQuery } from '@/gql/graphql'
+import { getIntervalStartTimes, toSlotKey } from '@/utils/timeSlot'
 
 type ApplicationFormPostingResponse = PostingApplicationFormQuery['posting']
 type QuestionResponse = ApplicationFormPostingResponse['questions'][number]
 type InterviewTimeRangeResponse = ApplicationFormPostingResponse['interviewTimeRanges'][number]
-type MyApplicationResponse = PostingMyApplicationsQuery['posting']['myApplications'][number]
-
-type ApplicationFormPosting = {
-  title: string
-  // null은 포지션 없는 모집
-  positions: PostingPosition[] | null
-  // 포지션 없는 모집의 문항, 포지션별 모집은 positions 안에 있음
-  questions: PostingQuestion[]
-  requiresProfilePhoto: boolean
-}
 
 // 공고 작성 명세 기본값
 const DEFAULT_TEXT_MAX_LENGTH = 500
-const DEFAULT_MAX_ACTIVITY_COUNT = 3
-// 공고 작성 명세의 면접 블록 단위
-const INTERVIEW_SLOT_MINUTES = 30
-const MINUTES_PER_HOUR = 60
 const INTERVIEW_AVAILABILITY_QUESTION_ID = 'interview-time'
-
-// 운영진 화면에 활동명 끄기가 없어 활동명은 항상 받음, NAME은 켜고 끄는 항목에서 제외
-const ACTIVITY_FIELD = {
-  PERIOD: 'period',
-  ROLE: 'role',
-  ACHIEVEMENT: 'achievement',
-} satisfies Record<Exclude<ActivityField, 'NAME'>, PostingActivityField>
-
-const FILE_TYPE = {
-  PDF: 'pdf',
-  IMAGE: 'image',
-  PPT: 'ppt',
-  MP4: 'mp4',
-} satisfies Record<FileType, PostingFileType>
 
 function bySortOrder(a: { sortOrder: number }, b: { sortOrder: number }) {
   return a.sortOrder - b.sortOrder
@@ -57,29 +23,21 @@ function toPostingQuestion(question: QuestionResponse): PostingQuestion | null {
     description: question.description,
     isRequired: question.required,
   }
-  const options = question.options
 
   switch (question.type) {
     case 'TEXT':
       return { ...base, type: 'text', maxLength: question.maxLength ?? DEFAULT_TEXT_MAX_LENGTH }
-    case 'ACTIVITY':
-      return {
-        ...base,
-        type: 'activity',
-        activityFields: (options?.activityFields ?? []).flatMap((field) =>
-          field === 'NAME' ? [] : [ACTIVITY_FIELD[field]],
-        ),
-        maxActivityCount: options?.maxEntries ?? DEFAULT_MAX_ACTIVITY_COUNT,
-      }
+    // TODO: 서버 파일 문항에 파일·링크·형식 설정이 생기면 연결, 서버 첨부 허용 형식이 PDF뿐
     case 'FILE_LINK':
       return {
         ...base,
         type: 'file',
-        acceptsFile: options?.acceptFile ?? false,
-        acceptsLink: options?.acceptLink ?? false,
-        fileTypes: (options?.fileTypes ?? []).map((fileType) => FILE_TYPE[fileType]),
+        acceptsFile: true,
+        acceptsLink: true,
+        fileTypes: ['pdf'],
       }
-    // 공고 작성 명세에서 빠진 유형, 지원서 화면 미지원
+    // 활동 경험은 서버 문항 유형에 없고, 선택형·표는 공고 작성에서 만들 수 없어 지원서 화면 미지원
+    case 'ACTIVITY':
     case 'SINGLE_CHOICE':
     case 'MULTI_CHOICE':
     case 'TABLE':
@@ -87,36 +45,25 @@ function toPostingQuestion(question: QuestionResponse): PostingQuestion | null {
   }
 }
 
-// LocalTime은 'HH:mm' 또는 'HH:mm:ss'
-function toMinutesOfDay(time: string) {
-  const [hours = 0, minutes = 0] = time.split(':').map(Number)
-  return hours * MINUTES_PER_HOUR + minutes
-}
-
-function toTimeText(minutesOfDay: number) {
-  const hours = String(Math.floor(minutesOfDay / MINUTES_PER_HOUR)).padStart(2, '0')
-  const minutes = String(minutesOfDay % MINUTES_PER_HOUR).padStart(2, '0')
-  return `${hours}:${minutes}`
-}
-
-// 블록을 30분 칸 시작 시각('YYYY-MM-DDTHH:mm')으로 펼침, 운영진이 끈 칸 제외
-function getInterviewSlots(ranges: readonly InterviewTimeRangeResponse[]) {
+// 서버(InterviewSlotCalculator)와 같이 '면접 + 쉬는 시간' 간격으로 잘라 칸 시작 시각('YYYY-MM-DDTHH:mm'), 끈 칸 제외
+// 서버 LocalTime은 'HH:mm' 또는 'HH:mm:ss'라 앞 5자리만 사용
+// TODO: 서버가 지원자용 열린 블록(InterviewSlot)을 내려 주면 계산 대신 그 값 사용
+function getInterviewSlots(
+  ranges: readonly InterviewTimeRangeResponse[],
+  interviewMinutes: number,
+  breakMinutes: number,
+) {
   return ranges
     .flatMap((range) => {
-      const closedMinutes = new Set(range.closedSlots.map(toMinutesOfDay))
-      const endMinutes = toMinutesOfDay(range.endTime)
-      const slots: string[] = []
-
-      for (
-        let startMinutes = toMinutesOfDay(range.startTime);
-        startMinutes + INTERVIEW_SLOT_MINUTES <= endMinutes;
-        startMinutes += INTERVIEW_SLOT_MINUTES
-      ) {
-        if (!closedMinutes.has(startMinutes)) {
-          slots.push(`${range.date}T${toTimeText(startMinutes)}`)
-        }
-      }
-      return slots
+      const closedTimes = new Set(range.closedSlots.map((time) => time.slice(0, 5)))
+      return getIntervalStartTimes(
+        range.startTime.slice(0, 5),
+        range.endTime.slice(0, 5),
+        interviewMinutes,
+        interviewMinutes + breakMinutes,
+      )
+        .filter((time) => !closedTimes.has(time))
+        .map((time) => toSlotKey(range.date, time))
     })
     .sort()
 }
@@ -137,6 +84,8 @@ function getQuestionsFor(
     return answerQuestions
   }
 
+  const { interviewMinutes, breakMinutes } = posting
+
   // 면접 가능 시간은 문항이 아니라 hasInterview로 붙임(공고 상세 명세)
   const availabilityQuestion: PostingQuestion = {
     id: positionId
@@ -146,13 +95,23 @@ function getQuestionsFor(
     title: '면접 가능 시간 선택',
     description: '면접에 참석할 수 있는 시간을 모두 골라 주세요.',
     isRequired: true,
-    interviewSlots: getInterviewSlots(posting.interviewTimeRanges.filter(isForPosition)),
+    // 면접 설정이 비어 있으면 서버도 열린 칸이 없음
+    interviewSlots:
+      interviewMinutes === null || breakMinutes === null
+        ? []
+        : getInterviewSlots(
+            posting.interviewTimeRanges.filter(isForPosition),
+            interviewMinutes,
+            breakMinutes,
+          ),
+    interviewMinutes: interviewMinutes ?? 0,
   }
   return [...answerQuestions, availabilityQuestion]
 }
 
 function toApplicationFormPosting(posting: ApplicationFormPostingResponse): ApplicationFormPosting {
-  const common = { title: posting.title, requiresProfilePhoto: posting.profilePhotoRequired }
+  // TODO: 서버에 공고 프로필 사진 필수 여부가 생기면 연결
+  const common = { title: posting.title, requiresProfilePhoto: false }
 
   if (posting.noPosition) {
     return { ...common, positions: null, questions: getQuestionsFor(posting, null) }
@@ -185,4 +144,3 @@ function markAppliedPositions(
 }
 
 export { DEFAULT_TEXT_MAX_LENGTH, markAppliedPositions, toApplicationFormPosting }
-export type { ApplicationFormPosting }

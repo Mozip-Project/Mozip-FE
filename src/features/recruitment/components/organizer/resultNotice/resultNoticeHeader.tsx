@@ -1,9 +1,6 @@
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import type { ResultNoticeKind } from '@/features/recruitment/types'
-import {
-  getDocumentResultPath,
-  getInterviewTimetablePath,
-} from '@/features/recruitment/utils/recruitmentRoutes'
+import { getDocumentResultPath, getInterviewTimetablePath } from '@/features/recruitment/routes'
+import type { ResultNoticeKind } from '@/features/recruitment/types/resultNotice'
 import type { Route } from 'next'
 
 const TITLE = '서류 결과 안내'

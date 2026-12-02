@@ -10,7 +10,7 @@ import type {
   DocumentResultQuery,
   DocumentResultSort,
   DocumentResultStatus,
-} from '@/features/recruitment/types'
+} from '@/features/recruitment/types/documentResult'
 import { applyDocResultChange } from '@/features/recruitment/utils/documentResult'
 import type {
   DocEvaluationSummaryQuery,
@@ -76,21 +76,23 @@ function toDocumentResult(docResult: DocResult): DocumentResult | null {
 }
 
 function toApplicants({ rows }: DocEvaluationSummaryPage) {
-  return rows.map(({ application, rank, averageScore, opinionCounts, evaluationComplete }) => ({
-    id: application.id,
-    name: application.user.name,
-    positionName: application.position?.name ?? null,
-    rank,
-    opinionCounts: {
-      pass: opinionCounts.pass,
-      hold: opinionCounts.hold,
-      fail: opinionCounts.fail,
-      pending: opinionCounts.notEvaluated,
-    },
-    averageScore,
-    result: toDocumentResult(application.docResult),
-    isEvaluationComplete: evaluationComplete,
-  }))
+  return rows.map(
+    ({ application, docResult, rank, averageScore, opinionCounts, evaluationComplete }) => ({
+      id: application.id,
+      name: application.user.name,
+      positionName: application.position?.name ?? null,
+      rank,
+      opinionCounts: {
+        pass: opinionCounts.pass,
+        hold: opinionCounts.hold,
+        fail: opinionCounts.fail,
+        pending: opinionCounts.notEvaluated,
+      },
+      averageScore,
+      result: toDocumentResult(docResult),
+      isEvaluationComplete: evaluationComplete,
+    }),
+  )
 }
 
 function toPositionOptions({ positionCounts }: DocEvaluationSummaryPage) {
@@ -154,8 +156,8 @@ function useDocResultChanges(postingId: string) {
     unsentRef.current = new Map()
     isSendingRef.current = true
 
-    // 저장 중 다시 바꾼 값과 아직 보내지 않은 값은 남김
-    function settle(isSaved: boolean) {
+    // 저장 중 다시 바꾼 값과 아직 보내지 않은 값은 남기고, 저장된 지원서만 서버 값 갱신
+    function settle(savedIds: ReadonlySet<string>) {
       const unsentIds = new Set(unsentRef.current.keys())
       setPendingResults((previous) => {
         const next = new Map(previous)
@@ -166,7 +168,7 @@ function useDocResultChanges(postingId: string) {
           }
           if (pending.result === sentResult && !unsentIds.has(applicationId)) {
             next.delete(applicationId)
-          } else if (isSaved) {
+          } else if (savedIds.has(applicationId)) {
             next.set(applicationId, { ...pending, savedResult: sentResult })
           }
         })
@@ -174,10 +176,7 @@ function useDocResultChanges(postingId: string) {
       })
     }
     saveResults(changes)
-      .then(
-        () => settle(true),
-        () => settle(false),
-      )
+      .then(settle, () => settle(new Set()))
       .finally(() => {
         isSendingRef.current = false
         save()
@@ -241,7 +240,7 @@ function useDocumentResults(postingId: string, urlQuery: DocumentResultQuery) {
   function changeResult(applicationId: string, result: DocumentResult) {
     const row = summaryQuery.data?.rows.find(({ application }) => application.id === applicationId)
     if (row) {
-      resultChanges.changeResult(row.application, result)
+      resultChanges.changeResult({ ...row.application, docResult: row.docResult }, result)
     }
   }
 

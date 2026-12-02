@@ -13,9 +13,10 @@ import {
   INTERVIEW_DURATIONS,
   INTERVIEW_ROOM_COUNTS,
 } from '@/features/posting/schemas/postingInterviewSchema'
+import { INTERVIEW_SLOT_MINUTES } from '@/features/posting/types'
 import type { PostingDraftFieldsFragment } from '@/gql/graphql'
 import { getSeoulIsoDate, getSeoulTime } from '@/utils/date'
-import { getSlotEndTime, toSlotKey } from './interviewTimetable'
+import { getSlotEndTime, toSlotKey } from '@/utils/timeSlot'
 import { createQuestion } from './postingQuestions'
 
 type ServerQuestion = PostingDraftFieldsFragment['questions'][number]
@@ -99,7 +100,11 @@ function toSlotKeys({ date, startTime, endTime }: ServerTimeRange) {
   const end = endTime.slice(0, 5)
   const slotKeys: string[] = []
 
-  for (let time = startTime.slice(0, 5); time < end; time = getSlotEndTime(time)) {
+  for (
+    let time = startTime.slice(0, 5);
+    time < end;
+    time = getSlotEndTime(time, INTERVIEW_SLOT_MINUTES)
+  ) {
     slotKeys.push(toSlotKey(date, time))
   }
 

@@ -37,25 +37,21 @@ type RecruitmentBoardHeader = Pick<
   'title' | 'badge' | 'description'
 >
 
-type RecruitmentBoardPositionOption<TPosition extends string> = {
-  value: TPosition
+type RecruitmentBoardPositionOption = {
+  value: string
   label: string
   count?: number
 }
 
-type RecruitmentBoardProps<
-  TStatus extends string,
-  TSort extends string,
-  TPosition extends string,
-> = {
+type RecruitmentBoardProps<TStatus extends string, TSort extends string> = {
   header: RecruitmentBoardHeader
   isHeaderSticky?: boolean
-  query: RecruitmentBoardQuery<TStatus, TSort, TPosition>
+  query: RecruitmentBoardQuery<TStatus, TSort>
   statusTabs: readonly RecruitmentBoardTab<TStatus>[]
   tabsLabel: string
   sortOptions: readonly { value: TSort; label: string }[]
   sortMenuSideOffset?: number
-  positionOptions?: readonly RecruitmentBoardPositionOption<TPosition>[]
+  positionOptions?: readonly RecruitmentBoardPositionOption[]
   canFilterPosition?: boolean
   isPending: boolean
   skeleton: ReactNode
@@ -65,14 +61,14 @@ type RecruitmentBoardProps<
   shouldHidePaginationWhilePending?: boolean
   getPageHref: (page: number) => Route
   // 페이지 초기화는 호출자 담당
-  onQueryChange: (change: RecruitmentBoardQueryChange<TStatus, TSort, TPosition>) => void
+  onQueryChange: (change: RecruitmentBoardQueryChange<TStatus, TSort>) => void
   onPageNavigate: (href: Route) => void
   children: ReactNode
   // Suspense fallback에서 조작 차단
   isPlaceholder?: boolean
 }
 
-function RecruitmentBoard<TStatus extends string, TSort extends string, TPosition extends string>({
+function RecruitmentBoard<TStatus extends string, TSort extends string>({
   header,
   isHeaderSticky = false,
   query,
@@ -93,7 +89,7 @@ function RecruitmentBoard<TStatus extends string, TSort extends string, TPositio
   onPageNavigate,
   children,
   isPlaceholder = false,
-}: RecruitmentBoardProps<TStatus, TSort, TPosition>) {
+}: RecruitmentBoardProps<TStatus, TSort>) {
   const {
     sectionRef,
     searchFieldRef,

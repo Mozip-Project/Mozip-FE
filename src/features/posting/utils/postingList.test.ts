@@ -53,11 +53,10 @@ describe('getPostingCardPhase', () => {
 })
 
 describe('getPostingCardPositionNames', () => {
-  it('null을 빼고 sortOrder 순으로 포지션 이름만 반환', () => {
+  it('sortOrder 순으로 포지션 이름만 반환', () => {
     expect(
       getPostingCardPositionNames([
         { id: 'position-2', name: '개발', sortOrder: 2 },
-        null,
         { id: 'position-1', name: '기획', sortOrder: 1 },
       ]),
     ).toEqual(['기획', '개발'])

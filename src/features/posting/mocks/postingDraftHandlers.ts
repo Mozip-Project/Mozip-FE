@@ -24,9 +24,6 @@ type PublishFieldError = {
   message: string
 }
 
-// 명세상 게시하면 최신순 맨 위
-const PUBLISHED_BUMP_RANK = 1
-
 // 저장 결과가 새로고침 전까지 유지되도록 메모리에 보관
 let drafts = new Map<string, DraftRecord>()
 let sequence = 0
@@ -237,7 +234,6 @@ function toManagedPosting(posting: PostingDraftFieldsFragment, publishedAt: stri
     docResultAt: null,
     finalResultAt: null,
     docResultConfirmedAt: null,
-    bumpRank: publishedAt ? PUBLISHED_BUMP_RANK : null,
   }
 }
 

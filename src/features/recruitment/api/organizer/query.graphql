@@ -29,12 +29,14 @@ query PostingApplications(
     page: $page
   ) {
     rows {
-      id
-      user {
-        name
-      }
-      position {
-        name
+      application {
+        id
+        user {
+          name
+        }
+        position {
+          name
+        }
       }
       docResult
       finalResult
@@ -230,8 +232,8 @@ query DocEvaluationSummary(
           id
           name
         }
-        docResult
       }
+      docResult
       rank
       averageScore
       opinionCounts {
@@ -270,9 +272,11 @@ query DocEvaluationSummary(
   }
 }
 
-mutation SetDocResult($applicationIds: [ID!]!, $result: DocResult!) {
-  setDocResult(applicationIds: $applicationIds, result: $result) {
-    id
+mutation SetDocResult($applicationId: ID!, $result: DocResult!) {
+  setDocResult(applicationId: $applicationId, result: $result) {
+    application {
+      id
+    }
     docResult
   }
 }
@@ -434,15 +438,16 @@ mutation GenerateInterviewTimetable($postingId: ID!) {
   }
 }
 
-mutation AddInterviewTrack($postingId: ID!, $date: Date!) {
-  addInterviewTrack(postingId: $postingId, date: $date) {
+mutation AddInterviewTrack($postingId: ID!) {
+  addInterviewTrack(postingId: $postingId) {
     ...InterviewTimetableFields
   }
 }
 
-mutation UpdateInterview($postingId: ID!, $interviewId: ID, $input: InterviewInput!) {
-  updateInterview(postingId: $postingId, interviewId: $interviewId, input: $input) {
-    ...TimetableInterviewFields
+# 응답은 타임테이블 전체, 새 칸의 id는 startAt·track으로 찾음
+mutation UpdateInterview($postingId: ID!, $input: InterviewInput!) {
+  updateInterview(postingId: $postingId, input: $input) {
+    ...InterviewTimetableFields
   }
 }
 
@@ -460,25 +465,21 @@ mutation CancelInterviewTimetableEdit($postingId: ID!) {
 
 mutation ConfirmInterviewTimetable($postingId: ID!) {
   confirmInterviewTimetable(postingId: $postingId) {
-    id
-    timetableConfirmedAt
+    confirmedAt
   }
 }
 
 fragment InterviewTimetableFields on InterviewTimetable {
   confirmedAt
-  isEditing
-  days {
-    date
-    trackCount
-    slots {
-      startAt
-      interviews {
-        ...TimetableInterviewFields
-      }
-    }
+  editing
+  trackCount
+  slots {
+    startAt
   }
-  unassigned {
+  interviews {
+    ...TimetableInterviewFields
+  }
+  unassignedApplicants {
     ...TimetableApplicationFields
   }
 }
@@ -525,21 +526,21 @@ query ApplicantOpinions($id: ID!) {
         id
       }
     }
-    docEvaluations {
+  }
+  docEvaluations(applicationId: $id) {
+    id
+    status
+    opinion
+    memo
+    submittedAt
+    member {
       id
-      status
-      opinion
-      memo
-      submittedAt
-      member {
+    }
+    scores {
+      question {
         id
       }
-      scores {
-        question {
-          id
-        }
-        score
-      }
+      score
     }
   }
 }

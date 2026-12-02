@@ -1,4 +1,5 @@
-import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/utils/organizationProfile'
+import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/types'
+import { getPostingDetailPath } from '@/features/posting/routes'
 import {
   POSTING_ACTIVITY_FIELDS,
   POSTING_ACTIVITY_TYPES,
@@ -11,7 +12,6 @@ import {
   type PostingSort,
 } from '@/features/posting/types'
 import { isAllFilterSelected } from '@/features/posting/utils/postingListQuery'
-import { getPostingDetailPath } from '@/features/posting/utils/postingRoutes'
 import type {
   OrganizationField,
   OrganizationType,
@@ -22,7 +22,6 @@ import type {
 import { getDaysBetween, getSeoulIsoDate } from '@/utils/date'
 
 type PostingCard = PostingsQuery['postings']['items'][number]
-type PostingCardPosition = NonNullable<PostingCard['positions'][number]>
 
 const POSTING_SORT_INPUT = {
   latest: 'LATEST',
@@ -94,12 +93,9 @@ function getPostingCardPhase(recruitEndAt: string, now: Date): PostingRecruitmen
   return { status: 'open', daysLeft: Math.max(daysLeft, 0) }
 }
 
-// 명세상 목록 안 값이 null일 수 있어 제외, 응답 순서 대신 sortOrder 순
+// 응답 순서 대신 sortOrder 순
 function getPostingCardPositionNames(positions: PostingCard['positions']) {
-  return positions
-    .filter((position): position is PostingCardPosition => position !== null)
-    .toSorted((a, b) => a.sortOrder - b.sortOrder)
-    .map((position) => position.name)
+  return positions.toSorted((a, b) => a.sortOrder - b.sortOrder).map((position) => position.name)
 }
 
 function toPostingListItem(card: PostingCard, now: Date): PostingListItem {

@@ -67,7 +67,6 @@ const BASE_RESPONSE = {
     fields: [],
     links: [],
   },
-  otherActivePostings: [],
 } satisfies PostingQuery['posting']
 
 describe('getPostingRecruitmentPhase', () => {
@@ -270,27 +269,16 @@ describe('toPostingDetail', () => {
     expect(detail.questions).toEqual([{ id: 'motivation', title: '지원 동기' }])
   })
 
-  it('단체 링크는 주소만, 다른 공고는 화면 이름으로 변환', () => {
+  it('단체 링크는 주소만 사용', () => {
     const detail = toPostingDetail({
       ...BASE_RESPONSE,
       organization: {
         ...BASE_RESPONSE.organization,
         links: [{ id: 'link', url: 'https://example.com' }],
       },
-      otherActivePostings: [
-        { id: 'other', title: '다른 모집', recruitStartAt: STARTS_AT, recruitEndAt: ENDS_AT },
-      ],
     })
 
     expect(detail.organization.links).toEqual(['https://example.com'])
-    expect(detail.organization.ongoingPostings).toEqual([
-      {
-        postingId: 'other',
-        title: '다른 모집',
-        recruitmentStartsAt: STARTS_AT,
-        recruitmentEndsAt: ENDS_AT,
-      },
-    ])
   })
 })
 

@@ -1,16 +1,13 @@
-import { EvaluationPanelHeader } from '@/features/recruitment/components/organizer/documentEvaluationPanel/evaluationPanelHeader'
+import { EvaluationPanelHeader } from '@/features/recruitment/components/organizer/documentEvaluation/documentEvaluationPanel/evaluationPanelHeader'
+import { DocumentEvaluationApplicationSkeleton } from '@/features/recruitment/components/organizer/documentEvaluationApplication/documentEvaluationApplicationSkeleton'
 import type { ReactNode } from 'react'
 
 // 상단 고정 영역 아래 고정(--sticky-offset: 고정 영역 높이 + 간격), 길면 입력 영역만 패널 안 스크롤
 const EVALUATION_PANEL_CLASS =
   'sticky-below-gnb flex max-h-[calc(100dvh-var(--sticky-top)-var(--sticky-offset)-var(--page-padding-bottom))] w-100 shrink-0 flex-col rounded-l border border-neutral-muted bg-layer-default [--sticky-offset:calc(var(--sticky-top-bar-height)+var(--spacing-gap-xl))]'
 
-const CARD_CLASS =
-  'flex flex-col gap-gap-l rounded-l border border-neutral-muted bg-layer-default p-padding-xl'
-
 // 화면 폭보다 많이 두고 넘치는 칩은 잘라 보이게
 const SKELETON_CHIP_KEYS = ['1', '2', '3', '4', '5', '6']
-const SKELETON_QUESTION_KEYS = ['first', 'second']
 const SKELETON_SCORE_KEYS = ['first', 'second']
 
 type SkeletonProps = {
@@ -40,27 +37,6 @@ function DocumentEvaluationChipStripSkeleton() {
           <span key={key} className="skeleton-bar h-12 w-50 shrink-0 rounded-m" />
         ))}
       </div>
-    </Skeleton>
-  )
-}
-
-// 지원자 정보 카드와 답변 카드 두 개 자리
-function DocumentEvaluationApplicationSkeleton() {
-  return (
-    <Skeleton label="지원서를 불러오는 중">
-      <div className={CARD_CLASS}>
-        <div className="flex items-center gap-gap-m">
-          <span className="skeleton-bar size-12 rounded-full" />
-          <span className="skeleton-bar h-6 w-40 rounded-full" />
-        </div>
-        <span className="skeleton-bar h-4 w-64 rounded-full" />
-      </div>
-      {SKELETON_QUESTION_KEYS.map((key) => (
-        <div key={key} className={CARD_CLASS}>
-          <span className="skeleton-bar h-6 w-3/4 rounded-full" />
-          <span className="skeleton-bar h-32 w-full rounded-m" />
-        </div>
-      ))}
     </Skeleton>
   )
 }
@@ -96,7 +72,6 @@ function DocumentEvaluationContentSkeleton() {
 }
 
 export {
-  DocumentEvaluationApplicationSkeleton,
   DocumentEvaluationChipStripSkeleton,
   DocumentEvaluationContentSkeleton,
   DocumentEvaluationPanelSkeleton,

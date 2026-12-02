@@ -6,8 +6,10 @@ import {
 } from '@/features/recruitment/schemas/applicationAnswerSchema'
 import {
   hasOverLimitTextAnswer,
+  hasUploadingFile,
   hasValidFileAnswer,
   isTextAnswerOverLimit,
+  replaceAnswerFile,
 } from './applicationAnswer'
 
 const BASE = { title: '문항', description: null, isRequired: true }
@@ -22,12 +24,9 @@ const AVAILABILITY_QUESTION = {
   id: 'interview-time',
   type: 'availability',
   interviewSlots: ['2026-10-21T13:00'],
+  interviewMinutes: 30,
 } satisfies PostingQuestion
 const QUESTIONS = [TEXT_QUESTION, AVAILABILITY_QUESTION]
-
-function createFile(name: string) {
-  return new File(['내용'], name, { type: 'application/pdf' })
-}
 
 describe('isTextAnswerOverLimit', () => {
   it('최대 글자 수까지는 넘지 않음, 이모지는 한 글자로 셈', () => {
@@ -42,7 +41,15 @@ describe('hasValidFileAnswer', () => {
 
   it('올린 파일이나 올바른 주소가 하나라도 있으면 답변으로 셈', () => {
     const withFile: FileAnswer = {
-      files: [{ id: '1', file: createFile('a.pdf'), rejection: null }],
+      files: [
+        {
+          id: '1',
+          name: 'a.pdf',
+          size: 10,
+          status: 'uploaded',
+          fileKey: 'application-attachment/a.pdf',
+        },
+      ],
       links: [],
     }
     const withLink: FileAnswer = { files: [], links: [{ id: '1', url: 'behance.net/mozip' }] }
@@ -51,10 +58,15 @@ describe('hasValidFileAnswer', () => {
     expect(hasValidFileAnswer(withLink, RULE)).toBe(true)
   })
 
-  it('올리지 못한 파일·잘못된 주소만 있으면 답변이 아님', () => {
+  it('올리는 중·올리지 못한 파일, 잘못된 주소만 있으면 답변이 아님', () => {
     const answer: FileAnswer = {
-      files: [{ id: '1', file: createFile('a.pdf'), rejection: 'oversized' }],
-      links: [{ id: '2', url: 'behance mozip' }],
+      files: [
+        { id: '1', name: 'a.pdf', size: 10, status: 'rejected', rejection: 'oversized' },
+        { id: '2', name: 'b.pdf', size: 10, status: 'uploading' },
+        { id: '3', name: 'c.pdf', size: 10, status: 'uploadFailed' },
+        { id: '4', name: 'd.pdf', size: 10, status: 'selected' },
+      ],
+      links: [{ id: '5', url: 'behance mozip' }],
     }
 
     expect(hasValidFileAnswer(answer, RULE)).toBe(false)
@@ -80,5 +92,52 @@ describe('hasOverLimitTextAnswer', () => {
     values.texts.motivation = '가나다라마바'
 
     expect(hasOverLimitTextAnswer(QUESTIONS, values)).toBe(true)
+  })
+})
+
+describe('hasUploadingFile', () => {
+  const FILE_QUESTION = {
+    ...BASE,
+    id: 'portfolio',
+    type: 'file',
+    acceptsFile: true,
+    acceptsLink: true,
+    fileTypes: ['pdf'],
+  } satisfies PostingQuestion
+
+  it('고른 문항 중 올리는 중인 파일이 있으면 true, 선택 문항도 포함', () => {
+    const values = createEmptyApplicationAnswers([FILE_QUESTION])
+    values.files.portfolio = {
+      files: [{ id: '1', name: 'a.pdf', size: 10, status: 'uploading' }],
+      links: [],
+    }
+
+    expect(hasUploadingFile([{ ...FILE_QUESTION, isRequired: false }], values)).toBe(true)
+    expect(hasUploadingFile([TEXT_QUESTION], values)).toBe(false)
+  })
+})
+
+describe('replaceAnswerFile', () => {
+  const ANSWER: FileAnswer = {
+    files: [{ id: '1', name: 'a.pdf', size: 10, status: 'uploading' }],
+    links: [{ id: '2', url: 'behance.net/mozip' }],
+  }
+
+  it('같은 id 파일만 바꾸고 링크는 그대로', () => {
+    const uploaded = {
+      id: '1',
+      name: 'a.pdf',
+      size: 10,
+      status: 'uploaded',
+      fileKey: 'application-attachment/a.pdf',
+    } as const
+
+    expect(replaceAnswerFile(ANSWER, uploaded)).toEqual({ ...ANSWER, files: [uploaded] })
+  })
+
+  it('그 사이 삭제한 파일이면 null', () => {
+    expect(
+      replaceAnswerFile(ANSWER, { id: '9', name: 'b.pdf', size: 10, status: 'uploadFailed' }),
+    ).toBeNull()
   })
 })

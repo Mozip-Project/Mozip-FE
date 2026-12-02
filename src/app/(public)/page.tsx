@@ -1,8 +1,8 @@
 import { Suspense } from 'react'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
-import { PostingListBoard } from '@/features/posting/components/postingList/postingListBoard'
-import { PostingListHeader } from '@/features/posting/components/postingList/postingListHeader'
-import { PostingListQueryProvider } from '@/features/posting/components/postingList/postingListQueryContext'
+import { PostingListBoard } from '@/features/posting/components/applicant/postingList/postingListBoard'
+import { PostingListHeader } from '@/features/posting/components/applicant/postingList/postingListHeader'
+import { PostingListQueryProvider } from '@/features/posting/components/applicant/postingList/postingListQueryContext'
 
 const PAGE_TITLE = '전체 공고'
 

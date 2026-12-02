@@ -6,9 +6,12 @@ import { formatRemainingTime } from '@/utils/date'
 import { formatPhoneNumber } from '@/utils/phone'
 import type { ChangeEvent } from 'react'
 
-const VERIFICATION_DURATION_SECONDS = 180
+// 서버 requestPhoneChange 설명의 인증번호 유효 시간(5분)
+const VERIFICATION_DURATION_SECONDS = 300
 const CODE_SENT_MESSAGE = '인증번호가 발송되었습니다.'
 const VERIFIED_MESSAGE = '인증이 완료되었습니다.'
+// TODO: 서버는 불일치·만료를 false로만 알려 문구 디자인 확인 필요
+const CODE_MISMATCH_MESSAGE = '인증번호가 일치하지 않거나 만료되었습니다.'
 
 type UsePhoneVerificationOptions = {
   control: Control<AccountEditValues>
@@ -37,9 +40,12 @@ function usePhoneVerification({ control, isVerified, onVerified }: UsePhoneVerif
   const phoneErrorMessage = verification.sendError
     ? getServerErrorMessage(verification.sendError)
     : undefined
-  const codeErrorMessage = verification.verifyError
-    ? getServerErrorMessage(verification.verifyError)
-    : undefined
+  let codeErrorMessage: string | undefined
+  if (verification.verifyError) {
+    codeErrorMessage = getServerErrorMessage(verification.verifyError)
+  } else if (verification.isCodeMismatch) {
+    codeErrorMessage = CODE_MISMATCH_MESSAGE
+  }
   const phoneHelper = phoneErrorMessage ?? (verification.isCodeSent ? CODE_SENT_MESSAGE : undefined)
   const codeError = codeErrorMessage ?? codeState.error?.message
   const remainingTimeMessage = verification.canEnterCode

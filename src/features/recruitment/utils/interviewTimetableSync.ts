@@ -1,12 +1,17 @@
-import type { InterviewTimetable, TimetableInterview } from '@/features/recruitment/types'
+import type {
+  InterviewTimetable,
+  TimetableInterview,
+  TimetableSlot,
+} from '@/features/recruitment/types/interviewTimetable'
 import type { InterviewInput } from '@/gql/graphql'
 import { toSeoulDateTime } from '@/utils/date'
 
 // 화면에서 바꾼 결과를 서버 호출로 옮긴 것, create의 localId는 화면에서 만든 임시 id
+// create의 slot은 응답(타임테이블 전체)에서 새 칸 id를 찾는 자리
 type TimetableOperation =
-  | { type: 'addTrack'; date: string }
+  | { type: 'addTrack' }
   | { type: 'update'; interviewId: string; input: InterviewInput }
-  | { type: 'create'; localId: string; input: InterviewInput }
+  | { type: 'create'; localId: string; slot: TimetableSlot; input: InterviewInput }
 
 function hasSameIds(a: string[], b: string[]) {
   return a.length === b.length && a.every((id) => b.includes(id))
@@ -48,13 +53,10 @@ function getTimetableOperations(
   prev: InterviewTimetable,
   next: InterviewTimetable,
 ): TimetableOperation[] {
-  const addTracks = next.days.flatMap(({ date, trackCount }) => {
-    const prevTrackCount = prev.days.find((day) => day.date === date)?.trackCount ?? trackCount
-    return Array.from({ length: Math.max(trackCount - prevTrackCount, 0) }, () => ({
-      type: 'addTrack' as const,
-      date,
-    }))
-  })
+  const addTracks = Array.from(
+    { length: Math.max(next.trackCount - prev.trackCount, 0) },
+    (): TimetableOperation => ({ type: 'addTrack' }),
+  )
 
   const nextById = new Map(next.interviews.map((interview) => [interview.id, interview]))
   const prevById = new Map(prev.interviews.map((interview) => [interview.id, interview]))
@@ -75,7 +77,15 @@ function getTimetableOperations(
   const arrivals = next.interviews.flatMap((nextInterview): TimetableOperation[] => {
     const prevInterview = prevById.get(nextInterview.id)
     if (!prevInterview || !isSameSlot(prevInterview, nextInterview)) {
-      return [{ type: 'create', localId: nextInterview.id, input: toCreateInput(nextInterview) }]
+      const { date, time, track } = nextInterview
+      return [
+        {
+          type: 'create',
+          localId: nextInterview.id,
+          slot: { date, time, track },
+          input: toCreateInput(nextInterview),
+        },
+      ]
     }
     const input = getChangedInput(prevInterview, nextInterview)
     return input ? [{ type: 'update', interviewId: nextInterview.id, input }] : []
