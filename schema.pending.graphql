@@ -13,19 +13,6 @@ extend type Mutation {
   bumpPosting(id: ID!): Posting!
 }
 
-# 계정: 학교 인증 내역, 11/20 스키마의 SchoolVerification 중 화면이 쓰는 필드만
-extend type Me {
-  "승인된 인증. email이 인증 이메일, 재학증명서면 null"
-  schoolVerification: SchoolVerification
-}
-
-type SchoolVerification {
-  school: School
-  "목록에 없는 학교 직접 입력"
-  schoolName: String
-  email: String
-}
-
 # 결과 안내: 명세의 변수 목록, 서버 미구현
 extend type ResultMessagePanel {
   "NAME, POSITION + 합격자 패널이고 면접 공고 타임테이블 확정이면 INTERVIEW_* 3개"

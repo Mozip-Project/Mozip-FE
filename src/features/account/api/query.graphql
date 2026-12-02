@@ -56,13 +56,7 @@ fragment MyAccountFields on Me {
   school {
     name
   }
-  schoolVerification {
-    schoolName
-    email
-    school {
-      name
-    }
-  }
+  schoolEmail
   memberships {
     id
     role

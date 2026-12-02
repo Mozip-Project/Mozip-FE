@@ -8,11 +8,7 @@ const ACCOUNT: MyAccountFieldsFragment = {
   name: '김모집',
   profileImageUrl: null,
   school: { name: '모집대학교' },
-  schoolVerification: {
-    schoolName: null,
-    email: 'mozip@mozip.ac.kr',
-    school: { name: '모집대학교' },
-  },
+  schoolEmail: 'mozip@mozip.ac.kr',
   memberships: [
     {
       id: 'member-1',
@@ -60,28 +56,15 @@ describe('toAccountSettings', () => {
     expect(toAccountSettings({ ...ACCOUNT, memberships: [] }).organizations).toEqual([])
   })
 
-  it('목록에 있는 학교로 인증하면 학교 이름과 인증 이메일 사용', () => {
+  it('인증 학교 이름과 인증 메일 사용', () => {
     expect(toAccountSettings(ACCOUNT).schoolVerification).toEqual({
       schoolName: '모집대학교',
       email: 'mozip@mozip.ac.kr',
     })
   })
 
-  it('직접 입력한 학교의 재학증명서가 승인되면 입력한 이름과 이메일 null', () => {
-    const account: MyAccountFieldsFragment = {
-      ...ACCOUNT,
-      school: null,
-      schoolVerification: { schoolName: '직접입력대학교', email: null, school: null },
-    }
-
-    expect(toAccountSettings(account).schoolVerification).toEqual({
-      schoolName: '직접입력대학교',
-      email: null,
-    })
-  })
-
   it('인증 값이 비어 오면 학교 이름 빈칸, 이메일 null', () => {
-    const account: MyAccountFieldsFragment = { ...ACCOUNT, school: null, schoolVerification: null }
+    const account: MyAccountFieldsFragment = { ...ACCOUNT, school: null, schoolEmail: null }
 
     expect(toAccountSettings(account).schoolVerification).toEqual({ schoolName: '', email: null })
   })
