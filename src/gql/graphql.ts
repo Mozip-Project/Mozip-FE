@@ -77,6 +77,8 @@ export type CreateOrganizationInput = {
   email: string;
   name: string;
   noTeam?: boolean;
+  /** 개발 서버에서 proofFileUrl 대신 받음, schema:pull 후 삭제. 파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey */
+  proofFileKey?: string | null | undefined;
   proofFileUrl?: string | null | undefined;
   proofLink?: string | null | undefined;
   /** 교내면 필수, 연합이면 넣으면 COMMON_400 (reason SCHOOL_NOT_ALLOWED) */
@@ -400,7 +402,8 @@ export type ResubmitOrganizationInput = {
   /** 저장된 단체 메일과 같으면 다시 인증하지 않음, 바꾸면 verifyOrganizationEmail로 인증해야 함(아니면 COMMON_400 EMAIL_NOT_VERIFIED) */
   email: string;
   name: string;
-  proofFileUrl?: string | null | undefined;
+  /** 파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey */
+  proofFileKey?: string | null | undefined;
   proofLink?: string | null | undefined;
   /** 교내면 필수, 연합이면 넣으면 COMMON_400(SCHOOL_NOT_ALLOWED) */
   schoolId?: string | number | null | undefined;

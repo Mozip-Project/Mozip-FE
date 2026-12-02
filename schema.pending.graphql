@@ -116,7 +116,8 @@ input ResubmitOrganizationInput {
   "교내면 필수, 연합이면 넣으면 COMMON_400(SCHOOL_NOT_ALLOWED)"
   schoolId: ID
   proofLink: String
-  proofFileUrl: String
+  "파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey"
+  proofFileKey: String
   "저장된 단체 메일과 같으면 다시 인증하지 않음, 바꾸면 verifyOrganizationEmail로 인증해야 함(아니면 COMMON_400 EMAIL_NOT_VERIFIED)"
   email: String!
 }
@@ -127,6 +128,8 @@ extend type Organization {
 }
 
 extend input CreateOrganizationInput {
+  "개발 서버에서 proofFileUrl 대신 받음, schema:pull 후 삭제. 파일 업로드 URL 발급(purpose=ORG_PROOF)으로 받은 fileKey"
+  proofFileKey: String
   "10분 안에 인증한 메일, 아니면 COMMON_400(EMAIL_NOT_VERIFIED). 다른 단체가 쓰는 메일 ORG_409(EMAIL_ALREADY_USED)"
   email: String!
 }

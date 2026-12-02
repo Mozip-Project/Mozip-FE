@@ -25,16 +25,14 @@ type CompletionValues = Pick<
 function isCertificationComplete({ verifiedEmail, proofLink, proofFile }: CompletionValues) {
   const hasValidLink = proofLink.trim() !== '' && isValidLinkInput(proofLink)
   // 올리는 중이면 끝날 때까지 심사 요청 불가
-  const hasValidFile = getProofFileUrl(proofFile) !== null
+  const hasValidFile = proofFile?.status === 'uploaded' || proofFile?.status === 'saved'
   return verifiedEmail !== null && (hasValidLink || hasValidFile)
 }
 
-// 다 올렸거나 이전에 올려 둔 파일만 보냄
-function getProofFileUrl(proofFile: OrganizationProofFile | null) {
-  if (proofFile?.status === 'uploaded' || proofFile?.status === 'saved') {
-    return proofFile.fileUrl
-  }
-  return null
+// 새로 다 올린 파일의 키만 보냄
+// TODO: 이전에 올려 둔 파일을 그대로 다시 신청할 때 보낼 값 백엔드 확인 필요(조회에 키가 없음)
+function getProofFileKey(proofFile: OrganizationProofFile | null) {
+  return proofFile?.status === 'uploaded' ? proofFile.fileKey : null
 }
 
 // 단체 설정 링크와 같이 스킴이 없으면 https://를 붙여 보냄
@@ -49,7 +47,7 @@ function toProofLink(proofLink: string) {
 type RegisterInputSource = {
   values: OrganizationRegisterValues
   schoolId: string | null
-  proofFileUrl: string | null
+  proofFileKey: string | null
 }
 
 // 교내만 학교를 보내고 연합은 학교를 넣으면 서버가 거절
@@ -58,7 +56,7 @@ type RegisterInputSource = {
 function toResubmitOrganizationInput({
   values,
   schoolId,
-  proofFileUrl,
+  proofFileKey,
 }: RegisterInputSource): ResubmitOrganizationInput | null {
   const { name, type, scope, proofLink, verifiedEmail } = values
   if (type === null || scope === null || verifiedEmail === null) {
@@ -73,7 +71,7 @@ function toResubmitOrganizationInput({
     scope,
     schoolId: scope === 'CAMPUS' ? schoolId : null,
     proofLink: toProofLink(proofLink),
-    proofFileUrl,
+    proofFileKey,
     email: verifiedEmail,
   }
 }
@@ -106,7 +104,6 @@ function toRejectedRegisterValues(organization: RejectedOrganization): Organizat
           id: proofFileUrl,
           status: 'saved',
           name: getFileNameFromUrl(proofFileUrl) ?? SAVED_PROOF_FILE_NAME,
-          fileUrl: proofFileUrl,
         }
       : null,
   }
@@ -131,7 +128,7 @@ function getOrganizationEmailError(error: unknown): OrganizationEmailError | nul
 
 export {
   getOrganizationEmailError,
-  getProofFileUrl,
+  getProofFileKey,
   isCertificationComplete,
   toCreateOrganizationInput,
   toRejectedRegisterValues,

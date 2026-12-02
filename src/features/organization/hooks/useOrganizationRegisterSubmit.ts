@@ -9,7 +9,7 @@ import type {
 } from '@/features/organization/types'
 import {
   getOrganizationEmailError,
-  getProofFileUrl,
+  getProofFileKey,
   toCreateOrganizationInput,
   toResubmitOrganizationInput,
 } from '@/features/organization/utils/organizationRegister'
@@ -65,7 +65,7 @@ function useOrganizationRegisterSubmit({
     const source = {
       values,
       schoolId: school?.id ?? null,
-      proofFileUrl: getProofFileUrl(values.proofFile),
+      proofFileKey: getProofFileKey(values.proofFile),
     }
 
     if (rejectedOrganizationId) {

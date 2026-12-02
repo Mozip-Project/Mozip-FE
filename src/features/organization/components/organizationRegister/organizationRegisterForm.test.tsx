@@ -20,7 +20,7 @@ import type {
   ResubmitOrganizationMutationVariables,
 } from '@/gql/graphql'
 import {
-  getUploadedFileUrl,
+  orgProofUploadHandlers,
   resetUploadedFiles,
   STORAGE_CORS_HEADERS,
 } from '@/mocks/fileUploadHandlers'
@@ -43,6 +43,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   server.use(
+    ...orgProofUploadHandlers,
     graphqlApi.query<RegisterOrganizationSchoolQuery, RegisterOrganizationSchoolQueryVariables>(
       'RegisterOrganizationSchool',
       () => HttpResponse.json({ data: { me: { school: SCHOOL } } }),
@@ -412,9 +413,7 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
 
     await user.click(submitButton)
     await vi.waitFor(() => expect(requestedInputs).toHaveLength(1))
-    expect(requestedInputs[0]?.proofFileUrl).toBe(
-      getUploadedFileUrl('organization_proof/mock-1.pdf'),
-    )
+    expect(requestedInputs[0]?.proofFileKey).toBe('org_proof/mock-1.pdf')
   })
 
   it('올리는 중에 X를 누르면 업로드를 취소하고 줄을 지운다', async () => {
@@ -546,7 +545,7 @@ describe('OrganizationRegisterForm 반려 후 재등록', () => {
       name: 'UXUX',
       email: 'uxux@gmail.com',
       proofLink: 'https://instagram.com/uxux',
-      proofFileUrl: REJECTED_ORGANIZATION.proofFileUrl,
+      proofFileKey: null,
     })
     expect(requests[0]?.input).not.toHaveProperty('noTeam')
   })

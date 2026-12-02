@@ -30,8 +30,7 @@ const UPLOAD_LIMIT_BY_PURPOSE = {
   ENROLLMENT_CERT: { acceptedTypes: [...IMAGE_TYPES, PDF_TYPE], maxSizeBytes: 10 * MB },
   // 백엔드 미정, 정보 수정 화면의 사진 선택 기준(PNG·JPG, 10MB)으로 가정
   PROFILE_IMAGE: { acceptedTypes: IMAGE_TYPES, maxSizeBytes: 10 * MB },
-  // 백엔드 미정, 단체 등록 화면 기준(PDF·JPG·PNG, 10MB)으로 가정
-  ORGANIZATION_PROOF: { acceptedTypes: [PDF_TYPE, ...IMAGE_TYPES], maxSizeBytes: 10 * MB },
+  ORG_PROOF: { acceptedTypes: [PDF_TYPE, ...IMAGE_TYPES], maxSizeBytes: 10 * MB },
   // 명세 초안 값
   APPLICATION_ATTACHMENT: { acceptedTypes: [PDF_TYPE], maxSizeBytes: 20 * MB },
 } satisfies Record<FileUploadPurpose, UploadLimit>
@@ -115,9 +114,10 @@ function createFileUploadHandlers(mockedPurposes: readonly FileUploadPurpose[]) 
   ]
 }
 
-// 단체 로고·공고 이미지·지원서 첨부는 단체·공고·지원서 API와 함께 실서버로 보냄
+// 단체 로고·증빙·공고 이미지·지원서 첨부는 단체·공고·지원서 API와 함께 실서버로 보냄
 const SERVER_UPLOAD_PURPOSES: readonly FileUploadPurpose[] = [
   'ORG_LOGO',
+  'ORG_PROOF',
   'POSTING_IMAGE',
   'APPLICATION_ATTACHMENT',
 ]
@@ -129,6 +129,8 @@ const fileUploadHandlers = createFileUploadHandlers(
 const profileImageUploadHandlers = createFileUploadHandlers(['PROFILE_IMAGE'])
 // 로고 업로드가 필요한 테스트에서 server.use로 붙임
 const orgLogoUploadHandlers = createFileUploadHandlers(['ORG_LOGO'])
+// 단체 증빙 업로드가 필요한 테스트에서 server.use로 붙임
+const orgProofUploadHandlers = createFileUploadHandlers(['ORG_PROOF'])
 // 공고 이미지 업로드가 필요한 테스트에서 server.use로 붙임
 const postingImageUploadHandlers = createFileUploadHandlers(['POSTING_IMAGE'])
 
@@ -137,6 +139,7 @@ export {
   fileUploadHandlers,
   getUploadedFileUrl,
   orgLogoUploadHandlers,
+  orgProofUploadHandlers,
   postingImageUploadHandlers,
   profileImageUploadHandlers,
   resetUploadedFiles,

@@ -40,12 +40,12 @@ function useProofFileUpload({ getValues, setValue }: UseProofFileUploadOptions) 
     abortControllerRef.current = abortController
     setProofFile({ id, file, status: 'uploading', progressPercent: 0 })
 
-    uploadFile(file, 'ORGANIZATION_PROOF', {
+    uploadFile(file, 'ORG_PROOF', {
       signal: abortController.signal,
       onProgress: (progressPercent) =>
         updateIfCurrent(id, { id, file, status: 'uploading', progressPercent }),
     }).then(
-      ({ fileUrl }) => updateIfCurrent(id, { id, file, status: 'uploaded', fileUrl }),
+      ({ fileKey }) => updateIfCurrent(id, { id, file, status: 'uploaded', fileKey }),
       () => {
         if (!abortController.signal.aborted) {
           updateIfCurrent(id, { id, file, status: 'failed' })

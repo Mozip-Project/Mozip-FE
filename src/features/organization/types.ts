@@ -49,9 +49,9 @@ type OrganizationProofFile =
   | { id: string; file: File; status: 'rejected'; rejection: FileRejection }
   | { id: string; file: File; status: 'uploading'; progressPercent: number }
   | { id: string; file: File; status: 'failed' }
-  | { id: string; file: File; status: 'uploaded'; fileUrl: string }
+  | { id: string; file: File; status: 'uploaded'; fileKey: string }
   // 반려 후 재등록에서 이전에 올려 둔 파일, 이름은 주소에서 읽음
-  | { id: string; status: 'saved'; name: string; fileUrl: string }
+  | { id: string; status: 'saved'; name: string }
 
 // 새 단체 등록 입력값, 고르기 전·인증 전은 null
 type OrganizationRegisterValues = {

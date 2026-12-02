@@ -29,7 +29,7 @@ const UPLOADED_FILE = {
   id: 'file-1',
   file: PDF_FILE,
   status: 'uploaded',
-  fileUrl: 'https://files.test/proof.pdf',
+  fileKey: 'org_proof/proof.pdf',
 } satisfies OrganizationProofFile
 
 describe('isCertificationComplete', () => {
@@ -43,7 +43,6 @@ describe('isCertificationComplete', () => {
           id: 'saved',
           status: 'saved',
           name: '증빙.pdf',
-          fileUrl: 'https://files.test/증빙.pdf',
         },
       }),
     ).toBe(true)
@@ -84,7 +83,7 @@ describe('toCreateOrganizationInput', () => {
       toCreateOrganizationInput({
         values: { ...VALUES, proofLink: ' instagram.com/uxux ' },
         schoolId: '7',
-        proofFileUrl: null,
+        proofFileKey: null,
       }),
     ).toEqual({
       name: 'UXUX',
@@ -93,7 +92,7 @@ describe('toCreateOrganizationInput', () => {
       schoolId: '7',
       noTeam: false,
       proofLink: 'https://instagram.com/uxux',
-      proofFileUrl: null,
+      proofFileKey: null,
       email: 'uxux@skku.edu',
     })
   })
@@ -103,32 +102,32 @@ describe('toCreateOrganizationInput', () => {
       toCreateOrganizationInput({
         values: { ...VALUES, scope: 'UNION', proofLink: '엥' },
         schoolId: '7',
-        proofFileUrl: 'https://files.test/proof.pdf',
+        proofFileKey: 'org_proof/proof.pdf',
       }),
     ).toMatchObject({
       scope: 'UNION',
       schoolId: null,
       proofLink: null,
-      proofFileUrl: 'https://files.test/proof.pdf',
+      proofFileKey: 'org_proof/proof.pdf',
     })
   })
 
   it('교내인데 학교를 모르거나 유형·범위·인증한 메일이 없으면 만들지 않음', () => {
-    expect(toCreateOrganizationInput({ values: VALUES, schoolId: null, proofFileUrl: null })).toBe(
+    expect(toCreateOrganizationInput({ values: VALUES, schoolId: null, proofFileKey: null })).toBe(
       null,
     )
     expect(
       toCreateOrganizationInput({
         values: { ...VALUES, type: null },
         schoolId: '7',
-        proofFileUrl: null,
+        proofFileKey: null,
       }),
     ).toBe(null)
     expect(
       toCreateOrganizationInput({
         values: { ...VALUES, verifiedEmail: null },
         schoolId: '7',
-        proofFileUrl: null,
+        proofFileKey: null,
       }),
     ).toBe(null)
   })
@@ -159,7 +158,7 @@ describe('toResubmitOrganizationInput', () => {
     const input = toResubmitOrganizationInput({
       values: VALUES,
       schoolId: '7',
-      proofFileUrl: 'https://files.test/proof.pdf',
+      proofFileKey: 'org_proof/proof.pdf',
     })
     expect(input).toMatchObject({ name: 'UXUX', schoolId: '7', email: 'uxux@skku.edu' })
     expect(input).not.toHaveProperty('noTeam')
@@ -190,7 +189,6 @@ describe('toRejectedRegisterValues', () => {
         id: REJECTED.proofFileUrl,
         status: 'saved',
         name: 'UXUX 등록증.pdf',
-        fileUrl: REJECTED.proofFileUrl,
       },
     })
   })
