@@ -337,10 +337,12 @@ async function getOrGenerateInterviewTimetable(postingId: string) {
   return isNotGenerated ? generateInterviewTimetable(postingId) : timetable
 }
 
+// 화면이 첫 응답으로 상태를 만들고 이후 재조회를 따르지 않아, 들어올 때마다 새로 받음
 function useInterviewTimetableQuery(postingId: string) {
   return useQuery({
     queryKey: recruitmentKeys.interviewTimetable(postingId),
     queryFn: () => getOrGenerateInterviewTimetable(postingId),
+    refetchOnMount: 'always',
   })
 }
 
