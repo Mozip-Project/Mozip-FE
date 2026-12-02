@@ -655,19 +655,19 @@ export type MyOrganizationReviewsQueryVariables = Exact<{ [key: string]: never; 
 
 export type MyOrganizationReviewsQuery = { me: { memberships: Array<{ role: MemberRole, organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, email: string | null, reviewStatus: ReviewStatus, createdAt: string, school: { name: string } | null } }> } };
 
-export type OrganizationOpeningNoticeSeenQueryVariables = Exact<{
+export type OrganizationApprovalNoticeQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type OrganizationApprovalNoticeQuery = { organization: { id: string, approvalNoticeSeenAt: string | null } };
+
+export type MarkApprovalNoticeSeenMutationVariables = Exact<{
   organizationId: string | number;
 }>;
 
 
-export type OrganizationOpeningNoticeSeenQuery = { organizationOpeningNoticeSeen: boolean };
-
-export type MarkOrganizationOpeningNoticeSeenMutationVariables = Exact<{
-  organizationId: string | number;
-}>;
-
-
-export type MarkOrganizationOpeningNoticeSeenMutation = { markOrganizationOpeningNoticeSeen: boolean };
+export type MarkApprovalNoticeSeenMutation = { markApprovalNoticeSeen: boolean };
 
 export type OrganizationOpeningQueryVariables = Exact<{
   id: string | number;
@@ -1827,16 +1827,19 @@ export const MyOrganizationReviewsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<MyOrganizationReviewsQuery, MyOrganizationReviewsQueryVariables>;
-export const OrganizationOpeningNoticeSeenDocument = new TypedDocumentString(`
-    query OrganizationOpeningNoticeSeen($organizationId: ID!) {
-  organizationOpeningNoticeSeen(organizationId: $organizationId)
+export const OrganizationApprovalNoticeDocument = new TypedDocumentString(`
+    query OrganizationApprovalNotice($id: ID!) {
+  organization(id: $id) {
+    id
+    approvalNoticeSeenAt
+  }
 }
-    `) as unknown as TypedDocumentString<OrganizationOpeningNoticeSeenQuery, OrganizationOpeningNoticeSeenQueryVariables>;
-export const MarkOrganizationOpeningNoticeSeenDocument = new TypedDocumentString(`
-    mutation MarkOrganizationOpeningNoticeSeen($organizationId: ID!) {
-  markOrganizationOpeningNoticeSeen(organizationId: $organizationId)
+    `) as unknown as TypedDocumentString<OrganizationApprovalNoticeQuery, OrganizationApprovalNoticeQueryVariables>;
+export const MarkApprovalNoticeSeenDocument = new TypedDocumentString(`
+    mutation MarkApprovalNoticeSeen($organizationId: ID!) {
+  markApprovalNoticeSeen(organizationId: $organizationId)
 }
-    `) as unknown as TypedDocumentString<MarkOrganizationOpeningNoticeSeenMutation, MarkOrganizationOpeningNoticeSeenMutationVariables>;
+    `) as unknown as TypedDocumentString<MarkApprovalNoticeSeenMutation, MarkApprovalNoticeSeenMutationVariables>;
 export const OrganizationOpeningDocument = new TypedDocumentString(`
     query OrganizationOpening($id: ID!) {
   organization(id: $id) {

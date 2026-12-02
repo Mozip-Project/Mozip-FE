@@ -1,12 +1,12 @@
 import {
   CreateOrganizationDocument,
   KeywordSuggestionsDocument,
-  MarkOrganizationOpeningNoticeSeenDocument,
+  MarkApprovalNoticeSeenDocument,
   MyOrganizationReviewsDocument,
   OrganizationMembersDocument,
   OrganizationNameAvailableDocument,
+  OrganizationApprovalNoticeDocument,
   OrganizationOpeningDocument,
-  OrganizationOpeningNoticeSeenDocument,
   OrganizationProfileDocument,
   RegisterOrganizationSchoolDocument,
   RequestOrganizationEmailVerificationDocument,
@@ -63,14 +63,15 @@ async function getOrganizationOpening(organizationId: string) {
   return data.organization
 }
 
-async function getOrganizationOpeningNoticeSeen(organizationId: string) {
-  const data = await requestGraphQL(OrganizationOpeningNoticeSeenDocument, { organizationId })
-  return data.organizationOpeningNoticeSeen
+// 개설 완료 안내를 처음 본 시각, 안 봤으면 null
+async function getApprovalNoticeSeenAt(organizationId: string) {
+  const data = await requestGraphQL(OrganizationApprovalNoticeDocument, { id: organizationId })
+  return data.organization.approvalNoticeSeenAt ?? null
 }
 
-async function markOrganizationOpeningNoticeSeen(organizationId: string) {
-  const data = await requestGraphQL(MarkOrganizationOpeningNoticeSeenDocument, { organizationId })
-  return data.markOrganizationOpeningNoticeSeen
+async function markApprovalNoticeSeen(organizationId: string) {
+  const data = await requestGraphQL(MarkApprovalNoticeSeenDocument, { organizationId })
+  return data.markApprovalNoticeSeen
 }
 
 // 같은 이름의 단체가 없으면 true
@@ -96,15 +97,15 @@ async function createOrganization(input: CreateOrganizationInput) {
 
 export {
   createOrganization,
+  getApprovalNoticeSeenAt,
   getKeywordSuggestions,
   getMyOrganizationReviews,
   getOrganization,
   getOrganizationMembers,
   getOrganizationNameAvailable,
   getOrganizationOpening,
-  getOrganizationOpeningNoticeSeen,
   getRegisterOrganizationSchool,
-  markOrganizationOpeningNoticeSeen,
+  markApprovalNoticeSeen,
   requestOrganizationEmailVerification,
   updateOrganization,
   updateOrganizationLogo,

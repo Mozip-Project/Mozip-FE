@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/Badge/badge'
 import { Button } from '@/components/ui/Button/button'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import {
-  useMarkOrganizationOpeningNoticeSeenMutation,
+  useMarkApprovalNoticeSeenMutation,
   useOrganizationOpeningQuery,
 } from '@/features/organization/api/queries'
 import { COMING_SOON_TOAST, useToast } from '@/providers/toastProvider'
@@ -29,7 +29,7 @@ type OrganizationOpeningProps = {
 // 승인 후 운영진 홈에 처음 들어왔을 때 한 번만 보여 주는 개설 완료 안내
 function OrganizationOpening({ organizationId }: OrganizationOpeningProps) {
   const { data: organization, isError, refetch } = useOrganizationOpeningQuery(organizationId)
-  const { mutate: markSeen } = useMarkOrganizationOpeningNoticeSeenMutation()
+  const { mutate: markSeen } = useMarkApprovalNoticeSeenMutation()
   const { showToast } = useToast()
 
   // 화면이 뜬 순간 본 것으로 기록, 다음에 들어오면 운영진 홈

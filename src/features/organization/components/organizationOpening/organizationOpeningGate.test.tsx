@@ -71,7 +71,7 @@ describe('OrganizationOpeningGate', () => {
 
     // 뜬 순간 본 것으로 기록되는지 다시 들어와 확인
     await vi.waitFor(() =>
-      expect(localStorage.getItem('mozip-mock-opening-notice-seen')).toContain(
+      expect(localStorage.getItem('mozip-mock-approval-notice-seen')).toContain(
         MOCK_ORGANIZATION_ID,
       ),
     )

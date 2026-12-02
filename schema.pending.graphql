@@ -91,19 +91,22 @@ extend type Recipient {
 
 # 단체 등록: 단체 메일 인증·email은 백엔드 PR #164(머지 전), 나머지는 서버·명세 없는 프론트 가정
 extend type Query {
-  "프론트 가정(서버 없음, 백엔드 요청 중): 승인 후 개설 완료 안내를 이미 봤으면 true"
-  organizationOpeningNoticeSeen(organizationId: ID!): Boolean!
   "백엔드 PR #164(머지 전). 앞뒤 공백 빼고 대소문자 무시해 심사 중·승인 단체와 비교, 겹치면 false. 반려 단체 이름은 true, 비었거나 50자 넘으면 false"
   organizationNameAvailable(name: String!): Boolean!
 }
 
 extend type Mutation {
-  "프론트 가정(서버 없음, 백엔드 요청 중): 개설 완료 안내를 본 것으로 기록"
-  markOrganizationOpeningNoticeSeen(organizationId: ID!): Boolean!
+  "백엔드 PR #164(머지 전). 개설 완료 안내를 본 것으로 기록, 반환 타입은 명세 확인 전 Boolean!로 가정"
+  markApprovalNoticeSeen(organizationId: ID!): Boolean!
   "6자리·5분 유효, 새로 요청하면 이전 코드·인증 완료 지워짐. 60초 안 재요청 ORG_429, 형식 오류 COMMON_400(EMAIL_INVALID), 다른 단체가 쓰는 메일 ORG_409(EMAIL_ALREADY_USED)"
   requestOrganizationEmailVerification(email: String!): Boolean!
   "불일치·만료면 false, 5번 틀리면 만료. 이미 인증한 메일 ORG_409(EMAIL_ALREADY_CONFIRMED). 성공 후 10분 안에 등록"
   verifyOrganizationEmail(email: String!, code: String!): Boolean!
+}
+
+extend type Organization {
+  "백엔드 PR #164(머지 전). 개설 완료 안내를 처음 본 시각, 안 봤으면 null. 소속 운영진에게만 보임"
+  approvalNoticeSeenAt: DateTime
 }
 
 extend input CreateOrganizationInput {

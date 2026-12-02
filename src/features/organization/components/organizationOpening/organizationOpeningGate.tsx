@@ -1,6 +1,6 @@
 'use client'
 
-import { useOrganizationOpeningNoticeSeenQuery } from '@/features/organization/api/queries'
+import { useApprovalNoticeSeenAtQuery } from '@/features/organization/api/queries'
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization'
 import { OrganizationOpening } from './organizationOpening'
 import type { ReactNode } from 'react'
@@ -18,17 +18,17 @@ function OrganizationOpeningGate({
   children,
 }: OrganizationOpeningGateProps) {
   const { currentOrganizationId } = useCurrentOrganization(savedOrganizationId)
-  const seenQuery = useOrganizationOpeningNoticeSeenQuery(currentOrganizationId)
+  const seenAtQuery = useApprovalNoticeSeenAtQuery(currentOrganizationId)
 
   // 기록을 확인하지 못하면 운영진 홈을 막지 않음
-  if (seenQuery.isError) {
+  if (seenAtQuery.isError) {
     return children
   }
   // 승인 단체가 없으면 헤더(OrganizationSwitcher)가 다른 화면으로 이동
-  if (!currentOrganizationId || seenQuery.data === undefined) {
+  if (!currentOrganizationId || seenAtQuery.data === undefined) {
     return loadingFallback
   }
-  if (!seenQuery.data) {
+  if (seenAtQuery.data === null) {
     return <OrganizationOpening organizationId={currentOrganizationId} />
   }
   return children

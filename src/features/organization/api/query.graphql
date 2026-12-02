@@ -107,12 +107,16 @@ query MyOrganizationReviews {
 }
 
 # 승인 후 운영진 홈에 처음 들어올 때만 개설 완료 안내
-query OrganizationOpeningNoticeSeen($organizationId: ID!) {
-  organizationOpeningNoticeSeen(organizationId: $organizationId)
+# approvalNoticeSeenAt이 서버에 생기기 전이라 MSW가 받도록 단체 정보 조회와 나눔
+query OrganizationApprovalNotice($id: ID!) {
+  organization(id: $id) {
+    id
+    approvalNoticeSeenAt
+  }
 }
 
-mutation MarkOrganizationOpeningNoticeSeen($organizationId: ID!) {
-  markOrganizationOpeningNoticeSeen(organizationId: $organizationId)
+mutation MarkApprovalNoticeSeen($organizationId: ID!) {
+  markApprovalNoticeSeen(organizationId: $organizationId)
 }
 
 query OrganizationOpening($id: ID!) {
