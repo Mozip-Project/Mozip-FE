@@ -123,7 +123,12 @@ describe('toPostingsVariables', () => {
 
   it('조건이 없으면 필터 값 없이 최신순 첫 페이지(서버 0부터)', () => {
     expect(toPostingsVariables(BASE_QUERY, 9)).toEqual({
-      filter: { keyword: undefined, organizationTypes: undefined, fields: undefined },
+      filter: {
+        keyword: undefined,
+        scopes: undefined,
+        organizationTypes: undefined,
+        fields: undefined,
+      },
       sort: 'LATEST',
       page: 0,
       size: 9,
@@ -143,24 +148,21 @@ describe('toPostingsVariables', () => {
         9,
       ),
     ).toEqual({
-      filter: { keyword: '디자인', fields: ['IT_DEV', 'DESIGN_MEDIA'] },
+      filter: { keyword: '디자인', scopes: undefined, fields: ['IT_DEV', 'DESIGN_MEDIA'] },
       sort: 'CLOSING_SOON',
       page: 2,
       size: 9,
     })
   })
 
-  it('연합 공고만 고르면 schoolId를 null로 보냄', () => {
-    const { filter } = toPostingsVariables({ ...BASE_QUERY, scopes: ['union'] }, 9)
-
-    expect(filter).toHaveProperty('schoolId', null)
-  })
-
-  it('교내·연합을 둘 다 고르거나 안 고르면 schoolId를 보내지 않음', () => {
+  it('공고 범위는 서버 값 배열로 변환, 둘 다 고르면 보내지 않음', () => {
+    expect(toPostingsVariables({ ...BASE_QUERY, scopes: ['union'] }, 9).filter).toHaveProperty(
+      'scopes',
+      ['UNION'],
+    )
     expect(
       toPostingsVariables({ ...BASE_QUERY, scopes: ['campus', 'union'] }, 9).filter,
-    ).not.toHaveProperty('schoolId')
-    expect(toPostingsVariables(BASE_QUERY, 9).filter).not.toHaveProperty('schoolId')
+    ).toHaveProperty('scopes', undefined)
   })
 
   it('활동 유형은 서버 값 배열로 변환', () => {
@@ -170,12 +172,6 @@ describe('toPostingsVariables', () => {
     )
 
     expect(filter).toHaveProperty('organizationTypes', ['CLUB', 'STUDENT_COUNCIL'])
-  })
-
-  it('교내 공고는 아직 보내지 않음', () => {
-    const { filter } = toPostingsVariables({ ...BASE_QUERY, scopes: ['campus'] }, 9)
-
-    expect(filter).not.toHaveProperty('schoolId')
   })
 
   it('활동 유형·분야를 모두 고르면 보내지 않음(분야 없는 공고가 빠지지 않게)', () => {
@@ -200,6 +196,6 @@ describe('toPostingsVariables', () => {
       9,
     )
 
-    expect(filter).toEqual({ keyword: undefined, organizationTypes: undefined, fields: undefined })
+    expect(filter).toMatchObject({ organizationTypes: undefined, fields: undefined })
   })
 })

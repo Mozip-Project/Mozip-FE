@@ -3,6 +3,7 @@ import { getPostingDetailPath } from '@/features/posting/routes'
 import {
   POSTING_ACTIVITY_FIELDS,
   POSTING_ACTIVITY_TYPES,
+  POSTING_SCOPES,
   type PostingActivityField,
   type PostingActivityType,
   type PostingListItem,
@@ -14,6 +15,7 @@ import {
 import { isAllFilterSelected } from '@/features/posting/utils/postingListQuery'
 import type {
   OrganizationField,
+  OrganizationScope,
   OrganizationType,
   PostingSort as PostingSortInput,
   PostingsQuery,
@@ -48,12 +50,10 @@ const ACTIVITY_TYPE_INPUT = {
   studentCouncil: 'STUDENT_COUNCIL',
 } satisfies Record<PostingActivityType, OrganizationType>
 
-// 백엔드가 schoolId null을 연합만으로 처리한다고 가정, 안 보내면 전체
-// TODO: 교내 공고에 넣을 학교 id 출처 정해지면 연결
-function getSchoolIdFilter(scopes: PostingScope[]): { schoolId?: null } {
-  const isUnionOnly = scopes.length === 1 && scopes[0] === 'union'
-  return isUnionOnly ? { schoolId: null } : {}
-}
+const SCOPE_INPUT = {
+  campus: 'CAMPUS',
+  union: 'UNION',
+} satisfies Record<PostingScope, OrganizationScope>
 
 // 안 고르거나 모두 고르면 보내지 않음, 모두 보내면 값이 없는 공고가 빠짐
 function toFilterInput<TValue extends string, TInput>(
@@ -73,13 +73,13 @@ function toPostingsVariables(query: PostingListQuery, size: number): PostingsQue
   return {
     filter: {
       keyword: keyword === '' ? undefined : keyword,
+      scopes: toFilterInput(query.scopes, POSTING_SCOPES, SCOPE_INPUT),
       organizationTypes: toFilterInput(
         query.activityTypes,
         POSTING_ACTIVITY_TYPES,
         ACTIVITY_TYPE_INPUT,
       ),
       fields: toFilterInput(query.activityFields, POSTING_ACTIVITY_FIELDS, ACTIVITY_FIELD_INPUT),
-      ...getSchoolIdFilter(query.scopes),
     },
     sort: POSTING_SORT_INPUT[query.sort],
     page: query.page - 1,
