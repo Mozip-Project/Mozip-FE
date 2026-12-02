@@ -173,3 +173,13 @@
     }
   }
 }
+
+/* 스크롤바 유무로 화면마다 가로 위치가 달라지지 않게 스크롤바 자리 항상 확보 */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* 자리가 이미 있어 팝업 스크롤 잠금(react-remove-scroll)의 오른쪽 여백 보정이 겹치지 않게 제거 */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
