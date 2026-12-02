@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
+import { HttpResponse } from 'msw'
 import { useForm } from 'react-hook-form'
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { ORGANIZATION_POSTING_ID } from '@/features/posting/mocks/organizationPostingSamples'
@@ -33,7 +34,7 @@ afterAll(() => {
   vi.unstubAllEnvs()
 })
 
-// 요청 내용만 기록하고 응답은 기본 MSW handler로 넘김
+// 요청 내용을 기록하고 보낸 값 그대로 저장된 초안으로 응답
 function recordSaveRequests() {
   const requests: SaveMessageMutationVariables[] = []
   server.use(
@@ -41,6 +42,10 @@ function recordSaveRequests() {
       'SaveMessage',
       ({ variables }) => {
         requests.push(variables)
+        const { target, subject, body } = variables
+        return HttpResponse.json({
+          data: { saveMessage: { id: `message-${target}`, status: 'DRAFT', subject, body } },
+        })
       },
     ),
   )
