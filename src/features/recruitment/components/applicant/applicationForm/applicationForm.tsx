@@ -246,9 +246,11 @@ function ApplicationForm({
         isSubmitting={isWaitingForSave || isSubmitting}
         onSubmit={() => void handleSubmitConfirm()}
       />
-      {/* 마지막 임시 저장 뒤 바뀐 값이 있을 때만 이탈 확인 */}
+      {/* 마지막 임시 저장 뒤 바뀐 값이 있을 때만 이탈 확인, 사진은 업로드가 끝나야 폼 값이 바뀜 */}
       <LeaveConfirmDialog
-        shouldConfirm={infoForm.formState.isDirty || answerForm.formState.isDirty}
+        shouldConfirm={
+          infoForm.formState.isDirty || answerForm.formState.isDirty || isPhotoUploading
+        }
       />
     </div>
   )
