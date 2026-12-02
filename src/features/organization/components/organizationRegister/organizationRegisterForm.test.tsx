@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import {
   MOCK_ORGANIZATION_EMAIL_CODE,
   resetOrganizationRegister,
+  TAKEN_ORGANIZATION_EMAIL,
   TAKEN_ORGANIZATION_NAME,
 } from '@/features/organization/mocks/organizationRegisterHandlers'
 import type {
@@ -259,7 +260,78 @@ describe('OrganizationRegisterForm 단체 인증 단계', () => {
       scope: 'UNION',
       schoolId: null,
       proofLink: 'https://instagram.com/uxux',
+      email: 'uxux@gmail.com',
     })
+  })
+
+  it.each([
+    ['EMAIL_NOT_VERIFIED', 'COMMON_400', '인증 시간이 지났어요. 다시 인증해 주세요.', true],
+    ['EMAIL_ALREADY_USED', 'ORG_409', '이미 다른 단체가 쓰는 메일이에요.', false],
+  ] as const)(
+    '심사 요청이 %s로 거절되면 인증을 풀고 메일 칸에 안내한다',
+    async (reason, code, message, canResend) => {
+      server.use(
+        graphqlApi.mutation<CreateOrganizationMutation, CreateOrganizationMutationVariables>(
+          'CreateOrganization',
+          () =>
+            HttpResponse.json({
+              errors: [{ message: '', extensions: { code, reason } }],
+              data: null,
+            }),
+        ),
+      )
+      const user = renderForm()
+      await fillInfoStep(user)
+      await verifyEmail(user)
+      await user.type(screen.getByRole('textbox', { name: /웹사이트 링크/ }), 'instagram.com/uxux')
+
+      await user.click(screen.getByRole('button', { name: '관리자 심사 요청하기' }))
+
+      const emailInput = screen.getByRole('textbox', { name: /단체 공식 이메일/ })
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(emailInput).toHaveAttribute('aria-invalid', 'true')
+      expect(emailInput).toHaveFocus()
+      expect(screen.queryByText('인증 완료')).not.toBeInTheDocument()
+      expect(screen.queryByRole('textbox', { name: /인증코드/ })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '관리자 심사 요청하기' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: '다시 받기' })).toHaveProperty(
+        'disabled',
+        !canResend,
+      )
+
+      await user.type(emailInput, 'a')
+      expect(screen.queryByText(message)).not.toBeInTheDocument()
+    },
+  )
+
+  it('다른 단체가 쓰는 메일이면 메일 칸에 안내하고, 메일을 고치기 전까지 다시 받지 않음', async () => {
+    const user = renderForm()
+    await fillInfoStep(user)
+    const emailInput = screen.getByRole('textbox', { name: /단체 공식 이메일/ })
+
+    await user.type(emailInput, TAKEN_ORGANIZATION_EMAIL)
+    await user.click(screen.getByRole('button', { name: '인증메일 받기' }))
+
+    expect(await screen.findByText('이미 다른 단체가 쓰는 메일이에요.')).toBeInTheDocument()
+    expect(emailInput).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('button', { name: '인증메일 받기' })).toBeDisabled()
+
+    await user.type(emailInput, '{Backspace}')
+    expect(screen.queryByText('이미 다른 단체가 쓰는 메일이에요.')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '인증메일 받기' })).toBeEnabled()
+  })
+
+  it('1분 안에 다시 받으면 잠시 후 다시 받으라고 안내한다', async () => {
+    const user = renderForm()
+    await fillInfoStep(user)
+
+    await user.type(screen.getByRole('textbox', { name: /단체 공식 이메일/ }), 'uxux@gmail.com')
+    await user.click(screen.getByRole('button', { name: '인증메일 받기' }))
+    await screen.findByRole('textbox', { name: /인증코드/ })
+    await user.click(screen.getByRole('button', { name: '다시 받기' }))
+
+    expect(await screen.findByText('잠시 후 다시 받아 주세요')).toBeInTheDocument()
+    expect(screen.queryByText('인증메일을 보내지 못했어요')).not.toBeInTheDocument()
   })
 
   it('인증코드가 틀리면 안내하고 인증되지 않는다', async () => {

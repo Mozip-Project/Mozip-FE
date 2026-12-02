@@ -3,7 +3,12 @@ import type {
   OrganizationProofFile,
   OrganizationRegisterValues,
 } from '@/features/organization/types'
-import { isCertificationComplete, toCreateOrganizationInput } from './organizationRegister'
+import { ApiError } from '@/lib/apiError'
+import {
+  getOrganizationEmailError,
+  isCertificationComplete,
+  toCreateOrganizationInput,
+} from './organizationRegister'
 
 const VALUES = {
   name: ' UXUX ',
@@ -61,7 +66,7 @@ describe('isCertificationComplete', () => {
 })
 
 describe('toCreateOrganizationInput', () => {
-  it('교내면 학교를 보내고 스킴 없는 링크에 https를 붙임', () => {
+  it('교내면 학교를 보내고 스킴 없는 링크에 https를 붙이며, 인증한 메일을 보냄', () => {
     expect(
       toCreateOrganizationInput({
         values: { ...VALUES, proofLink: ' instagram.com/uxux ' },
@@ -76,6 +81,7 @@ describe('toCreateOrganizationInput', () => {
       noTeam: false,
       proofLink: 'https://instagram.com/uxux',
       proofFileUrl: null,
+      email: 'uxux@skku.edu',
     })
   })
 
@@ -94,7 +100,7 @@ describe('toCreateOrganizationInput', () => {
     })
   })
 
-  it('교내인데 학교를 모르거나 유형·범위가 없으면 만들지 않음', () => {
+  it('교내인데 학교를 모르거나 유형·범위·인증한 메일이 없으면 만들지 않음', () => {
     expect(toCreateOrganizationInput({ values: VALUES, schoolId: null, proofFileUrl: null })).toBe(
       null,
     )
@@ -105,5 +111,32 @@ describe('toCreateOrganizationInput', () => {
         proofFileUrl: null,
       }),
     ).toBe(null)
+    expect(
+      toCreateOrganizationInput({
+        values: { ...VALUES, verifiedEmail: null },
+        schoolId: '7',
+        proofFileUrl: null,
+      }),
+    ).toBe(null)
+  })
+})
+
+describe('getOrganizationEmailError', () => {
+  it.each([
+    ['COMMON_400', 'EMAIL_INVALID', 'INVALID'],
+    ['COMMON_400', 'EMAIL_NOT_VERIFIED', 'NOT_VERIFIED'],
+    ['ORG_409', 'EMAIL_ALREADY_USED', 'ALREADY_USED'],
+  ] as const)('%s %s는 %s', (code, reason, expected) => {
+    expect(getOrganizationEmailError(new ApiError({ code, reason, message: '' }))).toBe(expected)
+  })
+
+  it('메일과 관계없는 거절이나 ApiError가 아니면 null', () => {
+    expect(
+      getOrganizationEmailError(
+        new ApiError({ code: 'COMMON_400', reason: 'SCHOOL_NOT_ALLOWED', message: '' }),
+      ),
+    ).toBe(null)
+    expect(getOrganizationEmailError(new ApiError({ code: 'ORG_429', message: '' }))).toBe(null)
+    expect(getOrganizationEmailError(new Error('network'))).toBe(null)
   })
 })

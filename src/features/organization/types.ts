@@ -39,8 +39,12 @@ type OrganizationRegisterValues = {
   proofFile: OrganizationProofFile | null
 }
 
+// 메일을 고치거나 다시 인증해야 하는 서버 거절, 발송·심사 요청 모두에서 옴
+type OrganizationEmailError = 'INVALID' | 'ALREADY_USED' | 'NOT_VERIFIED'
+
 export type {
   MemberRole,
+  OrganizationEmailError,
   OrganizationMember,
   OrganizationPlan,
   OrganizationProofFile,

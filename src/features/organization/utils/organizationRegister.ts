@@ -1,6 +1,10 @@
-import type { OrganizationRegisterValues } from '@/features/organization/types'
+import type {
+  OrganizationEmailError,
+  OrganizationRegisterValues,
+} from '@/features/organization/types'
 import { isValidLinkInput } from '@/features/organization/utils/organizationLink'
 import type { CreateOrganizationInput } from '@/gql/graphql'
+import { ApiError } from '@/lib/apiError'
 
 const SCHEME_PATTERN = /^[a-z][a-z\d+.-]*:\/\//i
 
@@ -34,14 +38,13 @@ type CreateInputSource = {
 
 // 교내만 학교를 보내고 연합은 학교를 넣으면 서버가 거절
 // 학생회 세부 구분(councilLevel)은 받지 않기로 함, 백엔드가 필수 조건을 풀기로 함(12-02)
-// TODO: 인증한 단체 메일을 받을 필드가 서버에 없어 보내지 못함, 백엔드 확인 필요
 function toCreateOrganizationInput({
   values,
   schoolId,
   proofFileUrl,
 }: CreateInputSource): CreateOrganizationInput | null {
-  const { name, type, scope, proofLink } = values
-  if (type === null || scope === null) {
+  const { name, type, scope, proofLink, verifiedEmail } = values
+  if (type === null || scope === null || verifiedEmail === null) {
     return null
   }
   if (scope === 'CAMPUS' && schoolId === null) {
@@ -55,7 +58,25 @@ function toCreateOrganizationInput({
     noTeam: false,
     proofLink: toProofLink(proofLink),
     proofFileUrl,
+    email: verifiedEmail,
   }
 }
 
-export { isCertificationComplete, toCreateOrganizationInput }
+// 발송·심사 요청에서 메일 칸에 보여 줄 거절, 그 밖의 실패는 null
+function getOrganizationEmailError(error: unknown): OrganizationEmailError | null {
+  if (!(error instanceof ApiError)) {
+    return null
+  }
+  if (error.code === 'COMMON_400' && error.reason === 'EMAIL_INVALID') {
+    return 'INVALID'
+  }
+  if (error.code === 'COMMON_400' && error.reason === 'EMAIL_NOT_VERIFIED') {
+    return 'NOT_VERIFIED'
+  }
+  if (error.code === 'ORG_409' && error.reason === 'EMAIL_ALREADY_USED') {
+    return 'ALREADY_USED'
+  }
+  return null
+}
+
+export { getOrganizationEmailError, isCertificationComplete, toCreateOrganizationInput }

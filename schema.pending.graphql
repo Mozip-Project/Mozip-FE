@@ -352,9 +352,9 @@ type Mutation {
   markOrganizationOpeningNoticeSeen(organizationId: ID!): Boolean!
   "개발 서버에 있음(로컬 schema.graphql 갱신 전). 호출자를 대표자로 등록하고 심사 상태 PENDING, 조합 오류는 COMMON_400(reason COUNCIL_LEVEL_REQUIRED 등)"
   createOrganization(input: CreateOrganizationInput!): Organization!
-  "프론트 가정(서버·명세 없음, 백엔드 확인 필요): 단체 공식 메일로 인증코드 6자리 발송, 5분 유효"
+  "백엔드 PR #164(머지 전). 6자리·5분 유효, 새로 요청하면 이전 코드·인증 완료 지워짐. 60초 안 재요청 ORG_429, 형식 오류 COMMON_400(EMAIL_INVALID), 다른 단체가 쓰는 메일 ORG_409(EMAIL_ALREADY_USED)"
   requestOrganizationEmailVerification(email: String!): Boolean!
-  "프론트 가정(서버·명세 없음, 백엔드 확인 필요): 불일치·만료면 false"
+  "백엔드 PR #164(머지 전). 불일치·만료면 false, 5번 틀리면 만료. 이미 인증한 메일 ORG_409(EMAIL_ALREADY_CONFIRMED). 성공 후 10분 안에 등록"
   verifyOrganizationEmail(email: String!, code: String!): Boolean!
   markNotificationsRead(ids: [ID!]!): Boolean!
   reportPosting(postingId: ID!, reason: ReportReason!, detail: String): Boolean!
@@ -741,7 +741,7 @@ enum SchoolEmailVerificationStatus {
   FAILED
 }
 
-# 개발 서버에 있음(로컬 schema.graphql 갱신 전), 인증한 단체 메일을 받는 필드는 아직 없어 백엔드 확인 필요
+# 개발 서버에 있음(로컬 schema.graphql 갱신 전), email은 백엔드 PR #164(머지 전)
 input CreateOrganizationInput {
   name: String!
   type: OrganizationType!
@@ -753,4 +753,6 @@ input CreateOrganizationInput {
   noTeam: Boolean!
   proofLink: String
   proofFileUrl: String
+  "10분 안에 인증한 메일, 아니면 COMMON_400(EMAIL_NOT_VERIFIED). 다른 단체가 쓰는 메일 ORG_409(EMAIL_ALREADY_USED)"
+  email: String!
 }

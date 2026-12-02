@@ -1,13 +1,16 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { StepList } from '@/components/ui/StepList/stepList'
 import { useOrganizationRegisterSubmit } from '@/features/organization/hooks/useOrganizationRegisterSubmit'
 import { useProofFileUpload } from '@/features/organization/hooks/useProofFileUpload'
 import { ORGANIZATION_PENDING_PATH, ORGANIZATION_START_PATH } from '@/features/organization/routes'
-import type { OrganizationRegisterValues } from '@/features/organization/types'
+import type {
+  OrganizationEmailError,
+  OrganizationRegisterValues,
+} from '@/features/organization/types'
 import { useLeaveConfirm } from '@/hooks/useLeaveConfirm'
 import { OrganizationCertificationStep } from './organizationCertificationStep'
 import { OrganizationInfoStep, isInfoStepComplete } from './organizationInfoStep'
@@ -32,16 +35,20 @@ const DEFAULT_VALUES = {
 
 // 단계를 오가도 입력값·인증 상태가 남도록 폼 하나로 관리
 function OrganizationRegisterForm() {
-  const { control, formState, getValues, setValue } = useForm<OrganizationRegisterValues>({
-    defaultValues: DEFAULT_VALUES,
-  })
+  const { control, formState, getValues, setValue, setFocus } = useForm<OrganizationRegisterValues>(
+    {
+      defaultValues: DEFAULT_VALUES,
+    },
+  )
   const [currentIndex, setCurrentIndex] = useState(0)
   const proofFileUpload = useProofFileUpload({ getValues, setValue })
   const [furthestIndex, setFurthestIndex] = useState(0)
+  const [submitEmailError, setSubmitEmailError] = useState<OrganizationEmailError | null>(null)
   const router = useRouter()
   // 새로고침해도 서버 심사 상태로 다시 보이도록 심사 대기 화면은 별도 경로
   const { submitOrganization, isSubmitting } = useOrganizationRegisterSubmit({
     onSubmitted: () => router.replace(ORGANIZATION_PENDING_PATH),
+    onEmailRejected: handleEmailRejected,
   })
   // 무엇이든 입력한 뒤부터 확인, 심사 요청 후 이동할 때는 묻지 않음
   const leaveConfirm = useLeaveConfirm(formState.isDirty && !isSubmitting, {
@@ -57,6 +64,20 @@ function OrganizationRegisterForm() {
     setCurrentIndex(index)
     setFurthestIndex((previous) => Math.max(previous, index))
   }
+
+  // 인증 완료를 풀어 다시 인증하게 하고 이유를 메일 칸에 표시
+  function handleEmailRejected(error: OrganizationEmailError) {
+    setValue('verifiedEmail', null)
+    setValue('emailCode', '')
+    setSubmitEmailError(error)
+  }
+
+  // 인증 완료 표시가 빠지며 입력칸이 다시 그려져 그린 뒤에 포커스
+  useEffect(() => {
+    if (submitEmailError) {
+      setFocus('email')
+    }
+  }, [submitEmailError, setFocus])
 
   // 어디로 나가려 했든 운영진 시작으로(Figma 주석 5460:114040)
   function handleLeave() {
@@ -82,6 +103,8 @@ function OrganizationRegisterForm() {
           control={control}
           isSubmitting={isSubmitting}
           onSubmit={() => submitOrganization(getValues())}
+          submitEmailError={submitEmailError}
+          onSubmitEmailErrorClear={() => setSubmitEmailError(null)}
           onFileSelect={proofFileUpload.selectFile}
           onFileReject={proofFileUpload.rejectFile}
           onFileRemove={proofFileUpload.removeFile}

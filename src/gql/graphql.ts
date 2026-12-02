@@ -69,6 +69,8 @@ export type CouncilLevel =
 export type CreateOrganizationInput = {
   /** 12-02 기획: 학생회 세부 구분을 받지 않기로 해 백엔드가 학생회 필수 조건을 풀기로 함(배포 전에는 학생회도 COMMON_400) */
   councilLevel?: CouncilLevel | null | undefined;
+  /** 10분 안에 인증한 메일, 아니면 COMMON_400(EMAIL_NOT_VERIFIED). 다른 단체가 쓰는 메일 ORG_409(EMAIL_ALREADY_USED) */
+  email: string;
   name: string;
   noTeam: boolean;
   proofFileUrl?: string | null | undefined;

@@ -3,12 +3,17 @@ import {
   useRequestOrganizationEmailVerificationMutation,
   useVerifyOrganizationEmailMutation,
 } from '@/features/organization/api/organizer/queries'
-import type { OrganizationRegisterValues } from '@/features/organization/types'
+import type {
+  OrganizationEmailError,
+  OrganizationRegisterValues,
+} from '@/features/organization/types'
+import { getOrganizationEmailError } from '@/features/organization/utils/organizationRegister'
 import { useCodeVerification } from '@/hooks/useCodeVerification'
+import { ApiError } from '@/lib/apiError'
 import { useToast, type ToastMessage } from '@/providers/toastProvider'
 import type { ChangeEvent } from 'react'
 
-// 학교 메일 인증과 같은 5분 유효
+// 서버 명세 5분 유효
 const VERIFICATION_DURATION_SECONDS = 300
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const CODE_SENT_MESSAGE = '메일이 오지 않았다면 스팸함을 확인해 주세요.'
@@ -21,6 +26,16 @@ const SEND_FAILED_TOAST = {
   description: '잠시 후 다시 시도해 주세요.',
   icon: 'error',
 } satisfies ToastMessage
+const RESEND_TOO_SOON_TOAST = {
+  title: '잠시 후 다시 받아 주세요',
+  description: '인증메일은 1분에 한 번 받을 수 있어요.',
+  icon: 'error',
+} satisfies ToastMessage
+const EMAIL_ERROR_MESSAGE = {
+  INVALID: '메일 형식이 맞지 않아요.',
+  ALREADY_USED: '이미 다른 단체가 쓰는 메일이에요.',
+  NOT_VERIFIED: '인증 시간이 지났어요. 다시 인증해 주세요.',
+} satisfies Record<OrganizationEmailError, string>
 
 type CodeHelperState = {
   isExpired: boolean
@@ -38,8 +53,19 @@ function getCodeHelper({ isExpired, isCodeMismatch, verifyError }: CodeHelperSta
   return verifyError ? VERIFY_FAILED_MESSAGE : CODE_SENT_MESSAGE
 }
 
+type UseOrganizationEmailVerificationOptions = {
+  control: Control<OrganizationRegisterValues>
+  // 심사 요청에서 거절된 이유, 메일을 고치거나 다시 받으면 지움
+  submitEmailError: OrganizationEmailError | null
+  onSubmitEmailErrorClear: () => void
+}
+
 // 회원가입 학교 메일과 같은 흐름, 도메인 제한·자동 완성 없이 주소 전체 입력
-function useOrganizationEmailVerification(control: Control<OrganizationRegisterValues>) {
+function useOrganizationEmailVerification({
+  control,
+  submitEmailError,
+  onSubmitEmailErrorClear,
+}: UseOrganizationEmailVerificationOptions) {
   const { field: emailField } = useController({ control, name: 'email' })
   const { field: codeField } = useController({ control, name: 'emailCode' })
   const { field: verifiedEmailField } = useController({ control, name: 'verifiedEmail' })
@@ -58,20 +84,38 @@ function useOrganizationEmailVerification(control: Control<OrganizationRegisterV
     toSendVariables: (targetEmail) => targetEmail,
     verifyMutation: useVerifyOrganizationEmailMutation(),
     toVerifyVariables: (targetEmail, code) => ({ email: targetEmail, code }),
-    onCodeSent: () => codeField.onChange(''),
+    onCodeSent: () => {
+      codeField.onChange('')
+      onSubmitEmailErrorClear()
+    },
     onVerified: verifiedEmailField.onChange,
-    onSendError: () => showToast(SEND_FAILED_TOAST),
+    onSendError: (error) => {
+      if (error instanceof ApiError && error.code === 'ORG_429') {
+        showToast(RESEND_TOO_SOON_TOAST)
+        return
+      }
+      if (!getOrganizationEmailError(error)) {
+        showToast(SEND_FAILED_TOAST)
+      }
+    },
   })
+
+  const emailError = getOrganizationEmailError(verification.sendError) ?? submitEmailError
+  // 인증 시간이 지난 것만 같은 메일로 다시 받을 수 있음
+  const canResendToSameEmail = emailError === null || emailError === 'NOT_VERIFIED'
+  // 심사 요청에서 거절되면 받았던 코드는 쓸 수 없어 다시 받을 때까지 숨김
+  const canEnterCode = verification.canEnterCode && submitEmailError === null
 
   let verificationStatus = ''
   if (isVerified) {
     verificationStatus = VERIFIED_MESSAGE
-  } else if (verification.isCodeSent) {
+  } else if (canEnterCode) {
     verificationStatus = CODE_SENT_MESSAGE
   }
 
   function handleEmailChange(event: ChangeEvent<HTMLInputElement>) {
     verification.clearSendError()
+    onSubmitEmailErrorClear()
     emailField.onChange(event.target.value)
   }
 
@@ -86,10 +130,11 @@ function useOrganizationEmailVerification(control: Control<OrganizationRegisterV
     isVerified,
     isCodeSent: verification.isCodeSent,
     isVerifying: verification.isVerifying,
-    canSendCode: verification.canSendCode,
-    canEnterCode: verification.canEnterCode,
-    canConfirmCode: verification.canConfirmCode,
+    canSendCode: verification.canSendCode && canResendToSameEmail,
+    canEnterCode,
+    canConfirmCode: verification.canConfirmCode && canEnterCode,
     remainingSeconds: verification.remainingSeconds,
+    emailErrorMessage: emailError ? EMAIL_ERROR_MESSAGE[emailError] : undefined,
     codeHelper: getCodeHelper(verification),
     isCodeInvalid:
       verification.isExpired || verification.isCodeMismatch || verification.verifyError !== null,

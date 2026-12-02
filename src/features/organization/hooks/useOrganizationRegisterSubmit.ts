@@ -2,16 +2,27 @@ import {
   useCreateOrganizationMutation,
   useRegisterOrganizationSchoolQuery,
 } from '@/features/organization/api/organizer/queries'
-import type { OrganizationRegisterValues } from '@/features/organization/types'
-import { toCreateOrganizationInput } from '@/features/organization/utils/organizationRegister'
+import type {
+  OrganizationEmailError,
+  OrganizationRegisterValues,
+} from '@/features/organization/types'
+import {
+  getOrganizationEmailError,
+  toCreateOrganizationInput,
+} from '@/features/organization/utils/organizationRegister'
 import { ERROR_TOAST, useToast } from '@/providers/toastProvider'
 
 type UseOrganizationRegisterSubmitOptions = {
   onSubmitted: () => void
+  // 인증 시간이 지났거나 다른 단체가 먼저 쓴 메일이라 다시 인증해야 함
+  onEmailRejected: (error: OrganizationEmailError) => void
 }
 
 // 증빙 파일은 고를 때 이미 올려 두어 올린 주소만 함께 보냄
-function useOrganizationRegisterSubmit({ onSubmitted }: UseOrganizationRegisterSubmitOptions) {
+function useOrganizationRegisterSubmit({
+  onSubmitted,
+  onEmailRejected,
+}: UseOrganizationRegisterSubmitOptions) {
   const { data: school } = useRegisterOrganizationSchoolQuery()
   const createMutation = useCreateOrganizationMutation()
   const { showToast } = useToast()
@@ -30,7 +41,14 @@ function useOrganizationRegisterSubmit({ onSubmitted }: UseOrganizationRegisterS
     // TODO: COMMON_400 reason별 안내 문구 디자인 확인 필요
     createMutation.mutate(input, {
       onSuccess: onSubmitted,
-      onError: () => showToast(ERROR_TOAST.temporary),
+      onError: (error) => {
+        const emailError = getOrganizationEmailError(error)
+        if (emailError) {
+          onEmailRejected(emailError)
+          return
+        }
+        showToast(ERROR_TOAST.temporary)
+      },
     })
   }
 

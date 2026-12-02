@@ -5,14 +5,26 @@ import { TextField } from '@/components/ui/TextField/textField'
 import { VerificationCodeField } from '@/components/ui/VerificationCodeField/verificationCodeField'
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge/verifiedBadge'
 import { useOrganizationEmailVerification } from '@/features/organization/hooks/useOrganizationEmailVerification'
-import type { OrganizationRegisterValues } from '@/features/organization/types'
+import type {
+  OrganizationEmailError,
+  OrganizationRegisterValues,
+} from '@/features/organization/types'
 import type { Control } from 'react-hook-form'
+
+// 서버가 255자를 넘으면 형식 오류로 거절
+const EMAIL_MAX_LENGTH = 255
 
 type OrganizationEmailFieldsProps = {
   control: Control<OrganizationRegisterValues>
+  submitEmailError: OrganizationEmailError | null
+  onSubmitEmailErrorClear: () => void
 }
 
-function OrganizationEmailFields({ control }: OrganizationEmailFieldsProps) {
+function OrganizationEmailFields({
+  control,
+  submitEmailError,
+  onSubmitEmailErrorClear,
+}: OrganizationEmailFieldsProps) {
   const {
     emailField,
     codeField,
@@ -23,6 +35,7 @@ function OrganizationEmailFields({ control }: OrganizationEmailFieldsProps) {
     canEnterCode,
     canConfirmCode,
     remainingSeconds,
+    emailErrorMessage,
     codeHelper,
     isCodeInvalid,
     verificationStatus,
@@ -30,7 +43,7 @@ function OrganizationEmailFields({ control }: OrganizationEmailFieldsProps) {
     handleCodeChange,
     handleSendCode,
     handleConfirmCode,
-  } = useOrganizationEmailVerification(control)
+  } = useOrganizationEmailVerification({ control, submitEmailError, onSubmitEmailErrorClear })
 
   return (
     <div className="flex flex-col gap-gap-l">
@@ -42,9 +55,12 @@ function OrganizationEmailFields({ control }: OrganizationEmailFieldsProps) {
           type="email"
           inputMode="email"
           autoComplete="email"
+          maxLength={EMAIL_MAX_LENGTH}
           placeholder="예) uxux@skku.edu"
           required
           readOnly={isVerified || isVerifying}
+          aria-invalid={emailErrorMessage !== undefined}
+          helper={emailErrorMessage}
           trailing={isVerified && <VerifiedBadge />}
           className="min-w-0 flex-1"
         />

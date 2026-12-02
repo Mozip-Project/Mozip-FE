@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query'
 import { accountKeys } from '@/features/account/api/keys'
 import type { OrganizationProfileFieldsFragment, UpdateOrganizationInput } from '@/gql/graphql'
+import { ApiError } from '@/lib/apiError'
 import {
   createOrganization,
   getKeywordSuggestions,
@@ -129,10 +130,23 @@ function useRequestOrganizationEmailVerificationMutation() {
   return useMutation({ mutationFn: requestOrganizationEmailVerification })
 }
 
+// 이미 확인을 마친 메일이면 확인된 것으로 처리
 function useVerifyOrganizationEmailMutation() {
   return useMutation({
-    mutationFn: ({ email, code }: { email: string; code: string }) =>
-      verifyOrganizationEmail(email, code),
+    mutationFn: async ({ email, code }: { email: string; code: string }) => {
+      try {
+        return await verifyOrganizationEmail(email, code)
+      } catch (error) {
+        const isAlreadyConfirmed =
+          error instanceof ApiError &&
+          error.code === 'ORG_409' &&
+          error.reason === 'EMAIL_ALREADY_CONFIRMED'
+        if (isAlreadyConfirmed) {
+          return true
+        }
+        throw error
+      }
+    },
   })
 }
 

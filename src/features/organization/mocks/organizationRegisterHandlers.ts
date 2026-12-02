@@ -9,19 +9,37 @@ import type {
 } from '@/gql/graphql'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { MOCK_RESPONSE_DELAY_MS } from '@/mocks/responseDelay'
+import type { GraphQLResponseBody } from 'msw/graphql'
 
-// 서버·명세가 없어 학교 메일 인증과 같은 5분 유효로 가정
+// 백엔드 PR #164 명세 기준
 const VERIFICATION_CODE_VALID_MS = 5 * 60 * 1000
+const RESEND_COOLDOWN_MS = 60 * 1000
+const MAX_CODE_ATTEMPTS = 5
 // 다른 인증 mock과 같은 고정 인증코드
 const MOCK_ORGANIZATION_EMAIL_CODE = '123456'
+// 다른 단체가 쓰는 메일 거절을 볼 수 있는 가상의 주소
+const TAKEN_ORGANIZATION_EMAIL = 'taken@mozip.test'
 
 // 중복 확인 거절을 볼 수 있는 가상의 이미 있는 단체 이름
 const TAKEN_ORGANIZATION_NAME = 'MOZIP'
 
-let emailRequestedAt = new Map<string, number>()
+type EmailVerification = {
+  requestedAt: number
+  failedAttempts: number
+  isConfirmed: boolean
+}
+
+let emailVerifications = new Map<string, EmailVerification>()
 
 function resetOrganizationRegister() {
-  emailRequestedAt = new Map()
+  emailVerifications = new Map()
+}
+
+function errorResponse(code: string, message: string, reason?: string) {
+  return HttpResponse.json<GraphQLResponseBody<never>>({
+    errors: [{ message, extensions: { code, reason } }],
+    data: null,
+  })
 }
 
 const organizationRegisterHandlers = [
@@ -40,7 +58,19 @@ const organizationRegisterHandlers = [
     RequestOrganizationEmailVerificationMutationVariables
   >('RequestOrganizationEmailVerification', async ({ variables: { email } }) => {
     await delay(MOCK_RESPONSE_DELAY_MS)
-    emailRequestedAt.set(email, Date.now())
+    if (email === TAKEN_ORGANIZATION_EMAIL) {
+      return errorResponse('ORG_409', '이미 다른 단체가 쓰는 메일입니다.', 'EMAIL_ALREADY_USED')
+    }
+    const previous = emailVerifications.get(email)
+    if (previous && Date.now() - previous.requestedAt < RESEND_COOLDOWN_MS) {
+      return errorResponse('ORG_429', '잠시 후 다시 요청해 주세요.')
+    }
+    // 새로 요청하면 이전 코드·인증 완료는 지워짐
+    emailVerifications.set(email, {
+      requestedAt: Date.now(),
+      failedAttempts: 0,
+      isConfirmed: false,
+    })
     return HttpResponse.json({ data: { requestOrganizationEmailVerification: true } })
   }),
 
@@ -48,12 +78,23 @@ const organizationRegisterHandlers = [
     'VerifyOrganizationEmail',
     async ({ variables: { email, code } }) => {
       await delay(MOCK_RESPONSE_DELAY_MS)
-      const requestedAt = emailRequestedAt.get(email)
-      const isCodeValid =
-        code === MOCK_ORGANIZATION_EMAIL_CODE &&
-        requestedAt !== undefined &&
-        Date.now() - requestedAt <= VERIFICATION_CODE_VALID_MS
-      return HttpResponse.json({ data: { verifyOrganizationEmail: isCodeValid } })
+      const verification = emailVerifications.get(email)
+      if (verification?.isConfirmed) {
+        return errorResponse('ORG_409', '이미 인증을 마친 메일입니다.', 'EMAIL_ALREADY_CONFIRMED')
+      }
+      const isUsable =
+        verification !== undefined &&
+        verification.failedAttempts < MAX_CODE_ATTEMPTS &&
+        Date.now() - verification.requestedAt <= VERIFICATION_CODE_VALID_MS
+      if (!isUsable) {
+        return HttpResponse.json({ data: { verifyOrganizationEmail: false } })
+      }
+      if (code !== MOCK_ORGANIZATION_EMAIL_CODE) {
+        verification.failedAttempts += 1
+        return HttpResponse.json({ data: { verifyOrganizationEmail: false } })
+      }
+      verification.isConfirmed = true
+      return HttpResponse.json({ data: { verifyOrganizationEmail: true } })
     },
   ),
 ]
@@ -62,5 +103,6 @@ export {
   MOCK_ORGANIZATION_EMAIL_CODE,
   organizationRegisterHandlers,
   resetOrganizationRegister,
+  TAKEN_ORGANIZATION_EMAIL,
   TAKEN_ORGANIZATION_NAME,
 }
