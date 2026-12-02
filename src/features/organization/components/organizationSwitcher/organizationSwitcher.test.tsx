@@ -32,7 +32,9 @@ function createMembership(id: string, reviewStatus: Membership['organization']['
 function respondMemberships(memberships: Membership[]) {
   server.use(
     graphqlApi.query<MeQuery, MeQueryVariables>('Me', () =>
-      HttpResponse.json({ data: { me: { id: 'user-1', name: '김모집', memberships } } }),
+      HttpResponse.json({
+        data: { me: { id: 'user-1', name: '김모집', profileImageUrl: null, memberships } },
+      }),
     ),
   )
 }

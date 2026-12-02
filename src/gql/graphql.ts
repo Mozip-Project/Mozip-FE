@@ -515,12 +515,12 @@ export type UpdateProfileInput = {
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, name: string, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null, reviewStatus: ReviewStatus } }> } };
+export type MeQuery = { me: { id: string, name: string, profileImageUrl: string | null, memberships: Array<{ role: MemberRole, organization: { id: string, name: string, logoUrl: string | null, reviewStatus: ReviewStatus } }> } };
 
 export type MyAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyAccountQuery = { me: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } } };
+export type MyAccountQuery = { me: { id: string, phone: string, name: string, profileImageUrl: string | null, schoolEmail: string | null, school: { name: string } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } } };
 
 export type UpdateNotificationSettingsMutationVariables = Exact<{
   input: UpdateNotificationSettingsInput;
@@ -534,7 +534,7 @@ export type UpdateProfileMutationVariables = Exact<{
 }>;
 
 
-export type UpdateProfileMutation = { updateProfile: { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } } };
+export type UpdateProfileMutation = { updateProfile: { id: string, phone: string, name: string, profileImageUrl: string | null, schoolEmail: string | null, school: { name: string } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } } };
 
 export type RequestPhoneChangeMutationVariables = Exact<{
   newPhone: string;
@@ -558,7 +558,7 @@ export type ChangePasswordMutationVariables = Exact<{
 
 export type ChangePasswordMutation = { changePassword: boolean };
 
-export type MyAccountFieldsFragment = { id: string, phone: string, name: string, profileImageUrl: string | null, school: { name: string } | null, schoolVerification: { schoolName: string | null, email: string | null, school: { name: string } | null } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } };
+export type MyAccountFieldsFragment = { id: string, phone: string, name: string, profileImageUrl: string | null, schoolEmail: string | null, school: { name: string } | null, memberships: Array<{ id: string, role: MemberRole, organization: { id: string, name: string, logoUrl: string | null }, team: { name: string } | null }>, notificationSettings: { notifyResult: boolean, notifyScrap: boolean, notifyOperator: boolean, marketingAgreed: boolean } };
 
 export type WithdrawMutationVariables = Exact<{ [key: string]: never; }>;
 
@@ -1158,13 +1158,7 @@ export const MyAccountFieldsFragmentDoc = new TypedDocumentString(`
   school {
     name
   }
-  schoolVerification {
-    schoolName
-    email
-    school {
-      name
-    }
-  }
+  schoolEmail
   memberships {
     id
     role
@@ -1575,6 +1569,7 @@ export const MeDocument = new TypedDocumentString(`
   me {
     id
     name
+    profileImageUrl
     memberships {
       role
       organization {
@@ -1601,13 +1596,7 @@ export const MyAccountDocument = new TypedDocumentString(`
   school {
     name
   }
-  schoolVerification {
-    schoolName
-    email
-    school {
-      name
-    }
-  }
+  schoolEmail
   memberships {
     id
     role
@@ -1651,13 +1640,7 @@ export const UpdateProfileDocument = new TypedDocumentString(`
   school {
     name
   }
-  schoolVerification {
-    schoolName
-    email
-    school {
-      name
-    }
-  }
+  schoolEmail
   memberships {
     id
     role

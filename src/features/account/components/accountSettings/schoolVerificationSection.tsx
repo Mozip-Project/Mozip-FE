@@ -1,6 +1,6 @@
 type SchoolVerificationSectionProps = {
   schoolName: string
-  /** 재학증명서로 인증하면 null */
+  /** 메일 외 방식으로 인증했으면 null */
   email: string | null
 }
 
@@ -16,7 +16,7 @@ function SchoolVerificationSection({ schoolName, email }: SchoolVerificationSect
           <dt className={LABEL_CLASS}>인증 학교</dt>
           <dd className={VALUE_CLASS}>{schoolName}</dd>
         </div>
-        {/* TODO: 재학증명서 인증일 때 표시 방식 디자인 확인 필요, 지금은 이메일 줄 숨김 */}
+        {/* 메일 인증이 아니면 이메일 줄 숨김 */}
         {email && (
           <div className="flex items-center gap-gap-l">
             <dt className={LABEL_CLASS}>인증 이메일</dt>

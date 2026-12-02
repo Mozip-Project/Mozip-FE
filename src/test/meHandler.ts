@@ -11,6 +11,7 @@ import {
 const ME_SAMPLE = {
   id: 'user-1',
   name: '김모집',
+  profileImageUrl: null,
   memberships: [
     {
       role: 'REPRESENTATIVE',

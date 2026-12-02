@@ -27,6 +27,7 @@ function AccountSettingsSections({ mode }: AccountSettingsContentProps) {
         <ProfileSection
           name={profile.name}
           maskedPhone={profile.maskedPhone}
+          profileImageUrl={profile.profileImageUrl}
           editHref={MY_PAGE_PATHS[mode].accountEdit}
         />
         <hr className="border-neutral-subtle" />

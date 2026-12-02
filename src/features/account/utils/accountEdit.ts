@@ -6,8 +6,8 @@ const REQUEST_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요.'
 
 type ProfileChangeContext = {
   savedName: string
-  /** 새로 고른 프로필 이미지를 올리고 받은 주소, 없으면 기존 이미지 유지 */
-  uploadedImageUrl?: string
+  /** 새로 고른 프로필 이미지를 올리고 받은 fileKey, 없으면 기존 이미지 유지 */
+  uploadedImageFileKey?: string
 }
 
 // TODO: 휴대폰 인증·저장 오류 안내 문구 디자인 확인 필요, 지금은 서버 메시지 표시
@@ -26,10 +26,10 @@ function toChangePasswordInput({
   return { currentPassword, newPassword }
 }
 
-// 새로 올린 이미지가 우선, 저장된 사진만 지웠으면 빈 문자열로 기본 아바타 요청
-function getProfileImageUrlInput(isProfileImageRemoved: boolean, uploadedImageUrl?: string) {
-  if (uploadedImageUrl) {
-    return uploadedImageUrl
+// 서버의 profileImageUrl 입력은 이름과 달리 fileKey, 저장된 사진만 지웠으면 빈 문자열로 기본 아바타 요청
+function getProfileImageUrlInput(isProfileImageRemoved: boolean, uploadedImageFileKey?: string) {
+  if (uploadedImageFileKey) {
+    return uploadedImageFileKey
   }
   return isProfileImageRemoved ? '' : undefined
 }
@@ -38,11 +38,11 @@ function getProfileImageUrlInput(isProfileImageRemoved: boolean, uploadedImageUr
 // 번호는 인증 확인 때 서버가 이미 바꿔 보내지 않음
 function toUpdateProfileInput(
   { name, isProfileImageRemoved }: AccountEditValues,
-  { savedName, uploadedImageUrl }: ProfileChangeContext,
+  { savedName, uploadedImageFileKey }: ProfileChangeContext,
 ): UpdateProfileInput | null {
   const trimmedName = name.trim()
   const isNameChanged = trimmedName !== savedName
-  const profileImageUrl = getProfileImageUrlInput(isProfileImageRemoved, uploadedImageUrl)
+  const profileImageUrl = getProfileImageUrlInput(isProfileImageRemoved, uploadedImageFileKey)
 
   if (!isNameChanged && profileImageUrl === undefined) {
     return null

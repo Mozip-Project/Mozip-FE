@@ -95,10 +95,10 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
     const passwordInput = toChangePasswordInput(values)
 
     // 새 프로필 이미지는 먼저 올려 실패하면 아무것도 저장하지 않음
-    let uploadedImageUrl: string | undefined
+    let uploadedImageFileKey: string | undefined
     if (values.profileImage) {
       try {
-        uploadedImageUrl = (await uploadFile(values.profileImage, 'PROFILE_IMAGE')).fileUrl
+        uploadedImageFileKey = (await uploadFile(values.profileImage, 'PROFILE_IMAGE')).fileKey
       } catch (error) {
         showSaveFailed(
           '프로필 이미지를 올리지 못했어요',
@@ -109,7 +109,7 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
     }
     // 조회로 바뀔 수 있는 name prop 대신 폼이 불러오거나 저장한 이름과 비교, 최신 서버 이름 덮어쓰기 방지
     const savedName = form.formState.defaultValues?.name ?? name
-    const profileInput = toUpdateProfileInput(values, { savedName, uploadedImageUrl })
+    const profileInput = toUpdateProfileInput(values, { savedName, uploadedImageFileKey })
     const isPhoneChanged = values.newPhone !== '' && values.newPhone === verifiedPhone
     if (!passwordInput && !profileInput && !isPhoneChanged) {
       return

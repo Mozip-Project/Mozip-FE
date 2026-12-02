@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { resetMyAccount } from '@/features/account/mocks/accountHandlers'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { accountEditHandlers } from '@/features/account/mocks/accountEditHandlers'
+import { accountHandlers, resetMyAccount } from '@/features/account/mocks/accountHandlers'
 import type {
   MyAccountFieldsFragment,
   MyAccountQuery,
@@ -93,6 +94,11 @@ function holdNotificationSettingRequests(initialAccount: MyAccountFieldsFragment
 
 beforeAll(() => {
   vi.stubEnv('NEXT_PUBLIC_GRAPHQL_ENDPOINT', 'https://api.test/graphql')
+})
+
+// 마이페이지는 실서버라 전역 handler에 없어 테스트에서만 등록
+beforeEach(() => {
+  server.use(...accountHandlers, ...accountEditHandlers)
 })
 
 afterEach(() => {
