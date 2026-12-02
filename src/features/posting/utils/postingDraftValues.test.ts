@@ -175,6 +175,17 @@ describe('toPostingCreateValues', () => {
     expect(devSet?.questions.map((question) => question.id)).toEqual(['q3', 'q4'])
   })
 
+  it('최대 글자 수를 비워 저장한 텍스트 문항은 기본값 대신 빈 칸으로 복원', () => {
+    const [designSet] = toPostingCreateValues({
+      ...FILLED_DRAFT,
+      questions: FILLED_DRAFT.questions.map((question) =>
+        question.id === 'q1' ? { ...question, maxLength: null } : question,
+      ),
+    }).questionSets
+
+    expect(designSet?.questions[0]).toMatchObject({ id: 'q1', type: 'text', maxLength: '' })
+  })
+
   it('표 문항은 활동 경험으로, 열 이름으로 켠 항목과 최대 행으로 활동 개수 복원', () => {
     const [, devSet] = toPostingCreateValues(FILLED_DRAFT).questionSets
 

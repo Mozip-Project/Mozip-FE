@@ -64,15 +64,13 @@ function toQuestion(serverQuestion: ServerQuestion): PostingQuestion | null {
   }
 
   switch (serverQuestion.type) {
-    case 'TEXT': {
-      const question = createQuestion('text')
+    // 비워 두고 임시 저장한 최대 글자 수는 빈 칸으로 복원
+    case 'TEXT':
       return {
-        ...question,
+        ...createQuestion('text'),
         ...base,
-        maxLength:
-          serverQuestion.maxLength === null ? question.maxLength : String(serverQuestion.maxLength),
+        maxLength: serverQuestion.maxLength === null ? '' : String(serverQuestion.maxLength),
       }
-    }
     case 'FILE_LINK':
       return { ...createQuestion('file'), ...base }
     case 'TABLE':
