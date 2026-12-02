@@ -26,20 +26,6 @@ type SavedPhoto = {
   fileKey: string
 }
 
-// 서버 업로드 용도(PROFILE_IMAGE)의 키 접두사
-const PROFILE_IMAGE_KEY_PREFIX = 'profile-image/'
-
-// TODO: Me.profileImageFileKey 생기면 교체, 지금은 조회 주소 경로에서 추출
-function toProfileImageFileKey(url: string) {
-  try {
-    const path = decodeURIComponent(new URL(url).pathname)
-    const keyStart = path.indexOf(`/${PROFILE_IMAGE_KEY_PREFIX}`)
-    return keyStart === -1 ? null : path.slice(keyStart + 1)
-  } catch {
-    return null
-  }
-}
-
 // 이어 쓰는 지원서 사진이 없으면 마이페이지 사진
 function getSavedPhoto(
   me: ApplicantMe,
@@ -48,8 +34,9 @@ function getSavedPhoto(
   if (savedDraft?.profileImageFileKey) {
     return { url: savedDraft.profileImageUrl, fileKey: savedDraft.profileImageFileKey }
   }
-  const fileKey = me.profileImageUrl ? toProfileImageFileKey(me.profileImageUrl) : null
-  return fileKey ? { url: me.profileImageUrl, fileKey } : null
+  return me.profileImageFileKey
+    ? { url: me.profileImageUrl, fileKey: me.profileImageFileKey }
+    : null
 }
 
 function toApplicantProfile(me: ApplicantMe, savedPhotoUrl: string | null): ApplicantProfile {
@@ -93,7 +80,6 @@ function ApplicationFormGateContent({ positions, ...formProps }: ApplicationForm
 
   const positionsWithApplied =
     positions && myApplications ? markAppliedPositions(positions, myApplications) : positions
-  // TODO: 서버가 공고당 지원서 하나만 받아 다른 포지션 지원은 백엔드 수정 대기
   const hasNothingToApply = positionsWithApplied
     ? positionsWithApplied.length > 0 &&
       positionsWithApplied.every((position) => position.appliedAt !== null)

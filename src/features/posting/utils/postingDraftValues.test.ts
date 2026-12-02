@@ -23,6 +23,8 @@ const EMPTY_DRAFT = {
   content: null,
   recruitStartAt: null,
   recruitEndAt: null,
+  docResultScheduledAt: null,
+  finalResultScheduledAt: null,
   activityStartedOn: null,
   activityEndedOn: null,
   noPosition: false,
@@ -50,6 +52,8 @@ const FILLED_DRAFT = {
   recruitStartAt: '2026-10-01T00:00:00+09:00',
   // UTC로 와도 한국 시각으로 복원
   recruitEndAt: '2026-10-07T09:00:00Z',
+  docResultScheduledAt: '2026-10-09T00:00:00+09:00',
+  finalResultScheduledAt: '2026-10-19T15:00:00Z',
   positions: [
     { id: 'p2', name: '개발팀', sortOrder: 1 },
     { id: 'p1', name: '디자인팀', sortOrder: 0 },
@@ -64,7 +68,13 @@ const FILLED_DRAFT = {
       description: null,
       required: false,
       maxLength: null,
-      options: null,
+      options: {
+        columns: null,
+        maxRows: null,
+        acceptFile: true,
+        acceptLink: false,
+        fileTypes: ['PDF', 'PPT'],
+      },
       sortOrder: 1,
     },
     {
@@ -108,7 +118,13 @@ const FILLED_DRAFT = {
       description: null,
       required: false,
       maxLength: null,
-      options: { columns: ['활동명', '역할'], maxRows: 5 },
+      options: {
+        columns: ['활동명', '역할'],
+        maxRows: 5,
+        acceptFile: null,
+        acceptLink: null,
+        fileTypes: null,
+      },
       sortOrder: 2,
     },
   ],
@@ -149,14 +165,14 @@ describe('toPostingCreateValues', () => {
     })
   })
 
-  it('모집 일정: 한국 날짜·시각으로 나눠 복원, 서버에 없는 발표일은 빈 값', () => {
+  it('모집 일정: 한국 날짜·시각으로 나눠 복원, 발표일은 날짜만', () => {
     expect(toPostingCreateValues(FILLED_DRAFT)).toMatchObject({
       recruitStartDate: '2026-10-01',
       recruitStartTime: '00:00',
       recruitEndDate: '2026-10-07',
       recruitEndTime: '18:00',
-      documentResultDate: null,
-      finalResultDate: null,
+      documentResultDate: '2026-10-09',
+      finalResultDate: '2026-10-20',
     })
   })
 
@@ -170,7 +186,14 @@ describe('toPostingCreateValues', () => {
 
     expect(designSet?.questions).toMatchObject([
       { id: 'q1', type: 'text', maxLength: '700', description: '편하게 적어 주세요' },
-      { id: 'q2', type: 'file', isRequired: false },
+      {
+        id: 'q2',
+        type: 'file',
+        isRequired: false,
+        acceptsFile: true,
+        acceptsLink: false,
+        fileTypes: ['pdf', 'ppt'],
+      },
     ])
     expect(devSet?.questions.map((question) => question.id)).toEqual(['q3', 'q4'])
   })
@@ -264,7 +287,12 @@ describe('toPostingCreateValues', () => {
       })),
     ).toEqual([
       { title: '자기소개', positionId: 'p1', type: 'TEXT', options: null },
-      { title: '포트폴리오', positionId: 'p1', type: 'FILE_LINK', options: null },
+      {
+        title: '포트폴리오',
+        positionId: 'p1',
+        type: 'FILE_LINK',
+        options: { acceptFile: true, acceptLink: false, fileTypes: ['PDF', 'PPT'] },
+      },
       { title: '지원 동기', positionId: 'p2', type: 'TEXT', options: null },
       {
         title: '활동 경험',
