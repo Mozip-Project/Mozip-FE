@@ -1,6 +1,5 @@
 import type { NextConfig } from 'next'
 
-const uploadImageHostname = process.env.UPLOAD_IMAGE_HOSTNAME
 const graphqlEndpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT
 // 로컬 전용, 브라우저 요청 주소는 src/lib/apiEndpoint.ts가 같은 변수로 바꿈
 const isApiProxyEnabled = process.env.NEXT_PUBLIC_API_PROXY === 'enabled'
@@ -21,12 +20,6 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   rewrites: getApiProxyRewrites,
-  images: {
-    // 업로드 이미지 호스트는 환경마다 달라 환경 변수로
-    remotePatterns: uploadImageHostname
-      ? [{ protocol: 'https', hostname: uploadImageHostname, pathname: '/**' }]
-      : [],
-  },
   turbopack: {
     rules: {
       '*.css': {

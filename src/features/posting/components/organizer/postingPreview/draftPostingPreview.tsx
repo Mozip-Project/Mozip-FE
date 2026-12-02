@@ -37,7 +37,6 @@ function DraftPostingPreview({
         <PostingDetailPreview
           detail={detail}
           coverImageUrl={coverImageUrl}
-          isCoverImageUnoptimized
           organization={
             organization && {
               ...organization,
