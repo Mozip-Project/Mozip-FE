@@ -1,4 +1,5 @@
 import { useLogoutMutation } from '@/features/auth/api/queries'
+import { clearCurrentOrganization } from '@/features/organization/server/clearCurrentOrganization'
 import { ApiError } from '@/lib/apiError'
 import { useToast } from '@/providers/toastProvider'
 
@@ -26,10 +27,14 @@ function takeLogoutNotice() {
   }
 }
 
-// 이전 계정의 쿼리 캐시와 모듈 상태를 모두 비우도록 새로고침 이동
+// 이전 계정의 쿼리 캐시와 모듈 상태를 모두 비우도록 새로고침 이동, 단체 쿠키 삭제가 실패해도 이동
 function moveToLoggedOutHome() {
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 이전 계정 캐시 초기화
-  window.location.assign(LOGGED_OUT_HOME_PATH)
+  void clearCurrentOrganization()
+    .catch(() => undefined)
+    .finally(() => {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 이전 계정 캐시 초기화
+      window.location.assign(LOGGED_OUT_HOME_PATH)
+    })
 }
 
 // 실패하면 이동하지 않고 토스트로 안내, AUTH_006이면 쿠키가 남아 있어 이동 금지
