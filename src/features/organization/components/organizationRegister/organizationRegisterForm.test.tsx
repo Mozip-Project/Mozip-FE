@@ -506,6 +506,7 @@ describe('OrganizationRegisterForm 반려 후 재등록', () => {
     rejectReason: '동아리 등록증이 확인되지 않아요.',
     proofLink: null,
     proofFileUrl: 'https://files.test/organization-proof/UXUX_등록증.pdf',
+    proofFileKey: 'org_proof/UXUX_등록증.pdf',
     createdAt: '2026-12-01T09:00:00Z',
     school: null,
   } satisfies ReviewOrganization
@@ -547,7 +548,7 @@ describe('OrganizationRegisterForm 반려 후 재등록', () => {
       name: 'UXUX',
       email: 'uxux@gmail.com',
       proofLink: 'https://instagram.com/uxux',
-      proofFileKey: null,
+      proofFileKey: 'org_proof/UXUX_등록증.pdf',
     })
     expect(requests[0]?.input).not.toHaveProperty('noTeam')
   })

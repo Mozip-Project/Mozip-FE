@@ -713,7 +713,7 @@ export type OrganizationNameAvailableQuery = { organizationNameAvailable: boolea
 export type MyOrganizationReviewsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyOrganizationReviewsQuery = { me: { memberships: Array<{ role: MemberRole, organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, email: string | null, reviewStatus: ReviewStatus, rejectReason: string | null, proofLink: string | null, proofFileUrl: string | null, createdAt: string, school: { name: string } | null } }> } };
+export type MyOrganizationReviewsQuery = { me: { memberships: Array<{ role: MemberRole, organization: { id: string, name: string, type: OrganizationType, scope: OrganizationScope, email: string | null, reviewStatus: ReviewStatus, rejectReason: string | null, proofLink: string | null, proofFileUrl: string | null, proofFileKey: string | null, createdAt: string, school: { name: string } | null } }> } };
 
 export type OrganizationApprovalNoticeQueryVariables = Exact<{
   id: string | number;
@@ -1901,6 +1901,7 @@ export const MyOrganizationReviewsDocument = new TypedDocumentString(`
         rejectReason
         proofLink
         proofFileUrl
+        proofFileKey
         createdAt
         school {
           name

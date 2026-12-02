@@ -26,6 +26,7 @@ const PENDING_MEMBERSHIP = {
     rejectReason: null,
     proofLink: null,
     proofFileUrl: null,
+    proofFileKey: null,
     createdAt: '2026-12-01T09:00:00Z',
     school: { name: '모집대학교' },
   },

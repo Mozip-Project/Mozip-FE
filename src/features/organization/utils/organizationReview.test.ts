@@ -19,6 +19,7 @@ const CAMPUS_ORGANIZATION = {
   rejectReason: null,
   proofLink: null,
   proofFileUrl: null,
+  proofFileKey: null,
   createdAt: '2026-12-01T09:00:00Z',
   school: { name: '모집대학교' },
 } satisfies Membership['organization']

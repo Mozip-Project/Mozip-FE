@@ -107,6 +107,7 @@ query MyOrganizationReviews {
         rejectReason
         proofLink
         proofFileUrl
+        proofFileKey
         createdAt
         school {
           name
