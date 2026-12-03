@@ -19,7 +19,9 @@ async function getPostingApplicationForm(postingId: string) {
 
 async function getPostingMyApplications(postingId: string) {
   const data = await requestGraphQL(PostingMyApplicationsDocument)
-  return data.myApplications.filter((application) => application.posting.id === postingId)
+  return data.myApplications.applications.filter(
+    (application) => application.posting.id === postingId,
+  )
 }
 
 async function getApplicantProfile() {
@@ -58,7 +60,7 @@ async function uploadApplicationPhoto(file: File) {
 
 async function getMyApplications() {
   const data = await requestGraphQL(MyApplicationsDocument)
-  return data.myApplications
+  return data.myApplications.applications
 }
 
 async function getSubmittedApplication(applicationId: string) {

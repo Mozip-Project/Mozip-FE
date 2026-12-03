@@ -13,7 +13,7 @@ import type { PostingMyApplicationsQuery } from '@/gql/graphql'
 import { getSeoulIsoDate, getSeoulTime } from '@/utils/date'
 import { toSlotKey } from '@/utils/timeSlot'
 
-type MyApplicationResponse = PostingMyApplicationsQuery['myApplications'][number]
+type MyApplicationResponse = PostingMyApplicationsQuery['myApplications']['applications'][number]
 type AnswerResponse = MyApplicationResponse['answers'][number]
 type AvailabilityQuestion = Extract<PostingQuestion, { type: 'availability' }>
 type ActivityQuestion = Extract<PostingQuestion, { type: 'activity' }>

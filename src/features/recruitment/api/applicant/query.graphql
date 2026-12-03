@@ -60,31 +60,33 @@ mutation SubmitApplication($id: ID!) {
 # 공고별 조회가 서버에 없어 전체를 받아 api.ts에서 공고로 거름
 query PostingMyApplications {
   myApplications {
-    id
-    submittedAt
-    updatedAt
-    posting {
+    applications {
       id
-    }
-    position {
-      id
-    }
-    department
-    grade
-    profileImageUrl
-    profileImageFileKey
-    availableTimes
-    answers {
-      question {
+      submittedAt
+      updatedAt
+      posting {
         id
       }
-      content
-      attachments {
-        type
-        url
-        fileKey
-        fileName
-        size
+      position {
+        id
+      }
+      department
+      grade
+      profileImageUrl
+      profileImageFileKey
+      availableTimes
+      answers {
+        question {
+          id
+        }
+        content
+        attachments {
+          type
+          url
+          fileKey
+          fileName
+          size
+        }
       }
     }
   }
@@ -151,27 +153,29 @@ query SubmittedApplication($id: ID!) {
   }
 }
 
-# 내 지원 목록, 작성 중 개수까지 쓰려고 status 없이 전체 조회
+# 내 지원 목록, 작성 중 개수까지 쓰려고 tab 없이 전체 조회
 query MyApplications {
   myApplications {
-    id
-    status
-    submittedAt
-    docResult
-    finalResult
-    position {
+    applications {
       id
-      name
-    }
-    posting {
-      id
-      title
       status
-      hasInterview
-      docResultScheduledAt
-      finalResultScheduledAt
-      organization {
+      submittedAt
+      docResult
+      finalResult
+      position {
+        id
         name
+      }
+      posting {
+        id
+        title
+        status
+        hasInterview
+        docResultScheduledAt
+        finalResultScheduledAt
+        organization {
+          name
+        }
       }
     }
   }

@@ -14,7 +14,7 @@ const CURRENT_STEP_INDEX = {
 
 const FAILED_MESSAGE = '아쉽지만 이번 모집에서는 함께하지 못하게 됐어요'
 
-type MyApplicationResponse = MyApplicationsQuery['myApplications'][number]
+type MyApplicationResponse = MyApplicationsQuery['myApplications']['applications'][number]
 
 type MyApplicationGuide = {
   status: SummaryBarStatus
