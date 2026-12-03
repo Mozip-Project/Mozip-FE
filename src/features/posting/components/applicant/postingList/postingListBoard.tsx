@@ -16,7 +16,6 @@ import type { SearchParamsSource } from '@/utils/searchParams'
 import { PostingListContent } from './postingListContent'
 import { PostingListLoadError } from './postingListLoadError'
 import { PostingListPagination } from './postingListPagination'
-import { PostingListPendingFrame } from './postingListPendingFrame'
 import { PostingListSkeleton } from './postingListSkeleton'
 import { PostingSortSelect } from './postingSortSelect'
 
@@ -65,11 +64,9 @@ async function PostingListBoard({ searchParams }: PostingListBoardProps) {
           </div>
         </div>
         <PostingFilterChips />
-        <PostingListPendingFrame>
-          <Suspense fallback={<PostingListSkeleton cardCount={POSTING_LIST_PAGE_SIZE} />}>
-            <PostingListResults postingPagePromise={postingPagePromise} />
-          </Suspense>
-        </PostingListPendingFrame>
+        <Suspense fallback={<PostingListSkeleton cardCount={POSTING_LIST_PAGE_SIZE} />}>
+          <PostingListResults postingPagePromise={postingPagePromise} />
+        </Suspense>
       </section>
     </div>
   )
@@ -122,6 +119,9 @@ async function PostingListResults({ postingPagePromise }: PostingResultProps) {
     <PostingListContent
       totalCount={totalCount}
       postings={openItems.map((card) => toPostingListItem(card, now))}
+      pendingSkeleton={
+        <PostingListSkeleton cardCount={POSTING_LIST_PAGE_SIZE} shouldShowImmediately />
+      }
       pagination={
         <PostingListPagination
           totalPages={getPostingListTotalPages(totalCount, POSTING_LIST_PAGE_SIZE)}
