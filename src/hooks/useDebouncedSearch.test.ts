@@ -35,6 +35,33 @@ describe('useDebouncedSearch', () => {
     expect(onSearch).toHaveBeenCalledExactlyOnceWith('UX')
   })
 
+  it('한글 낱자로 끝나는 동안은 검색하지 않고 글자가 완성되면 검색', () => {
+    const { result, onSearch } = renderSearch()
+
+    act(() => result.current.changeKeyword('동'))
+    act(() => result.current.changeKeyword('동ㅇ'))
+    act(() => {
+      vi.advanceTimersByTime(DEBOUNCE_MS)
+    })
+    expect(result.current.keyword).toBe('동ㅇ')
+    expect(onSearch).not.toHaveBeenCalled()
+
+    act(() => result.current.changeKeyword('동아'))
+    act(() => {
+      vi.advanceTimersByTime(DEBOUNCE_MS)
+    })
+    expect(onSearch).toHaveBeenCalledExactlyOnceWith('동아')
+  })
+
+  it('한글 낱자로 끝나도 Enter로는 바로 검색', () => {
+    const { result, onSearch } = renderSearch()
+
+    act(() => result.current.changeKeyword('ㅋㅋ'))
+    act(() => result.current.flushPendingSearch())
+
+    expect(onSearch).toHaveBeenCalledExactlyOnceWith('ㅋㅋ')
+  })
+
   it('검색어를 모두 지우면 기다리지 않고 바로 검색', () => {
     const { result, onSearch } = renderSearch('UX')
 

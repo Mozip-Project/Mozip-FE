@@ -1,6 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useDebounce } from './useDebounce'
 
+// 'ㄷ', '동ㅇ'처럼 조합이 덜 끝난 한글 낱자(자음·모음)로 끝나는 입력
+const TRAILING_JAMO_PATTERN = /[\u1100-\u11FF\u3131-\u318E]$/
+
 // 검색창 입력값을 URL 반영 전까지 따로 보관하고, 입력을 멈춘 뒤 검색 실행
 function useDebouncedSearch(appliedKeyword: string, onSearch: (keyword: string) => void) {
   const [draftKeyword, setDraftKeyword] = useState<string | null>(null)
@@ -48,6 +51,13 @@ function useDebouncedSearch(appliedKeyword: string, onSearch: (keyword: string) 
     }
 
     setIsSearchPending(true)
+
+    // 글자가 완성될 때까지 검색 보류, Enter로는 바로 검색 가능
+    if (TRAILING_JAMO_PATTERN.test(nextKeyword)) {
+      searchDebounce.cancel()
+      return
+    }
+
     searchDebounce.schedule(() => {
       setIsSearchPending(false)
       onSearch(nextKeyword)
