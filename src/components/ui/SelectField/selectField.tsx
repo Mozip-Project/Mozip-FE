@@ -22,8 +22,6 @@ type SelectFieldProps<TValue extends string> = {
   placeholder?: string
   required?: boolean
   isLabelHidden?: boolean
-  menuSide?: 'bottom'
-  onOpenChange?: (isOpen: boolean) => void
   // 메뉴가 닫힌 상태에서 포커스가 필드를 벗어날 때 호출
   onBlur?: () => void
   errorMessage?: string
@@ -39,8 +37,6 @@ function SelectField<TValue extends string>({
   placeholder = '',
   required = false,
   isLabelHidden = false,
-  menuSide,
-  onOpenChange,
   onBlur,
   errorMessage,
   disabled = false,
@@ -54,11 +50,6 @@ function SelectField<TValue extends string>({
   const { isPointerFocus, markPointerFocus } = usePointerFocus()
   const selectedLabel = options.find((option) => option.value === value)?.label
 
-  function handleOpenChange(isOpen: boolean) {
-    setIsMenuOpen(isOpen)
-    onOpenChange?.(isOpen)
-  }
-
   function handleTriggerBlur() {
     // 메뉴가 열리며 목록으로 포커스가 옮겨 가는 blur 제외
     if (!isMenuOpen) {
@@ -69,7 +60,7 @@ function SelectField<TValue extends string>({
   return (
     <div className={cn('flex flex-col gap-gap-s', className)}>
       <FieldLabel id={labelId} label={label} required={required} isHidden={isLabelHidden} />
-      <DropdownMenu open={isMenuOpen} onOpenChange={handleOpenChange}>
+      <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
         {/* Radix는 pointerdown으로 열어 button disabled만으로는 열림 차단 불가 */}
         <DropdownMenuTrigger asChild disabled={disabled}>
           <button
@@ -108,14 +99,7 @@ function SelectField<TValue extends string>({
           value={value}
           onValueChange={onValueChange}
           sideOffset={SELECT_MENU_OFFSET_PX}
-          side={menuSide}
-          className={cn(
-            'min-w-(--radix-dropdown-menu-trigger-width)',
-            // 방향을 고정하면 남은 공간과 무관하게 목록 전체 표시
-            menuSide
-              ? 'max-h-109'
-              : 'max-h-[min(--spacing(109),var(--radix-dropdown-menu-content-available-height))]',
-          )}
+          className="max-h-[min(--spacing(109),var(--radix-dropdown-menu-content-available-height))] min-w-(--radix-dropdown-menu-trigger-width)"
         />
       </DropdownMenu>
       {errorMessage && (
