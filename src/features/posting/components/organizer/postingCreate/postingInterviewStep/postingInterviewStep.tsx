@@ -5,7 +5,6 @@ import { flushSync } from 'react-dom'
 import { useInterviewDateSelection } from '@/features/posting/hooks/useInterviewDateSelection'
 import type { PostingCreateValues } from '@/features/posting/schemas/postingCreateValues'
 import { cn } from '@/lib/utils'
-import { InterviewConditionSection } from './interviewConditionSection'
 import { InterviewScheduleSection } from './interviewScheduleSection'
 import { InterviewTimeSection } from './interviewTimeSection'
 import type { Control } from 'react-hook-form'
@@ -32,7 +31,7 @@ function PostingInterviewStep({ control }: { control: Control<PostingCreateValue
     dateGroupRef.current?.focus()
   }
 
-  // 날짜를 고르기 전에는 면접 일정만, 확정 뒤에는 시간표와 면접 조건까지 표시
+  // 날짜를 고르기 전에는 면접 일정과 조건만, 확정 뒤에는 시간표까지 표시
   return (
     <div className="flex flex-col gap-10 pt-padding-l">
       <InterviewScheduleSection
@@ -52,7 +51,6 @@ function PostingInterviewStep({ control }: { control: Control<PostingCreateValue
           />
         </div>
       )}
-      {dateMode === 'done' && <InterviewConditionSection control={control} />}
     </div>
   )
 }
