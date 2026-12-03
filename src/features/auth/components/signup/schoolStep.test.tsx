@@ -178,22 +178,31 @@ describe('SchoolStep 학교 메일 인증', () => {
     expect(getEmailInput()).toHaveAttribute('placeholder', '학교 이메일 주소 전체를 입력해 주세요')
   })
 
-  it('Tab으로 도메인 자동 입력, 직후 Backspace는 도메인 한 번에 삭제', async () => {
+  it('칸에 들어가면 도메인이 채워지고 그 앞에 아이디 입력, 아이디 없이 나가면 비움', async () => {
     const user = userEvent.setup()
     renderSchoolStep()
     await selectSchool(user)
     const emailInput = getEmailInput()
 
+    await user.click(emailInput)
+    expect(emailInput).toHaveValue('@g.skku.edu')
+
+    await user.tab()
+    expect(emailInput).toHaveValue('')
+
     await user.type(emailInput, 'mozip')
-    expect(screen.getByText('@g.skku.edu')).toBeInTheDocument()
-
-    await user.keyboard('{Tab}')
     expect(emailInput).toHaveValue('mozip@g.skku.edu')
-    expect(emailInput).toHaveFocus()
     expect(screen.getByRole('button', { name: '인증메일 받기' })).toBeEnabled()
+  })
 
-    await user.keyboard('{Backspace}')
-    expect(emailInput).toHaveValue('mozip')
+  it('채워진 도메인 앞에 주소 전체를 입력해도 도메인이 두 번 붙지 않음', async () => {
+    const user = userEvent.setup()
+    renderSchoolStep()
+    await selectSchool(user)
+    const emailInput = getEmailInput()
+
+    await user.type(emailInput, 'mozip@g.skku.edu')
+    expect(emailInput).toHaveValue('mozip@g.skku.edu')
   })
 
   it('도메인 앞부분까지 입력해도 Tab으로 나머지 입력, Backspace는 아이디만 남김', async () => {
@@ -249,14 +258,13 @@ describe('SchoolStep 학교 메일 인증', () => {
     expect(screen.getByRole('button', { name: '다음' })).toBeEnabled()
   })
 
-  it('Tab 자동 완성 뒤 인증을 마치면 Backspace로 메일이 바뀌지 않음', async () => {
+  it('인증을 마치면 Backspace로 메일이 바뀌지 않음', async () => {
     const user = userEvent.setup()
     renderSchoolStep()
     await selectSchool(user)
     const emailInput = getEmailInput()
 
     await user.type(emailInput, 'mozip')
-    await user.keyboard('{Tab}')
     await user.click(screen.getByRole('button', { name: '인증메일 받기' }))
     await user.type(await screen.findByLabelText(/인증코드/), VALID_CODE)
     await user.click(screen.getByRole('button', { name: '확인' }))

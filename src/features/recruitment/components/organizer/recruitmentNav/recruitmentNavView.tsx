@@ -55,7 +55,7 @@ function RecruitmentNavView({
   isCreatingPosting = false,
 }: RecruitmentNavViewProps) {
   const isDraft = postingStatus === 'DRAFT'
-  // 조회 중이거나 게시 전이면 지원자 관리부터 비활성
+  // 조회 중이거나 게시 전이면 공고 작성만 활성
   const isPublished = postingStatus !== null && !isDraft
 
   return (
@@ -78,8 +78,8 @@ function RecruitmentNavView({
             )}
           </li>
           <li>
-            {/* 게시 전이면 공고 관리 상세가 없어 목록으로 */}
-            <LnbSubItem label="공고 관리" path={isPublished ? 'postings' : 'postingList'} />
+            {/* 게시 전이면 공고 관리 상세가 없어 비활성 */}
+            <LnbSubItem label="공고 관리" path="postings" isDisabled={!isPublished} />
           </li>
         </LnbStageGroup>
       </li>

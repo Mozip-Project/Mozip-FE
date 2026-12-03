@@ -215,6 +215,7 @@ function PostingCreateForm({
               size="m"
               disabled={!canTemporarySave}
               onClick={() => void handleTemporarySave()}
+              className="disabled:border-transparent"
             >
               임시 저장
             </Button>

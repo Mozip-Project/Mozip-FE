@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/Badge/badge'
+import { JobCardThumbnail } from './jobCardThumbnail'
 import type { Route } from 'next'
 import type { ReactNode } from 'react'
 
@@ -36,17 +36,10 @@ function JobCard({
     >
       <div className="relative aspect-2/1 overflow-hidden rounded-l bg-neutral-weak tablet:aspect-auto tablet:h-40">
         {thumbnailSrc && (
-          <Image
+          <JobCardThumbnail
             src={thumbnailSrc}
-            alt=""
-            fill
-            sizes="(min-width: 1280px) 322px, 100vw"
             loading={thumbnailLoading}
             fetchPriority={thumbnailFetchPriority}
-            // presigned 주소가 조회마다 달라 Vercel 최적화 캐시 재사용 불가
-            unoptimized
-            // 썸네일 영역 안에서만 확대, 카드 크기 유지
-            className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover/job-card:scale-120"
           />
         )}
         {badge && <div className="relative p-padding-s">{badge}</div>}

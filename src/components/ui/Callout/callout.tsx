@@ -6,9 +6,9 @@ const CALLOUT_TONES = ['neutral', 'informative'] as const
 type CalloutTone = (typeof CALLOUT_TONES)[number]
 
 const TONE_CLASS = {
-  neutral: { box: 'bg-neutral-weak', icon: 'text-neutral-subtle' },
-  informative: { box: 'bg-informative-weak', icon: 'text-informative' },
-} satisfies Record<CalloutTone, { box: string; icon: string }>
+  neutral: { box: 'bg-neutral-weak', icon: 'text-neutral-subtle', title: 'text-neutral' },
+  informative: { box: 'bg-informative-weak', icon: 'text-informative', title: 'text-informative' },
+} satisfies Record<CalloutTone, { box: string; icon: string; title: string }>
 
 type CalloutProps = {
   title: string
@@ -32,7 +32,8 @@ function Callout({ title, items, tone = 'neutral', className }: CalloutProps) {
       {/* 목록 없는 한 줄 안내는 Figma 기준 Medium */}
       <p
         className={cn(
-          'flex items-center gap-gap-s text-body2 text-neutral',
+          'flex items-center gap-gap-s text-body2',
+          TONE_CLASS[tone].title,
           hasItems ? 'font-semibold' : 'font-medium',
         )}
       >

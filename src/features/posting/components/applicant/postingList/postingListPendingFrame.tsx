@@ -1,18 +1,18 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { cn } from '@/lib/utils'
 import { usePostingListQuery } from './postingListQueryContext'
 
-// 빠른 응답에서는 흐려졌다 돌아오는 깜빡임이 없도록 기다린 뒤 표시
-const PENDING_DIM_DELAY_MS = 300
+// 빠른 응답에서는 스켈레톤이 잠깐 보였다 사라지는 깜빡임이 없도록 기다린 뒤 표시
+const PENDING_SKELETON_DELAY_MS = 300
 
 type PostingListPendingFrameProps = {
   children: ReactNode
+  skeleton: ReactNode
 }
 
-// 조건을 바꾼 뒤 새 결과가 올 때까지 이전 목록을 흐리게 유지
-function PostingListPendingFrame({ children }: PostingListPendingFrameProps) {
+// 조건·페이지를 바꾼 뒤 새 결과가 늦으면 이전 목록 대신 스켈레톤 표시
+function PostingListPendingFrame({ children, skeleton }: PostingListPendingFrameProps) {
   const { isPending } = usePostingListQuery()
   const [isDelayPassed, setIsDelayPassed] = useState(false)
 
@@ -25,23 +25,13 @@ function PostingListPendingFrame({ children }: PostingListPendingFrameProps) {
       return
     }
 
-    const timer = setTimeout(() => setIsDelayPassed(true), PENDING_DIM_DELAY_MS)
+    const timer = setTimeout(() => setIsDelayPassed(true), PENDING_SKELETON_DELAY_MS)
     return () => clearTimeout(timer)
   }, [isPending])
 
-  const isDimmed = isPending && isDelayPassed
+  const isSkeletonShown = isPending && isDelayPassed
 
-  return (
-    <div
-      aria-busy={isPending}
-      className={cn(
-        'transition-opacity motion-reduce:transition-none',
-        isDimmed && 'pointer-events-none opacity-50',
-      )}
-    >
-      {children}
-    </div>
-  )
+  return <div aria-busy={isPending}>{isSkeletonShown ? skeleton : children}</div>
 }
 
 export { PostingListPendingFrame }

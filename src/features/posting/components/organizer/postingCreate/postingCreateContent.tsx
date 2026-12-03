@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { getSavedOrganizationId } from '@/features/organization/server/currentOrganizationCookie'
 import { INTERVIEW_SEARCH_PARAM, parseHasInterview } from '@/features/posting/routes'
 import { EMPTY_POSTING_CREATE } from '@/features/posting/schemas/postingCreateValues'
-import { PostingCreateForm } from './postingCreateForm'
+import { PostingCreateNewForm } from './postingCreateNewForm'
 
 type PostingCreateContentProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -21,7 +21,7 @@ async function PostingCreateContent({ searchParams }: PostingCreateContentProps)
   }
 
   return (
-    <PostingCreateForm
+    <PostingCreateNewForm
       hasInterview={hasInterview}
       savedOrganizationId={savedOrganizationId}
       defaultValues={EMPTY_POSTING_CREATE}

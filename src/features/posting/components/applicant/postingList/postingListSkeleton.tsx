@@ -1,14 +1,22 @@
 type PostingListSkeletonProps = {
   cardCount: number
+  // 호출한 쪽이 이미 기다린 뒤 보여 줄 때 CSS 지연 생략
+  shouldShowImmediately?: boolean
 }
 
-function PostingListSkeleton({ cardCount }: PostingListSkeletonProps) {
+function PostingListSkeleton({
+  cardCount,
+  shouldShowImmediately = false,
+}: PostingListSkeletonProps) {
   const cardKeys = Array.from({ length: cardCount }, (_, index) => index)
 
   return (
     <div role="status" className="flex flex-col gap-gap-l">
       <span className="sr-only">공고 목록 불러오는 중</span>
-      <div aria-hidden className="animate-skeleton-delayed-show">
+      <div
+        aria-hidden
+        className={shouldShowImmediately ? undefined : 'animate-skeleton-delayed-show'}
+      >
         <ul className="grid grid-cols-1 gap-gap-xl tablet:grid-cols-3">
           {cardKeys.map((key) => (
             <li key={key} className="flex flex-col">
