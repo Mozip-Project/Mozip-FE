@@ -94,6 +94,8 @@ type PostingNoticeFormProps = {
   postingId: string
   postingTitle: string
   organizationName: string
+  // 제출된 지원서 기준 인원, 서버가 주지 않으면 null
+  applicantCount: number | null
   onSent: () => void
 }
 
@@ -105,6 +107,7 @@ function PostingNoticeForm({
   postingId,
   postingTitle,
   organizationName,
+  applicantCount,
   onSent,
 }: PostingNoticeFormProps) {
   const formRef = useRef<HTMLFormElement>(null)
@@ -207,8 +210,10 @@ function PostingNoticeForm({
       <dl className="flex items-center gap-gap-s rounded-l bg-neutral-weak px-padding-l py-3.5 text-body2">
         <dt className="w-18 shrink-0 font-semibold text-neutral-muted">받는 사람</dt>
         <dd className="flex min-w-0 flex-wrap gap-gap-s">
-          {/* TODO: 서버에 applicationCount가 생기면 지원자 수 표시 */}
           <span className="font-medium text-neutral">이 공고 지원자 전체</span>
+          {applicantCount !== null && (
+            <span className="text-neutral-subtle">{applicantCount.toLocaleString('ko-KR')}명</span>
+          )}
         </dd>
       </dl>
 

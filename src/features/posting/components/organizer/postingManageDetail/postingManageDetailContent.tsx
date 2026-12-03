@@ -105,6 +105,7 @@ function PostingManageDetailContent({
               postingId={posting.id}
               postingTitle={detail.title}
               organizationName={detail.organization.name}
+              applicantCount={posting.applicationCount}
             />
           </div>
         }

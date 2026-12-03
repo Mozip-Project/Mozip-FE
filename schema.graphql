@@ -1814,7 +1814,7 @@ type Notification {
   """
   결과 안내, 공지 알림이 가리키는 메시지 (결과 팝업, 공지 전문 보기), 그 외 알림은 null
   """
-  message: Message
+  message: NotificationMessage
   title: String!
   linkUrl: String
   isRead: Boolean!
@@ -1823,6 +1823,38 @@ type Notification {
   이 알림이 속한 탭(지원자/운영진)의 읽지 않은 개수
   """
   unreadCount: Int!
+  createdAt: DateTime!
+}
+
+"""
+알림에서 여는 메시지 (결과 팝업, 공지 전문). Message와 달리 지원자에게 필요한 내용만 담음 (받는 사람 목록, 발송자 없음)
+"""
+type NotificationMessage {
+  id: ID!
+
+  """
+  NOTICE, DOC_RESULT, FINAL_RESULT
+  """
+  type: MessageType!
+
+  """
+  결과 안내는 PASS/FAIL, 공지는 받는 사람 묶음
+  """
+  target: MessageTarget!
+
+  """
+  그 알림을 받은 지원자의 지원서 기준으로 {이름} {포지션}을 치환한 제목
+  """
+  subject: String!
+
+  """
+  그 알림을 받은 지원자의 지원서 기준으로 {이름} {포지션}을 치환한 본문
+  """
+  body: String!
+
+  """
+  발송 시작 시각
+  """
   createdAt: DateTime!
 }
 

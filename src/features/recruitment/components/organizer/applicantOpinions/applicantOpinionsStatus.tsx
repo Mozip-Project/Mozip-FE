@@ -4,7 +4,7 @@ import type { Route } from 'next'
 
 const SKELETON_ROW_KEYS = ['first', 'second', 'third', 'fourth']
 
-// TODO: 불러오는 중 화면 디자이너 확인, 지금은 머리글·탭·점수 표 자리만
+// 머리글·탭·점수 표 자리만 표시
 function ApplicantOpinionsSkeleton() {
   return (
     <div role="status" className="flex flex-col gap-gap-xl">

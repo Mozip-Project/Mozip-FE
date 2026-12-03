@@ -32,7 +32,6 @@ const REQUIRED_RULE_DESCRIPTION = {
   file: '파일이나 링크 중 하나는 꼭 제출해야 해요',
 } satisfies Record<PostingQuestionType, string>
 
-// TODO: 최대 개수 상한 정책 확정 후 교체
 const ACTIVITY_COUNT_RANGE = { min: 1, max: 10 }
 
 type QuestionSettingsProps = {

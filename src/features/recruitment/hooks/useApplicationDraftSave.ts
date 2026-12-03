@@ -11,7 +11,6 @@ import type { UseFormReturn } from 'react-hook-form'
 // 다시 보내도 실패하는 저장 오류(이미 제출, 모집 기간 아님), 자동 저장 중단
 const AUTO_SAVE_STOP_CODES = new Set(['APPLICATION_409', 'POSTING_409'])
 
-// TODO: 자동 저장 간격 디자이너·기획 확인, 지금은 임시 값
 const AUTO_SAVE_DELAY_MS = 3000
 
 type UseApplicationDraftSaveOptions = {

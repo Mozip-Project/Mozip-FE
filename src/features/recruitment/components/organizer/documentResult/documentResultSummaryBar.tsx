@@ -130,7 +130,7 @@ type NextStepActionsProps = {
   primaryLinkRef: Ref<HTMLAnchorElement>
 }
 
-// TODO: 결제 전이면 면접 타임테이블 대신 패키지 결제로 이동, 결제 상태 API 확정 후 분기
+// TODO: MVP 범위 밖, 결제는 추후 연결. 결제 전이면 면접 타임테이블 대신 패키지 결제로 이동
 function NextStepActions({ postingId, hasInterviewStep, primaryLinkRef }: NextStepActionsProps) {
   const noticePath = getResultNoticePath(postingId)
 

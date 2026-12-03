@@ -18,13 +18,6 @@ query OrganizationPostings($organizationId: ID!, $status: [PostingStatus!]) {
   }
 }
 
-query ManagedPostingSummary($organizationId: ID!) {
-  organization(id: $organizationId) {
-    id
-    upCredits
-  }
-}
-
 # 공고 관리 탭 숫자, 탭마다 상태로 거른 개수를 한 요청에
 query PostingTabCounts(
   $organizationId: ID!
@@ -48,6 +41,7 @@ query ManagedPostingDetail($id: ID!) {
   posting(id: $id) {
     ...PostingDetailFields
     status
+    applicationCount
     organization {
       id
     }
@@ -62,13 +56,6 @@ mutation SendNotice(
 ) {
   sendNotice(postingId: $postingId, recipientType: $recipientType, subject: $subject, body: $body) {
     id
-  }
-}
-
-mutation BumpPosting($id: ID!) {
-  bumpPosting(id: $id) {
-    id
-    bumpRank
   }
 }
 

@@ -17,9 +17,6 @@ const MANAGED_POSTING_TAB_STATUSES = {
   closed: ['ENDED'],
 } as const satisfies Record<ManagedPostingStatus, readonly PostingStatus[]>
 
-// UP하면 최신순 맨 위로 이동
-const POSTING_UP_RANK = 1
-
 // 스테퍼 단계, 서버 PostingStatus에서 변환
 // MVP의 면접 모집은 서류 결과 안내까지, 면접 평가·최종 결과 단계는 이후 확장
 const INTERVIEW_RECRUITMENT_STAGES = [
@@ -72,7 +69,6 @@ export {
   MANAGED_POSTING_STATUS_LABEL,
   MANAGED_POSTING_TAB_STATUSES,
   NO_INTERVIEW_RECRUITMENT_STAGES,
-  POSTING_UP_RANK,
 }
 export type {
   InterviewRecruitmentStage,

@@ -3,7 +3,6 @@ import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
 // 로고·단체명·한 줄 소개·활동 분야·키워드·링크 순서의 입력 자리
 const SKELETON_FIELD_KEYS = ['logo', 'name', 'introduction', 'categories', 'keywords', 'links']
 
-// TODO: 로딩 화면 디자인 확인 필요
 function OrganizationProfileSkeleton() {
   return (
     <div className="flex flex-col gap-gap-xl">

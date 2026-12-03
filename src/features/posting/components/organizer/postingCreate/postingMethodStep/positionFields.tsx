@@ -28,7 +28,7 @@ type PositionFieldsProps = {
   control: Control<PostingCreateValues>
 }
 
-// TODO: 팀 설정 화면(saveTeams)이 생기면 Organization.teams로 등록된 팀 불러오기 화면 표시, 포지션 저장 시 teamId 함께 전송
+// TODO: MVP 범위 밖, 팀 설정(saveTeams)은 추후 연결. 등록된 팀(Organization.teams) 불러오기와 포지션 저장 시 teamId 전송
 function PositionFields({ control }: PositionFieldsProps) {
   const titleId = useId()
   const { fields, append, remove } = useFieldArray({ control, name: 'positions' })

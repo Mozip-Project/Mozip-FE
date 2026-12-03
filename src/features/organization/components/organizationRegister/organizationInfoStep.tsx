@@ -19,6 +19,8 @@ import { isOneOf } from '@/utils/isOneOf'
 
 const ORGANIZATION_TYPES = ['CLUB', 'ACADEMIC', 'STUDENT_COUNCIL'] as const
 const ORGANIZATION_SCOPES = ['CAMPUS', 'UNION'] as const
+// SegmentGroup 기본 4px 대신 이름 입력칸·중복 확인 버튼과 같은 간격
+const SEGMENT_GAP_CLASS = '[&>[role=radiogroup]]:gap-gap-s'
 
 type OrganizationInfoStepProps = {
   control: Control<OrganizationRegisterValues>
@@ -79,7 +81,7 @@ function OrganizationInfoStep({ control, rejectedName, onNext }: OrganizationInf
               aria-labelledby="organization-scope-label"
               value={scopeField.value ?? ''}
               onValueChange={handleScopeChange}
-              className="w-90 max-w-full"
+              className={SEGMENT_GAP_CLASS}
             >
               {ORGANIZATION_SCOPES.map((scope) => (
                 <SegmentOption
@@ -112,7 +114,7 @@ function OrganizationInfoStep({ control, rejectedName, onNext }: OrganizationInf
             aria-labelledby="organization-type-label"
             value={typeField.value ?? ''}
             onValueChange={handleTypeChange}
-            className="w-90 max-w-full"
+            className={SEGMENT_GAP_CLASS}
           >
             {ORGANIZATION_TYPES.map((type) => (
               <SegmentOption key={type} value={type}>

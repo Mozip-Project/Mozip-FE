@@ -145,7 +145,6 @@ function toPostingDetail(posting: PostingResponse): PostingDetail {
       fields: organization.fields,
       keywords: organization.keywords,
       links: organization.links.map(({ url }) => url),
-      // TODO: 서버에 otherActivePostings가 생기면 같은 단체 진행 중 공고로 채우기
       ongoingPostings: [],
     },
     hasInterview: posting.hasInterview,
@@ -199,7 +198,6 @@ function getPostingScheduleRows(detail: PostingSummarySource): PostingSummaryRow
   }
 
   // 면접 없는 모집은 최종 발표일 하나만 저장, 그 날짜가 결과 발표
-  // TODO: 포지션 없는 모집(학생회) Figma 갱신 후 '결과 발표' 이름 확인
   if (!detail.hasInterview) {
     return [
       recruitmentPeriod,

@@ -31,7 +31,6 @@ function MyApplicationList() {
       count: myApplications ? myApplications.draftCount : null,
       isUnavailable: true,
     },
-    // TODO: 종료 기준이 정해지면 개수 표시
     { value: 'ended', label: '종료', isUnavailable: true },
   ]
 

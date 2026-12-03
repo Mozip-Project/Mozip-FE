@@ -7,7 +7,7 @@ import { useAutoSave } from '@/hooks/useAutoSave'
 import { ApiError } from '@/lib/apiError'
 import type { UseFormReturn } from 'react-hook-form'
 
-// TODO: 자동 저장 간격 디자이너·기획 확인, 지원서 작성 화면과 같은 임시 값
+// 지원서 작성 화면과 같은 간격
 const AUTO_SAVE_DELAY_MS = 3000
 const INVALID_INPUT_CODE = 'COMMON_400'
 
@@ -46,7 +46,7 @@ function useDocumentEvaluationSave({
   // 저장 버튼 요청 중이거나 저장 완료한 뒤, 자동 저장(DRAFT)이 저장 완료를 덮지 않도록 막음
   const isSubmitLockedRef = useRef(false)
 
-  // TODO: 점수 오류의 field 형식 백엔드 확인 필요, 지금은 의견 오류만 입력 옆에 표시
+  // 의견 오류만 입력 옆에 표시
   function showInputErrors(error: unknown) {
     if (!(error instanceof ApiError) || error.code !== INVALID_INPUT_CODE) {
       return

@@ -40,7 +40,6 @@ function DraftPostingPreview({
           organization={
             organization && {
               ...organization,
-              // TODO: 서버에 otherActivePostings가 생기면 같은 단체 진행 중 공고로 채우기
               ongoingPostings: [],
             }
           }

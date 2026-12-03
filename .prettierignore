@@ -8,3 +8,4 @@ next-env.d.ts
 public/mockServiceWorker.js
 src/gql
 src/styles/fonts/pretendardvariable-dynamic-subset.css
+schema.pending.graphql

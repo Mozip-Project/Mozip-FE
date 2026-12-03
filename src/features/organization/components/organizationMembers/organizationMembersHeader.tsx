@@ -16,7 +16,7 @@ function OrganizationMembersHeader({ memberCount }: OrganizationMembersHeaderPro
   return (
     <PageHeader
       title={title}
-      // TODO: 운영진 초대 화면 준비 후 inviteMember·createInviteLink 연결
+      // TODO: MVP 범위 밖, 운영진 초대(inviteMember·createInviteLink)는 추후 연결
       actions={
         <Button size="m" onClick={() => showToast(COMING_SOON_TOAST)}>
           운영진 초대하기

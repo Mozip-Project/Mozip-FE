@@ -123,7 +123,7 @@ function DocumentEvaluationForm({
   const memoId = useId()
   const [isDoneDialogOpen, setIsDoneDialogOpen] = useState(false)
   const { applicants } = useDocumentEvaluationChips(postingId)
-  // TODO: 결과 확정 후 평가 전 지원자 안내 화면 디자인 확인 필요, 지금은 빈 읽기 전용 패널
+  // 결과 확정 후 평가 전 지원자는 빈 읽기 전용 패널
   const { form, saveState, isSaved, canSubmit, submitAndMove } = useDocumentEvaluationForm({
     postingId,
     applicantId,

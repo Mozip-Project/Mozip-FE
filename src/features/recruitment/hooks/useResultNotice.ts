@@ -33,7 +33,7 @@ type UseResultNoticeOptions = {
 function useResultNotice({ postingId, notice, recipients }: UseResultNoticeOptions) {
   const [currentTarget, setCurrentTarget] = useState<ResultNoticeTarget>('pass')
   const [failedRowFocusRequest, setFailedRowFocusRequest] = useState<RecipientFocusRequest>()
-  // TODO: 메시지 확인 저장 방식 백엔드 확인, 지금은 화면에서만 기억
+  // 화면에서만 기억, 서버 저장 없음
   const [hasOpenedFailTab, setHasOpenedFailTab] = useState(false)
 
   const form = useForm<ResultNoticeFormValues>({

@@ -115,7 +115,7 @@ function getStage({ posting, docResult, finalResult }: MyApplicationResponse): M
 function toMyApplications(responses: readonly MyApplicationResponse[]) {
   const applications = responses
     .flatMap((response): MyApplication[] => {
-      const { id, status, submittedAt, position, posting } = response
+      const { id, status, submittedAt, position, posting, interview } = response
       if (status !== 'SUBMITTED' || !submittedAt) {
         return []
       }
@@ -134,8 +134,8 @@ function toMyApplications(responses: readonly MyApplicationResponse[]) {
           submittedAt,
           stage: getStage(response),
           resultDate: resultAt ? getSeoulIsoDate(new Date(resultAt)) : null,
-          // TODO: 면접 일정 필드가 생기면 연결
-          interviewAt: null,
+          // 타임테이블 확정 후 배정된 서류 합격자만 값
+          interviewAt: interview?.startAt ?? null,
         },
       ]
     })

@@ -55,7 +55,6 @@ function ResultNoticeContent({ kind }: ResultNoticeContentProps) {
   )
 }
 
-// TODO: 로딩·확정 전(MESSAGE_409) 화면 디자인 확인
 function ResultNoticeContentFallback({ isError = false }: { isError?: boolean }) {
   if (isError) {
     return <ErrorState kind="temporary" homeHref="/manage" />

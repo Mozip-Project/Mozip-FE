@@ -13,7 +13,6 @@ type PostingDetailCardProps = {
 }
 
 // 모집 중에만 게시 마감 D-day, 그 외는 지원자 화면과 같은 모집 예정·마감 표시
-// TODO: 마감 이후 단계의 배지 디자인 확인 필요
 function getPostingBadgeProps(phase: PostingRecruitmentPhase) {
   if (phase.status === 'open') {
     return getScheduleBadgeProps(phase.daysLeft, '게시 마감')

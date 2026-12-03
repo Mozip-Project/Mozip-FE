@@ -52,7 +52,7 @@ function OrganizationSwitcher({ savedOrganizationId }: OrganizationSwitcherProps
     router.push(ORGANIZATION_NEW_PATH)
   }
 
-  // TODO: 기존 단체 대표 인수는 MVP 범위 밖
+  // TODO: MVP 범위 밖, 기존 단체 대표 인수는 추후 연결
   function showComingSoon() {
     showToast(COMING_SOON_TOAST)
   }

@@ -15,7 +15,6 @@ import type {
 } from '@/gql/graphql'
 import type { ApiError } from '@/lib/apiError'
 
-// TODO: Figma는 완료만 있어 심사 중·반려 문구 디자인 확인 필요
 const REVIEW_STATUS_LABEL = {
   PENDING: '심사 중',
   APPROVED: '완료',

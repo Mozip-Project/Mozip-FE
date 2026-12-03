@@ -2,7 +2,7 @@ import { BackLink } from '@/components/ui/BackLink/backLink'
 
 const SKELETON_CARD_KEYS = ['first', 'second', 'third']
 
-// TODO: 로딩 화면 디자인 확인 필요, 지금은 제목과 카드 윤곽만
+// 제목과 카드 윤곽만 표시
 function SubmittedApplicationSkeleton() {
   return (
     <div className="mx-auto flex max-w-195 flex-col gap-gap-xl">

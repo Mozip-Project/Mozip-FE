@@ -58,7 +58,6 @@ function SentMessageCard({
         </Collapsible.Trigger>
       </div>
 
-      {/* TODO: 펼침 모션 값 디자이너 확인 필요 */}
       <Collapsible.Content className="overflow-hidden motion-safe:data-[state=closed]:animate-collapsible-up motion-safe:data-[state=open]:animate-collapsible-down">
         <div className="px-padding-xl pb-padding-xl">
           <MessagePreview

@@ -45,7 +45,7 @@ function OrganizationSection({ organizations }: OrganizationSectionProps) {
             <PlusIcon aria-hidden />새 단체 등록
           </Link>
         </Button>
-        {/* TODO: 기존 단체 대표 인수는 MVP 범위 밖 */}
+        {/* TODO: MVP 범위 밖, 기존 단체 대표 인수는 추후 연결 */}
         <Button variant="tertiary" size="s" onClick={() => showToast(COMING_SOON_TOAST)}>
           <RefreshIcon aria-hidden />
           기존 단체 대표 인수

@@ -95,7 +95,6 @@ function PostingDraftNotFound() {
   )
 }
 
-// TODO: 종료된 공고 안내 디자인 확인 필요
 function PostingDraftUnavailable({ title }: { title: string }) {
   return (
     <div className="flex flex-col gap-gap-xl">

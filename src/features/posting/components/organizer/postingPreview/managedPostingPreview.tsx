@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
+import { LoadingState } from '@/components/ui/LoadingState/loadingState'
 import type { PostingDetail, PostingRecruitmentPhase } from '@/features/posting/types'
 import type { PreviewApplicationForm } from '@/features/posting/utils/postingPreview'
 import { usePostingApplicationFormQuery } from '@/features/recruitment/api/applicant/queries'
@@ -56,7 +57,6 @@ function ManagedPostingPreview({ detail, phase }: ManagedPostingPreviewProps) {
 function ManagedApplicationFormPreview({ postingId }: { postingId: string }) {
   const formQuery = usePostingApplicationFormQuery(postingId)
 
-  // TODO: 지원서 탭 로딩 디자인 확인 필요
   if (formQuery.isError) {
     return (
       <PreviewStage>
@@ -67,9 +67,7 @@ function ManagedApplicationFormPreview({ postingId }: { postingId: string }) {
   if (!formQuery.data) {
     return (
       <PreviewStage>
-        <p role="status" className="sr-only">
-          지원서 양식을 불러오는 중이에요
-        </p>
+        <LoadingState size="compact" label="지원서 양식을 불러오는 중이에요" />
       </PreviewStage>
     )
   }

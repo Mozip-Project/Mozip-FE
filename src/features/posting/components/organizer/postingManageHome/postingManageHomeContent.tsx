@@ -49,7 +49,7 @@ function PostingManageHomeContent({ savedOrganizationId }: PostingManageHomeCont
           </PostingStartDialog>
         }
       />
-      {/* TODO: 전시회 뒤 이용권 배너(OrganizationPlanBanner) 다시 표시 */}
+      {/* TODO: MVP 범위 밖, 이용권 배너(OrganizationPlanBanner)는 추후 연결 */}
       <PostingManageBoard organizationId={organization.id} />
     </>
   )

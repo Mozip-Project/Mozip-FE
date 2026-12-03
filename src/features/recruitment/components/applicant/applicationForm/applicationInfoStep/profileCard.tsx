@@ -112,7 +112,7 @@ function ProfileCard({
             해당 공고는 사진을 올려야 지원서를 작성할 수 있어요
           </p>
         )}
-        {/* TODO: 업로드 중 문구 디자이너 확인, 읽어 주도록 상태 영역은 항상 둠 */}
+        {/* 읽어 주도록 상태 영역은 항상 둠 */}
         <p
           role="status"
           className={isPhotoUploading ? 'text-label1 font-normal text-neutral-subtle' : 'sr-only'}

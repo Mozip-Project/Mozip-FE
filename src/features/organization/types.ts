@@ -38,7 +38,7 @@ type OrganizationMember = {
   isMe: boolean
 }
 
-// TODO: 이용권 API 명세 확정 후 서버 응답 기준으로 교체
+// TODO: MVP 범위 밖, 이용권은 추후 서버 응답 기준으로 교체
 type OrganizationPlan =
   | { status: 'trial'; remainingDays: number }
   | { status: 'trialEnded' }
