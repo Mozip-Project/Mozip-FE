@@ -29,7 +29,10 @@ function initAnalytics() {
 }
 
 function track(eventName: string, properties?: AnalyticsProperties) {
-  void mixpanelReady?.then((mixpanel) => mixpanel?.track(eventName, properties))
+  // 불러오는 동안 화면이 바뀌어도 호출 시점의 주소·시각으로 기록
+  const calledAt = { time: Date.now() / 1000, $current_url: window.location.href }
+
+  void mixpanelReady?.then((mixpanel) => mixpanel?.track(eventName, { ...calledAt, ...properties }))
 }
 
 // 같은 브라우저를 여러 사람이 쓸 때 새 익명 방문자로 바꿈
