@@ -20,6 +20,9 @@ import {
 } from '@/gql/graphql'
 import { uploadFile } from '@/lib/fileUpload'
 import { requestGraphQL } from '@/lib/graphqlClient'
+import { compressImage } from '@/lib/imageCompression'
+
+const LOGO_MAX_SIDE_PX = 480
 
 async function getOrganizationMembers(organizationId: string) {
   const data = await requestGraphQL(OrganizationMembersDocument, { organizationId })
@@ -38,7 +41,7 @@ async function updateOrganization(organizationId: string, input: UpdateOrganizat
 
 // 업로드한 파일의 키로 로고 변경, 업로드가 실패하면 FileUploadError
 async function updateOrganizationLogo(organizationId: string, logo: File) {
-  const { fileKey } = await uploadFile(logo, 'ORG_LOGO')
+  const { fileKey } = await uploadFile(await compressImage(logo, LOGO_MAX_SIDE_PX), 'ORG_LOGO')
   const data = await requestGraphQL(UpdateOrganizationLogoDocument, {
     input: { organizationId, fileKey },
   })

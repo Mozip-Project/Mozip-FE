@@ -4,9 +4,11 @@ import { LOGIN_PATH, SIGNUP_WELCOME_PATH } from '@/features/auth/routes'
 import type { SignupValues } from '@/features/auth/types'
 import { ApiError } from '@/lib/apiError'
 import { uploadSignupProfileImage } from '@/lib/fileUpload'
+import { compressImage } from '@/lib/imageCompression'
 import { ERROR_TOAST, useToast, type ToastMessage } from '@/providers/toastProvider'
 import { toPhoneDigits } from '@/utils/phone'
 
+const PROFILE_PHOTO_MAX_SIDE_PX = 480
 // 학교 메일 확인 뒤 10분 안에 가입하지 않음(reason EMAIL_NOT_VERIFIED)
 const SCHOOL_VERIFICATION_EXPIRED_CODE = 'SCHOOL_400'
 const SCHOOL_VERIFICATION_EXPIRED_TOAST = {
@@ -60,7 +62,9 @@ function useSignup({ onSchoolVerificationExpired }: UseSignupOptions) {
     }
     setIsUploadingPhoto(true)
     try {
-      const { fileKey } = await uploadSignupProfileImage(photo)
+      const { fileKey } = await uploadSignupProfileImage(
+        await compressImage(photo, PROFILE_PHOTO_MAX_SIDE_PX),
+      )
       return { isUploaded: true, fileKey }
     } catch {
       showToast(PHOTO_UPLOAD_FAILED_TOAST)
