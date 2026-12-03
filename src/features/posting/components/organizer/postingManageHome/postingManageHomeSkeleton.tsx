@@ -1,7 +1,7 @@
 const TAB_KEYS = ['published', 'draft', 'closed']
 const CARD_KEYS = ['first', 'second']
 
-// TODO: 로딩 화면 디자인 확인 필요, 지금은 단체명·버튼, 탭, 공고 카드 순서의 자리
+// 단체명·버튼, 탭, 공고 카드 순서의 자리
 function PostingManageHomeSkeleton() {
   return (
     <div
@@ -26,7 +26,7 @@ function PostingManageHomeSkeleton() {
   )
 }
 
-// TODO: 로딩 화면 디자인 확인 필요, 지금은 공고 카드 높이의 블록
+// 공고 카드 높이의 블록
 function ManagedPostingListSkeleton() {
   return (
     <div role="status" aria-busy aria-label="공고 목록 불러오는 중">

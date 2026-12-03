@@ -24,7 +24,7 @@ function MemberActionMenu({ memberName, role }: MemberActionMenuProps) {
 
   return (
     <ActionMenu label={`${memberName} 관리 메뉴`}>
-      {/* TODO: 대표자 변경은 requestRepresentativeTransfer, 운영진 내보내기는 removeMember 연결 */}
+      {/* TODO: MVP 범위 밖, 대표자 변경(requestRepresentativeTransfer)·운영진 내보내기(removeMember)는 추후 연결 */}
       <DropdownMenuItem onSelect={() => showToast(COMING_SOON_TOAST)}>
         <ActionIcon aria-hidden />
         {label}

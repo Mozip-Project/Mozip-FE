@@ -101,7 +101,6 @@ type DocumentResultSummary = {
 }
 
 // 확정 가능 여부는 탭·필터·검색과 무관한 공고 전체 기준, 위에서부터 처음 맞는 상태 하나만 적용
-// TODO: 평가 진행 중·결과 미선택 문구 디자인 확인 필요
 function getDocumentResultSummary(
   totals: DocumentResultTotals,
   // 필터·검색 적용 후 보류 탭 인원
@@ -178,7 +177,6 @@ const RESULT_TAB_ADJECTIVE = {
 } satisfies Record<DocumentResultStatus, string>
 
 // 예: '기획 포지션에는 보류한 지원자가 없어요.' 포지션 전체·전체 탭은 해당 부분 생략
-// TODO: 포지션 여러 개·전체 탭 문구 디자인 확인 필요
 function getDocumentResultFilterEmptyDescription({
   status,
   positionLabels,

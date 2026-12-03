@@ -55,8 +55,7 @@ function getNoPendingOrganizationPath(memberships: readonly ReviewMembership[]) 
 
 // 연합은 학교가 없어 학교 줄을 빼고, 단체 메일은 서버에 저장될 때만 보여 줌
 // 반려면 상태 아래에 사유 줄을 더함, 사유가 비어 있으면 뺌
-// TODO: 심사 중 상태 색(Figma Positive, 컴포넌트 설명상 대기는 Subtle) 디자이너 확인 필요
-// TODO: 반려 화면은 Figma가 없어 심사 대기 화면에서 제목·상태만 바꿈, 디자이너 확인 필요
+// 반려 화면은 Figma가 없어 심사 대기 화면에서 제목·상태만 변경
 function toReviewSummaryRows(organization: ReviewOrganization): ReviewSummaryRow[] {
   const { name, type, scope, school, email, reviewStatus, rejectReason } = organization
   const rows: ReviewSummaryRow[] = [

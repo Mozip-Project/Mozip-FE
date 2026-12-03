@@ -42,7 +42,7 @@ function OrganizationPlanBanner({ plan, upRemainingCount }: OrganizationPlanBann
       {...getPlanBannerContent(plan)}
       usage={{ label: 'UP하기 잔여', value: `${upRemainingCount}회` }}
       action={
-        // TODO: 이용권 관리 경로 확정 후 연결
+        // TODO: MVP 범위 밖, 이용권 관리 화면은 추후 연결
         <Button variant="secondary" size="m">
           이용권 관리
         </Button>

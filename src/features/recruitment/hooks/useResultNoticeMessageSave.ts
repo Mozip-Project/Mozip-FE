@@ -15,7 +15,6 @@ import { ApiError } from '@/lib/apiError'
 import { isOneOf } from '@/utils/isOneOf'
 import type { UseFormReturn } from 'react-hook-form'
 
-// TODO: 자동 저장 간격 확인, 임시 값
 const AUTO_SAVE_DELAY_MS = 3000
 
 type UseResultNoticeMessageSaveOptions = {

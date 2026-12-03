@@ -117,7 +117,6 @@ function DocumentResultTable({
                     result && <DocumentResultBadge result={result} />
                   ) : (
                     <span className="relative z-1">
-                      {/* TODO: 평가 진행 중이라 선택할 수 없는 이유 안내 디자인 확인 필요 */}
                       <DocumentResultSelector
                         data-track-target="doc_result_change"
                         aria-label={`${name} 최종 결과`}

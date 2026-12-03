@@ -1,7 +1,6 @@
 // 프로필·학교 인증·소속 단체 순서의 섹션 자리
 const SKELETON_SECTION_KEYS = ['profile', 'schoolVerification', 'organizations']
 
-// TODO: 로딩 화면 디자인 확인 필요
 function AccountSettingsSkeleton() {
   return (
     <div

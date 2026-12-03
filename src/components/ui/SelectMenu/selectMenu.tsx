@@ -48,7 +48,6 @@ type SelectMenuActionProps = {
   children: ReactNode
 }
 
-// TODO: brand 글자색 대비 디자이너 확인
 function SelectMenuAction({ href, children }: SelectMenuActionProps) {
   return (
     <DropdownMenuItem asChild className="text-brand [&_svg]:text-neutral">

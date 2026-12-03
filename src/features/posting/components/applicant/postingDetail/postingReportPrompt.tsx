@@ -118,7 +118,6 @@ function PostingReportPrompt({ postingId, postingTitle }: PostingReportPromptPro
                   취소
                 </Button>
               </DialogClose>
-              {/* TODO: 요청 중 진행 상태 문구 디자인 확인 후 표시 */}
               <Button variant="critical" type="submit" disabled={!canSubmit}>
                 신고하기
               </Button>

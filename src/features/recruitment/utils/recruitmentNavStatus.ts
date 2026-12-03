@@ -9,7 +9,7 @@ const WAITING = { label: '대기', isHighlighted: false } satisfies LnbStageStat
 const IN_PROGRESS = { label: '진행 중', isHighlighted: true } satisfies LnbStageStatus
 const DONE = { label: '완료', isHighlighted: false } satisfies LnbStageStatus
 
-// TODO: 종료 공고 표기 디자인 확인 필요, 지금은 상태 생략
+// 종료 공고는 상태 생략
 function getPostingStageStatus(status: PostingStatus): LnbStageStatus | null {
   switch (status) {
     case 'DRAFT':

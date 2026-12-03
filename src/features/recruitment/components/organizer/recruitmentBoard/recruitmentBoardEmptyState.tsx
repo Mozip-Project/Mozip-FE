@@ -19,7 +19,7 @@ function RecruitmentBoardEmptyState(props: RecruitmentBoardEmptyStateProps) {
 
 type RecruitmentBoardSearchEmptyStateProps = {
   keyword: string
-  // TODO: 화면별 버튼 문구(검색어 삭제·지우기) 통일 여부 디자인 확인 후 제거
+  // 화면마다 다른 버튼 문구(검색어 삭제·지우기)
   clearLabel: string
 }
 
@@ -39,7 +39,7 @@ function RecruitmentBoardSearchEmptyState({
 }
 
 type RecruitmentBoardFilterEmptyStateProps = {
-  // TODO: 화면별 아이콘(필터·검색)과 설명 문구 통일 여부 디자인 확인 후 정리
+  // 화면마다 다른 아이콘(필터·검색)과 설명 문구
   icon: ReactNode
   description: string
 }

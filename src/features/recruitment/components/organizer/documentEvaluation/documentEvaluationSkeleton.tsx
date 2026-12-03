@@ -28,7 +28,7 @@ function Skeleton({ label, className, children }: SkeletonProps) {
   )
 }
 
-// TODO: 로딩 화면 디자인 확인 필요, 지금은 카드·칸 모양만 대강 잡음
+// 카드·칸 모양만 대강 표시
 function DocumentEvaluationChipStripSkeleton() {
   return (
     <Skeleton label="지원자 목록을 불러오는 중" className="w-full max-w-page min-w-70">

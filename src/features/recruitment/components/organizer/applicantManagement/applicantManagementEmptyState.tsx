@@ -11,7 +11,6 @@ type ApplicantManagementEmptyStateProps = {
 }
 
 // 검색어가 있으면 검색 결과 없음, 파트 탭이면 해당 파트 없음, 아니면 지원자 없음 안내
-// TODO: 파트 탭 빈 화면 문구 디자인 확인
 function ApplicantManagementEmptyState({
   keyword,
   isPositionSelected,

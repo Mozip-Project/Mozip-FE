@@ -8,7 +8,7 @@ const UPCOMING_MENU_LABELS = ['팀 설정', '대표자 변경', '이용권 결�
 function OrganizationNav() {
   const { showToast } = useToast()
 
-  // TODO: 하위 페이지 구현 시 해당 메뉴를 링크로 전환
+  // TODO: MVP 범위 밖, 팀 설정·대표자 변경·이용권 결제는 추후 페이지 구현 후 링크로 전환
   const items: SidebarItem[] = [
     { label: '단체 프로필', href: '/manage/organization' },
     { label: '운영진 관리', href: '/manage/organization/members' },

@@ -64,7 +64,6 @@ function toPostingQuestion(question: QuestionResponse): PostingQuestion | null {
 
 // 서버(InterviewSlotCalculator)와 같이 '면접 + 쉬는 시간' 간격으로 잘라 칸 시작 시각('YYYY-MM-DDTHH:mm'), 끈 칸 제외
 // 서버 LocalTime은 'HH:mm' 또는 'HH:mm:ss'라 앞 5자리만 사용
-// TODO: 서버가 지원자용 열린 블록(InterviewSlot)을 내려 주면 계산 대신 그 값 사용
 function getInterviewSlots(
   ranges: readonly InterviewTimeRangeResponse[],
   interviewMinutes: number,

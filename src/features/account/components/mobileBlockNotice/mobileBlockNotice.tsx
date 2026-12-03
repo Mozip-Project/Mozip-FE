@@ -13,7 +13,6 @@ function MobileBlockNotice() {
   return (
     <main className="flex min-h-dvh flex-col justify-center px-page-padding tablet:hidden">
       <h1 className="sr-only">모바일 미지원 화면</h1>
-      {/* TODO: 막힘 화면 디자인·문구 디자이너 확인 */}
       <EmptyState
         icon={<InfoIcon className="size-7" />}
         title="PC에서 확인해 주세요"
