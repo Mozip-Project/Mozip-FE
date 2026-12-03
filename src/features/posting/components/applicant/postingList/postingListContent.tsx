@@ -6,6 +6,9 @@ import type { PostingListItem } from '@/features/posting/types'
 import { getRecruitmentStatusBadgeProps } from '@/features/posting/utils/scheduleBadge'
 import type { ReactNode } from 'react'
 
+// 데스크톱 첫 줄(3열), 화면 내용이 뜨자마자 썸네일 요청
+const EAGER_THUMBNAIL_COUNT = 3
+
 type PostingListContentProps = {
   totalCount: number
   postings: readonly PostingListItem[]
@@ -17,9 +20,14 @@ function PostingListContent({ totalCount, postings, pagination }: PostingListCon
     <div className="flex flex-col gap-gap-xl">
       {postings.length > 0 ? (
         <ul className="grid grid-cols-1 gap-gap-xl tablet:grid-cols-3">
-          {postings.map(({ id, phase, ...posting }) => (
+          {postings.map(({ id, phase, ...posting }, index) => (
             <li key={id}>
-              <JobCard {...posting} badge={<Badge {...getRecruitmentStatusBadgeProps(phase)} />} />
+              <JobCard
+                {...posting}
+                thumbnailLoading={index < EAGER_THUMBNAIL_COUNT ? 'eager' : 'lazy'}
+                thumbnailFetchPriority={index === 0 ? 'high' : 'auto'}
+                badge={<Badge {...getRecruitmentStatusBadgeProps(phase)} />}
+              />
             </li>
           ))}
         </ul>
