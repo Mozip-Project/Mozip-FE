@@ -3,6 +3,9 @@ import {
   DocumentReviewContent,
   DocumentReviewContentFallback,
 } from '@/features/recruitment/components/organizer/documentReview/documentReviewContent'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: '서류 평가' }
 
 export default function RecruitmentDocumentsPage() {
   return (

@@ -2,6 +2,9 @@ import { Suspense } from 'react'
 import { PostingAppBar } from '@/features/posting/components/applicant/postingDetail/postingAppBar'
 import { PostingDetailContent } from '@/features/posting/components/applicant/postingDetail/postingDetailContent'
 import { PostingDetailSkeleton } from '@/features/posting/components/applicant/postingDetail/postingDetailSkeleton'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: '공고 상세' }
 
 const BACK_LINK = { href: '/applications', label: '내 지원' } as const
 

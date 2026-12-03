@@ -7,6 +7,9 @@ import {
   ResultNoticeHeader,
   ResultNoticeHeaderFallback,
 } from '@/features/recruitment/components/organizer/resultNotice/resultNoticeHeader'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: '서류 결과 안내' }
 
 export default function InterviewResultNoticePage({
   params,
