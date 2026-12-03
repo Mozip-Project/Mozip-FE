@@ -101,7 +101,15 @@ function createPostingScheduleSchema(hasInterview: boolean) {
       }
     }
 
-    const { activityStartDate, activityEndDate } = values
+    const { finalResultDate, activityStartDate, activityEndDate } = values
+
+    if (finalResultDate && activityStartDate && activityStartDate < finalResultDate) {
+      context.addIssue({
+        code: 'custom',
+        path: ['activityStartDate'],
+        message: '활동 시작일은 최종 결과 발표일부터 선택해 주세요',
+      })
+    }
 
     // 서버는 같은 날 종료를 거절
     if (activityStartDate && activityEndDate && activityEndDate <= activityStartDate) {

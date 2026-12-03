@@ -42,6 +42,18 @@ function PostingScheduleStep({ control, hasInterview, recruitTimeLock }: Posting
     name: ['recruitStartDate', 'recruitEndDate', 'documentResultDate'],
   })
   const resultMinDates = getResultDateMinimums({ recruitEndDate, documentResultDate }, hasInterview)
+  const { field: finalResultField } = useController({ control, name: 'finalResultDate' })
+  const { field: activityStartField } = useController({ control, name: 'activityStartDate' })
+  const { field: activityEndField } = useController({ control, name: 'activityEndDate' })
+
+  function handleFinalResultDateChange(date: string) {
+    finalResultField.onChange(date)
+    // 활동은 최종 결과 발표일부터라 발표일이 활동 시작보다 뒤로 가면 활동 기간 비움
+    if (activityStartField.value && activityStartField.value < date) {
+      activityStartField.onChange(null)
+      activityEndField.onChange(null)
+    }
+  }
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-gap-xl pt-padding-l">
@@ -83,14 +95,22 @@ function PostingScheduleStep({ control, hasInterview, recruitTimeLock }: Posting
             minDate={getMinDateFromToday(resultMinDates.documentResultDate, today)}
           />
         )}
-        <ScheduleDateField
-          control={control}
-          name="finalResultDate"
+        <DateField
+          className="min-w-0"
           label="최종 결과 발표일"
           required
+          value={finalResultField.value}
+          onValueChange={handleFinalResultDateChange}
           minDate={getMinDateFromToday(resultMinDates.finalResultDate, today)}
         />
-        <ActivityPeriodField control={control} today={today} />
+        <ActivityPeriodField
+          today={today}
+          finalResultDate={finalResultField.value}
+          startDate={activityStartField.value}
+          onStartDateChange={activityStartField.onChange}
+          endDate={activityEndField.value}
+          onEndDateChange={activityEndField.onChange}
+        />
       </div>
     </section>
   )
@@ -172,40 +192,49 @@ function ScheduleDateField({
 }
 
 type ActivityPeriodFieldProps = {
-  control: ScheduleControl
   today: string
+  finalResultDate: string | null
+  startDate: string | null
+  onStartDateChange: (date: string) => void
+  endDate: string | null
+  onEndDateChange: (date: string) => void
 }
 
-function ActivityPeriodField({ control, today }: ActivityPeriodFieldProps) {
+function ActivityPeriodField({
+  today,
+  finalResultDate,
+  startDate,
+  onStartDateChange,
+  endDate,
+  onEndDateChange,
+}: ActivityPeriodFieldProps) {
   const labelId = useId()
-  const activityStartDate = useWatch({ control, name: 'activityStartDate' })
-  // 서버는 활동 종료가 시작보다 뒤여야 해 시작 다음 날부터
-  const activityEndMinDate = getMinDateFromToday(
-    activityStartDate ? addDays(activityStartDate, 1) : null,
-    today,
-  )
+  // 활동은 최종 결과 발표일부터, 서버는 활동 종료가 시작보다 뒤여야 해 시작 다음 날부터
+  const endBaseDate = startDate ?? finalResultDate
+  const endMinDate = getMinDateFromToday(endBaseDate ? addDays(endBaseDate, 1) : null, today)
 
   return (
     <div role="group" aria-labelledby={labelId} className="flex min-w-0 flex-col gap-gap-s">
       <FieldLabel id={labelId} label="활동 기간" />
       <div className="flex items-center gap-gap-s">
-        <ScheduleDateField
-          control={control}
-          name="activityStartDate"
+        <DateField
+          className="min-w-0 flex-1"
           label="활동 시작일"
           isLabelHidden
-          className="min-w-0 flex-1"
+          value={startDate}
+          onValueChange={onStartDateChange}
+          minDate={finalResultDate}
         />
         <span aria-hidden className="shrink-0 text-body2 font-normal text-neutral-subtle">
           ~
         </span>
-        <ScheduleDateField
-          control={control}
-          name="activityEndDate"
+        <DateField
+          className="min-w-0 flex-1"
           label="활동 종료일"
           isLabelHidden
-          minDate={activityEndMinDate}
-          className="min-w-0 flex-1"
+          value={endDate}
+          onValueChange={onEndDateChange}
+          minDate={endMinDate}
         />
       </div>
     </div>
