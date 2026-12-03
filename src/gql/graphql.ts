@@ -47,7 +47,7 @@ export type AssignRule =
 export type AttachmentInput = {
   fileName?: string | null | undefined;
   type: AttachmentType;
-  /** FILE = presigned URL(purpose=APPLICATION_ATTACHMENT)로 올린 파일의 키/URL, LINK = 지원자가 입력한 링크 */
+  /** FILE = presigned URL(purpose=APPLICATION_ATTACHMENT)로 올린 파일의 키/URL. 모든 허용 형식은 파일당 최대 20MB. LINK = 지원자가 입력한 링크 */
   url: string;
 };
 
@@ -143,7 +143,8 @@ export type FileType =
   | 'IMAGE'
   | 'MP4'
   | 'PDF'
-  | 'PPT';
+  | 'PPT'
+  | 'ZIP';
 
 export type FinalResult =
   | 'FAIL'
@@ -879,7 +880,7 @@ export type SubmitApplicationMutation = { submitApplication: { id: string } };
 export type PostingMyApplicationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type PostingMyApplicationsQuery = { myApplications: Array<{ id: string, submittedAt: string | null, updatedAt: string, department: string | null, grade: Grade | null, profileImageUrl: string | null, profileImageFileKey: string | null, availableTimes: Array<string>, posting: { id: string }, position: { id: string } | null, answers: Array<{ content: string | null, question: { id: string }, attachments: Array<{ type: AttachmentType, url: string, fileKey: string | null, fileName: string | null, size: number | null }> }> }> };
+export type PostingMyApplicationsQuery = { myApplications: { applications: Array<{ id: string, submittedAt: string | null, updatedAt: string, department: string | null, grade: Grade | null, profileImageUrl: string | null, profileImageFileKey: string | null, availableTimes: Array<string>, posting: { id: string }, position: { id: string } | null, answers: Array<{ content: string | null, question: { id: string }, attachments: Array<{ type: AttachmentType, url: string, fileKey: string | null, fileName: string | null, size: number | null }> }> }> } };
 
 export type ApplicantProfileQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -896,7 +897,7 @@ export type SubmittedApplicationQuery = { application: { id: string, submittedAt
 export type MyApplicationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyApplicationsQuery = { myApplications: Array<{ id: string, status: ApplicationStatus, submittedAt: string | null, docResult: DocResult, finalResult: FinalResult, position: { id: string, name: string } | null, posting: { id: string, title: string, status: PostingStatus, hasInterview: boolean, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, organization: { name: string } } }> };
+export type MyApplicationsQuery = { myApplications: { applications: Array<{ id: string, status: ApplicationStatus, submittedAt: string | null, docResult: DocResult, finalResult: FinalResult, position: { id: string, name: string } | null, posting: { id: string, title: string, status: PostingStatus, hasInterview: boolean, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, organization: { name: string } } }> } };
 
 export type RecruitmentPostingQueryVariables = Exact<{
   id: string | number;
@@ -2424,31 +2425,33 @@ export const SubmitApplicationDocument = new TypedDocumentString(`
 export const PostingMyApplicationsDocument = new TypedDocumentString(`
     query PostingMyApplications {
   myApplications {
-    id
-    submittedAt
-    updatedAt
-    posting {
+    applications {
       id
-    }
-    position {
-      id
-    }
-    department
-    grade
-    profileImageUrl
-    profileImageFileKey
-    availableTimes
-    answers {
-      question {
+      submittedAt
+      updatedAt
+      posting {
         id
       }
-      content
-      attachments {
-        type
-        url
-        fileKey
-        fileName
-        size
+      position {
+        id
+      }
+      department
+      grade
+      profileImageUrl
+      profileImageFileKey
+      availableTimes
+      answers {
+        question {
+          id
+        }
+        content
+        attachments {
+          type
+          url
+          fileKey
+          fileName
+          size
+        }
       }
     }
   }
@@ -2518,24 +2521,26 @@ export const SubmittedApplicationDocument = new TypedDocumentString(`
 export const MyApplicationsDocument = new TypedDocumentString(`
     query MyApplications {
   myApplications {
-    id
-    status
-    submittedAt
-    docResult
-    finalResult
-    position {
+    applications {
       id
-      name
-    }
-    posting {
-      id
-      title
       status
-      hasInterview
-      docResultScheduledAt
-      finalResultScheduledAt
-      organization {
+      submittedAt
+      docResult
+      finalResult
+      position {
+        id
         name
+      }
+      posting {
+        id
+        title
+        status
+        hasInterview
+        docResultScheduledAt
+        finalResultScheduledAt
+        organization {
+          name
+        }
       }
     }
   }

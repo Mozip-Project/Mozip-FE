@@ -23,6 +23,8 @@ import type { SavedPosition } from './postingDraftValues'
 type DraftStepId = Exclude<PostingCreateStep['id'], 'review'>
 
 const RESULT_DATE_TIME = '00:00'
+// 업로드 전에 줄이는 대표 이미지의 긴 쪽 크기
+const MAIN_IMAGE_MAX_SIDE_PX = 1600
 
 // 활동 경험은 표(TABLE)로 저장
 const QUESTION_TYPE_INPUT = {
@@ -280,5 +282,5 @@ function toPublishedPostingInput(
   }
 }
 
-export { toDraftStepInput, toPublishedPostingInput, toTimeRanges }
+export { MAIN_IMAGE_MAX_SIDE_PX, toDraftStepInput, toPublishedPostingInput, toTimeRanges }
 export type { DraftInputContext, DraftStepId }

@@ -9,11 +9,13 @@ import {
   type PostingCreateStep,
 } from '@/features/posting/utils/postingCreateSteps'
 import {
+  MAIN_IMAGE_MAX_SIDE_PX,
   toPublishedPostingInput,
   type DraftStepId,
 } from '@/features/posting/utils/postingDraftInput'
 import { ApiError } from '@/lib/apiError'
 import { FileUploadError, uploadFile } from '@/lib/fileUpload'
+import { compressImage } from '@/lib/imageCompression'
 import { useToast } from '@/providers/toastProvider'
 
 const UPDATE_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요'
@@ -94,7 +96,12 @@ function usePostingUpdate({
     setIsUpdating(true)
     try {
       const mainImageFileKey = values.mainImage
-        ? (await uploadFile(values.mainImage, 'POSTING_IMAGE')).fileKey
+        ? (
+            await uploadFile(
+              await compressImage(values.mainImage, MAIN_IMAGE_MAX_SIDE_PX),
+              'POSTING_IMAGE',
+            )
+          ).fileKey
         : undefined
       await mutateAsync({
         id: postingId,

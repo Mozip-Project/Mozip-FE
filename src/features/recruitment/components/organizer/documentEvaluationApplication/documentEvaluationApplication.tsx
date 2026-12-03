@@ -44,7 +44,9 @@ function DocumentEvaluationApplication({
         email={application.email}
       />
       <SubmittedAnswerCards questionCards={application.questionCards} />
-      <AvailabilityCard slots={application.availableSlots} />
+      {application.availableSlots.length > 0 && (
+        <AvailabilityCard slots={application.availableSlots} />
+      )}
     </>
   )
 }

@@ -3,6 +3,9 @@ import {
   ApplicantManagementContent,
   ApplicantManagementContentFallback,
 } from '@/features/recruitment/components/organizer/applicantManagement/applicantManagementContent'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: '지원자 관리' }
 
 export default function ApplicantManagementPage() {
   return (

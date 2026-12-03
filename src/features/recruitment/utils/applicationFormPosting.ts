@@ -41,8 +41,8 @@ function toPostingQuestion(question: QuestionResponse): PostingQuestion | null {
         type: 'file',
         acceptsFile: question.options?.acceptFile ?? false,
         acceptsLink: question.options?.acceptLink ?? false,
-        fileTypes: (question.options?.fileTypes ?? []).map(
-          (fileType) => POSTING_FILE_TYPE_BY_SERVER_VALUE[fileType],
+        fileTypes: (question.options?.fileTypes ?? []).flatMap(
+          (fileType) => POSTING_FILE_TYPE_BY_SERVER_VALUE[fileType] ?? [],
         ),
       }
     // 활동 경험은 표로 옴

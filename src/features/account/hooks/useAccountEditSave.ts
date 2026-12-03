@@ -15,9 +15,11 @@ import {
 } from '@/features/account/utils/accountEdit'
 import { ApiError } from '@/lib/apiError'
 import { uploadFile } from '@/lib/fileUpload'
+import { compressImage } from '@/lib/imageCompression'
 import { useToast } from '@/providers/toastProvider'
 import type { UseFormReturn, UseFormSetError } from 'react-hook-form'
 
+const PROFILE_IMAGE_MAX_SIDE_PX = 480
 const WRONG_CURRENT_PASSWORD_CODE = 'AUTH_001'
 // 서버 fieldErrors의 field 중 화면에 입력 칸이 있는 것
 const SERVER_FIELD_NAMES = ['name', 'currentPassword', 'newPassword'] as const
@@ -98,7 +100,8 @@ function useAccountEditSave({ form, name }: UseAccountEditSaveOptions) {
     let uploadedImageFileKey: string | undefined
     if (values.profileImage) {
       try {
-        uploadedImageFileKey = (await uploadFile(values.profileImage, 'PROFILE_IMAGE')).fileKey
+        const profileImage = await compressImage(values.profileImage, PROFILE_IMAGE_MAX_SIDE_PX)
+        uploadedImageFileKey = (await uploadFile(profileImage, 'PROFILE_IMAGE')).fileKey
       } catch (error) {
         showSaveFailed(
           '프로필 이미지를 올리지 못했어요',

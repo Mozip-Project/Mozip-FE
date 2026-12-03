@@ -113,7 +113,7 @@ describe('getMyApplicationGuide', () => {
   })
 })
 
-type MyApplicationResponse = MyApplicationsQuery['myApplications'][number]
+type MyApplicationResponse = MyApplicationsQuery['myApplications']['applications'][number]
 
 function createResponse(
   response: Partial<Omit<MyApplicationResponse, 'posting'>> = {},

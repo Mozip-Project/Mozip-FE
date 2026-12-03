@@ -4,7 +4,11 @@ import { useSavePostingDraftMutation } from '@/features/posting/api/organizer/qu
 import { getPostingEditPath } from '@/features/posting/routes'
 import type { PostingCreateValues } from '@/features/posting/schemas/postingCreateValues'
 import type { PostingCreateStep } from '@/features/posting/utils/postingCreateSteps'
-import { toDraftStepInput, type DraftStepId } from '@/features/posting/utils/postingDraftInput'
+import {
+  MAIN_IMAGE_MAX_SIDE_PX,
+  toDraftStepInput,
+  type DraftStepId,
+} from '@/features/posting/utils/postingDraftInput'
 import {
   getSavedPositions,
   hasDetachedQuestions,
@@ -12,6 +16,7 @@ import {
 } from '@/features/posting/utils/postingDraftValues'
 import { ApiError } from '@/lib/apiError'
 import { FileUploadError, uploadFile } from '@/lib/fileUpload'
+import { compressImage } from '@/lib/imageCompression'
 import { useToast } from '@/providers/toastProvider'
 
 const SAVE_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요'
@@ -81,7 +86,10 @@ function usePostingDraftSave({
     if (uploadedImageRef.current?.file === mainImage) {
       return uploadedImageRef.current.fileKey
     }
-    const { fileKey } = await uploadFile(mainImage, 'POSTING_IMAGE')
+    const { fileKey } = await uploadFile(
+      await compressImage(mainImage, MAIN_IMAGE_MAX_SIDE_PX),
+      'POSTING_IMAGE',
+    )
     uploadedImageRef.current = { file: mainImage, fileKey }
     return fileKey
   }

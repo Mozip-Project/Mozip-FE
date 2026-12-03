@@ -57,6 +57,8 @@ function PostingNoticePanel({ title, coverImageUrl, content }: PostingNoticePane
             alt={`${title} 대표 이미지`}
             fill
             sizes="(min-width: 1280px) 780px, 100vw"
+            loading="eager"
+            fetchPriority="high"
             // presigned 주소가 조회마다 달라 Vercel 최적화 캐시 재사용 불가
             unoptimized
             className="object-cover"

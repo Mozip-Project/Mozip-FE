@@ -117,12 +117,14 @@ const POSTING_FILE_TYPE_SERVER_VALUE = {
   mp4: 'MP4',
 } satisfies Record<PostingFileType, FileType>
 
+// ZIP은 화면에서 고를 수 없는 형식이라 변환 때 제외
 const POSTING_FILE_TYPE_BY_SERVER_VALUE = {
   PDF: 'pdf',
   IMAGE: 'image',
   PPT: 'ppt',
   MP4: 'mp4',
-} satisfies Record<FileType, PostingFileType>
+  ZIP: null,
+} satisfies Record<FileType, PostingFileType | null>
 
 // 화면용 문항, 서버 QuestionResponse는 toPostingQuestion에서 변환
 type PostingQuestion =

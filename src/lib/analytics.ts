@@ -1,4 +1,4 @@
-import mixpanel from 'mixpanel-browser'
+import mixpanel from 'mixpanel-browser/src/loaders/loader-module-core'
 
 type AnalyticsProperties = Record<string, string | number | boolean | null>
 

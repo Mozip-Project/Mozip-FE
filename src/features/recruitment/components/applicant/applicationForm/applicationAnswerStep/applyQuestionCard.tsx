@@ -26,7 +26,8 @@ function ApplyQuestionCard({
   children,
 }: ApplyQuestionCardProps) {
   return (
-    <section className="flex min-w-0 flex-col gap-gap-l rounded-l border border-neutral-subtle bg-layer-default p-padding-xl">
+    // 테두리 없는 장문 답변 칸의 포커스는 카드 테두리로 표시
+    <section className="flex min-w-0 flex-col gap-gap-l rounded-l border border-neutral-subtle bg-layer-default p-padding-xl transition-colors has-[textarea:focus-visible]:border-neutral-solid motion-reduce:transition-none">
       <div className="flex flex-col items-start gap-gap-s">
         <Badge tone="brand" variant="weak">
           Q{questionNumber}

@@ -10,6 +10,7 @@ import {
 } from '@/gql/graphql'
 import { uploadFile } from '@/lib/fileUpload'
 import { requestGraphQL } from '@/lib/graphqlClient'
+import { compressImage } from '@/lib/imageCompression'
 
 async function getPostingApplicationForm(postingId: string) {
   const data = await requestGraphQL(PostingApplicationFormDocument, { id: postingId })
@@ -18,7 +19,9 @@ async function getPostingApplicationForm(postingId: string) {
 
 async function getPostingMyApplications(postingId: string) {
   const data = await requestGraphQL(PostingMyApplicationsDocument)
-  return data.myApplications.filter((application) => application.posting.id === postingId)
+  return data.myApplications.applications.filter(
+    (application) => application.posting.id === postingId,
+  )
 }
 
 async function getApplicantProfile() {
@@ -44,15 +47,20 @@ async function uploadApplicationAttachment(file: File) {
   return fileKey
 }
 
+const APPLICATION_PHOTO_MAX_SIDE_PX = 480
+
 // 지원서 사진은 PROFILE_IMAGE 용도로 업로드
 async function uploadApplicationPhoto(file: File) {
-  const { fileKey } = await uploadFile(file, 'PROFILE_IMAGE')
+  const { fileKey } = await uploadFile(
+    await compressImage(file, APPLICATION_PHOTO_MAX_SIDE_PX),
+    'PROFILE_IMAGE',
+  )
   return fileKey
 }
 
 async function getMyApplications() {
   const data = await requestGraphQL(MyApplicationsDocument)
-  return data.myApplications
+  return data.myApplications.applications
 }
 
 async function getSubmittedApplication(applicationId: string) {

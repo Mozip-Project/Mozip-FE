@@ -12,6 +12,10 @@ type JobCardProps = {
   badge?: ReactNode
   tags: readonly string[]
   thumbnailSrc?: string
+  // 첫 화면에 보이는 카드만 eager
+  thumbnailLoading?: 'eager' | 'lazy'
+  // 화면에서 가장 큰 요소가 되는 카드만 high
+  thumbnailFetchPriority?: 'high' | 'auto'
 }
 
 function JobCard({
@@ -22,6 +26,8 @@ function JobCard({
   badge,
   tags,
   thumbnailSrc,
+  thumbnailLoading = 'lazy',
+  thumbnailFetchPriority = 'auto',
 }: JobCardProps) {
   return (
     <article
@@ -35,6 +41,8 @@ function JobCard({
             alt=""
             fill
             sizes="(min-width: 1280px) 322px, 100vw"
+            loading={thumbnailLoading}
+            fetchPriority={thumbnailFetchPriority}
             // presigned 주소가 조회마다 달라 Vercel 최적화 캐시 재사용 불가
             unoptimized
             // 썸네일 영역 안에서만 확대, 카드 크기 유지
@@ -56,7 +64,7 @@ function JobCard({
           <h3 className="text-headline2 font-semibold text-neutral">
             <Link
               href={href}
-              className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus-ring"
+              className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus-ring focus-visible:after:outline-solid"
             >
               {title}
             </Link>

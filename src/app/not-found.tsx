@@ -1,6 +1,9 @@
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
 import { PublicGnb } from '@/features/account/components/gnb/publicGnb'
 import { ToastProvider } from '@/providers/toastProvider'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: '페이지를 찾을 수 없음' }
 
 export default function NotFound() {
   return (
