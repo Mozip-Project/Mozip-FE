@@ -8,7 +8,7 @@ MOZIP.은 동아리·학회·학생회의 공고 탐색부터 지원, 서류·�
 
 ## 기술 스택
 
-- 사용 중: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, pnpm, Vitest + React Testing Library, TanStack Query(`src/providers/queryProvider.tsx`), shadcn/ui(`components.json`, 컴포넌트는 `src/components/ui/`), Storybook(`.storybook/`, `@storybook/nextjs-vite`), react-hook-form + zod(`@hookform/resolvers`로 연결), MSW(`src/mocks/`, `NEXT_PUBLIC_API_MOCKING`으로 켬), graphql-request(`src/lib/graphqlClient.ts`, `.claude/decisions/records/015-graphql-request.md`), GraphQL Code Generator(`codegen.ts`, 생성 결과는 `src/gql/`), Tiptap(서식 편집기, `.claude/decisions/records/016-tiptap-editor.md`)
+- 사용 중: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, pnpm, Vitest + React Testing Library, Playwright(E2E, `e2e/`, `.claude/decisions/records/021-playwright-e2e.md`), TanStack Query(`src/providers/queryProvider.tsx`), shadcn/ui(`components.json`, 컴포넌트는 `src/components/ui/`), Storybook(`.storybook/`, `@storybook/nextjs-vite`), react-hook-form + zod(`@hookform/resolvers`로 연결), MSW(`src/mocks/`, `NEXT_PUBLIC_API_MOCKING`으로 켬), graphql-request(`src/lib/graphqlClient.ts`, `.claude/decisions/records/015-graphql-request.md`), GraphQL Code Generator(`codegen.ts`, 생성 결과는 `src/gql/`), Tiptap(서식 편집기, `.claude/decisions/records/016-tiptap-editor.md`)
 - 결정 사항: 전역 상태 라이브러리 미도입, 실시간 갱신은 폴링, 인증 토큰은 httpOnly 쿠키, API 목킹은 MSW. 상세는 `docs/ARCHITECTURE.md`와 `.claude/decisions/records/`를 따릅니다.
 
 ## 주요 명령어
@@ -21,6 +21,7 @@ MOZIP.은 동아리·학회·학생회의 공고 탐색부터 지원, 서류·�
 - `pnpm schema:check`: 모든 operation을 `schema.pending.graphql` 없이 `schema.graphql`로만 검사해 통과·불일치 출력(불일치는 아직 pending·MSW에 기대는 operation)
 - `pnpm codegen` / `pnpm codegen:watch`: `schema.graphql`·`schema.pending.graphql`과 `src/features/**/api/**/*.graphql` 문서로 `src/gql/` 타입 생성 / 파일 저장 시 자동 재생성
 - `pnpm test` / `pnpm test:run`: Vitest 감시 모드 / 단발 실행
+- `pnpm test:e2e`: Playwright E2E 실행(build 후 3000 포트로 띄워 개발 서버에 요청, `pnpm dev`를 끄고 실행)
 - `pnpm storybook` / `pnpm build-storybook`: Storybook 개발 서버(6006 포트) / 정적 빌드
 - `pnpm build`: 프로덕션 빌드
 

@@ -41,10 +41,11 @@ GitHub의 **Issues → New issue → 📝 작업 이슈**에서 작업 타입과
 
 ## 4. 자동 검사
 
-| workflow       | 언제          | 하는 일                                                              |
-| -------------- | ------------- | -------------------------------------------------------------------- |
-| `ci.yml`       | main push, PR | 타입 검사 → ESLint → 테스트 → Prettier → 빌드. 결과를 PR 댓글로 남김 |
-| `security.yml` | main push, PR | Git 기록 전체에서 API 키 같은 비밀값 유출 검사 (gitleaks)            |
+| workflow       | 언제                     | 하는 일                                                              |
+| -------------- | ------------------------ | -------------------------------------------------------------------- |
+| `ci.yml`       | main push, PR            | 타입 검사 → ESLint → 테스트 → Prettier → 빌드. 결과를 PR 댓글로 남김 |
+| `security.yml` | main push, PR            | Git 기록 전체에서 API 키 같은 비밀값 유출 검사 (gitleaks)            |
+| `e2e.yml`      | main push, PR, 수동 실행 | Playwright E2E. 개발 서버에 요청하며 리포트를 artifact로 남김        |
 
 ### CodeRabbit 리뷰
 

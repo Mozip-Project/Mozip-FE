@@ -19,6 +19,7 @@
 | 공통 layout·Provider·전역 스타일    | 파일 단위 lint·Prettier, `pnpm type-check`, `pnpm build`                               | 브라우저 동작이 있으면 화면 확인 추가          |
 | 스크롤·반응형·인터랙션              | 관련 파일 검사와 데스크톱·모바일 수동 확인                                             | 상태 전이·타이머·observer가 있으면 테스트 검토 |
 | Vitest 설정·단위 테스트             | 관련 `pnpm test:run <대상>`, `pnpm type-check`, 변경 파일 Prettier 검사                | 테스트 설정 전체 변경 시 전체 test:run         |
+| E2E 테스트·Playwright 설정          | `pnpm test:e2e`, 변경 파일 lint·Prettier 검사                                          | 3000 포트를 쓸 수 없으면 실행 공백으로 보고    |
 
 - `<변경 파일>`에는 공백으로 구분한 실제 수정 파일만 넣습니다. glob이나 저장소 전체 경로를 기본값으로 쓰지 않습니다.
 - `pnpm lint`, `pnpm format:check`, 전체 `pnpm test:run`은 저장소 전체 검사가 필요한 확장 조건에서만 사용합니다.
