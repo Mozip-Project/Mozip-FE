@@ -147,7 +147,7 @@ function PublishedPostingEditForm({
       <Callout
         tone="informative"
         title="게시된 공고는 공고 정보와 모집 일정만 수정할 수 있어요"
-        className={cn('*:text-informative', !isReviewStep && '-mb-padding-l')}
+        className={cn(!isReviewStep && '-mb-padding-l')}
       />
       {currentStepId === 'info' && <PostingInfoStep control={control} register={register} />}
       {currentStepId === 'schedule' && (
