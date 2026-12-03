@@ -59,6 +59,8 @@ function Toast({
         'pointer-events-auto flex max-w-full items-center gap-gap-s rounded-m bg-neutral-solid px-padding-m py-padding-s shadow-floating',
         'duration-200 data-[state=open]:animate-in data-[state=open]:ease-out data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-2',
         'data-[state=closed]:animate-out data-[state=closed]:ease-in data-[state=closed]:fade-out-0',
+        // 새 토스트로 교체될 때 위로 밀리지 않고 제자리에서 사라지도록 흐름에서 제외
+        'data-[state=closed]:absolute data-[state=closed]:bottom-0 data-[state=closed]:left-1/2 data-[state=closed]:-translate-x-1/2',
         // 등장·퇴장 클래스보다 우선하도록 data-[state] 결합
         'motion-reduce:data-[state]:animate-none',
         className,

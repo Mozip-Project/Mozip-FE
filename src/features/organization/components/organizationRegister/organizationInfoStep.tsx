@@ -73,6 +73,22 @@ function OrganizationInfoStep({ control, rejectedName, onNext }: OrganizationInf
     <>
       <h1 className="text-title3 font-bold text-neutral">단체 정보를 알려 주세요</h1>
       <div className="flex flex-col gap-gap-l">
+        <div className="flex flex-col gap-gap-s">
+          <FieldLabel id="organization-type-label" label="단체 유형" required />
+          <SegmentGroup
+            aria-labelledby="organization-type-label"
+            value={typeField.value ?? ''}
+            onValueChange={handleTypeChange}
+            className={SEGMENT_GAP_CLASS}
+          >
+            {ORGANIZATION_TYPES.map((type) => (
+              <SegmentOption key={type} value={type}>
+                {ORGANIZATION_TYPE_LABEL[type]}
+              </SegmentOption>
+            ))}
+          </SegmentGroup>
+        </div>
+
         {/* 교내 단체는 학교 인증 정보의 학교로 고정, 연합은 학교 없음 */}
         <Collapsible.Root open={scopeField.value === 'CAMPUS'}>
           <div className="flex flex-col gap-gap-s">
@@ -107,22 +123,6 @@ function OrganizationInfoStep({ control, rejectedName, onNext }: OrganizationInf
             />
           </Collapsible.Content>
         </Collapsible.Root>
-
-        <div className="flex flex-col gap-gap-s">
-          <FieldLabel id="organization-type-label" label="단체 유형" required />
-          <SegmentGroup
-            aria-labelledby="organization-type-label"
-            value={typeField.value ?? ''}
-            onValueChange={handleTypeChange}
-            className={SEGMENT_GAP_CLASS}
-          >
-            {ORGANIZATION_TYPES.map((type) => (
-              <SegmentOption key={type} value={type}>
-                {ORGANIZATION_TYPE_LABEL[type]}
-              </SegmentOption>
-            ))}
-          </SegmentGroup>
-        </div>
 
         <div className="flex items-start gap-gap-s">
           <TextField
