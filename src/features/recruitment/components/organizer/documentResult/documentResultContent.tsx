@@ -58,7 +58,7 @@ function getHeader(confirmedAt: string | null) {
         확정 완료
       </Badge>
     ),
-    description: `${formatDateTimeWithWeekday(new Date(confirmedAt))}에 결과를 확정했어요.`,
+    description: `${formatDateTimeWithWeekday(new Date(confirmedAt))}에 결과를 확정했어요`,
   }
 }
 

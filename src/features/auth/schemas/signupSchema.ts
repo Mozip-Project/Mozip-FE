@@ -9,8 +9,8 @@ const PASSWORD_MAX_LENGTH = 64
 const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9])[\x20-\x7E]{8,64}$/
 
 const NAME_REQUIRED_MESSAGE = '이름을 입력해 주세요'
-const PASSWORD_RULE_MESSAGE = '영문, 숫자, 특수문자를 모두 포함해 8자 이상 입력해 주세요.'
-const PASSWORD_MISMATCH_MESSAGE = '비밀번호가 일치하지 않아요.'
+const PASSWORD_RULE_MESSAGE = '영문, 숫자, 특수문자를 모두 포함해 8자 이상 입력해 주세요'
+const PASSWORD_MISMATCH_MESSAGE = '비밀번호가 일치하지 않아요'
 
 const selectedSchoolSchema = z.object({
   id: z.string().nullable(),

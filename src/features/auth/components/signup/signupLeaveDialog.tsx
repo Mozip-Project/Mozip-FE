@@ -28,7 +28,7 @@ function SignupLeaveDialog({ open, onStay, onLeave }: SignupLeaveDialogProps) {
       <DialogContent>
         <DialogHeader
           title="회원가입을 그만둘까요?"
-          description="지금 나가면 입력한 정보가 저장되지 않아 처음부터 다시 가입해야 해요."
+          description="지금 나가면 입력한 정보가 저장되지 않아 처음부터 다시 가입해야 해요"
         />
         <DialogFooter>
           <Button variant="secondary" onClick={onLeave}>

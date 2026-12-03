@@ -20,11 +20,18 @@ import type {
   DocResultTab,
   DocSummarySort,
 } from '@/gql/graphql'
+import { useToast, type ToastMessage } from '@/providers/toastProvider'
 
 type DocEvaluationSummaryPage = DocEvaluationSummaryQuery['docEvaluationSummary']
 
 // 연달아 바꾼 결과를 모아 저장하기까지 기다리는 시간
 const RESULT_SAVE_DELAY_MS = 500
+
+const RESULT_SAVE_FAILED_TOAST = {
+  title: '결과를 저장하지 못했어요',
+  description: '잠시 후 다시 시도해 주세요',
+  icon: 'error',
+} satisfies ToastMessage
 
 const DOC_RESULT_TAB = {
   all: 'ALL',
@@ -135,9 +142,9 @@ type PendingDocResult = {
 }
 
 // 결과 변경은 바로 화면에 반영하고, 마지막 변경 뒤 모아서 저장
-// TODO: 결과 변경 실패(EVALUATION_409) 안내 디자인 확인 필요
 function useDocResultChanges(postingId: string) {
   const { mutateAsync: saveResults } = useSetDocResultsMutation(postingId)
+  const { showToast } = useToast()
   // 저장 뒤 재조회까지 화면에 덮어쓸 값
   const [pendingResults, setPendingResults] = useState<ReadonlyMap<string, PendingDocResult>>(
     new Map(),
@@ -176,8 +183,15 @@ function useDocResultChanges(postingId: string) {
         return next
       })
     }
+    // 일부만 실패해도 안내, 실패한 지원자는 서버 값으로 되돌아감
+    function handleSaved(savedIds: ReadonlySet<string>) {
+      settle(savedIds)
+      if (savedIds.size < changes.size) {
+        showToast(RESULT_SAVE_FAILED_TOAST)
+      }
+    }
     saveResults(changes)
-      .then(settle, () => settle(new Set()))
+      .then(handleSaved, () => handleSaved(new Set()))
       .finally(() => {
         isSendingRef.current = false
         save()

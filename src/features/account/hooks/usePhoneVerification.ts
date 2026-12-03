@@ -8,10 +8,10 @@ import type { ChangeEvent } from 'react'
 
 // 서버 requestPhoneChange 설명의 인증번호 유효 시간(5분)
 const VERIFICATION_DURATION_SECONDS = 300
-const CODE_SENT_MESSAGE = '인증번호가 발송되었습니다.'
-const VERIFIED_MESSAGE = '인증이 완료되었습니다.'
-// TODO: 서버는 불일치·만료를 false로만 알려 문구 디자인 확인 필요
-const CODE_MISMATCH_MESSAGE = '인증번호가 일치하지 않거나 만료되었습니다.'
+const CODE_SENT_MESSAGE = '인증번호를 보냈어요'
+const VERIFIED_MESSAGE = '인증이 완료되었어요'
+const CODE_MISMATCH_MESSAGE = '인증번호가 맞지 않아요. 다시 확인해 주세요'
+const CODE_EXPIRED_MESSAGE = '입력 시간이 지났어요. 인증번호를 다시 받아 주세요'
 
 type UsePhoneVerificationOptions = {
   control: Control<AccountEditValues>
@@ -41,7 +41,9 @@ function usePhoneVerification({ control, isVerified, onVerified }: UsePhoneVerif
     ? getServerErrorMessage(verification.sendError)
     : undefined
   let codeErrorMessage: string | undefined
-  if (verification.verifyError) {
+  if (verification.isExpired) {
+    codeErrorMessage = CODE_EXPIRED_MESSAGE
+  } else if (verification.verifyError) {
     codeErrorMessage = getServerErrorMessage(verification.verifyError)
   } else if (verification.isCodeMismatch) {
     codeErrorMessage = CODE_MISMATCH_MESSAGE

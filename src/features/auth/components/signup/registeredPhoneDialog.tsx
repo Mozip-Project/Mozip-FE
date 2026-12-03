@@ -32,7 +32,7 @@ function RegisteredPhoneDialog({ phone, onClose }: RegisteredPhoneDialogProps) {
       <DialogContent>
         <DialogHeader
           title="이미 가입된 번호예요"
-          description={`${phone ?? ''}로 가입한 계정이 있어요. 이 번호로 로그인해 주세요.`}
+          description={`${phone ?? ''}로 가입한 계정이 있어요. 이 번호로 로그인해 주세요`}
         />
         <DialogFooter>
           <Button variant="secondary" onClick={handleFindAccount}>

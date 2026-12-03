@@ -27,7 +27,6 @@ function PublicGnbByPath() {
   return <PublicGnbFrame isHiddenOnMobile={pathname.startsWith(MOBILE_GNB_HIDDEN_PATH_PREFIX)} />
 }
 
-// TODO: 토큰 쿠키 이름·도메인 확인 후 서버에서 판단하도록 변경
 function PublicGnb() {
   return (
     // 미리 렌더링 때 경로를 모르는 공개 화면은 공고 상세(동적 경로)뿐이라 fallback은 모바일 숨김

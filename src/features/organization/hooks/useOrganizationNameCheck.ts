@@ -5,9 +5,9 @@ import type { OrganizationRegisterValues } from '@/features/organization/types'
 import { ERROR_TOAST, useToast } from '@/providers/toastProvider'
 
 const NAME_MAX_LENGTH = 30
-const NAME_TAKEN_MESSAGE = '이미 등록된 단체 이름이에요.'
-const NAME_LIMIT_MESSAGE = `최대 ${NAME_MAX_LENGTH}자까지 입력할 수 있어요.`
-const NAME_AVAILABLE_MESSAGE = '사용 가능한 단체 이름이에요.'
+const NAME_TAKEN_MESSAGE = '이미 등록된 단체 이름이에요'
+const NAME_LIMIT_MESSAGE = `최대 ${NAME_MAX_LENGTH}자까지 입력할 수 있어요`
+const NAME_AVAILABLE_MESSAGE = '사용 가능한 단체 이름이에요'
 
 // 선택한 글자를 바꿔 넣는 입력은 길이가 늘지 않아 제외
 function getRemainingLength(input: HTMLInputElement) {

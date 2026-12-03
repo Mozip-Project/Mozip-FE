@@ -17,7 +17,7 @@ import { useToast } from '@/providers/toastProvider'
 import { isOneOf } from '@/utils/isOneOf'
 
 const SEND_BLOCKED_CODE = 'MESSAGE_422'
-const SEND_FAILED_TITLE = '서류 결과를 발송하지 못했어요. 다시 발송해 주세요.'
+const SEND_FAILED_TITLE = '서류 결과를 발송하지 못했어요. 다시 발송해 주세요'
 
 const SEND_BLOCKED_REASONS = [
   'TIMETABLE_NOT_CONFIRMED',
@@ -25,12 +25,11 @@ const SEND_BLOCKED_REASONS = [
   'INTERVIEW_LOCATION_MISSING',
 ] as const
 
-// TODO: 면접 변수 발송 불가 안내 디자이너 확인
 const SEND_BLOCKED_TITLE = {
-  TIMETABLE_NOT_CONFIRMED: '면접 타임테이블을 확정한 뒤 발송해 주세요.',
-  TIMETABLE_EDITING: '면접 타임테이블 수정을 마친 뒤 발송해 주세요.',
+  TIMETABLE_NOT_CONFIRMED: '면접 타임테이블을 확정한 뒤 발송해 주세요',
+  TIMETABLE_EDITING: '면접 타임테이블 수정을 마친 뒤 발송해 주세요',
   INTERVIEW_LOCATION_MISSING:
-    '장소가 정해지지 않은 면접이 있어요. 타임테이블에서 장소를 입력해 주세요.',
+    '장소가 정해지지 않은 면접이 있어요. 타임테이블에서 장소를 입력해 주세요',
 } satisfies Record<(typeof SEND_BLOCKED_REASONS)[number], string>
 
 type ResultNoticeSendDialogState = {

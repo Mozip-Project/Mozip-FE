@@ -16,25 +16,25 @@ import type { ChangeEvent } from 'react'
 // 서버 명세 5분 유효
 const VERIFICATION_DURATION_SECONDS = 300
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const CODE_SENT_MESSAGE = '메일이 오지 않았다면 스팸함을 확인해 주세요.'
-const CODE_MISMATCH_MESSAGE = '인증코드가 맞지 않아요. 다시 확인해 주세요.'
-const CODE_EXPIRED_MESSAGE = '입력 시간이 지났어요. 인증코드를 다시 받아 주세요.'
-const VERIFY_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요.'
-const VERIFIED_MESSAGE = '인증이 완료되었어요.'
+const CODE_SENT_MESSAGE = '메일이 오지 않았다면 스팸함을 확인해 주세요'
+const CODE_MISMATCH_MESSAGE = '인증코드가 맞지 않아요. 다시 확인해 주세요'
+const CODE_EXPIRED_MESSAGE = '입력 시간이 지났어요. 인증코드를 다시 받아 주세요'
+const VERIFY_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요'
+const VERIFIED_MESSAGE = '인증이 완료되었어요'
 const SEND_FAILED_TOAST = {
   title: '인증메일을 보내지 못했어요',
-  description: '잠시 후 다시 시도해 주세요.',
+  description: '잠시 후 다시 시도해 주세요',
   icon: 'error',
 } satisfies ToastMessage
 const RESEND_TOO_SOON_TOAST = {
   title: '잠시 후 다시 받아 주세요',
-  description: '인증메일은 1분에 한 번 받을 수 있어요.',
+  description: '인증메일은 1분에 한 번 받을 수 있어요',
   icon: 'error',
 } satisfies ToastMessage
 const EMAIL_ERROR_MESSAGE = {
-  INVALID: '메일 형식이 맞지 않아요.',
-  ALREADY_USED: '이미 다른 단체가 쓰는 메일이에요.',
-  NOT_VERIFIED: '인증 시간이 지났어요. 다시 인증해 주세요.',
+  INVALID: '메일 형식이 맞지 않아요',
+  ALREADY_USED: '이미 다른 단체가 쓰는 메일이에요',
+  NOT_VERIFIED: '인증 시간이 지났어요. 다시 인증해 주세요',
 } satisfies Record<OrganizationEmailError, string>
 
 type CodeHelperState = {

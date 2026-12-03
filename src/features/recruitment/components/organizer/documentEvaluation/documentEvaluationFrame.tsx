@@ -79,7 +79,7 @@ function ClosedNotice() {
   }
 
   return (
-    <InlineNotice tone="neutral">서류 평가가 마감됐어요. 평가 내용은 볼 수만 있어요.</InlineNotice>
+    <InlineNotice tone="neutral">서류 평가가 마감됐어요. 평가 내용은 볼 수만 있어요</InlineNotice>
   )
 }
 
@@ -95,7 +95,7 @@ function ChipStrip() {
   if (isError) {
     return (
       <p role="alert" className="text-body2 font-semibold text-neutral-muted">
-        일시적인 오류가 발생했습니다
+        일시적인 오류가 발생했어요
       </p>
     )
   }

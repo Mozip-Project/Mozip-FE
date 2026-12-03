@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -27,7 +28,7 @@ const FIRST_PAGE = 0
 
 type NotificationListData = InfiniteData<NotificationPage, number>
 
-// 패널을 열 때마다 새로 조회하도록 staleTime 0
+// 패널을 열 때마다 새로 조회하도록 staleTime 0, 처음 여는 탭은 받을 때까지 이전 탭 목록 유지
 function useNotificationsInfiniteQuery(role: Role | undefined) {
   return useInfiniteQuery({
     queryKey: notificationKeys.list(role),
@@ -37,6 +38,7 @@ function useNotificationsInfiniteQuery(role: Role | undefined) {
       getNextNotificationPage(lastPage, pages, NOTIFICATION_PAGE_SIZE),
     select: (data) => toNotificationEntries(flattenNotificationPages(data.pages), new Date()),
     staleTime: 0,
+    placeholderData: keepPreviousData,
   })
 }
 

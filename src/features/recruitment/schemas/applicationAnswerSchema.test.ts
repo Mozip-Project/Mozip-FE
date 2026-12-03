@@ -73,8 +73,8 @@ describe('createApplicationAnswerSchema', () => {
 
     expect(issues).toEqual([
       { path: ['texts', 'motivation'], message: '답변을 입력해 주세요' },
-      { path: ['activities', 'experience', 0, 'name'], message: '활동명을 입력해 주세요.' },
-      { path: ['activities', 'experience', 0, 'period'], message: '활동 기간을 입력해 주세요.' },
+      { path: ['activities', 'experience', 0, 'name'], message: '활동명을 입력해 주세요' },
+      { path: ['activities', 'experience', 0, 'period'], message: '활동 기간을 입력해 주세요' },
       { path: ['files', 'portfolio'], message: '파일이나 링크를 1개 이상 올려 주세요' },
       {
         path: ['availabilities', 'interview-time'],

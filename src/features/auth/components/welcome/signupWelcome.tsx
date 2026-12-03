@@ -10,7 +10,6 @@ import type { Route } from 'next'
 
 const APPLICANT_HOME_PATH = '/' satisfies Route
 
-// TODO: 시작 모드 저장은 별도 이슈에서 정함
 function SignupWelcome() {
   const { data: me } = useMeQuery()
   // 이동 중 다른 카드까지 중복으로 누르지 않도록 막음
@@ -32,7 +31,7 @@ function SignupWelcome() {
           )}
         </h1>
         <p className="text-body2 text-neutral-muted">
-          어떻게 시작할까요? 모드는 오른쪽 위 프로필 메뉴에서 언제든 바꿀 수 있어요.
+          어떻게 시작할까요? 모드는 오른쪽 위 프로필 메뉴에서 언제든 바꿀 수 있어요
         </p>
       </div>
       <div className="flex gap-gap-m">

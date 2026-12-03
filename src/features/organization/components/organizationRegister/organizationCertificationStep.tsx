@@ -41,7 +41,7 @@ function OrganizationCertificationStep({
     <>
       <div className="flex flex-col gap-gap-s">
         <h1 className="text-title3 font-bold text-neutral">단체를 인증해 주세요</h1>
-        <p className="text-body2 text-neutral-muted">관리자가 확인한 뒤 단체가 개설돼요.</p>
+        <p className="text-body2 text-neutral-muted">관리자가 확인한 뒤 단체가 개설돼요</p>
       </div>
       <OrganizationEmailFields
         control={control}

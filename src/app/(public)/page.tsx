@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { PageHeader } from '@/components/ui/PageHeader/pageHeader'
+import { ScrollToTopButton } from '@/components/ui/ScrollToTopButton/scrollToTopButton'
 import { PostingListBoard } from '@/features/posting/components/applicant/postingList/postingListBoard'
 import { PostingListHeader } from '@/features/posting/components/applicant/postingList/postingListHeader'
 import { PostingListQueryProvider } from '@/features/posting/components/applicant/postingList/postingListQueryContext'
@@ -15,6 +16,8 @@ export default function HomePage({ searchParams }: PageProps<'/'>) {
           <PostingListBoard searchParams={searchParams} />
         </PostingListQueryProvider>
       </Suspense>
+      {/* Figma 모바일 전체 공고, 태블릿 이상은 없음 */}
+      <ScrollToTopButton className="fixed right-5 bottom-12 mb-[env(safe-area-inset-bottom)] tablet:hidden" />
     </main>
   )
 }

@@ -4,6 +4,7 @@ import { JobCard } from '@/components/ui/JobCard/jobCard'
 import { ORGANIZATION_TYPE_LABEL } from '@/features/organization/types'
 import { ManagedPostingPreview } from '@/features/posting/components/organizer/postingPreview/managedPostingPreview'
 import { PostingPreviewDialog } from '@/features/posting/components/organizer/postingPreview/postingPreviewDialog'
+import { getPostingDetailPath } from '@/features/posting/routes'
 import type { PostingDetail, PostingRecruitmentPhase } from '@/features/posting/types'
 import { getRecruitmentStatusBadgeProps } from '@/features/posting/utils/scheduleBadge'
 
@@ -33,10 +34,9 @@ function PostingPreviewCard({ detail, phase }: PostingPreviewCardProps) {
         </PostingPreviewDialog>
       </div>
       {/* 지원자에게 보이는 모습만 확인, 카드 안 링크·스크랩 조작 차단 */}
-      {/* TODO: 지원자 공고 상세 경로가 생기면 href 교체 */}
       <div inert className="w-70.5">
         <JobCard
-          href="/"
+          href={getPostingDetailPath(detail.id)}
           title={detail.title}
           organizationType={ORGANIZATION_TYPE_LABEL[detail.organization.type]}
           organizationName={detail.organization.name}

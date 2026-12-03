@@ -32,7 +32,7 @@ function RecruitmentBoardSearchEmptyState({
     <RecruitmentBoardEmptyState
       icon={<SearchIcon className="size-7" />}
       title={`'${keyword}'에 해당하는 지원자가 없어요`}
-      description="이름을 다시 확인하거나 다른 검색어로 찾아보세요."
+      description="이름을 다시 확인하거나 다른 검색어로 찾아보세요"
       actions={<RecruitmentBoardSearchClearButton>{clearLabel}</RecruitmentBoardSearchClearButton>}
     />
   )

@@ -13,15 +13,14 @@ import { formatPhoneNumber, isFormattedPhoneNumber, toPhoneDigits } from '@/util
 // 서버 명세·Figma 모두 5분
 const VERIFICATION_DURATION_SECONDS = 300
 const REGISTERED_PHONE_ERROR_CODE = 'USER_001'
-const CODE_SENT_MESSAGE = '인증번호를 보냈어요.'
-// TODO: 인증번호 틀림 문구 디자인 확인 필요, 서버가 메시지 없이 false만 줌
-const CODE_MISMATCH_MESSAGE = '인증번호가 맞지 않아요. 다시 확인해 주세요.'
-const CODE_EXPIRED_MESSAGE = '입력 시간이 지났어요. 인증번호를 다시 받아 주세요.'
-const VERIFIED_MESSAGE = '인증이 완료되었어요.'
-const VERIFY_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요.'
+const CODE_SENT_MESSAGE = '인증번호를 보냈어요'
+const CODE_MISMATCH_MESSAGE = '인증번호가 맞지 않아요. 다시 확인해 주세요'
+const CODE_EXPIRED_MESSAGE = '입력 시간이 지났어요. 인증번호를 다시 받아 주세요'
+const VERIFIED_MESSAGE = '인증이 완료되었어요'
+const VERIFY_FAILED_MESSAGE = '잠시 후 다시 시도해 주세요'
 const SEND_FAILED_TOAST = {
   title: '인증번호를 보내지 못했어요',
-  description: '잠시 후 다시 시도해 주세요.',
+  description: '잠시 후 다시 시도해 주세요',
   icon: 'error',
 } satisfies ToastMessage
 

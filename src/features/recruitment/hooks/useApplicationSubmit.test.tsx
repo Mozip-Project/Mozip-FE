@@ -107,7 +107,7 @@ describe('useApplicationSubmit (MSW)', () => {
     act(() => result.current.submit(INPUT, onFail))
 
     expect(
-      await screen.findByText('지원서를 제출하지 못했어요. 잠시 후 다시 시도해 주세요.'),
+      await screen.findByText('지원서를 제출하지 못했어요. 잠시 후 다시 시도해 주세요'),
     ).toBeInTheDocument()
     expect(onFail).toHaveBeenCalledOnce()
     expect(replace).not.toHaveBeenCalled()

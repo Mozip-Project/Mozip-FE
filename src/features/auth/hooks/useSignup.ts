@@ -11,13 +11,12 @@ import { toPhoneDigits } from '@/utils/phone'
 const SCHOOL_VERIFICATION_EXPIRED_CODE = 'SCHOOL_400'
 const SCHOOL_VERIFICATION_EXPIRED_TOAST = {
   title: '학교 메일 인증 시간이 지났어요',
-  description: '학교 인증 단계에서 다시 인증해 주세요.',
+  description: '학교 인증 단계에서 다시 인증해 주세요',
   icon: 'error',
 } satisfies ToastMessage
-// TODO: 사진 업로드 실패 문구 디자인 확인 필요
 const PHOTO_UPLOAD_FAILED_TOAST = {
   title: '프로필 사진을 올리지 못했어요',
-  description: '사진을 빼거나 잠시 후 다시 시도해 주세요.',
+  description: '사진을 빼거나 잠시 후 다시 시도해 주세요',
   icon: 'error',
 } satisfies ToastMessage
 
@@ -39,7 +38,6 @@ function useSignup({ onSchoolVerificationExpired }: UseSignupOptions) {
   // 성공 뒤 이동 전까지 재제출 방지
   const isSigningUp = isUploadingPhoto || signupMutation.isPending || signupMutation.isSuccess
 
-  // TODO: 가입 거절 안내 문구 디자인 확인 필요, 학교 인증 만료 외에는 서버 메시지 토스트
   function handleSignupError(error: unknown) {
     if (error instanceof ApiError && error.code === SCHOOL_VERIFICATION_EXPIRED_CODE) {
       onSchoolVerificationExpired()

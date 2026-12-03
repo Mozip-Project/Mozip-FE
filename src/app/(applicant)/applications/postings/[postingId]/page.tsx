@@ -14,7 +14,7 @@ export default function ApplicationPostingDetailPage({
       <PostingAppBar {...BACK_LINK} />
       <main>
         <Suspense fallback={<PostingDetailSkeleton backLink={BACK_LINK} />}>
-          <PostingDetailContent params={params} backLink={BACK_LINK} />
+          <PostingDetailContent params={params} backLink={BACK_LINK} canViewClosed />
         </Suspense>
       </main>
     </>

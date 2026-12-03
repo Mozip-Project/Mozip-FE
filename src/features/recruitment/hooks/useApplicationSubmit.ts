@@ -24,7 +24,6 @@ function useApplicationSubmit(postingId: string) {
       { postingId, input },
       {
         onSuccess: () => {
-          // TODO: 제출 완료 문구 디자이너 확인, 지금은 임시 문구
           showToast({ title: '지원서를 제출했어요' })
           moveToMyApplications()
         },
@@ -33,10 +32,9 @@ function useApplicationSubmit(postingId: string) {
             moveToMyApplications()
             return
           }
-          // TODO: 실패 안내 문구·오류 코드별 안내 디자이너 확인
           onFail?.()
           showToast({
-            title: '지원서를 제출하지 못했어요. 잠시 후 다시 시도해 주세요.',
+            title: '지원서를 제출하지 못했어요. 잠시 후 다시 시도해 주세요',
             icon: 'error',
           })
         },

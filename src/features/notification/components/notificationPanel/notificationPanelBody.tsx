@@ -7,11 +7,14 @@ import { useNotificationPanel } from '@/features/notification/hooks/useNotificat
 import type { NotificationAudience, NotificationUnreadCounts } from '@/features/notification/types'
 import type { Role } from '@/gql/graphql'
 import { useInViewTrigger } from '@/hooks/useInViewTrigger'
+import { cn } from '@/lib/utils'
 import { NotificationItem } from './notificationItem'
 import { NotificationPanelError } from './notificationPanelError'
 import { NotificationPanelSkeleton } from './notificationPanelSkeleton'
 
 const LOAD_MORE_SKELETON_ROW_COUNT = 2
+// 새 탭을 받는 동안 남아 있는 이전 탭 목록, 누르지 못하게 막음
+const SWITCHING_CLASS_NAME = 'pointer-events-none opacity-50'
 
 const NOTIFICATION_FILTERS = [
   { value: 'all', label: '전체', role: undefined },
@@ -40,6 +43,7 @@ function NotificationPanelBody() {
     hasLoadError,
     canLoadMore,
     isLoadingMore,
+    isSwitchingFilter,
     loadMore,
     retryLoad,
     markAsRead,
@@ -65,7 +69,13 @@ function NotificationPanelBody() {
       {hasLoadError && <NotificationPanelError onRetry={retryLoad} />}
 
       {notifications?.length === 0 && (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-gap-m pb-15">
+        <div
+          aria-busy={isSwitchingFilter}
+          className={cn(
+            'flex min-h-0 flex-1 flex-col items-center justify-center gap-gap-m pb-15',
+            isSwitchingFilter && SWITCHING_CLASS_NAME,
+          )}
+        >
           <div
             aria-hidden
             className="flex size-14 shrink-0 items-center justify-center rounded-full bg-neutral-weak text-neutral-faint"
@@ -85,7 +95,11 @@ function NotificationPanelBody() {
         // 탭마다 새로 그려 캐시된 탭으로 바꿔도 맨 위부터 표시
         <div
           key={filter}
-          className="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto [&::-webkit-scrollbar]:hidden"
+          aria-busy={isSwitchingFilter}
+          className={cn(
+            'min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto [&::-webkit-scrollbar]:hidden',
+            isSwitchingFilter && SWITCHING_CLASS_NAME,
+          )}
         >
           <ul aria-label="알림 목록" className="divide-y divide-neutral-subtle">
             {notifications.map((notification) => {

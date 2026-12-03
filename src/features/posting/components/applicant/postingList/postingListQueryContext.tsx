@@ -16,6 +16,8 @@ type QueryNavigation = 'push' | 'replace'
 
 type PostingListQueryContextValue = {
   query: PostingListQuery
+  // 바뀐 조건의 새 결과를 받는 중
+  isPending: boolean
   // URL 반영 전 입력 중인 글자 포함
   keyword: string
   changeQuery: (change: PostingListQueryChange) => void
@@ -37,7 +39,7 @@ function PostingListQueryProvider({ children }: PostingListQueryProviderProps) {
   const query = parsePostingListQuery(useSearchParams())
   const router = useRouter()
 
-  const [, startTransition] = useTransition()
+  const [isPending, startTransition] = useTransition()
   const [optimisticQuery, setOptimisticQuery] = useOptimistic(query)
   const search = useDebouncedSearch(query.keyword, searchKeyword)
 
@@ -71,13 +73,14 @@ function PostingListQueryProvider({ children }: PostingListQueryProviderProps) {
 
   function navigateToPage(href: Route) {
     search.discardDraft()
-    router.push(href)
+    startTransition(() => router.push(href))
   }
 
   return (
     <PostingListQueryContext
       value={{
         query: optimisticQuery,
+        isPending,
         keyword: search.keyword,
         changeQuery,
         changeKeyword: search.changeKeyword,

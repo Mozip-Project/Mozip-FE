@@ -13,7 +13,6 @@ import {
 import type { InterviewTimetableFieldsFragment } from '@/gql/graphql'
 import { useToast } from '@/providers/toastProvider'
 
-// TODO: 저장 실패 안내 문구 디자이너 확인
 const SAVE_FAILED_MESSAGE = '저장하지 못해 타임테이블을 다시 불러왔어요'
 
 type UseInterviewTimetableSyncOptions = {

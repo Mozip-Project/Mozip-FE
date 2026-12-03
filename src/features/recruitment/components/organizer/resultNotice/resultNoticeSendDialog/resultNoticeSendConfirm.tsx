@@ -48,7 +48,7 @@ function ResultNoticeSendConfirm({
     <>
       <DialogHeader
         title={`${getTargetTitlePrefix(targets)}${totalCount}명에게 ${RESULT_NOTICE_SEND_SUBJECT[kind]} 발송할까요?`}
-        description="발송한 뒤에는 취소하거나 다시 발송할 수 없어요."
+        description="발송한 뒤에는 취소하거나 다시 발송할 수 없어요"
       />
       <DialogSummary>
         {sendCounts.map(({ target, count }) => (
