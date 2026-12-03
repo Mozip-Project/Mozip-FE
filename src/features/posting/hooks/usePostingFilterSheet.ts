@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { usePostingCountQuery } from '@/features/posting/api/applicant/queries'
 import { usePostingListQuery } from '@/features/posting/components/applicant/postingList/postingListQueryContext'
 import type { PostingFilterValues } from '@/features/posting/types'
 import { toPostingsVariables } from '@/features/posting/utils/postingList'
 import { getAppliedFilterValues } from '@/features/posting/utils/postingListQuery'
 import { useDebounce } from '@/hooks/useDebounce'
+import { useDelayedFlag } from '@/hooks/useDelayedFlag'
 
 const EMPTY_FILTER_VALUES: PostingFilterValues = {
   scopes: [],
@@ -22,7 +23,6 @@ function usePostingFilterSheet() {
   const [isOpen, setIsOpen] = useState(false)
   const [draftValues, setDraftValues] = useState<PostingFilterValues>(EMPTY_FILTER_VALUES)
   const [countedValues, setCountedValues] = useState<PostingFilterValues>(EMPTY_FILTER_VALUES)
-  const [isSpinnerDelayPassed, setIsSpinnerDelayPassed] = useState(false)
   const countDebounce = useDebounce(COUNT_DEBOUNCE_MS)
 
   const appliedFilters = getAppliedFilterValues(query)
@@ -41,18 +41,7 @@ function usePostingFilterSheet() {
     (isFetching && (isPlaceholderData || resultCount === undefined)) ||
     countedValues !== draftValues
 
-  if (!isCountPending && isSpinnerDelayPassed) {
-    setIsSpinnerDelayPassed(false)
-  }
-
-  useEffect(() => {
-    if (!isCountPending) {
-      return
-    }
-
-    const timer = setTimeout(() => setIsSpinnerDelayPassed(true), SPINNER_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [isCountPending])
+  const isSpinnerShown = useDelayedFlag(isCountPending, SPINNER_DELAY_MS)
 
   function changeOpen(nextIsOpen: boolean) {
     if (!nextIsOpen) {
@@ -97,7 +86,7 @@ function usePostingFilterSheet() {
     resetDraft,
     apply,
     resultCount,
-    isSpinnerShown: isCountPending && isSpinnerDelayPassed,
+    isSpinnerShown,
   }
 }
 

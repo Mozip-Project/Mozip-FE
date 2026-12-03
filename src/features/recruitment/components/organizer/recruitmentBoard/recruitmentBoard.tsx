@@ -13,7 +13,7 @@ import {
   type RecruitmentBoardQueryChange,
 } from '@/features/recruitment/hooks/useRecruitmentBoard'
 import type { RecruitmentBoardQuery } from '@/features/recruitment/types'
-import { cn } from '@/lib/utils'
+import { useDelayedFlag } from '@/hooks/useDelayedFlag'
 import type { Route } from 'next'
 
 type BoardActions = {
@@ -21,6 +21,9 @@ type BoardActions = {
   resetFilters: () => void
   canResetFilters: boolean
 }
+
+// 조건·페이지를 바꾼 뒤 새 결과가 늦으면 이전 목록 대신 스켈레톤 표시, 빠른 응답은 깜빡임 없이 이전 목록 유지
+const PENDING_SKELETON_DELAY_MS = 300
 
 // 표 안 빈 상태 버튼에서도 툴바 조건을 바꾸도록 전달
 const BoardActionsContext = createContext<BoardActions | null>(null)
@@ -108,6 +111,7 @@ function RecruitmentBoard<TStatus extends string, TSort extends string>({
     onQueryChange,
     onPageNavigate,
   })
+  const isSkeletonShown = useDelayedFlag(isPending, PENDING_SKELETON_DELAY_MS)
 
   const pageHeader = (
     <PageHeader
@@ -168,15 +172,7 @@ function RecruitmentBoard<TStatus extends string, TSort extends string>({
           }
         >
           <BoardActionsContext value={actions}>
-            {/* 300ms까지 이전 목록 유지 후 스켈레톤으로 교체, grid-cols-1로 표 최소 폭의 칸 확장 방지 */}
-            <div className="grid grid-cols-1 pt-gap-xl">
-              <div className={cn('[grid-area:1/1]', isPending && 'animate-skeleton-delayed-hide')}>
-                {children}
-              </div>
-              {isPending && (
-                <div className="animate-skeleton-delayed-show [grid-area:1/1]">{skeleton}</div>
-              )}
-            </div>
+            <div className="pt-gap-xl">{isSkeletonShown ? skeleton : children}</div>
           </BoardActionsContext>
         </ListToolBar>
       </section>
@@ -186,12 +182,7 @@ function RecruitmentBoard<TStatus extends string, TSort extends string>({
         getPageHref={getPageHref}
         onPageNavigate={handlePageNavigate}
         shouldShowSinglePage={shouldShowSinglePage}
-        // 스켈레톤과 같은 300ms 뒤 숨겨 짧은 로딩의 깜빡임 방지
-        className={
-          isPending && shouldHidePaginationWhilePending
-            ? 'animate-skeleton-delayed-hide'
-            : undefined
-        }
+        className={isSkeletonShown && shouldHidePaginationWhilePending ? 'invisible' : undefined}
       />
     </>
   )

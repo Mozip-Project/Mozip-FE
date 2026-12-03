@@ -140,7 +140,7 @@ function ResultChip({ chip }: { chip: ApplicantResultChip }) {
   )
 }
 
-// 데이터 요청이 300ms를 넘길 때만 표시, 첫 진입은 파트, 면접이 모두 있는 모집 기준
+// 데이터 요청이 300ms를 넘길 때만 보이도록 호출자가 지연 표시, 첫 진입은 파트, 면접이 모두 있는 모집 기준
 function ApplicantManagementSkeletonTable({
   columns = { hasInterview: true, hasPositions: true },
 }: {
@@ -156,10 +156,7 @@ function ApplicantManagementSkeletonTable({
               key={key}
               aria-hidden
               data-slot="applicant-skeleton-row"
-              className={cn(
-                ROW_CLASS,
-                'h-15 animate-skeleton-delayed-show border-t border-neutral-subtle',
-              )}
+              className={cn(ROW_CLASS, 'h-15 border-t border-neutral-subtle')}
             >
               <span className={cn(CELL_CLASS, 'gap-gap-s')}>
                 <span className="skeleton-bar size-7 rounded-full" />

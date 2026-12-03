@@ -131,6 +131,7 @@ function TableHead({ hasPositions }: { hasPositions: boolean }) {
   )
 }
 
+// 데이터 요청이 300ms를 넘길 때만 보이도록 호출자가 지연 표시
 // 첫 진입은 포지션 있는 모집 기준, 실제 표와 같은 열 구성 유지
 function DocumentReviewSkeletonTable({ hasPositions = true }: { hasPositions?: boolean }) {
   return (
@@ -144,10 +145,7 @@ function DocumentReviewSkeletonTable({ hasPositions = true }: { hasPositions?: b
               key={key}
               aria-hidden
               data-slot="applicant-skeleton-row"
-              className={cn(
-                ROW_CLASS,
-                'animate-skeleton-delayed-show border-t border-neutral-subtle',
-              )}
+              className={cn(ROW_CLASS, 'border-t border-neutral-subtle')}
             >
               <span className={cn(COLUMN_CLASS.name, 'flex items-center gap-gap-s')}>
                 <span className="skeleton-bar size-7 rounded-full" />
