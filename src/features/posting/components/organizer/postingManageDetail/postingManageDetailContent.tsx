@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+import EditIcon from '@/assets/icons/edit.svg'
 import LinkIcon from '@/assets/icons/link.svg'
 import { Button } from '@/components/ui/Button/button'
 import { Callout } from '@/components/ui/Callout/callout'
@@ -94,7 +95,10 @@ function PostingManageDetailContent({
             {/* 서버가 종료된 공고 수정을 거절해 숨김 */}
             {posting.status !== 'ENDED' && (
               <Button variant="secondary" size="m" asChild>
-                <Link href={getPostingEditPath(posting.id)}>공고 수정하기</Link>
+                <Link href={getPostingEditPath(posting.id)}>
+                  <EditIcon aria-hidden />
+                  공고 수정
+                </Link>
               </Button>
             )}
             <PostingNoticeDialog
