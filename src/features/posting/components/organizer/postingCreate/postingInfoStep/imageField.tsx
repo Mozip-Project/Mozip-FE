@@ -66,8 +66,8 @@ function ImageField({ value, savedImageUrl, onChange }: ImageFieldProps) {
             title="대표 이미지 등록은 이렇게 해요"
             description={
               <>
-                <p>최적 사이즈는 1600 × 800 px이며, 10MB 이하의 이미지만 업로드 가능합니다.</p>
-                <p>PNG, JPG, WEBP 형식의 이미지를 업로드해 주세요.</p>
+                <p>최적 사이즈는 1600 × 800 px이며, 10MB 이하의 이미지만 업로드 가능합니다</p>
+                <p>PNG, JPG, WEBP 형식의 이미지를 업로드해 주세요</p>
               </>
             }
             side="bottom"

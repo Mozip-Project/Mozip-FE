@@ -13,6 +13,7 @@ function useNotificationPanel(role: Role | undefined) {
     hasNextPage,
     isFetching,
     isFetchingNextPage,
+    isPlaceholderData,
     isFetchNextPageError,
     fetchNextPage,
     refetch,
@@ -50,6 +51,8 @@ function useNotificationPanel(role: Role | undefined) {
     hasLoadError,
     canLoadMore,
     isLoadingMore: isFetchingNextPage,
+    // 이전 탭 목록을 보여 주며 새 탭을 받는 중
+    isSwitchingFilter: isPlaceholderData,
     loadMore,
     retryLoad,
     markAsRead,

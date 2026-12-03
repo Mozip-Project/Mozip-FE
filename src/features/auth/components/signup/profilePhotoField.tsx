@@ -9,7 +9,7 @@ import type { SignupValues } from '@/features/auth/types'
 import { useImageFilePicker, type ImageFileRule } from '@/hooks/useImageFilePicker'
 import { useObjectUrl } from '@/hooks/useObjectUrl'
 
-const PHOTO_REJECTED_MESSAGE = '10MB 이하의 JPG · PNG 파일만 올릴 수 있어요.'
+const PHOTO_REJECTED_MESSAGE = '10MB 이하의 JPG · PNG 파일만 올릴 수 있어요'
 // Figma 기준, 서버 PROFILE_IMAGE는 12-03 기준 5MB라 10MB로 올리기를 백엔드에 요청함. 두 거절 사유 모두 같은 문구
 const PROFILE_PHOTO_RULE = {
   acceptedTypes: ['image/png', 'image/jpeg'],
@@ -61,7 +61,7 @@ function ProfilePhotoField({ control }: ProfilePhotoFieldProps) {
         </p>
       ) : (
         <div id={helperId} className="flex flex-col gap-gap-xxs text-caption1 text-neutral-subtle">
-          <p>나중에 마이페이지 › 계정 설정에서 넣거나 바꿀 수 있어요.</p>
+          <p>나중에 마이페이지 › 계정 설정에서 넣거나 바꿀 수 있어요</p>
           <p>JPG · PNG · 최대 10MB</p>
         </div>
       )}

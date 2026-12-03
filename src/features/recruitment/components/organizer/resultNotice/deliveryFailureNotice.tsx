@@ -39,7 +39,7 @@ function DeliveryFailureNotice({
       }
       className="px-padding-xl"
     >
-      MOZIP 알림은 전달됐어요. 메일을 받지 못한 지원자에게 직접 연락해 주세요.
+      MOZIP 알림은 전달됐어요. 메일을 받지 못한 지원자에게 직접 연락해 주세요
     </InlineNotice>
   )
 }

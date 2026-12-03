@@ -33,12 +33,12 @@ type ToastItem = ToastMessage & {
 // Figma 공용 오류 토스트, 화면별 문구가 없는 실패에 사용
 const ERROR_TOAST = {
   notFound: {
-    title: '정보를 불러올 수 없습니다',
+    title: '정보를 불러올 수 없어요',
     description: '잠시 후 다시 시도해 주세요',
     icon: 'error',
   },
   temporary: {
-    title: '일시적인 오류가 발생했습니다',
+    title: '일시적인 오류가 발생했어요',
     description: '잠시 후 다시 시도해 주세요',
     icon: 'error',
   },

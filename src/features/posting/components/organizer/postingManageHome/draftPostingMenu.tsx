@@ -57,7 +57,7 @@ function DraftPostingMenu({ postingId, title }: DraftPostingMenuProps) {
       await deletePosting(postingId)
       showToast({ title: '공고를 삭제했어요' })
     } catch {
-      showToast({ title: '공고를 삭제하지 못했어요. 다시 시도해 주세요.', icon: 'error' })
+      showToast({ title: '공고를 삭제하지 못했어요. 다시 시도해 주세요', icon: 'error' })
     }
   }
 
@@ -83,7 +83,7 @@ function DraftPostingMenu({ postingId, title }: DraftPostingMenuProps) {
           <DialogHeader
             icon={<TrashIcon />}
             title="작성 중인 공고를 삭제할까요?"
-            description="삭제한 공고는 되돌릴 수 없어요."
+            description="삭제한 공고는 되돌릴 수 없어요"
           />
           <DialogFooter>
             <DialogClose asChild>

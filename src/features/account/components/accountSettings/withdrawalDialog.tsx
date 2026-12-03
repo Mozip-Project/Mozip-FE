@@ -14,9 +14,9 @@ import {
 import { useWithdraw } from '@/features/account/hooks/useWithdraw'
 
 const WITHDRAWAL_NOTICES = [
-  '진행 중인 지원은 모두 취소되고, 지원 내역과 스크랩이 삭제돼요.',
-  '운영진으로 소속된 단체에서 나가게 돼요.',
-  '탈퇴한 뒤에는 되돌릴 수 없어요.',
+  '진행 중인 지원은 모두 취소되고, 지원 내역과 스크랩이 삭제돼요',
+  '운영진으로 소속된 단체에서 나가게 돼요',
+  '탈퇴한 뒤에는 되돌릴 수 없어요',
 ] as const
 
 type Withdrawal = ReturnType<typeof useWithdraw>

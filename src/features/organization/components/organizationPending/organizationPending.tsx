@@ -62,7 +62,7 @@ function OrganizationPending() {
         {/* TODO: 심사 기간·결과 안내 방식 기획 확인 필요 */}
         {!isRejected && (
           <p className="text-body2 text-neutral-muted">
-            보통 1~2일 걸려요. 결과는 메일로 알려 드려요.
+            보통 1~2일 걸려요. 결과는 메일로 알려 드려요
           </p>
         )}
       </div>

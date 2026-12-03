@@ -32,7 +32,7 @@ function OrganizationRegisterLeaveDialog({
       <DialogContent>
         <DialogHeader
           title="단체 등록을 그만둘까요?"
-          description="지금 나가면 입력한 단체 정보와 인증 내역이 사라져요."
+          description="지금 나가면 입력한 단체 정보와 인증 내역이 사라져요"
         />
         <DialogFooter>
           <Button variant="secondary" onClick={onLeave}>

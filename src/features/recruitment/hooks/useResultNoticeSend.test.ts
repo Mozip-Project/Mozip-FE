@@ -188,7 +188,7 @@ describe('useResultNoticeSend', () => {
     expect(requests).toEqual([])
     expect(result.current.dialog).toBeNull()
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: '서류 결과를 발송하지 못했어요. 다시 발송해 주세요.' }),
+      expect.objectContaining({ title: '서류 결과를 발송하지 못했어요. 다시 발송해 주세요' }),
     )
   })
 
@@ -200,7 +200,7 @@ describe('useResultNoticeSend', () => {
     await act(() => result.current.startSend())
 
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: '면접 타임테이블을 확정한 뒤 발송해 주세요.' }),
+      expect.objectContaining({ title: '면접 타임테이블을 확정한 뒤 발송해 주세요' }),
     )
 
     showToast.mockClear()

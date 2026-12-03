@@ -57,7 +57,7 @@ type PostingFilterValues = {
   activityFields: PostingActivityField[]
 }
 
-// TODO: 공고 목록 API 명세 확정 후 정렬 값을 서버 enum으로 교체
+// 주소 쿼리 값, 서버 PostingSort로는 toPostingsVariables에서 변환
 const POSTING_SORTS = ['latest', 'deadline'] as const
 
 type PostingSort = (typeof POSTING_SORTS)[number]
@@ -126,7 +126,7 @@ const POSTING_FILE_TYPE_BY_SERVER_VALUE = {
   ZIP: null,
 } satisfies Record<FileType, PostingFileType | null>
 
-// TODO: 지원서 API 명세 확정 후 문항 유형별 필드를 서버 응답 기준으로 교체, 지금은 운영진 공고 작성 문항 기준
+// 화면용 문항, 서버 QuestionResponse는 toPostingQuestion에서 변환
 type PostingQuestion =
   | (PostingQuestionBase & { type: 'text'; maxLength: number })
   | (PostingQuestionBase & {

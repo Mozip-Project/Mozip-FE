@@ -28,7 +28,7 @@ function SchoolStep({ control, onNext }: SchoolStepProps) {
       <div className="flex flex-col gap-gap-s">
         <h1 className="text-title3 font-bold text-neutral">다니는 학교를 인증해 주세요</h1>
         <p className="text-body2 text-neutral-muted">
-          학교 메일로 인증하면 우리 학교 공고를 바로 볼 수 있어요.
+          학교 메일로 인증하면 우리 학교 공고를 바로 볼 수 있어요
         </p>
       </div>
       <div className="flex flex-col gap-gap-l">

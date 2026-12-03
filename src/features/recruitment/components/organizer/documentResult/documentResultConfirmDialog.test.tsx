@@ -66,7 +66,7 @@ describe('DocumentResultConfirmDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: '확정하기' }))
 
     expect(
-      (await screen.findAllByText('결과를 확정하지 못했어요. 다시 시도해 주세요.')).length,
+      (await screen.findAllByText('결과를 확정하지 못했어요. 다시 시도해 주세요')).length,
     ).toBeGreaterThan(0)
     expect(onOpenChange).not.toHaveBeenCalled()
   })
@@ -79,7 +79,7 @@ describe('DocumentResultConfirmDialog', () => {
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(
-      screen.queryByText('결과를 확정하지 못했어요. 다시 시도해 주세요.'),
+      screen.queryByText('결과를 확정하지 못했어요. 다시 시도해 주세요'),
     ).not.toBeInTheDocument()
   })
 
@@ -89,7 +89,7 @@ describe('DocumentResultConfirmDialog', () => {
     const confirmButton = screen.getByRole('button', { name: '확정하기' })
 
     await userEvent.click(confirmButton)
-    await screen.findAllByText('결과를 확정하지 못했어요. 다시 시도해 주세요.')
+    await screen.findAllByText('결과를 확정하지 못했어요. 다시 시도해 주세요')
     await userEvent.click(confirmButton)
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))

@@ -18,7 +18,6 @@ const PROOF_FILE_RULE = {
 } satisfies FileRule
 const PROOF_FILE_TYPE_LABEL = 'PDF, JPG, PNG'
 const INVALID_LINK_MESSAGE = '올바른 링크를 입력해 주세요'
-// TODO: 네트워크 등으로 올리지 못한 경우 문구 디자인 확인 필요
 const UPLOAD_FAILED_MESSAGE = '파일을 올리지 못했어요'
 
 function getRejectionMessage(rejection: FileRejection) {

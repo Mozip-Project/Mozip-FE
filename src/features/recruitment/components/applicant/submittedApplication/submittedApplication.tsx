@@ -53,7 +53,7 @@ function SubmittedApplication({ params }: SubmittedApplicationProps) {
         description={`${submittedAtLabel} 제출 완료`}
         className="gap-gap-s"
       />
-      <InlineNotice tone="neutral">제출한 지원서는 수정하거나 철회할 수 없어요.</InlineNotice>
+      <InlineNotice tone="neutral">제출한 지원서는 수정하거나 철회할 수 없어요</InlineNotice>
       <section aria-labelledby={ANSWERS_HEADING_ID} className="flex flex-col gap-gap-l">
         <h2 id={ANSWERS_HEADING_ID} className="sr-only">
           문항과 답변

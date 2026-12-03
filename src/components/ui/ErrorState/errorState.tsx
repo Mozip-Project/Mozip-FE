@@ -11,8 +11,8 @@ type ErrorStateKind = 'notFound' | 'temporary'
 type ErrorStateSize = 'page' | 'compact'
 
 const ERROR_STATE_TITLE = {
-  notFound: '정보를 불러올 수 없습니다',
-  temporary: '일시적인 오류가 발생했습니다',
+  notFound: '정보를 불러올 수 없어요',
+  temporary: '일시적인 오류가 발생했어요',
 } satisfies Record<ErrorStateKind, string>
 
 const ERROR_STATE_SIZE = {

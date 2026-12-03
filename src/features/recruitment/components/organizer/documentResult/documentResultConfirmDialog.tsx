@@ -41,8 +41,8 @@ function DocumentResultConfirmDialog({
   const { mutate: confirmResults, isPending } = useConfirmDocResultMutation(postingId)
   const [isFailureToastOpen, setIsFailureToastOpen] = useState(false)
   const followUpMessage = hasInterviewStep
-    ? '이후 면접 일정을 등록하고 지원자에게 안내할 수 있어요.'
-    : '이후 지원자에게 서류 전형 결과를 안내할 수 있어요.'
+    ? '이후 면접 일정을 등록하고 지원자에게 안내할 수 있어요'
+    : '이후 지원자에게 서류 전형 결과를 안내할 수 있어요'
 
   function handleOpenChange(nextIsOpen: boolean) {
     if (!isPending) {
@@ -76,7 +76,7 @@ function DocumentResultConfirmDialog({
           title="서류 결과를 확정할까요?"
           description={
             <>
-              확정 후에는 결과를 변경할 수 없어요.
+              확정 후에는 결과를 변경할 수 없어요
               <br />
               {followUpMessage}
             </>
@@ -106,7 +106,7 @@ function DocumentResultConfirmDialog({
           <ToastProvider>
             <Toast
               type="foreground"
-              title="결과를 확정하지 못했어요. 다시 시도해 주세요."
+              title="결과를 확정하지 못했어요. 다시 시도해 주세요"
               icon={<AlertCircleIcon aria-hidden className="size-6 shrink-0 text-critical" />}
               open={isFailureToastOpen}
               onOpenChange={setIsFailureToastOpen}

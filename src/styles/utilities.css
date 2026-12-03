@@ -173,3 +173,13 @@
     }
   }
 }
+
+/* 스크롤바 유무로 화면마다 가로 위치가 달라지지 않게 스크롤바 자리 항상 확보 */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* 팝업 스크롤 잠금 중에는 자리 해제, 오버레이가 오른쪽 끝까지 덮고 밀림은 react-remove-scroll 여백 보정이 처리 */
+html:has(body[data-scroll-locked]) {
+  scrollbar-gutter: auto;
+}

@@ -7,6 +7,7 @@ import { recruitmentPostingHandlers } from '@/features/recruitment/mocks/recruit
 import { parseDocumentResultQuery } from '@/features/recruitment/utils/documentResultQuery'
 import { graphqlApi } from '@/mocks/graphqlApi'
 import { server } from '@/mocks/server'
+import { ToastProvider } from '@/providers/toastProvider'
 import { useDocumentResults } from './useDocumentResults'
 import type { PropsWithChildren } from 'react'
 
@@ -33,7 +34,11 @@ function renderResults(initialSearchParams: Record<string, string> = {}) {
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   })
   function Wrapper({ children }: PropsWithChildren) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>{children}</ToastProvider>
+      </QueryClientProvider>
+    )
   }
 
   return renderHook(

@@ -18,7 +18,13 @@ import {
   useManagedPostingSummaryQuery,
 } from '@/features/posting/api/organizer/queries'
 import { POSTING_UP_RANK } from '@/features/posting/types/managedPosting'
-import { useToast } from '@/providers/toastProvider'
+import { useToast, type ToastMessage } from '@/providers/toastProvider'
+
+const UP_FAILED_TOAST = {
+  title: '공고를 UP하지 못했어요',
+  description: '잠시 후 다시 시도해 주세요',
+  icon: 'error',
+} satisfies ToastMessage
 
 type PostingUpDialogProps = {
   organizationId: string
@@ -42,7 +48,6 @@ function PostingUpDialog({ organizationId, postingId, title, latestRank }: Posti
     }
   }
 
-  // TODO: UP 실패 안내 디자인 확정 후 반영
   function handleUp() {
     if (!canUp || isPending) {
       return
@@ -56,6 +61,8 @@ function PostingUpDialog({ organizationId, postingId, title, latestRank }: Posti
           description: `최신순 ${result.bumpRank ?? POSTING_UP_RANK}위로 변경되었어요`,
         })
       },
+      // 다시 시도할 수 있도록 팝업은 열어 둠
+      onError: () => showToast(UP_FAILED_TOAST),
     })
   }
 

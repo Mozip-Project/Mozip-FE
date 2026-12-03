@@ -112,7 +112,7 @@ function getDocumentResultSummary(
   if (phase === 'beforeReview') {
     return {
       status: 'blocked',
-      message: '지원 접수가 끝나면 결과를 선택할 수 있어요.',
+      message: '지원 접수가 끝나면 결과를 선택할 수 있어요',
       canConfirm: false,
     }
   }
@@ -120,7 +120,7 @@ function getDocumentResultSummary(
   if (totals.totalCount === 0) {
     return {
       status: 'blocked',
-      message: '서류 평가 대상자가 없어 결과를 확정할 수 없어요.',
+      message: '서류 평가 대상자가 없어 결과를 확정할 수 없어요',
       canConfirm: false,
     }
   }
@@ -128,7 +128,7 @@ function getDocumentResultSummary(
   if (!totals.isAllEvaluated) {
     return {
       status: 'blocked',
-      message: `아직 평가가 끝나지 않은 지원자가 ${totals.totalCount - totals.evaluatedCount}명 있어요.`,
+      message: `아직 평가가 끝나지 않은 지원자가 ${totals.totalCount - totals.evaluatedCount}명 있어요`,
       canConfirm: false,
     }
   }
@@ -139,7 +139,7 @@ function getDocumentResultSummary(
 
     return {
       status: 'blocked',
-      message: `보류 중인 ${holdCount}명의 최종 결과를 선택해 주세요.`,
+      message: `보류 중인 ${holdCount}명의 최종 결과를 선택해 주세요`,
       canConfirm: false,
     }
   }
@@ -147,14 +147,14 @@ function getDocumentResultSummary(
   if (totals.pendingCount > 0) {
     return {
       status: 'blocked',
-      message: `${totals.pendingCount}명의 최종 결과를 선택해 주세요.`,
+      message: `${totals.pendingCount}명의 최종 결과를 선택해 주세요`,
       canConfirm: false,
     }
   }
 
   return {
     status: 'ready',
-    message: '확정 후에는 결과를 변경할 수 없어요.',
+    message: '확정 후에는 결과를 변경할 수 없어요',
     canConfirm: totals.canConfirm,
   }
 }
@@ -166,8 +166,8 @@ function hasInterviewStepAfterConfirm(hasInterview: boolean, passCount: number) 
 
 function getDocumentResultNextStepMessage(hasInterviewStep: boolean) {
   return hasInterviewStep
-    ? '면접 일정을 등록하고 지원자에게 안내해 주세요.'
-    : '지원자에게 서류 전형 결과를 안내해 주세요.'
+    ? '면접 일정을 등록하고 지원자에게 안내해 주세요'
+    : '지원자에게 서류 전형 결과를 안내해 주세요'
 }
 
 const RESULT_TAB_ADJECTIVE = {
@@ -185,7 +185,7 @@ function getDocumentResultFilterEmptyDescription({
 }: Pick<DocumentResultQuery, 'status'> & { positionLabels: readonly string[] }) {
   const positionPart = positionLabels.length > 0 ? `${positionLabels.join(' · ')} 포지션에는 ` : ''
 
-  return `${positionPart}${RESULT_TAB_ADJECTIVE[status]}지원자가 없어요. 다른 탭이나 포지션을 골라 보세요.`
+  return `${positionPart}${RESULT_TAB_ADJECTIVE[status]}지원자가 없어요. 다른 탭이나 포지션을 골라 보세요`
 }
 
 export {

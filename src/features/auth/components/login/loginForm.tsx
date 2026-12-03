@@ -9,7 +9,7 @@ import { formatPhoneNumber } from '@/utils/phone'
 
 // 서버 LoginRequest 비밀번호 상한
 const PASSWORD_MAX_LENGTH = 64
-const LOGIN_MISMATCH_MESSAGE = '휴대폰 번호 또는 비밀번호가 맞지 않아요. 다시 확인해 주세요.'
+const LOGIN_MISMATCH_MESSAGE = '휴대폰 번호 또는 비밀번호가 맞지 않아요. 다시 확인해 주세요'
 // TextField가 props를 마지막에 펼쳐 undefined를 넘기면 자체 클릭 표시를 덮어써 숨길 때만 전달
 const POINTER_FOCUS_PROPS = { 'data-pointer-focus': '' }
 

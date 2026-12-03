@@ -110,7 +110,7 @@ function getQuestionsFor(
       : INTERVIEW_AVAILABILITY_QUESTION_ID,
     type: 'availability',
     title: '면접 가능 시간 선택',
-    description: '면접에 참석할 수 있는 시간을 모두 골라 주세요.',
+    description: '면접에 참석할 수 있는 시간을 모두 골라 주세요',
     isRequired: true,
     // 면접 설정이 비어 있으면 서버도 열린 칸이 없음
     interviewSlots:

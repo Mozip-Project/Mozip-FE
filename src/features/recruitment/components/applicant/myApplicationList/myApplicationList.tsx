@@ -49,7 +49,7 @@ function MyApplicationList() {
           <EmptyState
             icon={<UsersIcon className="size-7" />}
             title="아직 지원한 공고가 없어요"
-            description="관심 있는 공고에 지원하면 여기에서 진행 상황을 볼 수 있어요."
+            description="관심 있는 공고에 지원하면 여기에서 진행 상황을 볼 수 있어요"
             actions={
               <Button asChild size="m">
                 <Link href="/">공고 둘러보기</Link>

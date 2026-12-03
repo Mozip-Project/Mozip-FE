@@ -107,7 +107,7 @@ describe('SignupForm 휴대폰 인증 단계', () => {
 
     await sendCode(user, NEW_PHONE)
     expect(await screen.findByRole('button', { name: '다시 받기' })).toBeEnabled()
-    expect(screen.getByRole('status')).toHaveTextContent('인증번호를 보냈어요.')
+    expect(screen.getByRole('status')).toHaveTextContent('인증번호를 보냈어요')
 
     const confirmButton = screen.getByRole('button', { name: '확인' })
     expect(confirmButton).toBeDisabled()
@@ -135,7 +135,7 @@ describe('SignupForm 휴대폰 인증 단계', () => {
     await user.click(screen.getByRole('button', { name: '확인' }))
 
     expect(
-      await screen.findByText('인증번호가 맞지 않아요. 다시 확인해 주세요.'),
+      await screen.findByText('인증번호가 맞지 않아요. 다시 확인해 주세요'),
     ).toBeInTheDocument()
     expect(codeInput).toHaveAttribute('aria-invalid', 'true')
     expect(screen.queryByText('인증 완료')).not.toBeInTheDocument()
@@ -156,7 +156,7 @@ describe('SignupForm 휴대폰 인증 단계', () => {
     })
 
     expect(
-      await screen.findByText('입력 시간이 지났어요. 인증번호를 다시 받아 주세요.'),
+      await screen.findByText('입력 시간이 지났어요. 인증번호를 다시 받아 주세요'),
     ).toBeInTheDocument()
     expect(screen.getByLabelText(/인증번호/)).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('button', { name: '확인' })).toBeDisabled()
@@ -253,7 +253,7 @@ describe('SignupForm 작성 도중 이탈', () => {
     await user.click(loginLink)
     const dialog = await screen.findByRole('dialog', { name: '회원가입을 그만둘까요?' })
     expect(dialog).toHaveTextContent(
-      '지금 나가면 입력한 정보가 저장되지 않아 처음부터 다시 가입해야 해요.',
+      '지금 나가면 입력한 정보가 저장되지 않아 처음부터 다시 가입해야 해요',
     )
 
     await user.click(screen.getByRole('button', { name: '계속 가입하기' }))

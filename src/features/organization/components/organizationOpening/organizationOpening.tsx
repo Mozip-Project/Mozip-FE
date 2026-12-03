@@ -48,7 +48,7 @@ function OrganizationOpening({ organizationId }: OrganizationOpeningProps) {
           {withSubjectParticle(organization.name)} 개설됐어요
         </h1>
         {hasFreeTrial && (
-          <p className="text-body2 text-neutral-muted">첫 가입 단체에는 무료 체험을 드려요.</p>
+          <p className="text-body2 text-neutral-muted">첫 가입 단체에는 무료 체험을 드려요</p>
         )}
       </div>
       {hasFreeTrial && (

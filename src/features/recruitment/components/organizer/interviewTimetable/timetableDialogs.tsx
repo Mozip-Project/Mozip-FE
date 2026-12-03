@@ -67,7 +67,7 @@ function RegenerateTimetableDialog({ onRegenerate }: { onRegenerate: () => void 
             <>
               직접 배정하거나 옮긴 칸, 추가한 면접관이
               <br />
-              모두 사라지고 처음부터 다시 배정돼요.
+              모두 사라지고 처음부터 다시 배정돼요
             </>
           }
         />

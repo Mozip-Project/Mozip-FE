@@ -1,3 +1,4 @@
+import { cacheLife } from 'next/cache'
 import { unstable_rethrow } from 'next/navigation'
 import { Suspense } from 'react'
 import { getPostings } from '@/features/posting/api/applicant/api'
@@ -15,10 +16,17 @@ import type { SearchParamsSource } from '@/utils/searchParams'
 import { PostingListContent } from './postingListContent'
 import { PostingListLoadError } from './postingListLoadError'
 import { PostingListPagination } from './postingListPagination'
+import { PostingListPendingFrame } from './postingListPendingFrame'
 import { PostingListSkeleton } from './postingListSkeleton'
 import { PostingSortSelect } from './postingSortSelect'
 
 const POSTING_LIST_PAGE_SIZE = 9
+// UP·새 공고가 늦게 보이는 최대 시간과 맞춰 짧게, 브라우저 보관은 Next 최소값 30초
+const POSTING_LIST_CACHE_LIFE = {
+  stale: 30,
+  revalidate: 60,
+  expire: 60 * 60,
+}
 
 type PostingPagePromise = ReturnType<typeof getPostingsOrNull>
 
@@ -29,8 +37,7 @@ type PostingListBoardProps = {
 async function PostingListBoard({ searchParams }: PostingListBoardProps) {
   const query = parsePostingListQuery(await searchParams)
   const postingPagePromise = getPostingsOrNull(toPostingsVariables(query, POSTING_LIST_PAGE_SIZE))
-  // 조건이 바뀌면 경계를 새로 만들어 로딩 표시, 정렬·칩은 경계 밖이라 focus 유지
-  const resultKey = JSON.stringify(query)
+  // 조건이 바뀌어도 경계를 유지해 새 결과가 올 때까지 이전 결과 표시(이동이 transition이라 fallback 없음)
 
   return (
     <div className="flex items-start gap-12">
@@ -42,7 +49,6 @@ async function PostingListBoard({ searchParams }: PostingListBoardProps) {
         <div className="flex items-center justify-between gap-gap-l">
           <p role="status" className="text-body2 font-medium text-neutral">
             <Suspense
-              key={resultKey}
               fallback={
                 <span
                   aria-hidden
@@ -59,20 +65,26 @@ async function PostingListBoard({ searchParams }: PostingListBoardProps) {
           </div>
         </div>
         <PostingFilterChips />
-        <Suspense
-          key={resultKey}
-          fallback={<PostingListSkeleton cardCount={POSTING_LIST_PAGE_SIZE} />}
-        >
-          <PostingListResults postingPagePromise={postingPagePromise} />
-        </Suspense>
+        <PostingListPendingFrame>
+          <Suspense fallback={<PostingListSkeleton cardCount={POSTING_LIST_PAGE_SIZE} />}>
+            <PostingListResults postingPagePromise={postingPagePromise} />
+          </Suspense>
+        </PostingListPendingFrame>
       </section>
     </div>
   )
 }
 
+// 로그인과 무관한 공개 목록이라 조건별로 공유, 실패는 캐시하지 않음
+async function getCachedPostings(variables: PostingsQueryVariables) {
+  'use cache'
+  cacheLife(POSTING_LIST_CACHE_LIFE)
+  return getPostings(variables)
+}
+
 async function getPostingsOrNull(variables: PostingsQueryVariables) {
   try {
-    return await getPostings(variables)
+    return await getCachedPostings(variables)
   } catch (error) {
     unstable_rethrow(error)
     console.error(error)
@@ -103,11 +115,13 @@ async function PostingListResults({ postingPagePromise }: PostingResultProps) {
 
   const { totalCount, items } = postingPage
   const now = new Date()
+  // 캐시된 목록에 남은 막 마감된 공고는 상세가 열리지 않아 제외, 전체 건수는 서버 값 그대로
+  const openItems = items.filter((card) => Date.parse(card.recruitEndAt) >= now.getTime())
 
   return (
     <PostingListContent
       totalCount={totalCount}
-      postings={items.map((card) => toPostingListItem(card, now))}
+      postings={openItems.map((card) => toPostingListItem(card, now))}
       pagination={
         <PostingListPagination
           totalPages={getPostingListTotalPages(totalCount, POSTING_LIST_PAGE_SIZE)}

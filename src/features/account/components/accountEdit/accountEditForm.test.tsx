@@ -89,9 +89,7 @@ describe('AccountEditForm 휴대폰 번호 인증', () => {
 
     await user.type(newPhone, '01098765432')
     await user.click(screen.getByRole('button', { name: '인증번호 받기' }))
-    await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('인증번호가 발송되었습니다.'),
-    )
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('인증번호를 보냈어요'))
     const releaseVerify = holdMutation('VerifyPhoneChange', { verifyPhoneChange: true })
     await user.type(screen.getByLabelText(/인증번호 입력/), MOCK_VERIFICATION_CODE)
     await user.click(screen.getByRole('button', { name: '확인' }))
@@ -101,9 +99,7 @@ describe('AccountEditForm 휴대폰 번호 인증', () => {
     expect(screen.getByLabelText(/인증번호 입력/)).toBeDisabled()
 
     releaseVerify()
-    await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('인증이 완료되었습니다.'),
-    )
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('인증이 완료되었어요'))
   })
 })
 

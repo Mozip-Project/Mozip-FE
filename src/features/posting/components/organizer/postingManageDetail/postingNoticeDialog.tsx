@@ -51,7 +51,6 @@ const NOTICE_SEND_ERROR_MESSAGE: Record<string, string> = {
 
 const DEFAULT_NOTICE_SEND_ERROR_MESSAGE = '공지를 보내지 못했어요. 잠시 후 다시 시도해 주세요'
 
-// TODO: 공지 발송 실패 안내 디자인 확인 필요, 문구는 명세의 에러 상황 기준
 function getNoticeSendErrorMessage(error: Error) {
   if (error instanceof ApiError) {
     return NOTICE_SEND_ERROR_MESSAGE[error.code] ?? DEFAULT_NOTICE_SEND_ERROR_MESSAGE
@@ -191,7 +190,7 @@ function PostingNoticeForm({
             공지 보내기
           </DialogTitle>
           <DialogDescription className="text-label1 font-normal text-neutral-subtle">
-            지원자 모두에게 알림과 메일을 전송합니다.
+            지원자 모두에게 알림과 메일을 전송합니다
           </DialogDescription>
         </div>
         <DialogClose asChild>
@@ -259,7 +258,7 @@ function PostingNoticeForm({
           </Button>
         }
       >
-        보낸 공지는 취소할 수 없어요. 미리보기로 내용을 확인해 주세요.
+        보낸 공지는 취소할 수 없어요. 미리보기로 내용을 확인해 주세요
       </SummaryBar>
     </form>
   )

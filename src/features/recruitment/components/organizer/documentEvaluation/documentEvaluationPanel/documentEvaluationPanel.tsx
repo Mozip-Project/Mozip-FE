@@ -29,7 +29,7 @@ import { ScoreField } from './scoreField'
 
 const MEMO_MAX_LENGTH = 300
 const MEMO_PLACEHOLDER =
-  '지원자에 대해 남길 메모를 적어 주세요. 다른 운영진의 평가는 서류 평가 취합에서 볼 수 있어요.'
+  '지원자에 대해 남길 메모를 적어 주세요. 다른 운영진의 평가는 서류 평가 취합에서 볼 수 있어요'
 
 const OPINION_OPTION = {
   pass: { label: '합격', tone: 'brand' },

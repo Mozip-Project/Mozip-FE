@@ -135,6 +135,7 @@ function DocumentReviewList({
           totalCount={data.statusCounts.all}
           keyword={query.keyword.trim()}
           isPositionFiltered={query.positions.length > 0}
+          canSharePosting={!data.isRecruitEnded}
           startReviewHref={startReviewHref}
         />
       }

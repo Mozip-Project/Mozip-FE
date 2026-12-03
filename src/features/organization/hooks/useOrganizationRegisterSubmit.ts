@@ -42,7 +42,6 @@ function useOrganizationRegisterSubmit({
   const resubmitMutation = useResubmitOrganizationMutation()
   const { showToast } = useToast()
 
-  // TODO: COMMON_400 reason별 안내 문구 디자인 확인 필요
   function handleSubmitError(error: Error, name: string) {
     const emailError = getOrganizationEmailError(error)
     if (emailError) {

@@ -46,7 +46,7 @@ function PostingReviewStep({
       {!isPublishedEdit && values.recruitStartDate && (
         <InlineNotice tone="informative" icon={CheckIcon} title="게시할 준비가 끝났어요">
           공고 게시 시 {formatRecruitStart(values.recruitStartDate, values.recruitStartTime)} 부터
-          지원서를 받을 수 있어요. 순위가 밀리면 다시 UP할 수 있어요.
+          지원서를 받을 수 있어요. 순위가 밀리면 다시 UP할 수 있어요
         </InlineNotice>
       )}
       <div className="flex items-start gap-gap-xl">

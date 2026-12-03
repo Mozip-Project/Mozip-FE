@@ -143,7 +143,7 @@ describe('getDocumentResultSummary', () => {
       ),
     ).toEqual({
       status: 'blocked',
-      message: '서류 평가 대상자가 없어 결과를 확정할 수 없어요.',
+      message: '서류 평가 대상자가 없어 결과를 확정할 수 없어요',
       canConfirm: false,
     })
   })
@@ -163,7 +163,7 @@ describe('getDocumentResultSummary', () => {
       ),
     ).toEqual({
       status: 'blocked',
-      message: '아직 평가가 끝나지 않은 지원자가 3명 있어요.',
+      message: '아직 평가가 끝나지 않은 지원자가 3명 있어요',
       canConfirm: false,
     })
   })
@@ -173,7 +173,7 @@ describe('getDocumentResultSummary', () => {
       getDocumentResultSummary({ ...READY_TOTALS, holdCount: 4, canConfirm: false }, 1, 'inReview'),
     ).toEqual({
       status: 'blocked',
-      message: '보류 중인 1명의 최종 결과를 선택해 주세요.',
+      message: '보류 중인 1명의 최종 결과를 선택해 주세요',
       canConfirm: false,
     })
   })
@@ -181,7 +181,7 @@ describe('getDocumentResultSummary', () => {
   it('보류가 필터로 모두 가려지면 공고 전체 보류 인원 표시', () => {
     expect(
       getDocumentResultSummary({ ...READY_TOTALS, holdCount: 4, canConfirm: false }, 0, 'inReview'),
-    ).toMatchObject({ message: '보류 중인 4명의 최종 결과를 선택해 주세요.', canConfirm: false })
+    ).toMatchObject({ message: '보류 중인 4명의 최종 결과를 선택해 주세요', canConfirm: false })
   })
 
   it('결과를 고르지 않은 지원자가 있으면 확정 불가', () => {
@@ -191,7 +191,7 @@ describe('getDocumentResultSummary', () => {
         0,
         'inReview',
       ),
-    ).toMatchObject({ message: '2명의 최종 결과를 선택해 주세요.', canConfirm: false })
+    ).toMatchObject({ message: '2명의 최종 결과를 선택해 주세요', canConfirm: false })
   })
 
   it('공고 전체에 보류·미선택이 없으면 보이는 목록이 비어도 확정 가능', () => {
@@ -204,7 +204,7 @@ describe('getDocumentResultSummary', () => {
   it('서류 평가 단계 전이면 평가가 끝나도 결과 선택·확정 불가', () => {
     expect(getDocumentResultSummary(READY_TOTALS, 0, 'beforeReview')).toEqual({
       status: 'blocked',
-      message: '지원 접수가 끝나면 결과를 선택할 수 있어요.',
+      message: '지원 접수가 끝나면 결과를 선택할 수 있어요',
       canConfirm: false,
     })
   })
@@ -221,10 +221,10 @@ describe('hasInterviewStepAfterConfirm', () => {
 describe('getDocumentResultNextStepMessage', () => {
   it('면접 단계가 있으면 일정 등록, 없으면 결과 안내', () => {
     expect(getDocumentResultNextStepMessage(true)).toBe(
-      '면접 일정을 등록하고 지원자에게 안내해 주세요.',
+      '면접 일정을 등록하고 지원자에게 안내해 주세요',
     )
     expect(getDocumentResultNextStepMessage(false)).toBe(
-      '지원자에게 서류 전형 결과를 안내해 주세요.',
+      '지원자에게 서류 전형 결과를 안내해 주세요',
     )
   })
 })
@@ -233,7 +233,7 @@ describe('getDocumentResultFilterEmptyDescription', () => {
   it('선택한 포지션과 탭을 문구에 표시', () => {
     expect(
       getDocumentResultFilterEmptyDescription({ status: 'hold', positionLabels: ['기획'] }),
-    ).toBe('기획 포지션에는 보류한 지원자가 없어요. 다른 탭이나 포지션을 골라 보세요.')
+    ).toBe('기획 포지션에는 보류한 지원자가 없어요. 다른 탭이나 포지션을 골라 보세요')
   })
 
   it('포지션 여러 개는 가운뎃점으로 연결', () => {
@@ -242,12 +242,12 @@ describe('getDocumentResultFilterEmptyDescription', () => {
         status: 'fail',
         positionLabels: ['디자인', '기획'],
       }),
-    ).toBe('디자인 · 기획 포지션에는 불합격한 지원자가 없어요. 다른 탭이나 포지션을 골라 보세요.')
+    ).toBe('디자인 · 기획 포지션에는 불합격한 지원자가 없어요. 다른 탭이나 포지션을 골라 보세요')
   })
 
   it('포지션 전체·전체 탭은 해당 부분 생략', () => {
     expect(getDocumentResultFilterEmptyDescription({ status: 'all', positionLabels: [] })).toBe(
-      '지원자가 없어요. 다른 탭이나 포지션을 골라 보세요.',
+      '지원자가 없어요. 다른 탭이나 포지션을 골라 보세요',
     )
   })
 })
