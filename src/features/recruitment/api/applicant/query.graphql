@@ -162,6 +162,9 @@ query MyApplications {
       submittedAt
       docResult
       finalResult
+      interview {
+        startAt
+      }
       position {
         id
         name

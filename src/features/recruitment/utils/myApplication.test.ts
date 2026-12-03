@@ -125,6 +125,7 @@ function createResponse(
     submittedAt: '2026-10-10T14:32:00+09:00',
     docResult: 'PENDING',
     finalResult: 'PENDING',
+    interview: null,
     position: { id: 'design', name: '디자인' },
     ...response,
     posting: {
@@ -154,6 +155,20 @@ describe('toMyApplications', () => {
 
     expect(applications.map(({ id }) => id)).toEqual(['new', 'old'])
     expect(draftCount).toBe(1)
+  })
+
+  it('배정된 면접이 있으면 시작 시각을 면접 일정으로, 없으면 null', () => {
+    const [assigned, unassigned] = toMyApplications([
+      createResponse({
+        id: 'assigned',
+        submittedAt: '2026-10-10T10:00:00+09:00',
+        interview: { startAt: '2026-10-21T13:00:00+09:00' },
+      }),
+      createResponse({ id: 'unassigned', submittedAt: '2026-10-05T10:00:00+09:00' }),
+    ]).applications
+
+    expect(assigned?.interviewAt).toBe('2026-10-21T13:00:00+09:00')
+    expect(unassigned?.interviewAt).toBeNull()
   })
 
   it('면접 있는 모집은 서류 결과와 서류 발표일, 없는 모집은 최종 결과와 최종 발표일 사용', () => {
