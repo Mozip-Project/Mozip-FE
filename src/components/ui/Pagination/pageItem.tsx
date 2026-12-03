@@ -34,7 +34,6 @@ function PageItem({ page, href, isCurrent, onNavigate }: PageItemProps) {
     <Link
       href={href}
       onNavigate={getNavigateHandler(href, onNavigate)}
-      aria-label={`${page}페이지`}
       aria-current={isCurrent ? 'page' : undefined}
       data-slot="page-item"
       className={cn(
@@ -45,6 +44,8 @@ function PageItem({ page, href, isCurrent, onNavigate }: PageItemProps) {
       )}
     >
       {page}
+      {/* aria-label은 보이는 숫자와 이름이 어긋나 숨김 문구로 이름 구성 */}
+      <span className="sr-only">페이지</span>
     </Link>
   )
 }
