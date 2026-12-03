@@ -1,5 +1,6 @@
 import { cacheLife } from 'next/cache'
 import { unstable_rethrow } from 'next/navigation'
+import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { getPostings } from '@/features/posting/api/applicant/api'
 import { PostingFilterChips } from '@/features/posting/components/applicant/postingFilter/postingFilterChips'
@@ -120,6 +121,8 @@ async function PostingListResults({ postingPagePromise }: PostingResultProps) {
   }
 
   const { totalCount, items } = postingPage
+  // 마감 제외·D-day를 prerender 시점이 아닌 요청 시점 기준으로 계산
+  await connection()
   const now = new Date()
   // 캐시된 목록에 남은 막 마감된 공고는 상세가 열리지 않아 제외, 전체 건수는 서버 값 그대로
   const openItems = items.filter((card) => Date.parse(card.recruitEndAt) >= now.getTime())
