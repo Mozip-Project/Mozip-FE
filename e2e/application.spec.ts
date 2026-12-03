@@ -68,7 +68,11 @@ async function findTestPosting(request: APIRequestContext) {
   const response = await request.post('/graphql', {
     data: { query: POSTING_BY_TITLE_QUERY, variables: { keyword: POSTING_TITLE } },
   })
-  const body: { data?: PostingByTitleData } = await response.json()
+  const body: { data?: PostingByTitleData; errors?: { message: string }[] } = await response.json()
+
+  if (body.errors) {
+    throw new Error(`e2e 테스트 공고 조회 실패: ${JSON.stringify(body.errors)}`)
+  }
   const posting = body.data?.postings.items.find(({ title }) => title === POSTING_TITLE)
   const position = posting?.positions.find(({ name }) => name === POSITION_NAME)
 

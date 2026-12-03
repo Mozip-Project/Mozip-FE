@@ -9,7 +9,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # 취소로 끊기면 작성 중 공고 정리가 안 돌아 개발 서버에 남음
+  cancel-in-progress: false
 
 jobs:
   e2e:
