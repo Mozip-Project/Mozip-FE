@@ -7,6 +7,7 @@ import { ARIA_CURRENT } from '@/components/ui/ActiveLink/activeLink'
 import {
   getPostingEditPath,
   getPostingManageDetailPath,
+  parsePostingEditPath,
   POSTING_CREATE_PATH,
 } from '@/features/posting/routes'
 import {
@@ -33,18 +34,14 @@ const POSTING_PATH = {
   'interviews/timetable': getInterviewTimetablePath,
 } satisfies Record<string, (postingId: string) => Route>
 
-// 공고를 안 골랐거나 작성 중이면 공고 관리 메뉴는 공고 관리 목록으로
-const POSTING_LIST_PATH = '/manage/postings' satisfies Route
-
 // 서버 렌더링 메뉴에서도 쓰도록 함수 대신 키로 전달
-type LnbSubItemPath = keyof typeof POSTING_PATH | 'postingList'
+type LnbSubItemPath = keyof typeof POSTING_PATH
 
 function getLnbSubItemHrefs(postingId: string | undefined): Partial<Record<LnbSubItemPath, Route>> {
   if (!postingId) {
-    return { postingList: POSTING_LIST_PATH }
+    return {}
   }
   return {
-    postingList: POSTING_LIST_PATH,
     edit: POSTING_PATH.edit(postingId),
     postings: POSTING_PATH.postings(postingId),
     documents: POSTING_PATH.documents(postingId),
@@ -56,6 +53,7 @@ function getLnbSubItemHrefs(postingId: string | undefined): Partial<Record<LnbSu
 type LnbSubItemProps = {
   label: string
   path: LnbSubItemPath
+  isDisabled?: boolean
 }
 
 // 동적 경로는 prerender 시 공고 ID를 몰라 링크 없는 항목을 먼저 렌더링
@@ -67,15 +65,17 @@ function LnbSubItem(props: LnbSubItemProps) {
   )
 }
 
-function LnbSubItemLink({ label, path }: LnbSubItemProps) {
-  const { postingId } = useParams<{ postingId?: string }>()
+function LnbSubItemLink({ label, path, isDisabled = false }: LnbSubItemProps) {
+  const params = useParams<{ postingId?: string }>()
   const pathname = usePathname()
+  // 첫 임시 저장은 주소만 바뀌어 params에 공고 ID가 없음
+  const postingId = params.postingId ?? parsePostingEditPath(pathname)
 
   const hrefs = getLnbSubItemHrefs(postingId)
   const href = hrefs[path]
 
   // 공고 ID를 모르면(정적 렌더링 등) 링크 없이 표시
-  if (!href) {
+  if (!href || isDisabled) {
     return (
       <span aria-disabled className={cn(ITEM_CLASS, 'text-disabled')}>
         {label}
