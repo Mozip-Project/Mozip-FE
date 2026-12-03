@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import {
   ACTIVITY_QUESTION_COLUMN_TITLE,
   ACTIVITY_QUESTION_COLUMNS,
@@ -6,8 +5,16 @@ import {
 } from '@/features/posting/types'
 import type { Activity } from '@/features/recruitment/types'
 
-// 서버 TABLE 답변은 행 배열 JSON
-const TABLE_CONTENT_SCHEMA = z.array(z.array(z.string()))
+// 서버 TABLE 답변은 행 배열 JSON, 공고 상세 번들 크기 때문에 zod 미사용
+function isTableContent(value: unknown): value is string[][] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (row: unknown) =>
+        Array.isArray(row) && row.every((cell: unknown) => typeof cell === 'string'),
+    )
+  )
+}
 
 // 아는 열 이름만, 순서는 공고 작성이 저장한 순서
 function toActivityColumns(columnTitles: readonly string[] | null | undefined) {
@@ -44,11 +51,10 @@ function parseActivityTableContent(
     return []
   }
 
-  const result = TABLE_CONTENT_SCHEMA.safeParse(parsed)
-  if (!result.success) {
+  if (!isTableContent(parsed)) {
     return []
   }
-  return result.data.map((row) =>
+  return parsed.map((row) =>
     Object.fromEntries(columns.map((column, index) => [column, row[index] ?? ''])),
   )
 }

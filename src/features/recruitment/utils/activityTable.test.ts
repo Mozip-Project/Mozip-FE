@@ -54,5 +54,7 @@ describe('parseActivityTableContent', () => {
     expect(parseActivityTableContent(null, ['name'])).toEqual([])
     expect(parseActivityTableContent('{', ['name'])).toEqual([])
     expect(parseActivityTableContent(JSON.stringify([{ name: '동아리' }]), ['name'])).toEqual([])
+    expect(parseActivityTableContent(JSON.stringify({ name: '동아리' }), ['name'])).toEqual([])
+    expect(parseActivityTableContent(JSON.stringify([[1]]), ['name'])).toEqual([])
   })
 })
