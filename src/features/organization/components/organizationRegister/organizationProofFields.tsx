@@ -107,7 +107,7 @@ function OrganizationProofFields({
       <FieldLabel id="organization-proof-label" label="단체 확인 자료 (둘 중 하나 이상)" required />
       <TextField
         {...linkField}
-        label="공식 SNS · 웹사이트 링크"
+        label="공식 SNS 또는 웹사이트 링크"
         type="text"
         inputMode="url"
         placeholder="instagram.com/uxux_official"

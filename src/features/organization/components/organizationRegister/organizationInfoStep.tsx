@@ -70,7 +70,7 @@ function OrganizationInfoStep({ control, rejectedName, onNext }: OrganizationInf
             onKeyDown={nameCheck.handleNameKeyDown}
             onPaste={nameCheck.handleNamePaste}
             label="단체 이름"
-            placeholder="예) UXUX"
+            placeholder="단체명을 입력해 주세요"
             maxLength={nameCheck.maxLength}
             required
             readOnly={nameCheck.isChecking}

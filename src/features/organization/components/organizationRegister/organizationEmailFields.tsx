@@ -56,7 +56,7 @@ function OrganizationEmailFields({
           inputMode="email"
           autoComplete="email"
           maxLength={EMAIL_MAX_LENGTH}
-          placeholder="예) uxux@skku.edu"
+          placeholder="이메일을 입력해 주세요"
           required
           readOnly={isVerified || isVerifying}
           aria-invalid={emailErrorMessage !== undefined}
