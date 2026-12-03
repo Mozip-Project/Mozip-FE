@@ -6,19 +6,11 @@
 
 > 공고 탐색부터 최종 선발까지, 동아리·학회·학생회 모집을 한곳에서
 
-<img width="1920" alt="MOZIP. 커버" src=".github/assets/cover.png" />
+<img width="100%" alt="MOZIP. 커버" src="https://github.com/user-attachments/assets/011b814d-78f1-43e3-b554-907c133dba3c" />
 
 #### 지원자는 공고를 찾고 지원하며, 운영진은 같은 데이터로 서류·면접 평가와 선발까지 이어서 관리하는 통합 모집 플랫폼입니다.
 
 <br/>
-
-## 목차
-
-- [주요 기능](#-주요-기능)
-- [기술 스택](#-기술-스택)
-- [디렉토리 구조](#-디렉토리-구조)
-- [로컬 실행](#-로컬-실행)
-- [팀원](#-팀원)
 
 ## ✨ 주요 기능
 
@@ -26,19 +18,19 @@
 
 #### 🔎 공고 탐색
 
-<img src=".github/assets/posting-explore.png" alt="공고 탐색" width="800" />
+<img width="800" alt="공고 탐색" src="https://github.com/user-attachments/assets/40c267b2-c28a-4cd9-84f6-d0410814a11a" />
 
 - 동아리·학회·학생회 공고를 한곳에서 탐색하고 상세 확인
 
 #### ✍️ 지원서 작성
 
-<img src=".github/assets/application-write.png" alt="지원서 작성" width="800" />
+<img width="800" alt="지원서 작성" src="https://github.com/user-attachments/assets/a638cca1-70cd-4352-bee8-3cd3467f47a7" />
 
 - 포지션별 문항에 답변하고 파일 첨부
 
-#### 📋 지원 현황·마이페이지
+#### 📋 지원 현황
 
-<img src=".github/assets/my-applications.png" alt="지원 현황" width="800" />
+<img width="800" alt="지원 현황" src="https://github.com/user-attachments/assets/ce6cd6d9-c63d-42c7-a0ba-c27097c39a0f" />
 
 - 지원한 공고의 진행 단계와 결과 확인
 
@@ -46,19 +38,19 @@
 
 #### 📝 공고 작성
 
-<img src=".github/assets/posting-create.png" alt="공고 작성" width="800" />
+<img width="800" alt="공고 작성" src="https://github.com/user-attachments/assets/8b754966-ba9b-41cc-9eec-b10bce0d099d" />
 
 - 면접 여부에 따른 단계별 공고 작성, 포지션별 지원 문항 설정
 
 #### 👥 서류 평가
 
-<img src=".github/assets/document-evaluation.png" alt="서류 평가" width="800" />
+<img width="800" alt="서류 평가" src="https://github.com/user-attachments/assets/5d17aba8-f606-4d00-9be2-0497aaad1ced" />
 
 - 운영진별 평가 의견 취합, 서류·최종 결과 관리
 
 #### 🗓️ 면접 타임테이블
 
-<img src=".github/assets/interview-timetable.png" alt="면접 타임테이블" width="800" />
+<img width="800" alt="면접 타임테이블" src="https://github.com/user-attachments/assets/c6de1784-a0c9-40ef-a2f7-be59e7ab5153" />
 
 - 면접 가능 시간 기반 타임테이블 구성
 
@@ -76,7 +68,6 @@
 | **Testing**       | ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white) ![Testing Library](https://img.shields.io/badge/Testing_Library-E33332?style=for-the-badge&logo=testinglibrary&logoColor=white) ![Storybook](https://img.shields.io/badge/Storybook-FF4785?style=for-the-badge&logo=storybook&logoColor=white) ![Chromatic](https://img.shields.io/badge/Chromatic-FC521F?style=for-the-badge&logo=chromatic&logoColor=white) |
 | **Code Quality**  | ![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white) ![Prettier](https://img.shields.io/badge/Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=black) ![Husky](https://img.shields.io/badge/Husky-000000?style=for-the-badge&logoColor=white)                                                                                                                                                           |
 | **Deploy**        | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)                                                                                                                                                                                                                                                                                                                                                               |
-| **Collaboration** | ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white) ![Figma](https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white) ![Notion](https://img.shields.io/badge/Notion-000000?style=for-the-badge&logo=notion&logoColor=white) ![CodeRabbit](https://img.shields.io/badge/CodeRabbit-FF570A?style=for-the-badge&logoColor=white)                                                    |
 
 ## 🏗 디렉토리 구조
 
@@ -104,27 +95,9 @@ src/
 ├── hooks/ · utils/       # 도메인을 모르는 공용 코드
 ```
 
-## 🚀 로컬 실행
-
-```bash
-pnpm install
-cp .env.example .env.local   # 환경 변수 채우기
-pnpm dev
-```
-
-| 명령어            | 설명              |
-| ----------------- | ----------------- |
-| `pnpm dev`        | 개발 서버         |
-| `pnpm build`      | 프로덕션 빌드     |
-| `pnpm lint`       | ESLint 검사       |
-| `pnpm type-check` | 타입 검사         |
-| `pnpm test`       | Vitest            |
-| `pnpm storybook`  | Storybook (6006)  |
-| `pnpm codegen`    | GraphQL 타입 생성 |
-
 ## 👨‍👩‍👧‍👦 팀원
 
 | <img src="https://github.com/ByeongJu0411.png" width="120" /> | <img src="https://github.com/wlsldm.png" width="120" /> |
 | :-----------------------------------------------------------: | :-----------------------------------------------------: |
 |           [전병주](https://github.com/ByeongJu0411)           |           [조수진](https://github.com/wlsldm)           |
-|                           Frontend                            |                        Frontend                         |
+|                         Frontend Lead                         |                        Frontend                         |
