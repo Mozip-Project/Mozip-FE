@@ -67,8 +67,8 @@ function toFileQuestion(serverQuestion: ServerQuestion): PostingQuestion {
     ...question,
     acceptsFile: options?.acceptFile ?? question.acceptsFile,
     acceptsLink: options?.acceptLink ?? question.acceptsLink,
-    fileTypes: (options?.fileTypes ?? []).map(
-      (fileType) => POSTING_FILE_TYPE_BY_SERVER_VALUE[fileType],
+    fileTypes: (options?.fileTypes ?? []).flatMap(
+      (fileType) => POSTING_FILE_TYPE_BY_SERVER_VALUE[fileType] ?? [],
     ),
   }
 }
