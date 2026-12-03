@@ -1,4 +1,13 @@
-import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react'
+import { flushSync } from 'react-dom'
 import { useController, useWatch, type Control } from 'react-hook-form'
 import {
   useRequestSchoolEmailVerificationMutation,
@@ -66,6 +75,7 @@ function useSchoolEmailVerification(control: Control<SignupValues>) {
   const notifiedFailedSendRef = useRef(0)
 
   const emailDomain = school?.emailDomain ?? null
+  const domainSuffix = emailDomain ? `@${emailDomain}` : null
   const email = emailField.value
   const isVerified = verifiedEmailField.value !== null
 
@@ -122,7 +132,38 @@ function useSchoolEmailVerification(control: Control<SignupValues>) {
 
   function handleEmailChange(event: ChangeEvent<HTMLInputElement>) {
     setIsDomainAutoFilled(false)
-    changeEmail(event.target.value)
+    const nextEmail = event.target.value
+    // 채워 둔 도메인 앞에 주소 전체를 입력하면 도메인이 두 번 붙지 않게 채워 둔 쪽 제거
+    const typedPart =
+      domainSuffix && nextEmail.endsWith(domainSuffix)
+        ? nextEmail.slice(0, -domainSuffix.length)
+        : ''
+    changeEmail(isSchoolEmail(typedPart, null) ? typedPart : nextEmail)
+  }
+
+  function handleEmailFocus(event: FocusEvent<HTMLInputElement>) {
+    if (!domainSuffix || email !== '' || isVerified || verification.isVerifying) {
+      return
+    }
+    // 도메인을 먼저 채우고 커서를 맨 앞에 두어 바로 아이디 입력
+    const input = event.currentTarget
+    flushSync(() => changeEmail(domainSuffix))
+    input.setSelectionRange(0, 0)
+  }
+
+  // 브라우저가 클릭한 위치로 커서를 옮겨 아이디를 쓰기 전에는 다시 맨 앞으로
+  function handleEmailClick(event: MouseEvent<HTMLInputElement>) {
+    if (email === domainSuffix) {
+      event.currentTarget.setSelectionRange(0, 0)
+    }
+  }
+
+  function handleEmailBlur() {
+    // 아이디 없이 나가면 채워 둔 도메인을 지워 안내 문구 다시 표시
+    if (email === domainSuffix) {
+      changeEmail('')
+    }
+    emailField.onBlur()
   }
 
   function handleEmailKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -173,6 +214,9 @@ function useSchoolEmailVerification(control: Control<SignupValues>) {
       verification.isExpired || verification.isCodeMismatch || verification.verifyError !== null,
     verificationStatus,
     handleEmailChange,
+    handleEmailFocus,
+    handleEmailClick,
+    handleEmailBlur,
     handleEmailKeyDown,
     handleEmailPointerDown: () => setIsDomainAutoFilled(false),
     handleCodeChange,

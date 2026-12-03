@@ -30,6 +30,9 @@ function SchoolEmailFields({ control }: SchoolEmailFieldsProps) {
     isCodeInvalid,
     verificationStatus,
     handleEmailChange,
+    handleEmailFocus,
+    handleEmailClick,
+    handleEmailBlur,
     handleEmailKeyDown,
     handleEmailPointerDown,
     handleCodeChange,
@@ -44,11 +47,17 @@ function SchoolEmailFields({ control }: SchoolEmailFieldsProps) {
           <TextField
             {...emailField}
             onChange={handleEmailChange}
+            onFocus={handleEmailFocus}
+            onClick={handleEmailClick}
+            onBlur={handleEmailBlur}
             onKeyDown={handleEmailKeyDown}
             onPointerDown={handleEmailPointerDown}
             label="대학교 이메일"
-            type="email"
+            // email 타입은 커서 위치를 옮길 수 없어 text 사용, 키보드는 inputMode로 유지
+            type="text"
             inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
             autoComplete="email"
             placeholder={placeholder}
             required
