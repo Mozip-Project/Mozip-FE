@@ -188,7 +188,8 @@ test('모든 항목이 있는 공고에 지원서를 작성해 제출한다', as
   await submitDialog.getByRole('checkbox', { name: /동의합니다/ }).check()
   await submitDialog.getByRole('button', { name: '제출하기' }).click()
 
-  await expect(page.getByText('지원서를 제출했어요')).toBeVisible()
+  // 스크린 리더용 알림 문구('알림 지원서를 제출했어요')와 겹치지 않게 정확히 일치
+  await expect(page.getByText('지원서를 제출했어요', { exact: true })).toBeVisible()
   await expect(page).toHaveURL(/\/applications$/)
   await expect(page.getByRole('heading', { level: 1, name: '내 지원' })).toBeVisible()
 
