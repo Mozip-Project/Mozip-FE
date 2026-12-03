@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import {
   PostingCountDocument,
   PostingDocument,
@@ -19,10 +20,11 @@ async function getPostingCount(variables: PostingCountQueryVariables) {
   return data.postings.totalCount
 }
 
-async function getPostingDetail(id: string) {
+// 공유 메타데이터와 본문이 같은 요청에서 한 번만 조회
+const getPostingDetail = cache(async (id: string) => {
   const data = await requestGraphQL(PostingDocument, { id })
   return data.posting
-}
+})
 
 async function reportPosting(variables: ReportPostingMutationVariables) {
   const data = await requestGraphQL(ReportPostingDocument, variables)
