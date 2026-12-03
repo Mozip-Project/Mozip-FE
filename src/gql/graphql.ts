@@ -772,13 +772,6 @@ export type OrganizationPostingsQueryVariables = Exact<{
 
 export type OrganizationPostingsQuery = { organizationPostings: { postings: Array<{ id: string, title: string, status: PostingStatus, hasInterview: boolean, publishedAt: string | null, recruitEndAt: string | null, docResultConfirmedAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null }> } };
 
-export type ManagedPostingSummaryQueryVariables = Exact<{
-  organizationId: string | number;
-}>;
-
-
-export type ManagedPostingSummaryQuery = { organization: { id: string, upCredits: number } };
-
 export type PostingTabCountsQueryVariables = Exact<{
   organizationId: string | number;
   published: Array<PostingStatus> | PostingStatus;
@@ -794,7 +787,7 @@ export type ManagedPostingDetailQueryVariables = Exact<{
 }>;
 
 
-export type ManagedPostingDetailQuery = { posting: { status: PostingStatus, id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, organization: { id: string, name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> }, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }> } };
+export type ManagedPostingDetailQuery = { posting: { status: PostingStatus, applicationCount: number | null, id: string, title: string, content: string | null, noPosition: boolean, hasInterview: boolean, allowEnrolled: boolean, allowOnLeave: boolean, eligibilityNote: string | null, region: string | null, fee: string | null, recruitStartAt: string | null, recruitEndAt: string | null, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, organization: { id: string, name: string, type: OrganizationType, logoUrl: string | null, tagline: string | null, keywords: Array<string>, fields: Array<OrganizationField>, links: Array<{ id: string, url: string }> }, images: Array<{ url: string, isRepresentative: boolean, sortOrder: number }>, positions: Array<{ id: string, name: string, sortOrder: number }>, questions: Array<{ id: string, title: string, sortOrder: number, position: { id: string } | null }>, interviewTimeRanges: Array<{ date: string }> } };
 
 export type SendNoticeMutationVariables = Exact<{
   postingId: string | number;
@@ -805,13 +798,6 @@ export type SendNoticeMutationVariables = Exact<{
 
 
 export type SendNoticeMutation = { sendNotice: { id: string } };
-
-export type BumpPostingMutationVariables = Exact<{
-  id: string | number;
-}>;
-
-
-export type BumpPostingMutation = { bumpPosting: { id: string, bumpRank: number | null } };
 
 export type DeletePostingMutationVariables = Exact<{
   id: string | number;
@@ -897,7 +883,7 @@ export type SubmittedApplicationQuery = { application: { id: string, submittedAt
 export type MyApplicationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyApplicationsQuery = { myApplications: { applications: Array<{ id: string, status: ApplicationStatus, submittedAt: string | null, docResult: DocResult, finalResult: FinalResult, position: { id: string, name: string } | null, posting: { id: string, title: string, status: PostingStatus, hasInterview: boolean, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, organization: { name: string } } }> } };
+export type MyApplicationsQuery = { myApplications: { applications: Array<{ id: string, status: ApplicationStatus, submittedAt: string | null, docResult: DocResult, finalResult: FinalResult, interview: { startAt: string } | null, position: { id: string, name: string } | null, posting: { id: string, title: string, status: PostingStatus, hasInterview: boolean, docResultScheduledAt: string | null, finalResultScheduledAt: string | null, organization: { name: string } } }> } };
 
 export type RecruitmentPostingQueryVariables = Exact<{
   id: string | number;
@@ -2035,14 +2021,6 @@ export const OrganizationPostingsDocument = new TypedDocumentString(`
   docResultScheduledAt
   finalResultScheduledAt
 }`) as unknown as TypedDocumentString<OrganizationPostingsQuery, OrganizationPostingsQueryVariables>;
-export const ManagedPostingSummaryDocument = new TypedDocumentString(`
-    query ManagedPostingSummary($organizationId: ID!) {
-  organization(id: $organizationId) {
-    id
-    upCredits
-  }
-}
-    `) as unknown as TypedDocumentString<ManagedPostingSummaryQuery, ManagedPostingSummaryQueryVariables>;
 export const PostingTabCountsDocument = new TypedDocumentString(`
     query PostingTabCounts($organizationId: ID!, $published: [PostingStatus!]!, $draft: [PostingStatus!]!, $closed: [PostingStatus!]!) {
   published: organizationPostings(
@@ -2064,6 +2042,7 @@ export const ManagedPostingDetailDocument = new TypedDocumentString(`
   posting(id: $id) {
     ...PostingDetailFields
     status
+    applicationCount
     organization {
       id
     }
@@ -2130,14 +2109,6 @@ export const SendNoticeDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<SendNoticeMutation, SendNoticeMutationVariables>;
-export const BumpPostingDocument = new TypedDocumentString(`
-    mutation BumpPosting($id: ID!) {
-  bumpPosting(id: $id) {
-    id
-    bumpRank
-  }
-}
-    `) as unknown as TypedDocumentString<BumpPostingMutation, BumpPostingMutationVariables>;
 export const DeletePostingDocument = new TypedDocumentString(`
     mutation DeletePosting($id: ID!) {
   deletePosting(id: $id)
@@ -2527,6 +2498,9 @@ export const MyApplicationsDocument = new TypedDocumentString(`
       submittedAt
       docResult
       finalResult
+      interview {
+        startAt
+      }
       position {
         id
         name
