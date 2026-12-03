@@ -1,14 +1,3 @@
 # 개발 서버 스키마(schema.graphql)에 없는 정의만, 이 정의를 쓰는 operation 응답은 MSW handler
 # 서버에 생기면 pnpm schema:pull로 받은 schema.graphql에 있는지 확인한 뒤 여기서 삭제
 # 서버에 같은 이름이 있으면 extend로만 추가, 같은 필드를 다른 모양으로 두면 codegen 병합 충돌
-
-# 공고 관리: UP 팝업, 명세에는 있으나 서버 미구현
-extend type Posting {
-  "전체 공고 최신순(bumpedAt 내림차순) 순위, DRAFT·ENDED는 null"
-  bumpRank: Int
-}
-
-extend type Mutation {
-  "잔여권 1 차감 후 최신순 맨 위로, 잔여권 없으면 PAYMENT_402, RECRUITING이 아니면 POSTING_409"
-  bumpPosting(id: ID!): Posting!
-}

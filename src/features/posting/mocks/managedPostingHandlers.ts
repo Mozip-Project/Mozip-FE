@@ -1,14 +1,10 @@
 import { delay, HttpResponse } from 'msw'
 import type {
-  BumpPostingMutation,
-  BumpPostingMutationVariables,
   DeletePostingMutation,
   DeletePostingMutationVariables,
   ManagedPostingDetailQuery,
   ManagedPostingDetailQueryVariables,
   ManagedPostingFieldsFragment,
-  ManagedPostingSummaryQuery,
-  ManagedPostingSummaryQueryVariables,
   OrganizationPostingsQuery,
   OrganizationPostingsQueryVariables,
   SendNoticeMutation,
@@ -26,8 +22,6 @@ import {
 } from './organizationPostingSamples'
 import { createPostingSample } from './postingSample'
 
-// 명세상 UP하면 최신순 맨 위
-const BUMPED_RANK = 1
 // 명세의 공지 제목·본문 길이 제한
 const NOTICE_SUBJECT_MAX_LENGTH = 100
 const NOTICE_BODY_MAX_LENGTH = 1000
@@ -85,7 +79,6 @@ function toManagedPostingFields(
 }
 
 type OrganizationPostingState = {
-  upCredits: number
   postings: ManagedPostingFieldsFragment[]
 }
 
@@ -95,14 +88,13 @@ function createInitialState(): Record<string, OrganizationPostingState> {
 
   return {
     [MOCK_ORGANIZATION_ID]: {
-      upCredits: 1,
       postings: ORGANIZATION_POSTING_SAMPLES.map((sample) => toManagedPostingFields(sample, today)),
     },
-    '2': { upCredits: 0, postings: [] },
+    '2': { postings: [] },
   }
 }
 
-// 삭제·UP 결과가 새로고침 전까지 유지되도록 메모리에 보관
+// 삭제 결과가 새로고침 전까지 유지되도록 메모리에 보관
 let organizationStates = createInitialState()
 
 function resetManagedPostings() {
@@ -185,48 +177,6 @@ const managedPostingHandlers = [
     },
   ),
 
-  graphqlApi.query<ManagedPostingSummaryQuery, ManagedPostingSummaryQueryVariables>(
-    'ManagedPostingSummary',
-    async ({ variables }) => {
-      await delay(MOCK_RESPONSE_DELAY_MS)
-      const organizationId = String(variables.organizationId)
-      const state = organizationStates[organizationId]
-
-      if (!state) {
-        return HttpResponse.json(errorBody(...NOT_MEMBER_ERROR))
-      }
-
-      return HttpResponse.json({
-        data: { organization: { id: organizationId, upCredits: state.upCredits } },
-      })
-    },
-  ),
-
-  graphqlApi.mutation<BumpPostingMutation, BumpPostingMutationVariables>(
-    'BumpPosting',
-    async ({ variables }) => {
-      await delay(MOCK_RESPONSE_DELAY_MS)
-      const found = findPosting(String(variables.id))
-
-      if (!found) {
-        return HttpResponse.json(errorBody(...POSTING_NOT_FOUND_ERROR))
-      }
-      if (found.posting.status !== 'RECRUITING') {
-        return HttpResponse.json(
-          errorBody('POSTING_409', '지원 접수 중인 공고만 UP할 수 있습니다.'),
-        )
-      }
-      if (found.state.upCredits === 0) {
-        return HttpResponse.json(errorBody('PAYMENT_402', 'UP하기 잔여권이 없습니다.'))
-      }
-
-      found.state.upCredits -= 1
-      return HttpResponse.json({
-        data: { bumpPosting: { id: found.posting.id, bumpRank: BUMPED_RANK } },
-      })
-    },
-  ),
-
   graphqlApi.mutation<DeletePostingMutation, DeletePostingMutationVariables>(
     'DeletePosting',
     async ({ variables }) => {
@@ -280,6 +230,7 @@ const managedPostingHandlers = [
             ...homeSchedule,
             // 운영진 홈에 없는 샘플은 게시된 공고로
             status: found?.posting.status ?? 'RECRUITING',
+            applicationCount: getApplicantCount(postingId),
             organization: { ...posting.organization, id: organizationId },
           },
         },

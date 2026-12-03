@@ -3,10 +3,8 @@ import {
   type ManagedPostingStatus,
 } from '@/features/posting/types/managedPosting'
 import {
-  BumpPostingDocument,
   DeletePostingDocument,
   ManagedPostingDetailDocument,
-  ManagedPostingSummaryDocument,
   OrganizationPostingsDocument,
   PostingDraftDocument,
   PostingTabCountsDocument,
@@ -29,11 +27,6 @@ async function getOrganizationPostings(organizationId: string, status: readonly 
   return data.organizationPostings.postings
 }
 
-async function getManagedPostingSummary(organizationId: string) {
-  const data = await requestGraphQL(ManagedPostingSummaryDocument, { organizationId })
-  return data.organization
-}
-
 async function getPostingTabCounts(
   organizationId: string,
 ): Promise<Record<ManagedPostingStatus, number>> {
@@ -49,11 +42,6 @@ async function getPostingTabCounts(
     draft: data.draft.totalCount,
     closed: data.closed.totalCount,
   }
-}
-
-async function bumpPosting(postingId: string) {
-  const data = await requestGraphQL(BumpPostingDocument, { id: postingId })
-  return data.bumpPosting
 }
 
 async function deletePosting(postingId: string) {
@@ -93,10 +81,8 @@ async function publishPosting(postingId: string) {
 }
 
 export {
-  bumpPosting,
   deletePosting,
   getManagedPosting,
-  getManagedPostingSummary,
   getOrganizationPostings,
   getPostingDraft,
   getPostingTabCounts,

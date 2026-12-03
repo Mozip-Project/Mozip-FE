@@ -2,10 +2,8 @@ import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/reac
 import { recruitmentKeys } from '@/features/recruitment/api/organizer/keys'
 import type { ManagedPostingFieldsFragment, PostingStatus } from '@/gql/graphql'
 import {
-  bumpPosting,
   deletePosting,
   getManagedPosting,
-  getManagedPostingSummary,
   getOrganizationPostings,
   getPostingDraft,
   getPostingTabCounts,
@@ -43,13 +41,6 @@ function useOrganizationPostingsQuery(
   })
 }
 
-function useManagedPostingSummaryQuery(organizationId: string | null) {
-  return useQuery({
-    queryKey: managedPostingKeys.summary(organizationId ?? ''),
-    queryFn: organizationId ? () => getManagedPostingSummary(organizationId) : skipToken,
-  })
-}
-
 function usePostingTabCountsQuery(organizationId: string | null) {
   return useQuery({
     queryKey: managedPostingKeys.tabCounts(organizationId ?? ''),
@@ -83,16 +74,6 @@ function useDeletePostingMutation() {
       })
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: managedPostingKeys.all }),
-  })
-}
-
-// 순위·잔여 횟수 재조회까지 기다려 팝업이 닫힐 때 바뀐 값 표시
-function useBumpPostingMutation() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: bumpPosting,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: managedPostingKeys.all }),
   })
 }
 
@@ -157,14 +138,12 @@ function usePublishPostingMutation() {
 
 export {
   SEND_NOTICE_MUTATION_KEY,
-  useBumpPostingMutation,
   usePostingDraftQuery,
   usePostingTabCountsQuery,
   usePublishPostingMutation,
   useSavePostingDraftMutation,
   useDeletePostingMutation,
   useManagedPostingQuery,
-  useManagedPostingSummaryQuery,
   useOrganizationPostingsQuery,
   useSendNoticeMutation,
   useUpdatePostingMutation,

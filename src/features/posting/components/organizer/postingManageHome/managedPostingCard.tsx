@@ -60,7 +60,6 @@ function ManagedPostingActions({ posting }: ManagedPostingCardProps) {
     case 'published':
       return (
         <div className="flex shrink-0 items-center gap-gap-xs">
-          {/* TODO: 서버에 bumpPosting·bumpRank가 생기면 최신순 순위와 PostingUpDialog로 교체 */}
           {posting.canUp && (
             <ComingSoonButton variant="brand" size="s" aria-label={`${title} UP하기`}>
               UP하기
