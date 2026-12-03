@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { ScenarioTracker } from '@/features/analytics/components/scenarioTracker'
+import { getSiteUrl } from '@/lib/siteUrl'
 import { MockProvider } from '@/providers/mockProvider'
 import { QueryProvider } from '@/providers/queryProvider'
 import type { Metadata, Viewport } from 'next'
@@ -9,6 +10,7 @@ const SITE_NAME = 'mozip.'
 const SITE_DESCRIPTION = '모집의 처음부터 끝까지 한 곳에서'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   openGraph: {
