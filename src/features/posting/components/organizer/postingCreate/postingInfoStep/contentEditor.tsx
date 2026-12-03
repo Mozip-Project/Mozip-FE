@@ -110,7 +110,7 @@ function ContentEditor({ value, onChange, labelledBy }: ContentEditorProps) {
   const isPlaceholderVisible = editorState ? editorState.isBlankParagraph : value === ''
 
   return (
-    <div className="flex h-63.25 flex-col overflow-hidden rounded-m border border-neutral-muted bg-layer-default transition-colors focus-within:border-neutral-weak motion-reduce:transition-none">
+    <div className="flex h-63.25 flex-col overflow-hidden rounded-m border border-neutral-muted bg-layer-default transition-colors focus-within:border-neutral-solid motion-reduce:transition-none">
       <div
         role="toolbar"
         aria-label="서식"

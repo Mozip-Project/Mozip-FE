@@ -7,6 +7,8 @@ import {
   type ChangeEvent,
   type ComponentProps,
   type CompositionEvent,
+  type FocusEvent,
+  type PointerEvent,
 } from 'react'
 import { cn } from '@/lib/utils'
 import { getTextLength, trimTextBeforeCaret } from '@/utils/text'
@@ -27,9 +29,13 @@ function TextArea({
   onChange,
   onCompositionStart,
   onCompositionEnd,
+  onPointerDown,
+  onBlur,
   'aria-describedby': describedBy,
   ...props
 }: TextAreaProps) {
+  // 텍스트 입력은 클릭에도 :focus-visible이 적용되어 포인터로 들어온 포커스는 blur 전까지 기억
+  const [isPointerFocus, setIsPointerFocus] = useState(false)
   const counterId = useId()
   const isComposingRef = useRef(false)
   const [uncontrolledLength, setUncontrolledLength] = useState(
@@ -53,6 +59,16 @@ function TextArea({
 
     setUncontrolledLength(getTextLength(event.target.value))
     onChange?.(event)
+  }
+
+  function handlePointerDown(event: PointerEvent<HTMLTextAreaElement>) {
+    setIsPointerFocus(true)
+    onPointerDown?.(event)
+  }
+
+  function handleBlur(event: FocusEvent<HTMLTextAreaElement>) {
+    setIsPointerFocus(false)
+    onBlur?.(event)
   }
 
   function handleCompositionStart(event: CompositionEvent<HTMLTextAreaElement>) {
@@ -90,12 +106,15 @@ function TextArea({
         onChange={handleChange}
         onCompositionStart={handleCompositionStart}
         onCompositionEnd={handleCompositionEnd}
+        data-pointer-focus={isPointerFocus ? '' : undefined}
+        onPointerDown={handlePointerDown}
+        onBlur={handleBlur}
         aria-describedby={descriptionIds || undefined}
         className={cn(
           'field-sizing-content min-h-0 w-full flex-1 resize-none rounded-m border border-neutral-muted bg-layer-default px-padding-m py-padding-s text-body2 font-normal text-neutral placeholder:text-placeholder',
           'transition-colors outline-none not-aria-invalid:focus:border-brand-solid motion-reduce:transition-none',
-          // 오류 중에는 포커스해도 빨간 테두리 유지
-          'aria-invalid:border-critical-solid',
+          // 오류 중에는 포커스해도 빨간 테두리 유지, 키보드 포커스는 링으로 표시
+          'aria-invalid:border-critical-solid aria-invalid:not-data-pointer-focus:focus-visible:outline-2 aria-invalid:not-data-pointer-focus:focus-visible:outline-offset-2 aria-invalid:not-data-pointer-focus:focus-visible:outline-focus-ring aria-invalid:not-data-pointer-focus:focus-visible:outline-solid',
           'read-only:border-neutral-subtle read-only:bg-neutral-weak',
           // 카운터 높이만큼 하단 여백 확보
           hasCounter && 'pb-7',
