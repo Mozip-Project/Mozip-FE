@@ -1,6 +1,7 @@
 'use client'
 
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
+import { LoadingState } from '@/components/ui/LoadingState/loadingState'
 import { useMyOrganizationReviewsQuery } from '@/features/organization/api/queries'
 import { findRejectedOrganization } from '@/features/organization/utils/organizationReview'
 import { OrganizationRegisterForm } from './organizationRegisterForm'
@@ -14,8 +15,7 @@ function OrganizationRegister() {
     if (isError) {
       return <ErrorState kind="temporary" onRetry={() => void refetch()} />
     }
-    // TODO: 불러오는 중 화면 디자인 확인 필요
-    return <div aria-busy className="min-h-60" />
+    return <LoadingState />
   }
 
   const rejectedOrganization = findRejectedOrganization(memberships)

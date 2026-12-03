@@ -7,6 +7,7 @@ import stickerParty from '@/assets/images/stickerParty.svg'
 import { Badge } from '@/components/ui/Badge/badge'
 import { Button } from '@/components/ui/Button/button'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
+import { LoadingState } from '@/components/ui/LoadingState/loadingState'
 import { useOrganizationOpeningQuery } from '@/features/organization/api/queries'
 import { ORGANIZATION_PROFILE_SETUP_PATH } from '@/features/organization/routes'
 import { withSubjectParticle } from '@/utils/text'
@@ -30,13 +31,11 @@ function OrganizationOpening({ organizationId }: OrganizationOpeningProps) {
   if (isError) {
     return <ErrorState kind="temporary" onRetry={() => void refetch()} />
   }
-  // TODO: 불러오는 중 화면 디자인 확인 필요
   if (!organization) {
-    return <div aria-busy className="min-h-60" />
+    return <LoadingState />
   }
 
   // 무료 체험은 첫 가입 단체에만 있어 두 번째 단체부터는 혜택 안내를 빼고 보여 줌
-  // TODO: 두 번째 단체 화면 디자인 확인 필요
   const hasFreeTrial = organization.trialEndsAt !== null
 
   return (

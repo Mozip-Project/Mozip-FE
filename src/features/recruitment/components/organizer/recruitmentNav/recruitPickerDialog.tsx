@@ -15,6 +15,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/Dialog/dialog'
 import { ErrorState } from '@/components/ui/ErrorState/errorState'
+import { LoadingState } from '@/components/ui/LoadingState/loadingState'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs/tabs'
 import { useOrganizationPostingsQuery } from '@/features/posting/api/organizer/queries'
 import { PostingStartDialog } from '@/features/posting/components/organizer/postingStartDialog'
@@ -37,7 +38,6 @@ const PICKER_TAB_LABEL = {
   draft: '작성 중',
 } satisfies Record<PickerTab, string>
 
-// TODO: 빈 목록 디자인 확인 필요
 const PICKER_EMPTY_MESSAGE = {
   published: '진행 중인 모집이 없어요',
   draft: '작성 중인 모집이 없어요',
@@ -174,9 +174,8 @@ type RecruitPickerListProps = {
 }
 
 function RecruitPickerList({ tab, postings, currentPostingId, onSelect }: RecruitPickerListProps) {
-  // TODO: 로딩 디자인 확인 필요
   if (!postings) {
-    return null
+    return <LoadingState size="compact" />
   }
   if (postings.length === 0) {
     return (
