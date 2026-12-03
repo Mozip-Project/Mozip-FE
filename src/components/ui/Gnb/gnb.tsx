@@ -22,7 +22,7 @@ function Gnb({ navItems, homeHref, actions }: GnbProps) {
             aria-label="mozip. 홈"
             className="flex h-8 w-24 shrink-0 items-center rounded-s outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:outline-solid"
           >
-            <Image src={mozipLogo} alt="" className="h-auto w-24" />
+            <Image src={mozipLogo} alt="" loading="eager" className="h-auto w-24" />
           </Link>
 
           {navItems && <GnbNav items={navItems} />}
