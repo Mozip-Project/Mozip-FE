@@ -1,5 +1,6 @@
 'use client'
 
+import { Collapsible } from 'radix-ui'
 import { useController, useWatch, type Control } from 'react-hook-form'
 import { Button } from '@/components/ui/Button/button'
 import { FieldLabel } from '@/components/ui/FieldLabel/fieldLabel'
@@ -59,10 +60,68 @@ function OrganizationInfoStep({ control, rejectedName, onNext }: OrganizationInf
     }
   }
 
+  // 고른 범위를 다시 눌러도 선택 유지, 학교 칸이 접혔다 펴지는 것 방지
+  function handleScopeChange(value: string) {
+    if (isOneOf(ORGANIZATION_SCOPES, value)) {
+      scopeField.onChange(value)
+    }
+  }
+
   return (
     <>
       <h1 className="text-title3 font-bold text-neutral">단체 정보를 알려 주세요</h1>
       <div className="flex flex-col gap-gap-l">
+        {/* 교내 단체는 학교 인증 정보의 학교로 고정, 연합은 학교 없음 */}
+        <Collapsible.Root open={scopeField.value === 'CAMPUS'}>
+          <div className="flex flex-col gap-gap-s">
+            <FieldLabel id="organization-scope-label" label="공고 범위" required />
+            <SegmentGroup
+              aria-labelledby="organization-scope-label"
+              value={scopeField.value ?? ''}
+              onValueChange={handleScopeChange}
+              className="w-90 max-w-full"
+            >
+              {ORGANIZATION_SCOPES.map((scope) => (
+                <SegmentOption
+                  key={scope}
+                  value={scope}
+                  // 학생회는 연합 단체로 등록할 수 없음
+                  disabled={isStudentCouncil && scope === 'UNION'}
+                >
+                  {ORGANIZATION_SCOPE_LABEL[scope]}
+                </SegmentOption>
+              ))}
+            </SegmentGroup>
+          </div>
+          <Collapsible.Content className="overflow-hidden motion-safe:data-[state=closed]:animate-collapsible-up motion-safe:data-[state=open]:animate-collapsible-down">
+            <TextField
+              label="학교"
+              value={school?.name ?? ''}
+              helper="학교 인증 정보로 자동 입력돼요"
+              required
+              disabled
+              readOnly
+              className="pt-gap-l"
+            />
+          </Collapsible.Content>
+        </Collapsible.Root>
+
+        <div className="flex flex-col gap-gap-s">
+          <FieldLabel id="organization-type-label" label="단체 유형" required />
+          <SegmentGroup
+            aria-labelledby="organization-type-label"
+            value={typeField.value ?? ''}
+            onValueChange={handleTypeChange}
+            className="w-90 max-w-full"
+          >
+            {ORGANIZATION_TYPES.map((type) => (
+              <SegmentOption key={type} value={type}>
+                {ORGANIZATION_TYPE_LABEL[type]}
+              </SegmentOption>
+            ))}
+          </SegmentGroup>
+        </div>
+
         <div className="flex items-start gap-gap-s">
           <TextField
             {...nameCheck.nameField}
@@ -92,54 +151,6 @@ function OrganizationInfoStep({ control, rejectedName, onNext }: OrganizationInf
         <p role="status" className="sr-only">
           {nameCheck.checkStatus}
         </p>
-        <div className="flex flex-col gap-gap-s">
-          <FieldLabel id="organization-type-label" label="단체 유형" required />
-          <SegmentGroup
-            aria-labelledby="organization-type-label"
-            value={typeField.value ?? ''}
-            onValueChange={handleTypeChange}
-            className="w-90 max-w-full"
-          >
-            {ORGANIZATION_TYPES.map((type) => (
-              <SegmentOption key={type} value={type}>
-                {ORGANIZATION_TYPE_LABEL[type]}
-              </SegmentOption>
-            ))}
-          </SegmentGroup>
-        </div>
-        <div className="flex flex-col gap-gap-s">
-          <FieldLabel id="organization-scope-label" label="공고 범위" required />
-          <SegmentGroup
-            aria-labelledby="organization-scope-label"
-            value={scopeField.value ?? ''}
-            onValueChange={(value) =>
-              scopeField.onChange(isOneOf(ORGANIZATION_SCOPES, value) ? value : null)
-            }
-            className="w-90 max-w-full"
-          >
-            {ORGANIZATION_SCOPES.map((scope) => (
-              <SegmentOption
-                key={scope}
-                value={scope}
-                // 학생회는 연합 단체로 등록할 수 없음
-                disabled={isStudentCouncil && scope === 'UNION'}
-              >
-                {ORGANIZATION_SCOPE_LABEL[scope]}
-              </SegmentOption>
-            ))}
-          </SegmentGroup>
-        </div>
-        {/* 교내 단체는 학교 인증 정보의 학교로 고정, 연합은 학교 없음 */}
-        {scopeField.value === 'CAMPUS' && (
-          <TextField
-            label="학교"
-            value={school?.name ?? ''}
-            helper="학교 인증 정보로 자동 입력돼요"
-            required
-            disabled
-            readOnly
-          />
-        )}
       </div>
       <Button disabled={!canMoveNext} onClick={onNext} className="w-full">
         다음
