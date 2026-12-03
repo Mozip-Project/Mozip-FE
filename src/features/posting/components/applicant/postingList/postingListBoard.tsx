@@ -16,6 +16,7 @@ import type { SearchParamsSource } from '@/utils/searchParams'
 import { PostingListContent } from './postingListContent'
 import { PostingListLoadError } from './postingListLoadError'
 import { PostingListPagination } from './postingListPagination'
+import { PostingListPendingFrame } from './postingListPendingFrame'
 import { PostingListSkeleton } from './postingListSkeleton'
 import { PostingSortSelect } from './postingSortSelect'
 
@@ -105,9 +106,17 @@ async function PostingTotalCount({ postingPagePromise }: PostingResultProps) {
 
 async function PostingListResults({ postingPagePromise }: PostingResultProps) {
   const postingPage = await postingPagePromise
+  const pendingSkeleton = (
+    <PostingListSkeleton cardCount={POSTING_LIST_PAGE_SIZE} shouldShowImmediately />
+  )
 
   if (!postingPage) {
-    return <PostingListLoadError />
+    // 실패 화면에서 조건을 바꿔 다시 조회하는 동안에도 대기 표시
+    return (
+      <PostingListPendingFrame skeleton={pendingSkeleton}>
+        <PostingListLoadError />
+      </PostingListPendingFrame>
+    )
   }
 
   const { totalCount, items } = postingPage
@@ -119,9 +128,7 @@ async function PostingListResults({ postingPagePromise }: PostingResultProps) {
     <PostingListContent
       totalCount={totalCount}
       postings={openItems.map((card) => toPostingListItem(card, now))}
-      pendingSkeleton={
-        <PostingListSkeleton cardCount={POSTING_LIST_PAGE_SIZE} shouldShowImmediately />
-      }
+      pendingSkeleton={pendingSkeleton}
       pagination={
         <PostingListPagination
           totalPages={getPostingListTotalPages(totalCount, POSTING_LIST_PAGE_SIZE)}
