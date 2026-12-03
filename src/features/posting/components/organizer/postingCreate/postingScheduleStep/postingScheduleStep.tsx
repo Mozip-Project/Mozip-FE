@@ -52,6 +52,11 @@ function PostingScheduleStep({ control, hasInterview, recruitTimeLock }: Posting
     if (activityStartField.value && activityStartField.value < date) {
       activityStartField.onChange(null)
       activityEndField.onChange(null)
+      return
+    }
+    // 시작일 없이 고른 종료일은 발표일 다음 날부터 가능
+    if (!activityStartField.value && activityEndField.value && activityEndField.value <= date) {
+      activityEndField.onChange(null)
     }
   }
 
